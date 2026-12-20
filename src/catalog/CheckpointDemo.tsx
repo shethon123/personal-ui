@@ -1,7 +1,6 @@
 import { useState } from "react"
-import { useTheme } from "@/components/theme-provider"
 import { toast } from "sonner"
-import { LayoutDashboardIcon, MoonIcon, SettingsIcon, SunIcon, TableIcon } from "lucide-react"
+import { LayoutDashboardIcon, SettingsIcon, TableIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -12,35 +11,13 @@ import {
   SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarRail,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { ThemeToggle } from "@/catalog/ThemeToggle"
 
 const NAV = [
   { label: "Dashboard", icon: LayoutDashboardIcon },
   { label: "Data", icon: TableIcon },
   { label: "Settings", icon: SettingsIcon },
 ]
-
-function ThemeToggle() {
-  const { resolvedTheme, setTheme } = useTheme()
-  const dark = resolvedTheme === "dark"
-  return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label="Toggle theme"
-            onClick={() => setTheme(dark ? "light" : "dark")}
-          />
-        }
-      >
-        {dark ? <SunIcon /> : <MoonIcon />}
-      </TooltipTrigger>
-      <TooltipContent>Switch to {dark ? "light" : "dark"} theme</TooltipContent>
-    </Tooltip>
-  )
-}
 
 export function CheckpointDemo() {
   const [active, setActive] = useState("Dashboard")

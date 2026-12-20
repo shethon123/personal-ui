@@ -1,0 +1,73 @@
+# Third-party sources
+
+Every imported or adapted item is recorded here: where it came from, when it was
+retrieved, under what license, and what we changed. Add an entry in the same
+commit as any import.
+
+License texts live next to this file:
+
+- `shadcn-ui-LICENSE.md`: MIT, Copyright (c) 2023 shadcn (fetched 2026-12-20 from
+  https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md)
+
+---
+
+## shadcn/ui primitives
+
+| Field | Value |
+|---|---|
+| Upstream | https://ui.shadcn.com (`npx shadcn@latest add ...`, style `base-nova`, Base UI primitives) |
+| CLI version | shadcn 4.24.1 |
+| Retrieved | 2026-12-20 |
+| License | MIT (see `shadcn-ui-LICENSE.md`) |
+| Location | `src/components/ui/` |
+| Items | badge, button, card, checkbox, command, context-menu, dialog, dropdown-menu, input, input-group, popover, progress, radio-group, resizable, scroll-area, select, separator, sheet, sidebar, skeleton, slider, sonner, switch, table, tabs, textarea, tooltip; plus (with dashboard-01) avatar, chart, drawer, label, toggle, toggle-group |
+
+Modifications applied to every generated file:
+
+- `cn` imported from `@/lib/utils` (clsx + tailwind-merge). The CLI emitted
+  `import { cn } from "cn"`, which resolves to an unrelated npm package.
+- `sonner.tsx` reads the theme from `@/components/theme-provider` instead of
+  `next-themes` (React 19 logs a console error for next-themes' inline script).
+- `scroll-area.tsx`: removed an unused `React` import.
+
+---
+
+## dashboard-01 (block)
+
+| Field | Value |
+|---|---|
+| Upstream item | `dashboard-01`, "A dashboard with sidebar, charts and data table." |
+| Source URL | https://ui.shadcn.com/r/styles/base-nova/dashboard-01.json |
+| Retrieved | 2026-12-20 |
+| Revision | No upstream revision id is published. SHA-256 of the retrieved JSON: `e1f10e61fe3bea792cf4e980553ce9490d456f8bd410dc35a6a6afc4768498fa` |
+| License | MIT (see `shadcn-ui-LICENSE.md`) |
+| Location | `src/registry/blocks/dashboard-01/` (components), `src/catalog/mock/dashboard-01*` (sample data), `src/catalog/previews/Dashboard01Preview.tsx` |
+| Review | Staged in a disposable copy, diffed, built and rendered before merging (2026-12-20) |
+
+Dependencies added (resolved versions are pinned in `package-lock.json`):
+`@dnd-kit/core` ^6.3.1, `@dnd-kit/modifiers` ^9.0.0, `@dnd-kit/sortable` ^10.0.0,
+`@dnd-kit/utilities` ^3.2.2, `@tanstack/react-table` ^9.3.3 (resolved 9.3.3),
+`recharts` ^3.8.0 (resolved 3.11.3). Upstream also lists `zod` and the `breadcrumb`
+primitive; neither is used by the merged code, so neither was added.
+
+Modifications:
+
+- Rewritten from page-specific demo code into typed, data-agnostic components
+  (props for navigation, brand, user, metrics, chart series and ranges, table
+  columns). No application names, users or data remain in the components.
+- Added loading and empty states to `SectionCards`, `ChartAreaInteractive`
+  and `DataTable`.
+- `DataTable` is generic: `columns` are declarative specs; reorder, selection and
+  row actions are opt-in callbacks. The row editing drawer is exposed as
+  `DataTableRowDrawer` for use inside a column cell. Upstream's view tabs, fixed
+  "Section" schema (zod) and inline "Saving..." toasts were removed.
+- `ChartAreaInteractive`: the time-range reference date is the newest data point
+  (upstream hardcoded 2024-06-30); mobile default range is derived instead of set
+  in an effect; gradient ids are unique per instance.
+- Added `DashboardLayout` (sidebar provider, inset, `--header-height` token and
+  the `@container/main` scope that the cards and table rely on).
+- Sample table rows in `src/catalog/mock/dashboard-01-rows.json` are upstream's
+  `data.json`, unmodified. The chart series is generated deterministically and
+  is not upstream data.
+- Existing primitives were not overwritten by the import (upstream's changes to
+  them were only the `cn` import, `"use client"` lines and `next-themes`).
