@@ -1,0 +1,15 @@
+{
+  "id": "workspace-split-01",
+  "category": "layout",
+  "summary": "Resizable two-pane desktop workspace with a collapsible secondary pane",
+  "tags": ["editor", "data", "desktop", "split", "inspector"],
+  "platforms": ["web", "electron"],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "workspace-split-01",
+  "source": "original",
+  "license": "private project terms",
+  "dependencies": ["react-resizable-panels"],
+  "registryDependencies": ["resizable", "button"],
+  "exports": ["WorkspaceSplit", "WorkspacePane"]
+}
