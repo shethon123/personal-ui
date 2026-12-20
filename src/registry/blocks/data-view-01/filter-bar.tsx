@@ -1,0 +1,129 @@
+import * as React from "react"
+import { SearchIcon, XIcon } from "lucide-react"
+
+import { Button } from "@/components/ui/button"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+
+/** Sentinel for "no filter". Never appears as a real option value. */
+export const ALL = "__all__"
+
+export type FacetOption = { value: string; label: string }
+
+export type Facet = {
+  id: string
+  /** Shown in the trigger and as "All {label}". */
+  label: string
+  options: FacetOption[]
+}
+
+export type FilterBarProps = {
+  search: string
+  onSearchChange: (value: string) => void
+  searchPlaceholder?: string
+  searchLabel?: string
+  facets?: Facet[]
+  /** Selected value per facet id; missing or `ALL` means no filter. */
+  facetValues?: Record<string, string>
+  onFacetChange?: (facetId: string, value: string) => void
+  /** Shows "Clear filters" when search or a facet is active. */
+  onClear?: () => void
+  /** "Showing {shown} of {total}" summary. Omit both to hide. */
+  shownCount?: number
+  totalCount?: number
+  /** Right-aligned extra controls. */
+  children?: React.ReactNode
+}
+
+/** Search field plus facet selects. Controlled: the host owns the filter state. */
+export function FilterBar({
+  search,
+  onSearchChange,
+  searchPlaceholder = "Search",
+  searchLabel = "Search",
+  facets = [],
+  facetValues = {},
+  onFacetChange,
+  onClear,
+  shownCount,
+  totalCount,
+  children,
+}: FilterBarProps) {
+  const active = search !== "" || facets.some((f) => (facetValues[f.id] ?? ALL) !== ALL)
+
+  return (
+    <div role="search" className="flex flex-wrap items-center gap-2">
+      <InputGroup className="w-full sm:w-64">
+        <InputGroupAddon>
+          <SearchIcon />
+        </InputGroupAddon>
+        <InputGroupInput
+          type="search"
+          aria-label={searchLabel}
+          placeholder={searchPlaceholder}
+          value={search}
+          onChange={(e) => onSearchChange(e.target.value)}
+        />
+        {search && (
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton size="icon-xs" aria-label="Clear search" onClick={() => onSearchChange("")}>
+              <XIcon />
+            </InputGroupButton>
+          </InputGroupAddon>
+        )}
+      </InputGroup>
+
+      {facets.map((facet) => {
+        const value = facetValues[facet.id] ?? ALL
+        return (
+          <Select
+            key={facet.id}
+            value={value}
+            onValueChange={(v) => {
+              if (v !== null) onFacetChange?.(facet.id, v)
+            }}
+            items={[{ label: `All ${facet.label}`, value: ALL }, ...facet.options]}
+          >
+            <SelectTrigger size="sm" className="w-auto min-w-32" aria-label={`Filter by ${facet.label}`}>
+              <SelectValue placeholder={facet.label} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>All {facet.label}</SelectItem>
+              {facet.options.map((o) => (
+                <SelectItem key={o.value} value={o.value}>
+                  {o.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )
+      })}
+
+      {active && onClear && (
+        <Button variant="ghost" size="sm" onClick={onClear}>
+          Clear filters
+        </Button>
+      )}
+
+      <div className="ml-auto flex items-center gap-3">
+        {shownCount !== undefined && totalCount !== undefined && (
+          <p role="status" className="text-sm text-muted-foreground">
+            Showing {shownCount} of {totalCount}
+          </p>
+        )}
+        {children}
+      </div>
+    </div>
+  )
+}

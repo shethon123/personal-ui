@@ -20,7 +20,7 @@ License texts live next to this file:
 | Retrieved | 2026-12-20 |
 | License | MIT (see `shadcn-ui-LICENSE.md`) |
 | Location | `src/components/ui/` |
-| Items | badge, button, card, checkbox, command, context-menu, dialog, dropdown-menu, input, input-group, popover, progress, radio-group, resizable, scroll-area, select, separator, sheet, sidebar, skeleton, slider, sonner, switch, table, tabs, textarea, tooltip; plus (with dashboard-01) avatar, chart, drawer, label, toggle, toggle-group; plus (with sidebar-07) breadcrumb, collapsible |
+| Items | badge, button, card, checkbox, command, context-menu, dialog, dropdown-menu, input, input-group, popover, progress, radio-group, resizable, scroll-area, select, separator, sheet, sidebar, skeleton, slider, sonner, switch, table, tabs, textarea, tooltip; plus (with dashboard-01) avatar, chart, drawer, label, toggle, toggle-group; plus (with sidebar-07) breadcrumb, collapsible; plus (for forms-01) field |
 
 Modifications applied to every generated file:
 
@@ -29,6 +29,9 @@ Modifications applied to every generated file:
 - `sonner.tsx` reads the theme from `@/components/theme-provider` instead of
   `next-themes` (React 19 logs a console error for next-themes' inline script).
 - `scroll-area.tsx`: removed an unused `React` import.
+- `slider.tsx`: forwards `aria-label` / `aria-labelledby` to each `SliderPrimitive.Thumb`.
+  Upstream puts the label only on the wrapper `div`, so the focusable
+  `<input type="range">` had no accessible name.
 
 ---
 
@@ -103,3 +106,18 @@ Modifications:
 - Added `SidebarLayout` from upstream's `page.tsx` (header with sidebar trigger
   and breadcrumb trail, inset content area). The breadcrumb is data-driven.
 - Preview content is generic placeholder text written for this project.
+
+---
+
+## Original components (no third-party source)
+
+These were written for this project (source: `original`, license: private project
+terms) by composing the primitives above. They have no upstream to track, but
+they depend on the primitives recorded here.
+
+| Item | Location | Notes |
+|---|---|---|
+| workspace-split-01 | `src/registry/layouts/workspace-split-01/` | Uses `resizable` (react-resizable-panels 4.27.6) |
+| feedback-01 | `src/registry/blocks/feedback-01/` | EmptyState, ErrorPanel |
+| data-view-01 | `src/registry/blocks/data-view-01/` | Builds on dashboard-01's `DataTable` and feedback-01. Added an optional `ariaSort` column field to `DataTable`. |
+| forms-01 | `src/registry/blocks/forms-01/` | Uses the `field` primitive |

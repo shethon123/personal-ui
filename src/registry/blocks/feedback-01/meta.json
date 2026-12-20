@@ -1,0 +1,14 @@
+{
+  "id": "feedback-01",
+  "category": "feedback",
+  "summary": "Empty state and inline error panel with retry",
+  "tags": ["empty", "error", "retry", "feedback"],
+  "platforms": ["web", "electron"],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "feedback-01",
+  "source": "original",
+  "license": "private project terms",
+  "registryDependencies": ["button"],
+  "exports": ["EmptyState", "ErrorPanel"]
+}

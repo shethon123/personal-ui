@@ -2,6 +2,8 @@ import { useEffect, useState, type ComponentType } from "react"
 
 import { CheckpointDemo } from "@/catalog/CheckpointDemo"
 import { Dashboard01Preview } from "@/catalog/previews/Dashboard01Preview"
+import { DataView01Preview } from "@/catalog/previews/DataView01Preview"
+import { Forms01Preview } from "@/catalog/previews/Forms01Preview"
 import { Sidebar07Preview } from "@/catalog/previews/Sidebar07Preview"
 import { WorkspaceSplit01Preview } from "@/catalog/previews/WorkspaceSplit01Preview"
 
@@ -9,6 +11,8 @@ import { WorkspaceSplit01Preview } from "@/catalog/previews/WorkspaceSplit01Prev
 const PREVIEWS: Record<string, ComponentType> = {
   checkpoint: CheckpointDemo,
   "dashboard-01": Dashboard01Preview,
+  "data-view-01": DataView01Preview,
+  "forms-01": Forms01Preview,
   "sidebar-07": Sidebar07Preview,
   "workspace-split-01": WorkspaceSplit01Preview,
 }

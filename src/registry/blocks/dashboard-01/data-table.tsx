@@ -109,6 +109,8 @@ export type DataTableColumn<T> = {
   align?: "left" | "right"
   /** Whether the column can be hidden from the column menu. Default true. */
   hideable?: boolean
+  /** Sets `aria-sort` on this column's header. Use when the host sorts the data. */
+  ariaSort?: "ascending" | "descending" | "none"
 }
 
 export type DataTableProps<T extends DataTableRow> = {
@@ -187,6 +189,7 @@ export function DataTable<T extends DataTableRow>({
   const sensors = useSensors(useSensor(MouseSensor), useSensor(TouchSensor), useSensor(KeyboardSensor))
   const dataIds = React.useMemo<UniqueIdentifier[]>(() => data.map(({ id }) => id), [data])
   const labels = React.useMemo(() => new Map(spec.map((c) => [c.id, c.label ?? c.id])), [spec])
+  const ariaSorts = React.useMemo(() => new Map(spec.map((c) => [c.id, c.ariaSort])), [spec])
 
   const columns = React.useMemo(() => {
     const helper = createColumnHelper<typeof features, T>()
@@ -333,7 +336,7 @@ export function DataTable<T extends DataTableRow>({
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id}>
                   {headerGroup.headers.map((header) => (
-                    <TableHead key={header.id} colSpan={header.colSpan}>
+                    <TableHead key={header.id} colSpan={header.colSpan} aria-sort={ariaSorts.get(header.column.id)}>
                       {header.isPlaceholder ? null : <FlexRender header={header} />}
                     </TableHead>
                   ))}
