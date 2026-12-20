@@ -20,7 +20,7 @@ License texts live next to this file:
 | Retrieved | 2026-12-20 |
 | License | MIT (see `shadcn-ui-LICENSE.md`) |
 | Location | `src/components/ui/` |
-| Items | badge, button, card, checkbox, command, context-menu, dialog, dropdown-menu, input, input-group, popover, progress, radio-group, resizable, scroll-area, select, separator, sheet, sidebar, skeleton, slider, sonner, switch, table, tabs, textarea, tooltip; plus (with dashboard-01) avatar, chart, drawer, label, toggle, toggle-group |
+| Items | badge, button, card, checkbox, command, context-menu, dialog, dropdown-menu, input, input-group, popover, progress, radio-group, resizable, scroll-area, select, separator, sheet, sidebar, skeleton, slider, sonner, switch, table, tabs, textarea, tooltip; plus (with dashboard-01) avatar, chart, drawer, label, toggle, toggle-group; plus (with sidebar-07) breadcrumb, collapsible |
 
 Modifications applied to every generated file:
 
@@ -71,3 +71,35 @@ Modifications:
   is not upstream data.
 - Existing primitives were not overwritten by the import (upstream's changes to
   them were only the `cn` import, `"use client"` lines and `next-themes`).
+
+---
+
+## sidebar-07 (block)
+
+| Field | Value |
+|---|---|
+| Upstream item | `sidebar-07`, "A sidebar that collapses to icons." |
+| Source URL | https://ui.shadcn.com/r/styles/base-nova/sidebar-07.json |
+| Retrieved | 2026-12-20 |
+| Revision | No upstream revision id is published. SHA-256 of the retrieved JSON: `2c1bfd041147775f01ef5c9ac26f74b1475a9a450af6779d3a62141ba9e50d06` |
+| License | MIT (see `shadcn-ui-LICENSE.md`) |
+| Location | `src/registry/blocks/sidebar-07/`, preview in `src/catalog/previews/Sidebar07Preview.tsx` |
+| Review | Staged in a disposable copy and diffed against the project (2026-12-20). The upstream page was read, not rendered standalone. The merged version was built and exercised in a browser. |
+
+New dependencies: none (only the `breadcrumb` and `collapsible` primitives were added).
+
+Modifications:
+
+- Upstream `app-sidebar`, `nav-main`, `team-switcher` were rewritten as typed,
+  data-agnostic components: `IconSidebar`, `NavCollapsible`, `TeamSwitcher`.
+  No sample teams, users, projects or links remain in them.
+- Upstream `nav-user` and `nav-projects` were **not** copied. They duplicate
+  `NavUser` and `NavDocuments` from dashboard-01, which `IconSidebar` reuses via
+  `@/registry/blocks/dashboard-01/*`. Anything installing sidebar-07 must also
+  install dashboard-01's `nav-user`, `nav-documents`, `menu-action-items` and
+  `types` files.
+- `TeamSwitcher`: removed the displayed "⌘1/⌘2/⌘3" shortcut hints, which had no
+  handler upstream. "Add team" only appears when `onAdd` is provided.
+- Added `SidebarLayout` from upstream's `page.tsx` (header with sidebar trigger
+  and breadcrumb trail, inset content area). The breadcrumb is data-driven.
+- Preview content is generic placeholder text written for this project.
