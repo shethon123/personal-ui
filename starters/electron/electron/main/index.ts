@@ -114,6 +114,15 @@ async function start() {
       const result = parent ? await dialog.showOpenDialog(parent, options) : await dialog.showOpenDialog(options)
       return result.canceled ? null : (result.filePaths[0] ?? null)
     },
+    pickSavePath: async (suggestedName, extensions) => {
+      const parent = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0]
+      const options = {
+        defaultPath: join(app.getPath("documents"), suggestedName),
+        filters: extensions?.length ? [{ name: "Files", extensions }] : undefined,
+      }
+      const result = parent ? await dialog.showSaveDialog(parent, options) : await dialog.showSaveDialog(options)
+      return result.canceled ? null : (result.filePath ?? null)
+    },
   })
   bindIpc(router)
 

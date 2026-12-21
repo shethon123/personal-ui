@@ -16,6 +16,7 @@ export function createElectronAdapter(bridge: DesktopBridge): DesktopAdapter {
       const file = await bridge.openFile(options)
       return file ? { name: file.name, size: file.size, read: () => bridge.readFile(file.fileId) } : null
     },
+    saveFile: (options) => bridge.saveFile(options),
     getTheme: () => bridge.getTheme(),
     setTheme: (theme) => bridge.setTheme(theme),
     onThemeChange: (listener) => bridge.onThemeChange(listener),

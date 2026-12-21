@@ -22,7 +22,10 @@
     "status line",
     "host adapter",
     "ipc",
-    "open file"
+    "open file",
+    "save file",
+    "export",
+    "download"
   ],
   "platforms": [
     "web",

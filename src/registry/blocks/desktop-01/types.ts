@@ -35,11 +35,21 @@ export type DesktopInfo = {
   runtime: "web" | "electron"
 }
 
+/** What `saveFile` needs. The host chooses the location (a save dialog, or a download in a browser). */
+export type SaveFileOptions = {
+  /** A file name only, for example `export.csv`. Folders are ignored. */
+  suggestedName: string
+  text: string
+  extensions?: string[]
+}
+
 export interface DesktopAdapter {
   readonly runtime: "web" | "electron"
   getInfo(): Promise<DesktopInfo>
   /** Resolves to `null` when the user cancels. */
   openFile(options?: { extensions?: string[] }): Promise<OpenedFile | null>
+  /** Lets the user choose where to save `text`. Resolves to the saved name, or `null` when the user cancels. */
+  saveFile(options: SaveFileOptions): Promise<{ name: string } | null>
   getTheme(): Promise<ThemeSetting>
   setTheme(theme: ThemeSetting): Promise<void>
   /** Fires when the host changes the theme (for example from a menu). Returns an unsubscribe function. */

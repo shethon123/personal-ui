@@ -967,6 +967,36 @@
             "type": "number | undefined",
             "required": false,
             "description": ""
+          },
+          {
+            "name": "selectable",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Adds a checkbox column."
+          },
+          {
+            "name": "onSelectionChange",
+            "type": "((rows: T[]) => void) | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "rowActions",
+            "type": "((row: T) => MenuAction[]) | undefined",
+            "required": false,
+            "description": "Per-row overflow menu."
+          },
+          {
+            "name": "toolbarEnd",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Right side of the toolbar, next to the column menu."
+          },
+          {
+            "name": "pageSizeOptions",
+            "type": "number[] | undefined",
+            "required": false,
+            "description": ""
           }
         ],
         "FilterBar": [
@@ -1343,7 +1373,10 @@
         "status line",
         "host adapter",
         "ipc",
-        "open file"
+        "open file",
+        "save file",
+        "export",
+        "download"
       ],
       "platforms": [
         "web",
@@ -1650,6 +1683,31 @@
           ]
         },
         {
+          "name": "SaveFileOptions",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "suggestedName",
+              "type": "string",
+              "optional": false,
+              "description": "A file name only, for example `export.csv`. Folders are ignored."
+            },
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "extensions",
+              "type": "string[] | undefined",
+              "optional": true,
+              "description": ""
+            }
+          ]
+        },
+        {
           "name": "DesktopAdapter",
           "kind": "interface",
           "text": null,
@@ -1671,6 +1729,12 @@
               "type": "(options?: { extensions?: string[]; }) => Promise<OpenedFile | null>",
               "optional": false,
               "description": "Resolves to `null` when the user cancels."
+            },
+            {
+              "name": "saveFile",
+              "type": "(options: SaveFileOptions) => Promise<{ name: string; } | null>",
+              "optional": false,
+              "description": "Lets the user choose where to save `text`. Resolves to the saved name, or `null` when the user cancels."
             },
             {
               "name": "getTheme",
@@ -1733,7 +1797,7 @@
         {
           "path": "src/registry/blocks/desktop-01/browser-adapter.ts",
           "type": "registry:component",
-          "lines": 72
+          "lines": 82
         },
         {
           "path": "src/registry/blocks/desktop-01/command-palette.tsx",
@@ -1768,7 +1832,7 @@
         {
           "path": "src/registry/blocks/desktop-01/types.ts",
           "type": "registry:component",
-          "lines": 52
+          "lines": 62
         },
         {
           "path": "src/registry/blocks/desktop-01/use-desktop.ts",

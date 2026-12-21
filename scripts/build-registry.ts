@@ -111,12 +111,12 @@ function propsFor(item: Item, name: string): PropInfo[] {
   if (!propsSymbol) return []
   const resolved = propsSymbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(propsSymbol) : propsSymbol
   const type = checker.getDeclaredTypeOfSymbol(resolved)
-  const itemDir = path.join(ROOT, item.dir) + path.sep
+  const registryDir = path.join(ROOT, "src", "registry") + path.sep
   const out: PropInfo[] = []
   for (const prop of checker.getPropertiesOfType(type)) {
     const decl = prop.declarations?.[0]
-    // Skip inherited DOM or library props: only document what this item declares.
-    if (!decl || !decl.getSourceFile().fileName.startsWith(itemDir)) continue
+    // Skip inherited DOM or library props. Props re-exported from another registry item (Pick/Omit) are kept.
+    if (!decl || !decl.getSourceFile().fileName.startsWith(registryDir)) continue
     const propType = checker.getTypeOfSymbolAtLocation(prop, decl)
     out.push({
       name: prop.name,

@@ -4,7 +4,7 @@ import { join } from "node:path"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 
 import { PRODUCTION_CSP } from "../../electron/main/security"
-import { call, launchApp, stubOpenDialog, type Launched } from "./helpers"
+import { call, lastSaveOptions, launchApp, stubOpenDialog, stubSaveDialog, type Launched } from "./helpers"
 
 const work = mkdtempSync(join(tmpdir(), "desktop-e2e-files-"))
 const smallFile = join(work, "notes.txt")
@@ -44,7 +44,7 @@ describe("window security configuration", () => {
 
   it("exposes only the documented desktop API, with no generic send or invoke", async () => {
     const keys = await ctx.page.evaluate(() => Object.keys((window as never as { desktop: object }).desktop).sort())
-    expect(keys).toEqual(["getInfo", "getLogs", "getTheme", "log", "onCommand", "onLog", "onThemeChange", "openFile", "readFile", "setTheme"])
+    expect(keys).toEqual(["getInfo", "getLogs", "getTheme", "log", "onCommand", "onLog", "onThemeChange", "openFile", "readFile", "saveFile", "setTheme"])
   })
 
   it("ships the strict Content-Security-Policy", async () => {
@@ -149,6 +149,9 @@ describe("IPC boundary", () => {
       "desktop.readFile('../../etc/passwd')",
       "desktop.readFile('/etc/passwd')",
       "desktop.openFile({ extensions: ['../x'] })",
+      "desktop.saveFile({ suggestedName: '', text: 'x' })",
+      "desktop.saveFile({ suggestedName: 'a.csv', text: 5 })",
+      "desktop.saveFile({ suggestedName: 'a.csv', text: 'x', extensions: ['../x'] })",
     ]) {
       const r = await call(ctx.page, expr)
       expect(r, expr).toMatchObject({ ok: false })
@@ -177,6 +180,28 @@ describe("IPC boundary", () => {
   it("returns null when the user cancels the dialog", async () => {
     await stubOpenDialog(ctx.app, null)
     expect(await call(ctx.page, "desktop.openFile()")).toEqual({ ok: true, value: null })
+  })
+
+  it("saves text where the user chose in the dialog, and offers only a bare file name", async () => {
+    const target = join(work, "saved.csv")
+    await stubSaveDialog(ctx.app, target)
+    const r = await call(ctx.page, "desktop.saveFile({ suggestedName: '../../etc/evil.csv', text: 'a,b\\n1,2\\n', extensions: ['csv'] })")
+    expect(r).toEqual({ ok: true, value: { name: "saved.csv" } })
+    expect(readFileSync(target, "utf8")).toBe("a,b\n1,2\n")
+    expect((await lastSaveOptions(ctx.app))?.defaultPath).toMatch(/[\\/]evil\.csv$/)
+    expect((await lastSaveOptions(ctx.app))?.defaultPath).not.toContain("..")
+  })
+
+  it("writes nothing when the user cancels the save dialog", async () => {
+    await stubSaveDialog(ctx.app, null)
+    expect(await call(ctx.page, "desktop.saveFile({ suggestedName: 'x.csv', text: 'data' })")).toEqual({ ok: true, value: null })
+  })
+
+  it("reports a save to an unwritable location as an error, not a crash", async () => {
+    await stubSaveDialog(ctx.app, join(work, "missing-folder", "x.csv"))
+    const r = await call(ctx.page, "desktop.saveFile({ suggestedName: 'x.csv', text: 'data' })")
+    expect(r).toMatchObject({ ok: false })
+    expect((r as { message: string }).message).toMatch(/^INTERNAL: That file could not be saved/)
   })
 
   it("cannot read a file it was never given an id for", async () => {

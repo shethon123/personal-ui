@@ -29,6 +29,20 @@ export async function stubOpenDialog(app: ElectronApplication, filePath: string 
   }, filePath)
 }
 
+/** Replace the native save dialog in the main process with one that returns `filePath` (or cancels). */
+export async function stubSaveDialog(app: ElectronApplication, filePath: string | null) {
+  await app.evaluate(({ dialog }, p) => {
+    ;(globalThis as { __saveOptions?: unknown }).__saveOptions = undefined
+    dialog.showSaveDialog = (async (...args: unknown[]) => {
+      ;(globalThis as { __saveOptions?: unknown }).__saveOptions = args[args.length - 1]
+      return { canceled: p === null, filePath: p ?? undefined }
+    }) as unknown as typeof dialog.showSaveDialog
+  }, filePath)
+}
+
+/** The options the page's last save request passed to the save dialog. */
+export const lastSaveOptions = (app: ElectronApplication) => app.evaluate(() => (globalThis as { __saveOptions?: { defaultPath?: string } }).__saveOptions)
+
 /** Run a desktop API call in the page and return either its value or the error message it rejected with. */
 export async function call(page: Page, expression: string): Promise<{ ok: true; value: unknown } | { ok: false; message: string }> {
   return page.evaluate(async (code) => {

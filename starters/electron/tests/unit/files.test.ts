@@ -1,10 +1,10 @@
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 
 import { AppError } from "../../electron/shared/contracts"
-import { createFileRegistry, readAuthorizedText } from "../../electron/main/files"
+import { createFileRegistry, readAuthorizedText, safeFileName, writeText } from "../../electron/main/files"
 
 let dir: string
 beforeAll(() => {
@@ -76,5 +76,48 @@ describe("readAuthorizedText", () => {
     writeFileSync(p, "")
     const r = createFileRegistry()
     expect(await readAuthorizedText(r, r.authorize(p))).toBe("")
+  })
+})
+
+describe("safeFileName", () => {
+  it.each([
+    ["report.csv", "report.csv"],
+    ["../../etc/passwd", "passwd"],
+    ["C:\\Users\\me\\data.csv", "data.csv"],
+    ['a<b>c:"d"|e?f*.csv', "a_b_c__d__e_f_.csv"],
+    ["..", "download.txt"],
+    ["   ", "download.txt"],
+    ["name\u0000.csv", "name_.csv"],
+  ])("%j -> %j", (input, expected) => expect(safeFileName(input)).toBe(expected))
+
+  it("caps the length", () => expect(safeFileName("a".repeat(300) + ".csv").length).toBeLessThanOrEqual(100))
+})
+
+describe("writeText", () => {
+  it("writes the whole text and leaves no temp file", async () => {
+    const target = join(dir, "out.csv")
+    await writeText(target, "héllo,✓\n")
+    expect(readFileSync(target, "utf8")).toBe("héllo,✓\n")
+    expect(readdirSync(dir).filter((f) => f.endsWith(".tmp"))).toEqual([])
+  })
+
+  it("replaces an existing file completely", async () => {
+    const target = join(dir, "replace.csv")
+    writeFileSync(target, "old old old old")
+    await writeText(target, "new")
+    expect(readFileSync(target, "utf8")).toBe("new")
+  })
+
+  it("refuses text over the limit without touching the target", async () => {
+    const target = join(dir, "big.csv")
+    writeFileSync(target, "keep")
+    expect(await code(writeText(target, "x".repeat(11), 10))).toBe("FILE_TOO_LARGE")
+    expect(readFileSync(target, "utf8")).toBe("keep")
+  })
+
+  it("reports an unwritable location and leaves nothing behind", async () => {
+    const target = join(dir, "no-such-folder", "x.csv")
+    expect(await code(writeText(target, "data"))).toBe("INTERNAL")
+    expect(existsSync(join(dir, "no-such-folder"))).toBe(false)
   })
 })

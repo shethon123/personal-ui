@@ -240,7 +240,12 @@ export async function loadJson(registry, name) {
   const url = registry.template.replace("{name}", name)
   let response
   try {
-    response = await fetch(url)
+    try {
+      response = await fetch(url)
+    } catch {
+      // A connection kept alive across a long blocking step (the shadcn install) is often closed by the server. Retry once.
+      response = await fetch(url)
+    }
   } catch {
     throw new Error(`Could not reach the registry at ${url}. Is it running? (In the personal-ui repo: npm run dev serves it on port 5173.)`)
   }
@@ -374,25 +379,6 @@ export async function planInstall(ids, getDocs) {
   }
   for (const id of ids) await visit(id, true)
   return order
-}
-
-/**
- * Pull the created and updated file paths out of the shadcn CLI's output.
- * @param {string} output
- */
-export function parseShadcnOutput(output) {
-  /** @type {{ created: string[], updated: string[], skipped: string[] }} */
-  const result = { created: [], updated: [], skipped: [] }
-  /** @type {keyof typeof result | null} */
-  let section = null
-  for (const line of output.split(/\r?\n/)) {
-    if (/Created \d+ files?/.test(line)) section = "created"
-    else if (/Updated \d+ files?/.test(line)) section = "updated"
-    else if (/Skipped \d+ files?/.test(line)) section = "skipped"
-    else if (/^\s+- \S/.test(line) && section) result[section].push(line.replace(/^\s+- /, "").trim())
-    else if (line.trim() && !/^\s+- /.test(line)) section = null
-  }
-  return result
 }
 
 /**
@@ -593,6 +579,8 @@ export async function run(argv, overrides = {}) {
         return await loadJson(registry, `docs/${id}`)
       } catch (e) {
         const index = await getIndex()
+        // Only blame the name when the index really lacks it; a network or server failure must surface as itself.
+        if (index.items.some((i) => i.id === id)) throw e
         const close = index.items.map((i) => i.id).filter((i) => i.includes(id) || id.includes(i))
         throw new Error(`No item called "${id}".${close.length ? ` Did you mean ${close.join(", ")}?` : ` Known items: ${index.items.map((i) => i.id).join(", ")}.`}`, { cause: e })
       }
@@ -675,9 +663,6 @@ export async function run(argv, overrides = {}) {
         return 0
       }
       if (configured.changed) writeFileSync(configPath, `${JSON.stringify(configured.config, null, 2)}\n`)
-      /** @type {string[]} */ const created = []
-      /** @type {string[]} */ const updated = []
-      /** @type {string[]} */ const skipped = []
       /** @param {string[]} shadcnArgs */
       const shadcn = (shadcnArgs) => {
         const r = io.runShadcn([...shadcnArgs, "-y"], io.cwd)
@@ -691,24 +676,20 @@ export async function run(argv, overrides = {}) {
               `Compare them (git diff, or: npx shadcn@latest add ${NAMESPACE}/<id> --diff <path>). If you have not edited them by hand, re-run with --overwrite to replace them.`,
           )
         }
-        const parsed = parseShadcnOutput(r.output)
-        created.push(...parsed.created)
-        updated.push(...parsed.updated)
-        skipped.push(...parsed.skipped)
       }
       if (needsTheme) shadcn(["add", `${NAMESPACE}/${index.themeItem}`, "--overwrite"])
       // Preview first. The shadcn CLI writes new files before it asks about conflicting ones, so a conflict found
       // mid-install would leave the project half installed. Checking up front keeps a refusal truly side-effect free.
-      if (!args.flags.overwrite) {
-        const preview = io.runShadcn(["add", ...plan.map((p) => `${NAMESPACE}/${p.id}`), "--dry-run"], io.cwd)
-        const conflicting = parseDryRun(preview.output).overwrite
-        if (conflicting.length) {
-          throw new Error(
-            `Nothing was installed. These existing files differ from the registry's version: ${conflicting.join(", ")}.\n` +
-              `Compare them (git diff, or: npx shadcn@latest add ${NAMESPACE}/<id> --diff <path>). If nobody edited them by hand, re-run with --overwrite to replace them.`,
-          )
-        }
+      // The preview also tells us what will really change, which the install's own output does not say reliably.
+      const preview = parseDryRun(io.runShadcn(["add", ...plan.map((p) => `${NAMESPACE}/${p.id}`), "--dry-run"], io.cwd).output)
+      if (preview.overwrite.length && !args.flags.overwrite) {
+        throw new Error(
+          `Nothing was installed. These existing files differ from the registry's version: ${preview.overwrite.join(", ")}.\n` +
+            `Compare them (git diff, or: npx shadcn@latest add ${NAMESPACE}/<id> --diff <path>). If nobody edited them by hand, re-run with --overwrite to replace them.`,
+        )
       }
+      const created = preview.create
+      const updated = preview.overwrite
       shadcn(["add", ...plan.map((p) => `${NAMESPACE}/${p.id}`), ...(args.flags.overwrite ? ["--overwrite"] : [])])
 
       // Trust the files on disk, not the exit code: every file each item declares must now exist.
@@ -730,7 +711,7 @@ export async function run(argv, overrides = {}) {
           `Installed ${plan.map((p) => (p.requested ? p.id : `${p.id} (dependency)`)).join(", ")}.`,
           created.length + updated.length === 0
             ? `No files changed (already installed and up to date). Recorded in ${MANIFEST}.`
-            : `${created.length} files created, ${updated.length} updated${skipped.length ? `, ${skipped.length} unchanged` : ""}. Recorded in ${MANIFEST}.`,
+            : `${created.length} files created, ${updated.length} replaced. Recorded in ${MANIFEST}.`,
           ...(needsTheme ? ["Applied the Calm theme (first install in this project)."] : []),
           ...plan.filter((p) => p.requested).map((p) => `Next: ${CMD} info ${p.id}`),
         ].join("\n"),

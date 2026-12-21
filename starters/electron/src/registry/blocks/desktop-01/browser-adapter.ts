@@ -43,6 +43,16 @@ export function createBrowserAdapter(options: { name?: string; version?: string 
         input.click()
       })
     },
+    async saveFile({ suggestedName, text }) {
+      const name = suggestedName.split(/[\\/]/).pop() || "download.txt"
+      const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }))
+      const link = document.createElement("a")
+      link.href = url
+      link.download = name
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(url), 0)
+      return { name }
+    },
     async getTheme() {
       return readTheme()
     },

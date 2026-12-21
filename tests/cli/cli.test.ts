@@ -13,7 +13,6 @@ import {
   parseArgs,
   findConflicts,
   parseDryRun,
-  parseShadcnOutput,
   planInstall,
   run,
   search,
@@ -209,10 +208,6 @@ describe("planInstall", () => {
 })
 
 describe("shadcn output and project checks", () => {
-  it("extracts created, updated and skipped files", () => {
-    const sample = ["- Checking registry.", "✔ Created 2 files:", "  - src/a.tsx", "  - src/b.ts", "ℹ Updated 1 file:", "  - src/index.css", "ℹ Skipped 1 file: (files might be identical)", "  - src/components/ui/button.tsx", "Some trailing note"].join("\n")
-    expect(parseShadcnOutput(sample)).toEqual({ created: ["src/a.tsx", "src/b.ts"], updated: ["src/index.css"], skipped: ["src/components/ui/button.tsx"] })
-  })
   it("adds the registry only when it is missing", () => {
     expect(withRegistry({ registries: {} }, "http://h/{name}.json")).toEqual({ config: { registries: { "@personal-ui": "http://h/{name}.json" } }, changed: true })
     expect(withRegistry({ registries: { "@personal-ui": "x" } }, "y").changed).toBe(false)
@@ -262,6 +257,32 @@ describe("commands", () => {
   })
   it("--stats prints a labelled token estimate", async () => {
     expect((await ui(["info", "alpha-table", "--stats"], reg())).err).toMatch(/\(~\d+ tokens, \d+ characters; an estimate\)/)
+  })
+
+  it("does not blame the item name when the registry itself fails", async () => {
+    vi.stubGlobal("fetch", async (input: string) => {
+      if (String(input).includes("/docs/")) throw new Error("socket hang up")
+      const name = String(input).replace("http://registry.test/r/", "").replace(/\.json$/, "")
+      return { ok: true, status: 200, json: async () => JSON.parse(readFileSync(join(registryDir, `${name}.json`), "utf8")) }
+    })
+    const r = await ui(["info", "alpha-table"], { env: { PERSONAL_UI_REGISTRY: "http://registry.test/r/" } })
+    vi.unstubAllGlobals()
+    expect(r.code).toBe(1)
+    expect(r.err).toContain("Could not reach the registry")
+    expect(r.err).not.toContain("No item called")
+  })
+
+  it("retries a registry fetch once, so a connection closed during a long install does not fail it", async () => {
+    let calls = 0
+    vi.stubGlobal("fetch", async (input: string) => {
+      if (++calls === 1) throw new Error("other side closed")
+      const name = String(input).replace("http://registry.test/r/", "").replace(/\.json$/, "")
+      return { ok: true, status: 200, json: async () => JSON.parse(readFileSync(join(registryDir, `${name}.json`), "utf8")) }
+    })
+    const r = await ui(["info", "alpha-table"], { env: { PERSONAL_UI_REGISTRY: "http://registry.test/r/" } })
+    vi.unstubAllGlobals()
+    expect(r.code).toBe(0)
+    expect(calls).toBeGreaterThan(1)
   })
 
   describe("install", () => {
@@ -344,7 +365,20 @@ describe("commands", () => {
       await ui(["install", "alpha-table"], { ...url(), runShadcn: f.runShadcn })
       expect(f.calls).toEqual([["add", "@personal-ui/alpha-table", "--dry-run"], ["add", "@personal-ui/alpha-table", "-y"]])
       await ui(["install", "alpha-table", "--overwrite"], { ...url(), runShadcn: f.runShadcn })
-      expect(f.calls[2]).toEqual(["add", "@personal-ui/alpha-table", "--overwrite", "-y"])
+      expect(f.calls.slice(2)).toEqual([["add", "@personal-ui/alpha-table", "--dry-run"], ["add", "@personal-ui/alpha-table", "--overwrite", "-y"]])
+    })
+    it("reports what changed from the preview, not from the install's own output", async () => {
+      setupProject()
+      writeFileSync(join(project, "src", "index.css"), ":root { --success: green; }")
+      const f = fakeShadcn()
+      const runShadcn = (args: string[], cwd: string) =>
+        args.includes("--dry-run")
+          ? { status: 0, output: "│ ~ src/components/ui/select.tsx   overwrite\n│ + src/registry/blocks/alpha-table/index.ts   create\n│ = src/components/ui/button.tsx   skip (identical)\n" }
+          : { ...f.runShadcn(args, cwd), output: "(unrecognised output format)" }
+      const r = await ui(["install", "alpha-table", "--overwrite"], { ...url(), runShadcn })
+      expect(r.err).toBe("")
+      expect(r.out).toContain("1 files created, 1 replaced")
+      expect(r.out).not.toContain("No files changed")
     })
     it("parses a shadcn dry run into files to create and files to overwrite", () => {
       const sample = "┌ shadcn add x (dry run)\n├ Files (3)\n│ = src/a.tsx                skip (identical)\n│ ~ src/components/ui/select.tsx    overwrite\n│ + src/registry/x/index.ts         create\n"

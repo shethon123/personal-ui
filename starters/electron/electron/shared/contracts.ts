@@ -47,6 +47,7 @@ export type DesktopCommand = z.infer<typeof CommandSchema>
 
 // ---------------------------------------------------------------- limits
 export const MAX_READ_BYTES = 5 * 1024 * 1024
+export const MAX_WRITE_BYTES = 10 * 1024 * 1024
 export const MAX_LOG_MESSAGE = 2000
 
 // ---------------------------------------------------------------- request/response channels
@@ -57,6 +58,10 @@ const Extensions = z
 export const channels = {
   "app:info": { request: z.undefined(), response: AppInfoSchema },
   "dialog:openFile": { request: z.object({ extensions: Extensions.optional() }).optional(), response: OpenedFileSchema.nullable() },
+  "dialog:saveFile": {
+    request: z.object({ suggestedName: z.string().min(1).max(120), text: z.string().max(MAX_WRITE_BYTES), extensions: Extensions.optional() }),
+    response: z.object({ name: z.string() }).nullable(),
+  },
   "file:read": { request: z.object({ fileId: z.uuid() }), response: z.object({ text: z.string() }) },
   "theme:get": { request: z.undefined(), response: ThemeSchema },
   "theme:set": { request: ThemeSchema, response: z.undefined() },
@@ -96,6 +101,7 @@ export interface DesktopBridge {
   getInfo(): Promise<AppInfo>
   openFile(options?: { extensions?: string[] }): Promise<OpenedFile | null>
   readFile(fileId: string): Promise<string>
+  saveFile(options: { suggestedName: string; text: string; extensions?: string[] }): Promise<{ name: string } | null>
   getTheme(): Promise<ThemeSetting>
   setTheme(theme: ThemeSetting): Promise<void>
   getLogs(): Promise<LogEntry[]>

@@ -41,6 +41,7 @@ const desktop: DesktopBridge = {
   getInfo: () => invoke("app:info"),
   openFile: (options) => invoke("dialog:openFile", options),
   readFile: async (fileId) => (await invoke("file:read", { fileId })).text,
+  saveFile: (options) => invoke("dialog:saveFile", options),
   getTheme: () => invoke("theme:get"),
   setTheme: (theme) => invoke("theme:set", theme),
   getLogs: () => invoke("log:get"),
