@@ -12,3 +12,7 @@
   properties, "Both" theme and density) or the template preview in a browser (keyboard included), in light and dark,
   at comfortable and compact density, and at a narrow width. Check the console for errors.
 - Do not commit unless asked. Keep commits focused; end messages with the attribution line the session gives.
+- Building an app elsewhere? The short guide is `docs/ai-integration.md`. Adding to this catalog? Follow
+  `docs/contributing.md`; new items stay `experimental`, and the owner alone approves them. Categories are defined once in
+  `src/registry/categories.json`; do not invent category ids in `meta.json`.
+- Finish tasks with the report in `starters/electron/docs/agent-workflow.md`, including "Catalog candidates".

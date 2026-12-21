@@ -13,6 +13,7 @@ Never regenerate UI the catalog already has, and never install a template when y
 2. Search for each piece, one at a time, using the CLI instead of reading source or index files:
    `npm run ui -- search "filter bar with search box"` (a few lines per match; approved items only unless
    `--include-experimental`). Narrow with `--level composite|primitive|layout|template`, `--category`, `--state loading`.
+   `npm run ui -- categories` lists items by purpose (category ids are in `src/registry/categories.json`).
    Components and primitives rank above templates on purpose. Do not open a template to find a component.
 3. `npm run ui -- info <id>` prints typed props, types, example, states and dependencies for ONE item.
 4. `npm run ui -- install <id>` installs it (primitives through shadcn, components through the registry) and records it
@@ -23,6 +24,13 @@ Never regenerate UI the catalog already has, and never install a template when y
 6. Add a new reusable item only when search finds nothing suitable (see "Adding an item").
 7. Finish with the report format in `starters/electron/docs/agent-workflow.md`. Run `npx tsc -b`, `npm run lint`,
    `npm test` and `npm run build`, and try UI changes in a browser.
+
+Agents must not: recreate a component that exists, install a template for one of its parts, override shared
+tokens, add another UI framework, write redundant styling, force every app into the dashboard shell, or change this
+catalog (items, categories, status) without review. Prefer `approved` items; use `experimental` ones when nothing
+approved fits and say so. If you had to create UI the catalog lacks, list it under "Catalog candidates" in your report.
+Guides: `docs/ai-integration.md` (for app repositories, short), `docs/contributing.md` (adding to the catalog),
+`docs/design/system.md` (design and registry detail).
 
 `npm run ui -- report --only <folder>` shows what a feature reused. Browse visually at http://localhost:5173
 (Components, Templates, Collections); every component has a preview with properties, states, light and dark, and both

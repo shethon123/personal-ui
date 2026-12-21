@@ -15,7 +15,8 @@
     "registry:build": "node scripts/build-registry.ts --check && shadcn build",
     "registry:validate": "shadcn registry validate",
     "ui": "node scripts/ui.mjs",
-    "test": "vitest run"
+    "test": "vitest run",
+    "qa:previews": "node scripts/qa-previews.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

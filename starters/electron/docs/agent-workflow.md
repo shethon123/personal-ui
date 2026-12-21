@@ -49,6 +49,10 @@ Finish every task with this report:
 
 ## Tests
 <commands run and results: typecheck, unit, e2e; what you looked at in the browser>
+
+## Catalog candidates
+<new reusable UI you had to write because search found nothing: path, one line on why it is general, and the searches
+you ran; "none" if none. Do not add it to the catalog yourself; the owner decides (see docs/contributing.md)>
 ```
 
 ## Worked example

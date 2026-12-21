@@ -38,7 +38,7 @@ export function TablePagination({ page, pageSize, total, onPageChange, onPageSiz
       <span className="text-muted-foreground tabular-nums" aria-live="polite">
         {total === 0 ? "No rows" : `${fmt.format(from)}–${fmt.format(to)} of ${fmt.format(total)}`}
       </span>
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         {onPageSizeChange && (
           <div className="flex items-center gap-2">
             <span className="whitespace-nowrap text-muted-foreground">Rows per page</span>

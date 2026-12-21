@@ -107,12 +107,15 @@ or Node. Persistence (layout sizes, preferences) is injected, not done inside a 
 All registry items are `experimental`. Only the owner promotes an item to `approved`. The 37 shadcn/ui primitives are
 `approved` (they are upstream code) and are catalogued in `src/registry/primitives.json`.
 
-| Level | Items | Where |
+| Level | What | Where |
 |---|---|---|
-| Primitive (37) | every file in `src/components/ui` | `src/components/ui`, metadata in `src/registry/primitives.json` |
-| Composite (22) | chart-area-interactive, command-palette, confirm-dialog, data-table, desktop-adapter, empty-state, error-panel, file-upload, filter-bar, log-panel, menu-actions, metric-strip, nav-collapsible, nav-documents, nav-user, parameter-panel, section-cards, settings-section, sidebar-nav, site-header, status-bar, team-switcher | `src/registry/components/<id>` |
-| Layout (1) | workspace-split-01 (original) | `src/registry/layouts/workspace-split-01`; preview `#workspace-split-01` |
-| Template (6) | dashboard-01 and sidebar-07 (adapted from shadcn), data-view-01, feedback-01, forms-01, desktop-01 (original) | `src/registry/blocks/<id>`; previews `#dashboard-01` (also `#reference-dashboard`, `#reference-dashboard-collapsed`), `#data-view-01`, `#desktop-01`, `#feedback-01`, `#forms-01`, `#sidebar-07` |
+| Primitive | every file in `src/components/ui` (shadcn/ui, upstream code) | `src/components/ui`, metadata in `src/registry/primitives.json` |
+| Composite | independently reusable components built from primitives | `src/registry/components/<id>` |
+| Layout | structural shells and panes (`workspace-split-01`, `master-detail-01`) | `src/registry/layouts/<id>` |
+| Template | complete example apps (`dashboard-01`, `sidebar-07` adapted from shadcn; `data-view-01`, `feedback-01`, `forms-01`, `desktop-01` original) | `src/registry/blocks/<id>`; previews are hash routes in `src/App.tsx` |
+
+Counts and lists are not repeated here, so they cannot go stale: `npm run ui -- categories` prints every item by
+purpose with counts per level, and the catalog sidebar shows the same.
 
 Templates compose components and never require each other (`tests/registry/metadata.test.ts`). For example
 `data-view-01` requires `data-table`, `filter-bar`, `metric-strip`, `empty-state` and `error-panel`; `sidebar-07`
@@ -257,19 +260,9 @@ trial and measuring tokens against a no-catalog baseline is Phase 7.
 
 ## 11. Adding or changing an item
 
-1. Search the inventory first (`npm run ui -- search "<words>"`). Extend an existing item if the need is small. Do not
-   add a component that duplicates one that exists.
-2. A reusable component goes under `src/registry/components/<id>/` (layouts under `layouts/`, complete examples under
-   `blocks/`) with an `index.ts`, an `example.tsx` and a `meta.json` (`status: experimental`, with `level`, `purpose`,
-   `scenarios`, `states`). Import other items by file. Run `npm run registry:build`; it must pass.
-3. Add a story in `src/catalog/stories/` (`story("<id>", ...)`) so the catalog can preview it with controls and states.
-   Templates instead get a preview in `src/catalog/previews/` with deterministic mock data in `src/catalog/mock/`, and a
-   route in `src/App.tsx`.
-4. Add two or three natural-language queries to `tests/cli/search-quality.test.ts`; scores may only go up.
-5. Imported code: stage it in a disposable copy, review the diff, rewrite it to the component contract, and add
-   an entry to `licenses/THIRD_PARTY.md`.
-6. Acceptance: renders alone and in a reference layout; light and dark; keyboard and focus; both densities;
-   narrow width; no hardcoded data, missing dependencies or console errors; source, license, version and API recorded.
+The full workflow (ten steps, from finding the gap to owner approval) is `docs/contributing.md`. In short: search first,
+extend before adding, register under a category from `src/registry/categories.json`, add a story and a search query,
+pass `npm run build`, prove the install in a clean Vite app, and leave `status` as `experimental` for the owner.
 
 ## 12. Known gaps
 
@@ -290,6 +283,8 @@ trial and measuring tokens against a no-catalog baseline is Phase 7.
 - The install flow is covered by tests against a stubbed shadcn CLI and verified by hand in a clean project; it is not
   part of an automated test against the real one.
 - UI is verified by hand in a browser; `npm test` covers the registry tooling and the catalog's pure logic.
+  `npm run qa:previews` (dev server running) automates crashes, console errors and overflow across every preview; there is no
+  screenshot-diff visual regression yet.
 - `npm run lint` reports a few `react-refresh` and `set-state-in-effect` errors in shadcn-generated files
   (`badge`, `button`, `sidebar`, `tabs`, `toggle`, `use-mobile`).
 - The production bundle is large (about 1.1 MB) because of recharts and dnd-kit; split it when it matters.
