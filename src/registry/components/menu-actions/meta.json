@@ -24,7 +24,7 @@
     "web",
     "electron"
   ],
-  "status": "experimental",
+  "status": "approved",
   "version": "1.0.0",
   "registryItem": "menu-actions",
   "source": "original",

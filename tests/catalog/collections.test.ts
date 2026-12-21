@@ -42,7 +42,8 @@ describe("collection manifest", () => {
     expect(f.primitives).toContain("button")
     const approvedOnly = buildCollection(catalog, [{ id: "button", config: {} }], "a")
     expect(installCommand(catalog, approvedOnly)).toBe("node scripts/ui.mjs install --manifest personal-ui.collection.json")
-    const withExperimental = buildCollection(catalog, [{ id: "data-table", config: {} }], "a")
+    // Needs an item that is still experimental; switch it if tree-view is approved later.
+    const withExperimental = buildCollection(catalog, [{ id: "tree-view", config: {} }], "a")
     expect(installCommand(catalog, withExperimental, "c.json")).toBe("node scripts/ui.mjs install --manifest c.json --include-experimental")
   })
 })
