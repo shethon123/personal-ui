@@ -1,8 +1,9 @@
 import * as React from "react"
-import { CheckIcon, CopyIcon } from "lucide-react"
+import { CheckIcon, CopyIcon, PlusIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { collections, useCollections } from "@/catalog/collections/store"
 import { cn } from "@/lib/utils"
 import { categoryMeta } from "./category-meta"
 import { LEVEL_LABEL, type CatalogItem } from "./registry-data"
@@ -102,4 +103,16 @@ const LEVEL_STYLE: Record<CatalogItem["level"], string> = {
 
 export function LevelPill({ level }: { level: CatalogItem["level"] }) {
   return <span className={cn("inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium", LEVEL_STYLE[level])}>{LEVEL_LABEL[level]}</span>
+}
+
+/** Adds a component to the collection, or removes it when it is already there. */
+export function AddButton({ id, title, size = "sm", className }: { id: string; title: string; size?: "xs" | "sm"; className?: string }) {
+  const { selection } = useCollections()
+  const selected = selection.some((s) => s.id === id)
+  return (
+    <Button variant={selected ? "secondary" : "outline"} size={size} aria-pressed={selected} aria-label={`${selected ? "Remove" : "Add"} ${title} ${selected ? "from" : "to"} collection`} className={className} onClick={() => collections.toggle(id)}>
+      {selected ? <CheckIcon /> : <PlusIcon />}
+      {selected ? "Added" : "Add"}
+    </Button>
+  )
 }

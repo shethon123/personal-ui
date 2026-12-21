@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { ExternalLinkIcon, RotateCcwIcon } from "lucide-react"
+import { ExternalLinkIcon, PlusIcon, RotateCcwIcon } from "lucide-react"
+import { toast } from "sonner"
 
 import { useDensity, type Density } from "@/components/density-provider"
 import { useTheme } from "@/components/theme-provider"
@@ -9,6 +10,7 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { EmptyState } from "@/registry/components/empty-state/empty-state"
+import { collections } from "@/catalog/collections/store"
 import { PREVIEW_HEIGHT_MESSAGE, previewHref } from "@/catalog/preview/params"
 import { findStory, type Control } from "@/catalog/stories"
 import { deriveControls } from "@/catalog/stories/derive-controls"
@@ -117,6 +119,8 @@ export function ComponentStage({ item }: { item: CatalogItem }) {
   const densities: Density[] = densityView === "both" ? ["comfortable", "compact"] : [densityView]
   const cells = themes.flatMap((t) => densities.map((d) => ({ theme: t, density: d })))
   const changed = Object.keys(values).some((k) => values[k] !== story.base?.[k])
+  // Only what differs from the defaults is worth recording as configuration.
+  const configuration = Object.fromEntries(Object.entries(values).filter(([k, v]) => v !== story.base?.[k]))
   const first = cells[0]
 
   return (
@@ -153,6 +157,18 @@ export function ComponentStage({ item }: { item: CatalogItem }) {
             <p className="text-xs text-muted-foreground">This component has no simple properties to edit. Open the API tab for its typed props.</p>
           ) : (
             controls.map((c) => <ControlField key={c.name} control={c} value={values[c.name]} onChange={(v) => setValues((cur) => ({ ...cur, [c.name]: v }))} />)
+          )}
+          {changed && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                collections.add(item.id, { props: configuration })
+                toast(`Added ${item.title} with ${Object.keys(configuration).length} changed propert${Object.keys(configuration).length === 1 ? "y" : "ies"}`)
+              }}
+            >
+              <PlusIcon /> Add with these properties
+            </Button>
           )}
         </aside>
       </div>

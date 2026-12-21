@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { BoxesIcon, HeartPulseIcon, LayersIcon, LayoutGridIcon, LayoutTemplateIcon, SearchIcon } from "lucide-react"
+import { BoxesIcon, HeartPulseIcon, ShoppingBasketIcon, LayersIcon, LayoutGridIcon, LayoutTemplateIcon, SearchIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
@@ -7,6 +7,9 @@ import { AppSidebar, DashboardLayout, SiteHeader } from "@/registry/blocks/dashb
 import { DensityToggle } from "@/catalog/DensityToggle"
 import { ThemeToggle } from "@/catalog/ThemeToggle"
 import { categoryMeta, titleCase } from "./category-meta"
+import { CollectionSheet } from "./CollectionSheet"
+import { CollectionsPage } from "./CollectionsPage"
+import { useCollections } from "@/catalog/collections/store"
 import { GalleryPage } from "./GalleryPage"
 import { HealthPage } from "./HealthPage"
 import { ItemPage } from "./ItemPage"
@@ -29,6 +32,7 @@ function Palette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: b
             <CommandItem onSelect={() => pick(href.overview())}>Overview</CommandItem>
             <CommandItem onSelect={() => pick(href.gallery())}>Components</CommandItem>
             <CommandItem onSelect={() => pick(href.templates())}>Templates</CommandItem>
+            <CommandItem onSelect={() => pick(href.collections())}>Collections</CommandItem>
             <CommandItem onSelect={() => pick(href.health())}>Registry health</CommandItem>
           </CommandGroup>
           <CommandGroup heading="Components and templates">
@@ -46,12 +50,14 @@ function Palette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: b
   )
 }
 
-const TITLES: Record<Route["name"], string> = { overview: "Overview", gallery: "Components", item: "Item", health: "Registry health" }
+const TITLES: Record<Route["name"], string> = { overview: "Overview", gallery: "Components", item: "Item", collections: "Collections", health: "Registry health" }
 
 export function CatalogApp() {
   const hash = useHash()
   const route = parseHash(hash) ?? { name: "overview" as const }
   const [paletteOpen, setPaletteOpen] = useState(false)
+  const [collectionOpen, setCollectionOpen] = useState(false)
+  const { selection, saved } = useCollections()
   const failing = healthSummary().fail
 
   useEffect(() => {
@@ -100,6 +106,7 @@ export function CatalogApp() {
               { title: "Overview", icon: <LayoutGridIcon />, isActive: route.name === "overview", url: href.overview() },
               { title: `Components (${components.length})`, icon: <BoxesIcon />, isActive: inComponents, url: href.gallery() },
               { title: `Templates (${templates.length})`, icon: <LayoutTemplateIcon />, isActive: inTemplates, url: href.templates() },
+              { title: `Collections (${saved.length})`, icon: <ShoppingBasketIcon />, isActive: route.name === "collections", url: href.collections() },
               { title: failing ? `Health (${failing} failing)` : "Health", icon: <HeartPulseIcon />, isActive: route.name === "health", url: href.health() },
             ]}
             documents={{
@@ -119,6 +126,12 @@ export function CatalogApp() {
               <span>Search</span>
               <kbd className="ml-auto rounded border bg-muted px-1.5 font-mono text-[10px]">Ctrl K</kbd>
             </Button>
+            <Button variant="outline" size="sm" onClick={() => setCollectionOpen(true)}>
+              <ShoppingBasketIcon /> Collection
+              <span className="rounded-full bg-primary px-1.5 text-xs text-primary-foreground tabular-nums" aria-label={`${selection.length} selected`}>
+                {selection.length}
+              </span>
+            </Button>
             <DensityToggle />
             <ThemeToggle />
           </SiteHeader>
@@ -127,9 +140,11 @@ export function CatalogApp() {
         {route.name === "overview" && <OverviewPage />}
         {route.name === "gallery" && <GalleryPage key={`${route.scope}?${route.query.toString()}`} scope={route.scope} query={route.query} />}
         {route.name === "item" && <ItemPage key={route.id} id={route.id} />}
+        {route.name === "collections" && <CollectionsPage />}
         {route.name === "health" && <HealthPage />}
       </DashboardLayout>
       <Palette open={paletteOpen} onOpenChange={setPaletteOpen} />
+      <CollectionSheet open={collectionOpen} onOpenChange={setCollectionOpen} />
     </>
   )
 }

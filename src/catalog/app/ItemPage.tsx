@@ -12,7 +12,7 @@ import { ComponentStage } from "./ComponentStage"
 import { findItem, registry, registriesConfig, usedBy, type CatalogItem } from "./registry-data"
 import { href } from "./router"
 import { titleCase } from "./category-meta"
-import { CategoryTile, CodeBlock, LevelPill, Segmented, StatusPill } from "./shared"
+import { AddButton, CategoryTile, CodeBlock, LevelPill, Segmented, StatusPill } from "./shared"
 
 const WIDTHS = { desktop: "100%", tablet: "768px", mobile: "420px" } as const
 type Width = keyof typeof WIDTHS
@@ -346,6 +346,7 @@ export function ItemPage({ id }: { id: string }) {
             <span className="font-mono text-xs text-muted-foreground">{item.id}</span>
             <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{item.purpose}</p>
           </div>
+          <AddButton id={item.id} title={item.title} />
         </div>
       </div>
 

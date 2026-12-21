@@ -8,13 +8,13 @@ import { ALL, FilterBar, type Facet } from "@/registry/blocks/data-view-01"
 import { LEVEL_LABEL, categoryCounts, components, platformsOf, templates, type CatalogItem } from "./registry-data"
 import { href } from "./router"
 import { titleCase } from "./category-meta"
-import { CategoryTile, LevelPill, Page, StatusPill } from "./shared"
+import { AddButton, CategoryTile, LevelPill, Page, StatusPill } from "./shared"
 
 const searchText = (i: CatalogItem) => [i.id, i.title, i.summary, i.purpose, i.category, i.level, ...i.scenarios, ...i.states, ...i.keywords, ...i.tags, ...i.platforms].join(" ").toLowerCase()
 
 function ItemCard({ item }: { item: CatalogItem }) {
   return (
-    <li>
+    <li className="relative">
       <a
         href={href.item(item.id)}
         className="group flex h-full flex-col gap-3 rounded-xl border bg-card p-4 transition-colors hover:border-primary/40 hover:bg-accent/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -35,12 +35,14 @@ function ItemCard({ item }: { item: CatalogItem }) {
             </Badge>
           ))}
         </div>
-        <div className="flex items-center gap-3 border-t pt-3 text-xs text-muted-foreground">
+        <div className="flex items-center gap-3 border-t pt-3 pr-20 text-xs text-muted-foreground">
           <LevelPill level={item.level} />
           <span>{titleCase(item.category)}</span>
           <span className="ml-auto">{item.level === "primitive" ? "shadcn/ui" : `v${item.version}`}</span>
         </div>
       </a>
+      {/* Outside the link so it is its own tab stop and a click does not navigate. */}
+      <AddButton id={item.id} title={item.title} size="xs" className="absolute right-3 bottom-2.5" />
     </li>
   )
 }
