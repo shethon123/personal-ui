@@ -20,8 +20,10 @@ type DensityContextValue = {
 
 const DensityContext = createContext<DensityContextValue | null>(null)
 
-export function DensityProvider({ children }: { children: React.ReactNode }) {
-  const [density, setDensityState] = useState<Density>(readStored)
+/** `forcedDensity` pins the density without touching storage (used by the catalog's preview frames). */
+export function DensityProvider({ children, forcedDensity }: { children: React.ReactNode; forcedDensity?: Density }) {
+  const [storedDensity, setDensityState] = useState<Density>(readStored)
+  const density = forcedDensity ?? storedDensity
 
   useEffect(() => {
     document.documentElement.dataset.density = density
@@ -37,10 +39,11 @@ export function DensityProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const setDensity = useCallback((d: Density) => {
+    if (forcedDensity) return
     if (d === "comfortable") localStorage.removeItem(STORAGE_KEY)
     else localStorage.setItem(STORAGE_KEY, d)
     setDensityState(d)
-  }, [])
+  }, [forcedDensity])
 
   const value = useMemo(() => ({ density, setDensity }), [density, setDensity])
   return <DensityContext.Provider value={value}>{children}</DensityContext.Provider>

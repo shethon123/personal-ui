@@ -2,25 +2,25 @@ import { ArrowRightIcon, BadgeCheckIcon, BoxesIcon, FlaskConicalIcon, LayersIcon
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { MetricStrip } from "@/registry/blocks/data-view-01"
-import { categoryCounts, healthSummary, items, registry, registriesConfig } from "./registry-data"
+import { categoryCounts, components, everything, healthSummary, items, registry, registriesConfig, templates } from "./registry-data"
 import { href } from "./router"
 import { titleCase } from "./category-meta"
 import { CategoryTile, CodeBlock, Page, StatusPill } from "./shared"
 
 export function OverviewPage() {
-  const approved = items.filter((i) => i.status === "approved").length
-  const experimental = items.filter((i) => i.status === "experimental").length
-  const categories = categoryCounts()
+  const approved = everything.filter((i) => i.status === "approved").length
+  const experimental = everything.filter((i) => i.status === "experimental").length
+  const categories = categoryCounts(components)
   const max = Math.max(...categories.map((c) => c.count), 1)
   const recent = [...items].sort((a, b) => (b.added ?? "").localeCompare(a.added ?? "") || a.title.localeCompare(b.title)).slice(0, 5)
   const health = healthSummary()
 
   return (
-    <Page title="Catalog" description="Reusable, tested UI items. Search, preview and install them into any app.">
+    <Page title="Catalog" description="Reusable UI, from shadcn primitives to complete templates. Find a component, preview it in light and dark, and install just that.">
       <MetricStrip
         items={[
-          { id: "items", label: "Items", value: String(items.length), icon: <BoxesIcon />, tone: "primary" },
-          { id: "categories", label: "Categories", value: String(categories.length), icon: <LayersIcon />, tone: "info" },
+          { id: "components", label: "Components", value: String(components.length), icon: <BoxesIcon />, tone: "primary", hint: `${registry.primitives.length} primitives` },
+          { id: "templates", label: "Templates", value: String(templates.length), icon: <LayersIcon />, tone: "info" },
           { id: "approved", label: "Approved", value: String(approved), icon: <BadgeCheckIcon />, tone: "success" },
           { id: "experimental", label: "Experimental", value: String(experimental), icon: <FlaskConicalIcon />, tone: "warning" },
         ]}
@@ -30,7 +30,7 @@ export function OverviewPage() {
         <Card>
           <CardHeader>
             <CardTitle>By category</CardTitle>
-            <CardDescription>Open a category to see its items.</CardDescription>
+            <CardDescription>Open a category to see its components.</CardDescription>
           </CardHeader>
           <CardContent>
             <ul className="flex flex-col gap-1">
@@ -56,7 +56,7 @@ export function OverviewPage() {
         <Card>
           <CardHeader>
             <CardTitle>Recently added</CardTitle>
-            <CardDescription>Newest items first.</CardDescription>
+            <CardDescription>Newest registry items first.</CardDescription>
           </CardHeader>
           <CardContent>
             <ul className="flex flex-col gap-1">

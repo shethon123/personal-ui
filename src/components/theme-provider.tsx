@@ -22,8 +22,13 @@ type ThemeContextValue = {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null)
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>(readStored)
+/**
+ * `forcedTheme` pins the theme without touching storage. The catalog uses it to show a component in light and dark
+ * side by side inside preview frames.
+ */
+export function ThemeProvider({ children, forcedTheme }: { children: React.ReactNode; forcedTheme?: "light" | "dark" }) {
+  const [storedTheme, setThemeState] = useState<Theme>(readStored)
+  const theme: Theme = forcedTheme ?? storedTheme
   const [resolvedTheme, setResolved] = useState<"light" | "dark">(() => resolve(readStored()))
 
   useEffect(() => {
@@ -50,10 +55,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const setTheme = useCallback((t: Theme) => {
+    if (forcedTheme) return
     if (t === "system") localStorage.removeItem(STORAGE_KEY)
     else localStorage.setItem(STORAGE_KEY, t)
     setThemeState(t)
-  }, [])
+  }, [forcedTheme])
 
   const value = useMemo(() => ({ theme, resolvedTheme, setTheme }), [theme, resolvedTheme, setTheme])
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>

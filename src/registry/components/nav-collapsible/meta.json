@@ -33,12 +33,6 @@
   "registryItem": "nav-collapsible",
   "source": "original",
   "license": "private project terms",
-  "previews": [
-    {
-      "label": "In sidebar-07",
-      "route": "sidebar-07"
-    }
-  ],
   "exports": [
     "NavCollapsible"
   ]

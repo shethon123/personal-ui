@@ -29,12 +29,6 @@
   "registryItem": "status-bar",
   "source": "original",
   "license": "private project terms",
-  "previews": [
-    {
-      "label": "In desktop-01",
-      "route": "desktop-01"
-    }
-  ],
   "exports": [
     "StatusBar"
   ]

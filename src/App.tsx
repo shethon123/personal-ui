@@ -2,6 +2,8 @@ import { useEffect, useState, type ComponentType } from "react"
 
 import { CatalogApp } from "@/catalog/app/CatalogApp"
 import { parseHash } from "@/catalog/app/router"
+import { PreviewPage } from "@/catalog/preview/PreviewPage"
+import { parsePreviewHash } from "@/catalog/preview/params"
 import { CheckpointDemo } from "@/catalog/CheckpointDemo"
 import { Dashboard01Preview } from "@/catalog/previews/Dashboard01Preview"
 import { DataView01Preview } from "@/catalog/previews/DataView01Preview"
@@ -37,6 +39,8 @@ export default function App() {
   }, [])
   // The catalog owns the empty hash and anything under #/catalog; every other hash is a preview route.
   if (parseHash(`#${key}`)) return <CatalogApp />
+  const preview = parsePreviewHash(`#${key}`)
+  if (preview) return <PreviewPage params={preview} />
   const Preview = PREVIEWS[key] ?? CheckpointDemo
   return <Preview />
 }

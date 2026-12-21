@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { ArrowLeftIcon, ExternalLinkIcon } from "lucide-react"
 
 import { useDensity, type Density } from "@/components/density-provider"
@@ -7,29 +7,17 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { EmptyState } from "@/registry/blocks/feedback-01"
-import { findItem, registry, registriesConfig, type CatalogItem } from "./registry-data"
+import { ComponentStage } from "./ComponentStage"
+import { findItem, registry, registriesConfig, usedBy, type CatalogItem } from "./registry-data"
 import { href } from "./router"
 import { titleCase } from "./category-meta"
-import { CategoryTile, CodeBlock, StatusPill } from "./shared"
+import { CategoryTile, CodeBlock, LevelPill, Segmented, StatusPill } from "./shared"
 
 const WIDTHS = { desktop: "100%", tablet: "768px", mobile: "420px" } as const
 type Width = keyof typeof WIDTHS
 
 const previewUrl = (route: string) => `${window.location.pathname}#${route}`
-
-function Segmented<T extends string>({ label, value, onChange, options }: { label: string; value: T; onChange: (v: T) => void; options: { value: T; label: string }[] }) {
-  return (
-    <ToggleGroup multiple={false} value={[value]} onValueChange={(v) => v[0] && onChange(v[0] as T)} variant="outline" size="sm" aria-label={label}>
-      {options.map((o) => (
-        <ToggleGroupItem key={o.value} value={o.value}>
-          {o.label}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
-  )
-}
 
 function PreviewPanel({ item }: { item: CatalogItem }) {
   const [route, setRoute] = useState(item.previews[0].route)
@@ -76,16 +64,39 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 
 function OverviewTab({ item }: { item: CatalogItem }) {
   const d = item.dependencies
+  const users = usedBy(item.id)
   return (
     <div className="flex flex-col gap-6">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-2">
+          <h3 className="text-sm font-medium">Use it for</h3>
+          <ul className="list-disc pl-5 text-sm text-muted-foreground">
+            {item.scenarios.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ul>
+        </div>
+        <div className="flex flex-col gap-2">
+          <h3 className="text-sm font-medium">Supported states</h3>
+          <ul className="flex flex-wrap gap-1.5">
+            {item.states.map((s) => (
+              <li key={s} className="rounded-md border bg-muted/40 px-2 py-0.5 text-xs">
+                {s}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
       <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <Fact label="Level">
+          <LevelPill level={item.level} />
+        </Fact>
         <Fact label="Category">{titleCase(item.category)}</Fact>
         <Fact label="Platforms">{item.platforms.join(", ")}</Fact>
-        <Fact label="Version">{item.version}</Fact>
-        <Fact label="Added">{item.added ?? "Not committed yet"}</Fact>
+        <Fact label={item.level === "primitive" ? "Style" : "Version"}>{item.version}</Fact>
+        {item.level !== "primitive" && <Fact label="Added">{item.added ?? "Not committed yet"}</Fact>}
         <Fact label="Source">{item.source}</Fact>
         <Fact label="License">{item.license}</Fact>
-        <Fact label="Kind">{item.kind}</Fact>
         <Fact label="Status">
           <StatusPill status={item.status} />
         </Fact>
@@ -99,20 +110,32 @@ function OverviewTab({ item }: { item: CatalogItem }) {
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-medium">Depends on</h3>
+          <h3 className="text-sm font-medium">Built from</h3>
           <ul className="flex flex-col gap-1.5 text-sm">
+            {d.requires.length + d.shadcn.length + d.npm.length + d.ships.length === 0 && <li className="text-muted-foreground">Nothing else: it stands alone.</li>}
             {d.requires.map((r) => (
               <li key={r}>
                 <a className="font-medium text-primary hover:underline" href={href.item(r)}>
                   {r}
                 </a>{" "}
-                <span className="text-muted-foreground">(catalog item)</span>
+                <span className="text-muted-foreground">({findItem(r)?.level ?? "item"})</span>
               </li>
             ))}
             {d.shadcn.length > 0 && (
               <li>
-                <span className="text-muted-foreground">shadcn: </span>
-                {d.shadcn.join(", ")}
+                <span className="text-muted-foreground">primitives: </span>
+                {d.shadcn.map((p, i) => (
+                  <span key={p}>
+                    {i > 0 && ", "}
+                    {findItem(p) ? (
+                      <a className="font-medium text-primary hover:underline" href={href.item(p)}>
+                        {p}
+                      </a>
+                    ) : (
+                      p
+                    )}
+                  </span>
+                ))}
               </li>
             )}
             {d.npm.length > 0 && (
@@ -130,7 +153,20 @@ function OverviewTab({ item }: { item: CatalogItem }) {
           </ul>
         </div>
         <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-medium">Exports</h3>
+          <h3 className="text-sm font-medium">{users.length ? "Used by" : "Exports"}</h3>
+          {users.length > 0 && (
+            <ul className="flex flex-col gap-1.5 text-sm">
+              {users.map((u) => (
+                <li key={u.id}>
+                  <a className="font-medium text-primary hover:underline" href={href.item(u.id)}>
+                    {u.id}
+                  </a>{" "}
+                  <span className="text-muted-foreground">({u.level})</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {users.length > 0 && <h3 className="mt-2 text-sm font-medium">Exports</h3>}
           <ul className="flex flex-wrap gap-1.5">
             {item.exports.map((e) => (
               <li key={e} className="rounded-md border bg-muted/40 px-2 py-0.5 font-mono text-xs">
@@ -197,40 +233,68 @@ function ApiTab({ item }: { item: CatalogItem }) {
   )
 }
 
-function FilesTab({ item }: { item: CatalogItem }) {
+// Source is loaded on demand from the files themselves, so the catalog never carries a second copy of it.
+const sources = import.meta.glob(["/src/registry/**/*.{ts,tsx}", "/src/components/ui/*.tsx"], { query: "?raw", import: "default" }) as Record<string, () => Promise<string>>
+
+function SourceTab({ item }: { item: CatalogItem }) {
+  const [path, setPath] = useState(item.files[0]?.path ?? "")
+  const [loaded, setLoaded] = useState<{ path: string; code: string } | null>(null)
+  const load = sources[`/${path}`]
+  useEffect(() => {
+    let live = true
+    if (load) void load().then((code) => live && setLoaded({ path, code }))
+    return () => {
+      live = false
+    }
+  }, [load, path])
+  const code = !load ? "" : loaded?.path === path ? loaded.code : null
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-muted-foreground">
-        These files install to the same paths in your project. {item.source.startsWith("shadcn") ? "Imported item: see licenses/THIRD_PARTY.md for provenance and the license text." : "Original work."}
+        {item.level === "primitive"
+          ? "The shadcn/ui source this project uses. It is not copied into the registry; installing runs the shadcn CLI."
+          : "These files install to the same paths in your project."}{" "}
+        {item.source.startsWith("shadcn") && item.level !== "primitive" ? "Imported item: see licenses/THIRD_PARTY.md for provenance and the license text." : ""}
       </p>
-      <div className="overflow-hidden rounded-lg border">
-        <Table>
-          <TableHeader className="bg-muted">
-            <TableRow>
-              <TableHead>Path</TableHead>
-              <TableHead className="w-36">Type</TableHead>
-              <TableHead className="w-20 text-right">Lines</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {item.files.map((f) => (
-              <TableRow key={f.path}>
-                <TableCell className="font-mono text-xs">{f.path}</TableCell>
-                <TableCell className="text-sm text-muted-foreground">{f.type.replace("registry:", "")}</TableCell>
-                <TableCell className="text-right text-sm tabular-nums">{f.lines}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+      <div className="grid gap-4 @3xl/main:grid-cols-[18rem_minmax(0,1fr)]">
+        <ul className="flex flex-col gap-1" aria-label="Files">
+          {item.files.map((f) => (
+            <li key={f.path}>
+              <button
+                type="button"
+                aria-pressed={f.path === path}
+                onClick={() => setPath(f.path)}
+                className="flex w-full items-baseline gap-2 rounded-md px-2 py-1.5 text-left hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-pressed:bg-muted"
+              >
+                <span className="min-w-0 flex-1 truncate font-mono text-xs">{f.path.split("/").slice(-2).join("/")}</span>
+                <span className="text-xs text-muted-foreground tabular-nums">{f.lines}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        {code === null ? <div aria-busy className="h-48 animate-pulse rounded-lg border bg-muted/40" /> : <CodeBlock label={path} code={code || "(source not available in this build)"} />}
       </div>
     </div>
   )
 }
 
 function InstallTab({ item }: { item: CatalogItem }) {
+  const cli = `node scripts/ui.mjs install ${item.id}`
+  if (item.level === "primitive") {
+    return (
+      <div className="flex flex-col gap-5">
+        <CodeBlock label="Install with shadcn" code={item.install.command} />
+        <CodeBlock label="Or with the agent CLI" code={cli} />
+        <p className="text-sm text-muted-foreground">
+          {item.customized ? "This primitive is customised in personal-ui. Do not overwrite it with `shadcn add`; install an item that uses it and the customised version comes with it." : "Primitives are the standard shadcn/ui source for your project's style. They are not duplicated in the personal-ui registry."}
+        </p>
+      </div>
+    )
+  }
   return (
     <div className="flex flex-col gap-5">
       <CodeBlock label="Install" code={item.install.command} />
+      <CodeBlock label="Or with the agent CLI" code={cli} />
       <p className="text-sm text-muted-foreground">
         This also installs the items and shadcn primitives it depends on, and adds its npm packages ({item.dependencies.npm.length || "none"}).
         {item.dependencies.ships.length > 0 && ` It replaces ${item.dependencies.ships.join(", ")} with a customised version.`}
@@ -256,41 +320,43 @@ export function ItemPage({ id }: { id: string }) {
         <div className="rounded-lg border border-dashed">
           <EmptyState title="Item not found" description={`There is no item called "${id}" in the registry.`}>
             <Button size="sm" variant="outline" nativeButton={false} render={<a href={href.gallery()} />}>
-              Back to gallery
+              Back to components
             </Button>
           </EmptyState>
         </div>
       </div>
     )
   }
+  const isTemplate = item.level === "template"
   return (
     <div className="flex flex-col gap-6 px-4 lg:px-6">
       <div className="flex flex-col gap-3">
-        <a href={href.gallery()} className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeftIcon className="size-3.5" /> Gallery
+        <a href={isTemplate ? href.templates() : href.gallery()} className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+          <ArrowLeftIcon className="size-3.5" /> {isTemplate ? "Templates" : "Components"}
         </a>
         <div className="flex flex-wrap items-start gap-3">
           <CategoryTile category={item.category} className="size-11" />
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-lg font-semibold">{item.title}</h2>
+              <LevelPill level={item.level} />
               <StatusPill status={item.status} />
-              <span className="text-xs text-muted-foreground">v{item.version}</span>
+              <span className="text-xs text-muted-foreground">{item.level === "primitive" ? "shadcn/ui" : `v${item.version}`}</span>
             </div>
             <span className="font-mono text-xs text-muted-foreground">{item.id}</span>
-            <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{item.summary}</p>
+            <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{item.purpose}</p>
           </div>
         </div>
       </div>
 
-      <PreviewPanel key={item.id} item={item} />
+      {isTemplate ? <PreviewPanel key={item.id} item={item} /> : <ComponentStage key={item.id} item={item} />}
 
       <Tabs defaultValue="overview" className="gap-4">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="usage">Usage</TabsTrigger>
           <TabsTrigger value="api">API</TabsTrigger>
-          <TabsTrigger value="files">Files ({item.files.length})</TabsTrigger>
+          <TabsTrigger value="files">Source ({item.files.length})</TabsTrigger>
           <TabsTrigger value="install">Install</TabsTrigger>
         </TabsList>
         <TabsContent value="overview">
@@ -303,7 +369,7 @@ export function ItemPage({ id }: { id: string }) {
           <ApiTab item={item} />
         </TabsContent>
         <TabsContent value="files">
-          <FilesTab item={item} />
+          <SourceTab item={item} />
         </TabsContent>
         <TabsContent value="install">
           <InstallTab item={item} />

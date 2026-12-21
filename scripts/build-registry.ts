@@ -36,7 +36,7 @@ const PLATFORMS = ["web", "electron"]
 /** primitive: a shadcn/ui element. composite: primitives combined. layout: shell or structure. template: a complete example. */
 const LEVELS = ["primitive", "composite", "layout", "template"]
 const STATES = ["default", "loading", "empty", "error", "disabled", "no-results", "selected", "readonly", "open", "invalid"]
-const REQUIRED_META = ["id", "title", "category", "level", "summary", "tags", "platforms", "status", "version", "registryItem", "source", "license", "previews", "exports"] as const
+const REQUIRED_META = ["id", "title", "category", "level", "summary", "tags", "platforms", "status", "version", "registryItem", "source", "license", "exports"] as const
 
 type Meta = {
   id: string
@@ -58,7 +58,8 @@ type Meta = {
   registryItem: string
   source: string
   license: string
-  previews: { label: string; route: string }[]
+  /** Template and layout items name a full-page preview route. Components get `preview/<id>` from their story. */
+  previews?: { label: string; route: string }[]
   exports: string[]
 }
 type Check = { id: string; item: string | null; status: "pass" | "warn" | "fail"; detail: string }
@@ -98,11 +99,17 @@ for (const root of ITEM_ROOTS) {
   }
 }
 items.sort((a, b) => a.meta.id.localeCompare(b.meta.id))
+// Components are previewed by their story (src/catalog/stories), so their preview route is derived, not written in meta.json.
+for (const item of items) if (item.kind === "component") item.meta.previews = [{ label: "Default", route: `preview/${item.meta.id}` }]
 
 // ---------------------------------------------------------------- preview routes
 const appSource = read("src/App.tsx")
 const previewBlock = appSource.slice(appSource.indexOf("const PREVIEWS"), appSource.indexOf("}\n", appSource.indexOf("const PREVIEWS")))
 const previewRoutes = new Set([...previewBlock.matchAll(/^\s*"?([a-z0-9-]+)"?\s*:/gm)].map((m) => m[1]))
+
+// ---------------------------------------------------------------- stories (component previews)
+const STORIES_DIR = "src/catalog/stories"
+const storyIds = new Set(walk(STORIES_DIR).filter((f) => f.endsWith(".tsx")).flatMap((f) => [...read(f).matchAll(/\bstory\("([a-z0-9-]+)"/g)].map((m) => m[1])))
 
 // ---------------------------------------------------------------- TypeScript program (for exports and props)
 const tsconfigPath = path.join(ROOT, "tsconfig.app.json")
@@ -264,8 +271,10 @@ for (const item of items) {
   if (meta.scenarios !== undefined && !(Array.isArray(meta.scenarios) && meta.scenarios.every((k) => typeof k === "string" && k.trim()))) record("metadata-valid", id, "fail", "scenarios must be a list of non-empty strings")
   if (meta.platforms?.some((p) => !PLATFORMS.includes(p))) record("metadata-valid", id, "fail", `platforms must be from ${PLATFORMS.join(", ")}`)
   if (!/^\d+\.\d+\.\d+$/.test(meta.version ?? "")) record("metadata-valid", id, "fail", `version "${meta.version}" is not semver`)
-  for (const p of meta.previews ?? []) if (!previewRoutes.has(p.route)) record("preview-route", id, "fail", `preview route "${p.route}" is not registered in src/App.tsx`)
-  if (meta.previews?.length && meta.previews.every((p) => previewRoutes.has(p.route))) record("preview-route", id, "pass", `${meta.previews.length} preview route(s) registered`)
+  const knownRoute = (route: string) => previewRoutes.has(route) || (route.startsWith("preview/") && storyIds.has(route.slice("preview/".length)))
+  if (!meta.previews?.length) record("preview-route", id, "fail", "no preview: templates and layouts need a previews route in meta.json; components need a story")
+  for (const p of meta.previews ?? []) if (!knownRoute(p.route)) record("preview-route", id, "fail", `preview route "${p.route}" is not registered in src/App.tsx or has no story in src/catalog/stories`)
+  if (meta.previews?.length && meta.previews.every((p) => knownRoute(p.route))) record("preview-route", id, "pass", `${meta.previews.length} preview route(s) registered`)
   if (meta.keywords !== undefined && !(Array.isArray(meta.keywords) && meta.keywords.every((k) => typeof k === "string" && k.trim()))) record("metadata-valid", id, "fail", "keywords must be a list of non-empty strings")
   if (exists(`${item.dir}/example.tsx`)) record("example", id, "pass", "example.tsx present (type-checked with the app)")
   else record("example", id, "warn", "no example.tsx: agents get API tables but no usage snippet")
@@ -278,6 +287,11 @@ for (const item of items) {
   }
   if (meta.source?.startsWith("shadcn") && !read("licenses/THIRD_PARTY.md").includes(`## ${meta.id}`)) record("provenance", id, "fail", "imported item has no entry in licenses/THIRD_PARTY.md")
   else record("provenance", id, "pass", meta.source?.startsWith("shadcn") ? "provenance recorded in licenses/THIRD_PARTY.md" : "original work")
+}
+for (const item of items) {
+  if (item.meta.level === "template") continue
+  if (storyIds.has(item.meta.id)) record("story-coverage", item.meta.id, "pass", "has a preview story")
+  else record("story-coverage", item.meta.id, "fail", `no story("${item.meta.id}", ...) in ${STORIES_DIR}; components are previewed from stories`)
 }
 const ids = new Set(items.map((i) => i.meta.id))
 
@@ -307,6 +321,8 @@ for (const name of uiFiles.filter((n) => primitiveMeta[n])) {
   const bad = [m.category, m.purpose].some((v) => !v) || !m.scenarios?.length || !m.states?.length || m.states.some((s) => !STATES.includes(s))
   if (bad) record("primitive-metadata", name, "fail", "needs category, purpose, scenarios and states (from the known state list)")
   else record("primitive-metadata", name, "pass", "catalogued")
+  if (storyIds.has(name)) record("story-coverage", name, "pass", "has a preview story")
+  else record("story-coverage", name, "fail", `no story("${name}", ...) in ${STORIES_DIR}; primitives are previewed from stories`)
   // Same analysis as items, run on the one file. Hardcoded-colour warnings are shadcn's own and are not reported for primitives.
   const before = checks.length
   const a = analyse({ dir: "src/components/ui", kind: "component", meta: { id: name } as Meta, sources: [file] })
@@ -321,6 +337,7 @@ for (const name of uiFiles.filter((n) => primitiveMeta[n])) {
     scenarios: m.scenarios,
     states: m.states,
     summary: m.purpose,
+    previews: [{ label: "Default", route: `preview/${name}` }],
     tags: [m.category, name],
     keywords: m.scenarios,
     platforms: PLATFORMS,

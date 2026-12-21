@@ -2,9 +2,10 @@ import * as React from "react"
 import { CheckIcon, CopyIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { cn } from "@/lib/utils"
 import { categoryMeta } from "./category-meta"
-import type { CatalogItem } from "./registry-data"
+import { LEVEL_LABEL, type CatalogItem } from "./registry-data"
 
 export function CategoryTile({ category, className }: { category: string; className?: string }) {
   const { icon: Icon, tint } = categoryMeta(category)
@@ -78,4 +79,27 @@ export function CodeBlock({ code, label }: { code: string; label?: string }) {
       </div>
     </div>
   )
+}
+
+export function Segmented<T extends string>({ label, value, onChange, options }: { label: string; value: T; onChange: (v: T) => void; options: { value: T; label: string }[] }) {
+  return (
+    <ToggleGroup multiple={false} value={[value]} onValueChange={(v) => v[0] && onChange(v[0] as T)} variant="outline" size="sm" aria-label={label}>
+      {options.map((o) => (
+        <ToggleGroupItem key={o.value} value={o.value}>
+          {o.label}
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
+  )
+}
+
+const LEVEL_STYLE: Record<CatalogItem["level"], string> = {
+  primitive: "bg-secondary text-secondary-foreground",
+  composite: "bg-primary/10 text-primary",
+  layout: "bg-info/10 text-info",
+  template: "bg-chart-4/20 text-foreground",
+}
+
+export function LevelPill({ level }: { level: CatalogItem["level"] }) {
+  return <span className={cn("inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium", LEVEL_STYLE[level])}>{LEVEL_LABEL[level]}</span>
 }

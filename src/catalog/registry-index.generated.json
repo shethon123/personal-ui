@@ -53,8 +53,8 @@
       "added": "2026-12-20",
       "previews": [
         {
-          "label": "In dashboard-01",
-          "route": "dashboard-01"
+          "label": "Default",
+          "route": "preview/chart-area-interactive"
         }
       ],
       "exports": [
@@ -253,8 +253,8 @@
       "added": "2026-12-20",
       "previews": [
         {
-          "label": "In desktop-01",
-          "route": "desktop-01"
+          "label": "Default",
+          "route": "preview/command-palette"
         }
       ],
       "exports": [
@@ -404,8 +404,8 @@
       "added": "2026-12-20",
       "previews": [
         {
-          "label": "In feedback-01",
-          "route": "feedback-01"
+          "label": "Default",
+          "route": "preview/confirm-dialog"
         }
       ],
       "exports": [
@@ -979,8 +979,8 @@
       "added": "2026-12-20",
       "previews": [
         {
-          "label": "In dashboard-01",
-          "route": "dashboard-01"
+          "label": "Default",
+          "route": "preview/data-table"
         }
       ],
       "exports": [
@@ -1824,8 +1824,8 @@
       "added": "2026-12-20",
       "previews": [
         {
-          "label": "In desktop-01",
-          "route": "desktop-01"
+          "label": "Default",
+          "route": "preview/desktop-adapter"
         }
       ],
       "exports": [
@@ -2144,8 +2144,8 @@
       "added": "2026-12-20",
       "previews": [
         {
-          "label": "In feedback-01",
-          "route": "feedback-01"
+          "label": "Default",
+          "route": "preview/empty-state"
         }
       ],
       "exports": [
@@ -2249,8 +2249,8 @@
       "added": "2026-12-20",
       "previews": [
         {
-          "label": "In feedback-01",
-          "route": "feedback-01"
+          "label": "Default",
+          "route": "preview/error-panel"
         }
       ],
       "exports": [
@@ -2565,8 +2565,8 @@
       "added": "2026-12-20",
       "previews": [
         {
-          "label": "In forms-01",
-          "route": "forms-01"
+          "label": "Default",
+          "route": "preview/file-upload"
         }
       ],
       "exports": [
@@ -2794,8 +2794,8 @@
       "added": "2026-12-20",
       "previews": [
         {
-          "label": "In data-view-01",
-          "route": "data-view-01"
+          "label": "Default",
+          "route": "preview/filter-bar"
         }
       ],
       "exports": [
@@ -3238,8 +3238,8 @@
       "added": "2026-12-20",
       "previews": [
         {
-          "label": "In desktop-01",
-          "route": "desktop-01"
+          "label": "Default",
+          "route": "preview/log-panel"
         }
       ],
       "exports": [
@@ -3332,8 +3332,8 @@
       "added": "2026-12-20",
       "previews": [
         {
-          "label": "In dashboard-01",
-          "route": "dashboard-01"
+          "label": "Default",
+          "route": "preview/menu-actions"
         }
       ],
       "exports": [
@@ -3447,8 +3447,8 @@
       "added": "2026-12-20",
       "previews": [
         {
-          "label": "In data-view-01",
-          "route": "data-view-01"
+          "label": "Default",
+          "route": "preview/metric-strip"
         }
       ],
       "exports": [
@@ -3591,8 +3591,8 @@
       "added": "2026-12-20",
       "previews": [
         {
-          "label": "In sidebar-07",
-          "route": "sidebar-07"
+          "label": "Default",
+          "route": "preview/nav-collapsible"
         }
       ],
       "exports": [
@@ -3747,8 +3747,8 @@
       "added": "2026-12-20",
       "previews": [
         {
-          "label": "In dashboard-01",
-          "route": "dashboard-01"
+          "label": "Default",
+          "route": "preview/nav-documents"
         }
       ],
       "exports": [
@@ -3894,8 +3894,8 @@
       "added": "2026-12-20",
       "previews": [
         {
-          "label": "In dashboard-01",
-          "route": "dashboard-01"
+          "label": "Default",
+          "route": "preview/nav-user"
         }
       ],
       "exports": [
@@ -4015,8 +4015,8 @@
       "added": "2026-12-20",
       "previews": [
         {
-          "label": "In forms-01",
-          "route": "forms-01"
+          "label": "Default",
+          "route": "preview/parameter-panel"
         }
       ],
       "exports": [
@@ -4340,8 +4340,8 @@
       "added": "2026-12-20",
       "previews": [
         {
-          "label": "In dashboard-01",
-          "route": "dashboard-01"
+          "label": "Default",
+          "route": "preview/section-cards"
         }
       ],
       "exports": [
@@ -4491,8 +4491,8 @@
       "added": "2026-12-20",
       "previews": [
         {
-          "label": "In forms-01",
-          "route": "forms-01"
+          "label": "Default",
+          "route": "preview/settings-section"
         }
       ],
       "exports": [
@@ -4827,8 +4827,8 @@
       "added": "2026-12-20",
       "previews": [
         {
-          "label": "In dashboard-01",
-          "route": "dashboard-01"
+          "label": "Default",
+          "route": "preview/sidebar-nav"
         }
       ],
       "exports": [
@@ -5018,8 +5018,8 @@
       "added": "2026-12-20",
       "previews": [
         {
-          "label": "In dashboard-01",
-          "route": "dashboard-01"
+          "label": "Default",
+          "route": "preview/site-header"
         }
       ],
       "exports": [
@@ -5103,8 +5103,8 @@
       "added": "2026-12-20",
       "previews": [
         {
-          "label": "In desktop-01",
-          "route": "desktop-01"
+          "label": "Default",
+          "route": "preview/status-bar"
         }
       ],
       "exports": [
@@ -5232,8 +5232,8 @@
       "added": "2026-12-20",
       "previews": [
         {
-          "label": "In sidebar-07",
-          "route": "sidebar-07"
+          "label": "Default",
+          "route": "preview/team-switcher"
         }
       ],
       "exports": [
@@ -5581,6 +5581,12 @@
         "open"
       ],
       "summary": "Interrupting confirmation that blocks until the user answers.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/alert-dialog"
+        }
+      ],
       "tags": [
         "overlay",
         "alert-dialog"
@@ -5649,6 +5655,12 @@
         "empty"
       ],
       "summary": "User or entity image with a text fallback.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/avatar"
+        }
+      ],
       "tags": [
         "display",
         "avatar"
@@ -5709,6 +5721,12 @@
         "default"
       ],
       "summary": "Small status or count label.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/badge"
+        }
+      ],
       "tags": [
         "display",
         "badge"
@@ -5764,6 +5782,12 @@
         "default"
       ],
       "summary": "Path of ancestors to the current page.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/breadcrumb"
+        }
+      ],
       "tags": [
         "navigation",
         "breadcrumb"
@@ -5826,6 +5850,12 @@
         "loading"
       ],
       "summary": "Triggers an action; variants and sizes cover primary to destructive.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/button"
+        }
+      ],
       "tags": [
         "actions",
         "button"
@@ -5882,6 +5912,12 @@
         "default"
       ],
       "summary": "Bordered surface that groups related content with header and footer.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/card"
+        }
+      ],
       "tags": [
         "layout",
         "card"
@@ -5944,6 +5980,12 @@
         "empty"
       ],
       "summary": "Themed chart container, tooltip and legend over Recharts.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/chart"
+        }
+      ],
       "tags": [
         "data",
         "chart"
@@ -6008,6 +6050,12 @@
         "selected"
       ],
       "summary": "Boolean or indeterminate choice.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/checkbox"
+        }
+      ],
       "tags": [
         "forms",
         "checkbox"
@@ -6062,6 +6110,12 @@
         "open"
       ],
       "summary": "Region that expands and collapses.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/collapsible"
+        }
+      ],
       "tags": [
         "layout",
         "collapsible"
@@ -6119,6 +6173,12 @@
         "no-results"
       ],
       "summary": "Searchable command list; the base of the command palette and comboboxes.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/command"
+        }
+      ],
       "tags": [
         "overlay",
         "command"
@@ -6186,6 +6246,12 @@
         "open"
       ],
       "summary": "Menu opened by right click.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/context-menu"
+        }
+      ],
       "tags": [
         "overlay",
         "context-menu"
@@ -6254,6 +6320,12 @@
         "open"
       ],
       "summary": "Modal window for focused tasks.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/dialog"
+        }
+      ],
       "tags": [
         "overlay",
         "dialog"
@@ -6319,6 +6391,12 @@
         "open"
       ],
       "summary": "Panel that slides in from an edge, touch friendly.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/drawer"
+        }
+      ],
       "tags": [
         "overlay",
         "drawer"
@@ -6384,6 +6462,12 @@
         "open"
       ],
       "summary": "Menu opened from a trigger button.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/dropdown-menu"
+        }
+      ],
       "tags": [
         "overlay",
         "dropdown-menu"
@@ -6454,6 +6538,12 @@
         "invalid"
       ],
       "summary": "Label, control, description and error layout for form fields.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/field"
+        }
+      ],
       "tags": [
         "forms",
         "field"
@@ -6522,6 +6612,12 @@
         "invalid"
       ],
       "summary": "Single-line text input.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/input"
+        }
+      ],
       "tags": [
         "forms",
         "input"
@@ -6579,6 +6675,12 @@
         "invalid"
       ],
       "summary": "Input with addons, icons or buttons attached.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/input-group"
+        }
+      ],
       "tags": [
         "forms",
         "input-group"
@@ -6641,6 +6743,12 @@
         "default"
       ],
       "summary": "Accessible label bound to a control.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/label"
+        }
+      ],
       "tags": [
         "forms",
         "label"
@@ -6695,6 +6803,12 @@
         "open"
       ],
       "summary": "Floating panel anchored to a trigger.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/popover"
+        }
+      ],
       "tags": [
         "overlay",
         "popover"
@@ -6755,6 +6869,12 @@
         "loading"
       ],
       "summary": "Determinate progress bar.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/progress"
+        }
+      ],
       "tags": [
         "feedback",
         "progress"
@@ -6815,6 +6935,12 @@
         "selected"
       ],
       "summary": "Choose exactly one of a few options.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/radio-group"
+        }
+      ],
       "tags": [
         "forms",
         "radio-group"
@@ -6869,6 +6995,12 @@
         "default"
       ],
       "summary": "Draggable, keyboard-resizable split panels.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/resizable"
+        }
+      ],
       "tags": [
         "layout",
         "resizable"
@@ -6926,6 +7058,12 @@
         "default"
       ],
       "summary": "Scrollable region with themed scrollbars.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/scroll-area"
+        }
+      ],
       "tags": [
         "layout",
         "scroll-area"
@@ -6983,6 +7121,12 @@
         "open"
       ],
       "summary": "Pick one value from a dropdown list.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/select"
+        }
+      ],
       "tags": [
         "forms",
         "select"
@@ -7045,6 +7189,12 @@
         "default"
       ],
       "summary": "Thin divider between groups.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/separator"
+        }
+      ],
       "tags": [
         "layout",
         "separator"
@@ -7099,6 +7249,12 @@
         "open"
       ],
       "summary": "Side panel overlay.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/sheet"
+        }
+      ],
       "tags": [
         "overlay",
         "sheet"
@@ -7163,6 +7319,12 @@
         "open"
       ],
       "summary": "Collapsible application sidebar with groups, menu buttons and icon rail.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/sidebar"
+        }
+      ],
       "tags": [
         "navigation",
         "sidebar"
@@ -7247,6 +7409,12 @@
         "loading"
       ],
       "summary": "Placeholder shape while content loads.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/skeleton"
+        }
+      ],
       "tags": [
         "feedback",
         "skeleton"
@@ -7301,6 +7469,12 @@
         "disabled"
       ],
       "summary": "Range input with accessible thumb labels (customized).",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/slider"
+        }
+      ],
       "tags": [
         "forms",
         "slider"
@@ -7354,6 +7528,12 @@
         "default"
       ],
       "summary": "Toast notifications themed to the app (customized).",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/sonner"
+        }
+      ],
       "tags": [
         "feedback",
         "sonner"
@@ -7411,6 +7591,12 @@
         "selected"
       ],
       "summary": "On/off setting that applies immediately.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/switch"
+        }
+      ],
       "tags": [
         "forms",
         "switch"
@@ -7465,6 +7651,12 @@
         "empty"
       ],
       "summary": "Semantic table parts with themed styling.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/table"
+        }
+      ],
       "tags": [
         "data",
         "table"
@@ -7527,6 +7719,12 @@
         "selected"
       ],
       "summary": "Switch between related views in place.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/tabs"
+        }
+      ],
       "tags": [
         "navigation",
         "tabs"
@@ -7586,6 +7784,12 @@
         "invalid"
       ],
       "summary": "Multi-line text input.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/textarea"
+        }
+      ],
       "tags": [
         "forms",
         "textarea"
@@ -7641,6 +7845,12 @@
         "selected"
       ],
       "summary": "Two-state button.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/toggle"
+        }
+      ],
       "tags": [
         "actions",
         "toggle"
@@ -7697,6 +7907,12 @@
         "selected"
       ],
       "summary": "Set of toggle buttons, single or multiple selection.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/toggle-group"
+        }
+      ],
       "tags": [
         "actions",
         "toggle-group"
@@ -7754,6 +7970,12 @@
         "open"
       ],
       "summary": "Short hint on hover or focus.",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/tooltip"
+        }
+      ],
       "tags": [
         "overlay",
         "tooltip"
@@ -8832,675 +9054,1095 @@
     },
     {
       "key": 146,
-      "id": "imports-resolve",
+      "id": "story-coverage",
       "item": "chart-area-interactive",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "has a preview story"
     },
     {
       "key": 147,
+      "id": "story-coverage",
+      "item": "command-palette",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 148,
+      "id": "story-coverage",
+      "item": "confirm-dialog",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 149,
+      "id": "story-coverage",
+      "item": "data-table",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 150,
+      "id": "story-coverage",
+      "item": "desktop-adapter",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 151,
+      "id": "story-coverage",
+      "item": "empty-state",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 152,
+      "id": "story-coverage",
+      "item": "error-panel",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 153,
+      "id": "story-coverage",
+      "item": "file-upload",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 154,
+      "id": "story-coverage",
+      "item": "filter-bar",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 155,
+      "id": "story-coverage",
+      "item": "log-panel",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 156,
+      "id": "story-coverage",
+      "item": "menu-actions",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 157,
+      "id": "story-coverage",
+      "item": "metric-strip",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 158,
+      "id": "story-coverage",
+      "item": "nav-collapsible",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 159,
+      "id": "story-coverage",
+      "item": "nav-documents",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 160,
+      "id": "story-coverage",
+      "item": "nav-user",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 161,
+      "id": "story-coverage",
+      "item": "parameter-panel",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 162,
+      "id": "story-coverage",
+      "item": "section-cards",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 163,
+      "id": "story-coverage",
+      "item": "settings-section",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 164,
+      "id": "story-coverage",
+      "item": "sidebar-nav",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 165,
+      "id": "story-coverage",
+      "item": "site-header",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 166,
+      "id": "story-coverage",
+      "item": "status-bar",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 167,
+      "id": "story-coverage",
+      "item": "team-switcher",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 168,
+      "id": "story-coverage",
+      "item": "workspace-split-01",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 169,
+      "id": "imports-resolve",
+      "item": "chart-area-interactive",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 170,
       "id": "semantic-tokens",
       "item": "chart-area-interactive",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 148,
-      "id": "imports-resolve",
-      "item": "command-palette",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 149,
-      "id": "semantic-tokens",
-      "item": "command-palette",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 150,
-      "id": "imports-resolve",
-      "item": "confirm-dialog",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 151,
-      "id": "semantic-tokens",
-      "item": "confirm-dialog",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 152,
-      "id": "imports-resolve",
-      "item": "dashboard-01",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 153,
-      "id": "semantic-tokens",
-      "item": "dashboard-01",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 154,
-      "id": "imports-resolve",
-      "item": "data-table",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 155,
-      "id": "semantic-tokens",
-      "item": "data-table",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 156,
-      "id": "imports-resolve",
-      "item": "data-view-01",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 157,
-      "id": "semantic-tokens",
-      "item": "data-view-01",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 158,
-      "id": "imports-resolve",
-      "item": "desktop-01",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 159,
-      "id": "semantic-tokens",
-      "item": "desktop-01",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 160,
-      "id": "imports-resolve",
-      "item": "desktop-adapter",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 161,
-      "id": "semantic-tokens",
-      "item": "desktop-adapter",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 162,
-      "id": "imports-resolve",
-      "item": "empty-state",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 163,
-      "id": "semantic-tokens",
-      "item": "empty-state",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 164,
-      "id": "imports-resolve",
-      "item": "error-panel",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 165,
-      "id": "semantic-tokens",
-      "item": "error-panel",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 166,
-      "id": "imports-resolve",
-      "item": "feedback-01",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 167,
-      "id": "semantic-tokens",
-      "item": "feedback-01",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 168,
-      "id": "imports-resolve",
-      "item": "file-upload",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 169,
-      "id": "semantic-tokens",
-      "item": "file-upload",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 170,
-      "id": "imports-resolve",
-      "item": "filter-bar",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
       "key": 171,
-      "id": "semantic-tokens",
-      "item": "filter-bar",
+      "id": "imports-resolve",
+      "item": "command-palette",
       "status": "pass",
-      "detail": "no hardcoded colours"
+      "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
       "key": 172,
-      "id": "imports-resolve",
-      "item": "forms-01",
+      "id": "semantic-tokens",
+      "item": "command-palette",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 173,
+      "id": "imports-resolve",
+      "item": "confirm-dialog",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 174,
+      "id": "semantic-tokens",
+      "item": "confirm-dialog",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 175,
+      "id": "imports-resolve",
+      "item": "dashboard-01",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 176,
+      "id": "semantic-tokens",
+      "item": "dashboard-01",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 177,
+      "id": "imports-resolve",
+      "item": "data-table",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 178,
+      "id": "semantic-tokens",
+      "item": "data-table",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 179,
+      "id": "imports-resolve",
+      "item": "data-view-01",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 180,
+      "id": "semantic-tokens",
+      "item": "data-view-01",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 181,
+      "id": "imports-resolve",
+      "item": "desktop-01",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 182,
+      "id": "semantic-tokens",
+      "item": "desktop-01",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 183,
+      "id": "imports-resolve",
+      "item": "desktop-adapter",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 184,
+      "id": "semantic-tokens",
+      "item": "desktop-adapter",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 185,
+      "id": "imports-resolve",
+      "item": "empty-state",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 186,
+      "id": "semantic-tokens",
+      "item": "empty-state",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 187,
+      "id": "imports-resolve",
+      "item": "error-panel",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 188,
+      "id": "semantic-tokens",
+      "item": "error-panel",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 189,
+      "id": "imports-resolve",
+      "item": "feedback-01",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 190,
+      "id": "semantic-tokens",
+      "item": "feedback-01",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 191,
+      "id": "imports-resolve",
+      "item": "file-upload",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 192,
+      "id": "semantic-tokens",
+      "item": "file-upload",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 193,
+      "id": "imports-resolve",
+      "item": "filter-bar",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 194,
+      "id": "semantic-tokens",
+      "item": "filter-bar",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 195,
+      "id": "imports-resolve",
+      "item": "forms-01",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 196,
       "id": "semantic-tokens",
       "item": "forms-01",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 174,
-      "id": "imports-resolve",
-      "item": "log-panel",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 175,
-      "id": "semantic-tokens",
-      "item": "log-panel",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 176,
-      "id": "imports-resolve",
-      "item": "menu-actions",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 177,
-      "id": "semantic-tokens",
-      "item": "menu-actions",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 178,
-      "id": "imports-resolve",
-      "item": "metric-strip",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 179,
-      "id": "semantic-tokens",
-      "item": "metric-strip",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 180,
-      "id": "imports-resolve",
-      "item": "nav-collapsible",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 181,
-      "id": "semantic-tokens",
-      "item": "nav-collapsible",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 182,
-      "id": "imports-resolve",
-      "item": "nav-documents",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 183,
-      "id": "semantic-tokens",
-      "item": "nav-documents",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 184,
-      "id": "imports-resolve",
-      "item": "nav-user",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 185,
-      "id": "semantic-tokens",
-      "item": "nav-user",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 186,
-      "id": "imports-resolve",
-      "item": "parameter-panel",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 187,
-      "id": "semantic-tokens",
-      "item": "parameter-panel",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 188,
-      "id": "imports-resolve",
-      "item": "section-cards",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 189,
-      "id": "semantic-tokens",
-      "item": "section-cards",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 190,
-      "id": "imports-resolve",
-      "item": "settings-section",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 191,
-      "id": "semantic-tokens",
-      "item": "settings-section",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 192,
-      "id": "imports-resolve",
-      "item": "sidebar-07",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 193,
-      "id": "semantic-tokens",
-      "item": "sidebar-07",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 194,
-      "id": "imports-resolve",
-      "item": "sidebar-nav",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 195,
-      "id": "semantic-tokens",
-      "item": "sidebar-nav",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 196,
-      "id": "imports-resolve",
-      "item": "site-header",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
       "key": 197,
-      "id": "semantic-tokens",
-      "item": "site-header",
+      "id": "imports-resolve",
+      "item": "log-panel",
       "status": "pass",
-      "detail": "no hardcoded colours"
+      "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
       "key": 198,
-      "id": "imports-resolve",
-      "item": "status-bar",
+      "id": "semantic-tokens",
+      "item": "log-panel",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 199,
+      "id": "imports-resolve",
+      "item": "menu-actions",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 200,
+      "id": "semantic-tokens",
+      "item": "menu-actions",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 201,
+      "id": "imports-resolve",
+      "item": "metric-strip",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 202,
+      "id": "semantic-tokens",
+      "item": "metric-strip",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 203,
+      "id": "imports-resolve",
+      "item": "nav-collapsible",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 204,
+      "id": "semantic-tokens",
+      "item": "nav-collapsible",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 205,
+      "id": "imports-resolve",
+      "item": "nav-documents",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 206,
+      "id": "semantic-tokens",
+      "item": "nav-documents",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 207,
+      "id": "imports-resolve",
+      "item": "nav-user",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 208,
+      "id": "semantic-tokens",
+      "item": "nav-user",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 209,
+      "id": "imports-resolve",
+      "item": "parameter-panel",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 210,
+      "id": "semantic-tokens",
+      "item": "parameter-panel",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 211,
+      "id": "imports-resolve",
+      "item": "section-cards",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 212,
+      "id": "semantic-tokens",
+      "item": "section-cards",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 213,
+      "id": "imports-resolve",
+      "item": "settings-section",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 214,
+      "id": "semantic-tokens",
+      "item": "settings-section",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 215,
+      "id": "imports-resolve",
+      "item": "sidebar-07",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 216,
+      "id": "semantic-tokens",
+      "item": "sidebar-07",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 217,
+      "id": "imports-resolve",
+      "item": "sidebar-nav",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 218,
+      "id": "semantic-tokens",
+      "item": "sidebar-nav",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 219,
+      "id": "imports-resolve",
+      "item": "site-header",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 220,
+      "id": "semantic-tokens",
+      "item": "site-header",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 221,
+      "id": "imports-resolve",
+      "item": "status-bar",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 222,
       "id": "semantic-tokens",
       "item": "status-bar",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 200,
+      "key": 223,
       "id": "imports-resolve",
       "item": "team-switcher",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
-      "key": 201,
+      "key": 224,
       "id": "semantic-tokens",
       "item": "team-switcher",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 202,
+      "key": 225,
       "id": "imports-resolve",
       "item": "workspace-split-01",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
-      "key": 203,
+      "key": 226,
       "id": "semantic-tokens",
       "item": "workspace-split-01",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 204,
+      "key": 227,
       "id": "tests",
       "item": null,
       "status": "warn",
       "detail": "the registry tooling has unit tests (npm test); UI components are verified by hand in a browser, not by an automated suite (see docs/design/system.md)"
     },
     {
-      "key": 205,
+      "key": 228,
       "id": "primitive-metadata",
       "item": "alert-dialog",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 206,
+      "key": 229,
+      "id": "story-coverage",
+      "item": "alert-dialog",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 230,
       "id": "primitive-metadata",
       "item": "avatar",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 207,
+      "key": 231,
+      "id": "story-coverage",
+      "item": "avatar",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 232,
       "id": "primitive-metadata",
       "item": "badge",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 208,
+      "key": 233,
+      "id": "story-coverage",
+      "item": "badge",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 234,
       "id": "primitive-metadata",
       "item": "breadcrumb",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 209,
+      "key": 235,
+      "id": "story-coverage",
+      "item": "breadcrumb",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 236,
       "id": "primitive-metadata",
       "item": "button",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 210,
+      "key": 237,
+      "id": "story-coverage",
+      "item": "button",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 238,
       "id": "primitive-metadata",
       "item": "card",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 211,
+      "key": 239,
+      "id": "story-coverage",
+      "item": "card",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 240,
       "id": "primitive-metadata",
       "item": "chart",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 212,
+      "key": 241,
+      "id": "story-coverage",
+      "item": "chart",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 242,
       "id": "primitive-metadata",
       "item": "checkbox",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 213,
+      "key": 243,
+      "id": "story-coverage",
+      "item": "checkbox",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 244,
       "id": "primitive-metadata",
       "item": "collapsible",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 214,
+      "key": 245,
+      "id": "story-coverage",
+      "item": "collapsible",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 246,
       "id": "primitive-metadata",
       "item": "command",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 215,
+      "key": 247,
+      "id": "story-coverage",
+      "item": "command",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 248,
       "id": "primitive-metadata",
       "item": "context-menu",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 216,
+      "key": 249,
+      "id": "story-coverage",
+      "item": "context-menu",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 250,
       "id": "primitive-metadata",
       "item": "dialog",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 217,
+      "key": 251,
+      "id": "story-coverage",
+      "item": "dialog",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 252,
       "id": "primitive-metadata",
       "item": "drawer",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 218,
+      "key": 253,
+      "id": "story-coverage",
+      "item": "drawer",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 254,
       "id": "primitive-metadata",
       "item": "dropdown-menu",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 219,
+      "key": 255,
+      "id": "story-coverage",
+      "item": "dropdown-menu",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 256,
       "id": "primitive-metadata",
       "item": "field",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 220,
+      "key": 257,
+      "id": "story-coverage",
+      "item": "field",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 258,
       "id": "primitive-metadata",
       "item": "input",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 221,
+      "key": 259,
+      "id": "story-coverage",
+      "item": "input",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 260,
       "id": "primitive-metadata",
       "item": "input-group",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 222,
+      "key": 261,
+      "id": "story-coverage",
+      "item": "input-group",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 262,
       "id": "primitive-metadata",
       "item": "label",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 223,
+      "key": 263,
+      "id": "story-coverage",
+      "item": "label",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 264,
       "id": "primitive-metadata",
       "item": "popover",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 224,
+      "key": 265,
+      "id": "story-coverage",
+      "item": "popover",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 266,
       "id": "primitive-metadata",
       "item": "progress",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 225,
+      "key": 267,
+      "id": "story-coverage",
+      "item": "progress",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 268,
       "id": "primitive-metadata",
       "item": "radio-group",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 226,
+      "key": 269,
+      "id": "story-coverage",
+      "item": "radio-group",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 270,
       "id": "primitive-metadata",
       "item": "resizable",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 227,
+      "key": 271,
+      "id": "story-coverage",
+      "item": "resizable",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 272,
       "id": "primitive-metadata",
       "item": "scroll-area",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 228,
+      "key": 273,
+      "id": "story-coverage",
+      "item": "scroll-area",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 274,
       "id": "primitive-metadata",
       "item": "select",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 229,
+      "key": 275,
+      "id": "story-coverage",
+      "item": "select",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 276,
       "id": "primitive-metadata",
       "item": "separator",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 230,
+      "key": 277,
+      "id": "story-coverage",
+      "item": "separator",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 278,
       "id": "primitive-metadata",
       "item": "sheet",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 231,
+      "key": 279,
+      "id": "story-coverage",
+      "item": "sheet",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 280,
       "id": "primitive-metadata",
       "item": "sidebar",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 232,
+      "key": 281,
+      "id": "story-coverage",
+      "item": "sidebar",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 282,
       "id": "primitive-metadata",
       "item": "skeleton",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 233,
+      "key": 283,
+      "id": "story-coverage",
+      "item": "skeleton",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 284,
       "id": "primitive-metadata",
       "item": "slider",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 234,
+      "key": 285,
+      "id": "story-coverage",
+      "item": "slider",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 286,
       "id": "primitive-metadata",
       "item": "sonner",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 235,
+      "key": 287,
+      "id": "story-coverage",
+      "item": "sonner",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 288,
       "id": "primitive-metadata",
       "item": "switch",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 236,
+      "key": 289,
+      "id": "story-coverage",
+      "item": "switch",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 290,
       "id": "primitive-metadata",
       "item": "table",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 237,
+      "key": 291,
+      "id": "story-coverage",
+      "item": "table",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 292,
       "id": "primitive-metadata",
       "item": "tabs",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 238,
+      "key": 293,
+      "id": "story-coverage",
+      "item": "tabs",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 294,
       "id": "primitive-metadata",
       "item": "textarea",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 239,
+      "key": 295,
+      "id": "story-coverage",
+      "item": "textarea",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 296,
       "id": "primitive-metadata",
       "item": "toggle",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 240,
+      "key": 297,
+      "id": "story-coverage",
+      "item": "toggle",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 298,
       "id": "primitive-metadata",
       "item": "toggle-group",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 241,
+      "key": 299,
+      "id": "story-coverage",
+      "item": "toggle-group",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 300,
       "id": "primitive-metadata",
       "item": "tooltip",
       "status": "pass",
       "detail": "catalogued"
+    },
+    {
+      "key": 301,
+      "id": "story-coverage",
+      "item": "tooltip",
+      "status": "pass",
+      "detail": "has a preview story"
     }
   ]
 }

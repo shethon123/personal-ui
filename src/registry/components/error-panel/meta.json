@@ -34,12 +34,6 @@
   "registryItem": "error-panel",
   "source": "original",
   "license": "private project terms",
-  "previews": [
-    {
-      "label": "In feedback-01",
-      "route": "feedback-01"
-    }
-  ],
   "exports": [
     "ErrorPanel"
   ]

@@ -1,0 +1,270 @@
+import { ActivityIcon, BuildingIcon, FileTextIcon, FolderIcon, HomeIcon, InboxIcon, SettingsIcon } from "lucide-react"
+
+import { Button } from "@/components/ui/button"
+import { SidebarProvider } from "@/components/ui/sidebar"
+import { ChartAreaInteractive } from "@/registry/components/chart-area-interactive/chart-area-interactive"
+import { DataTable, type DataTableColumn } from "@/registry/components/data-table/data-table"
+import { createBrowserAdapter } from "@/registry/components/desktop-adapter/browser-adapter"
+import { DesktopProvider } from "@/registry/components/desktop-adapter/desktop-provider"
+import { EmptyState } from "@/registry/components/empty-state/empty-state"
+import { ErrorPanel } from "@/registry/components/error-panel/error-panel"
+import { LogPanel } from "@/registry/components/log-panel/log-panel"
+import { MenuActionItems } from "@/registry/components/menu-actions/menu-action-items"
+import { MetricStrip } from "@/registry/components/metric-strip/metric-strip"
+import { NavCollapsible } from "@/registry/components/nav-collapsible/nav-collapsible"
+import { NavDocuments } from "@/registry/components/nav-documents/nav-documents"
+import { NavUser } from "@/registry/components/nav-user/nav-user"
+import { SectionCards } from "@/registry/components/section-cards/section-cards"
+import { SettingsSection } from "@/registry/components/settings-section/settings-section"
+import { NavMain } from "@/registry/components/sidebar-nav/nav-main"
+import { NavSecondary } from "@/registry/components/sidebar-nav/nav-secondary"
+import { SiteHeader } from "@/registry/components/site-header/site-header"
+import { StatusBar } from "@/registry/components/status-bar/status-bar"
+import { TeamSwitcher } from "@/registry/components/team-switcher/team-switcher"
+import { WorkspacePane, WorkspaceSplit } from "@/registry/layouts/workspace-split-01"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { Switch } from "@/components/ui/switch"
+import { ConfirmDemo, FilterDemo, PaletteDemo, ParametersDemo, Runtime, SidebarStage, UploadDemo } from "./demos"
+import { story } from "./types"
+
+// ---------------------------------------------------------------- sample data (catalog-only, not part of any item)
+type Row = { id: number; name: string; status: string; owner: string }
+const ROWS: Row[] = [
+  { id: 1, name: "Quarterly report", status: "Active", owner: "Ada" },
+  { id: 2, name: "Onboarding flow", status: "Paused", owner: "Grace" },
+  { id: 3, name: "Billing export", status: "Active", owner: "Linus" },
+  { id: 4, name: "Search relevance", status: "Draft", owner: "Ada" },
+]
+const COLUMNS: DataTableColumn<Row>[] = [
+  { id: "name", header: "Name", cell: (r) => r.name },
+  { id: "status", header: "Status", cell: (r) => r.status },
+  { id: "owner", header: "Owner", cell: (r) => r.owner },
+]
+const DAYS = Array.from({ length: 45 }, (_, i) => {
+  const d = new Date(2026, 0, 1 + i)
+  return { date: d.toISOString().slice(0, 10), visits: 120 + ((i * 37) % 70), signups: 40 + ((i * 17) % 30) }
+})
+const LOGS = [
+  { id: "1", time: "12:00:01", level: "info", source: "renderer", message: "Loaded 1,204 rows" },
+  { id: "2", time: "12:00:03", level: "warn", source: "main", message: "Cache is stale" },
+  { id: "3", time: "12:00:05", level: "error", source: "main", message: "Export failed: disk full" },
+] as const
+const NAV_ITEMS = [
+  { title: "Home", icon: <HomeIcon />, isActive: true },
+  { title: "Documents", icon: <FileTextIcon /> },
+  { title: "Settings", icon: <SettingsIcon /> },
+]
+
+export const composites = [
+  story("empty-state", {
+    controls: [{ name: "title", kind: "text" }, { name: "description", kind: "text" }, { name: "action", kind: "boolean" }],
+    base: { title: "No items yet", description: "Create one to get started.", action: true },
+    render: (p) => (
+      <div className="rounded-lg border border-dashed">
+        <EmptyState title={p.title} description={p.description} icon={<InboxIcon />}>
+          {p.action && <Button size="sm">New item</Button>}
+        </EmptyState>
+      </div>
+    ),
+  }),
+  story("error-panel", {
+    base: { title: "Could not load", message: "The list could not be loaded.", details: "503 Service Unavailable" },
+    render: (p) => <ErrorPanel title={p.title} message={p.message} details={p.details} onRetry={p.retry ? () => undefined : undefined} retryLabel={p.retryLabel} />,
+    controls: [{ name: "title", kind: "text" }, { name: "message", kind: "text" }, { name: "retry", kind: "boolean" }, { name: "retryLabel", kind: "text" }],
+    states: { error: {} },
+  }),
+  story("confirm-dialog", {
+    fillStates: ["open"],
+    controls: [{ name: "destructive", kind: "boolean" }],
+    base: { destructive: true },
+    render: (p, { state }) => <ConfirmDemo key={`${state}${p.destructive}`} openNow={state === "open"} destructive={Boolean(p.destructive)} />,
+  }),
+  story("settings-section", {
+    controls: [{ name: "title", kind: "text" }, { name: "description", kind: "text" }, { name: "footer", kind: "boolean" }],
+    base: { title: "Notifications", description: "Choose what you hear about.", footer: false },
+    render: (p) => (
+      <SettingsSection title={p.title} description={p.description} footer={p.footer ? <Button size="sm">Save</Button> : undefined}>
+        <label className="flex items-center justify-between gap-2 text-sm">
+          Email digest <Switch />
+        </label>
+      </SettingsSection>
+    ),
+  }),
+  story("parameter-panel", {
+    states: { disabled: {}, invalid: {} },
+    render: (_p, { state }) => <ParametersDemo key={state} disabled={state === "disabled"} invalid={state === "invalid"} />,
+  }),
+  story("file-upload", {
+    controls: [{ name: "disabled", kind: "boolean" }],
+    render: (p, { state }) => <UploadDemo key={state} disabled={state === "disabled" || Boolean(p.disabled)} error={state === "error"} />,
+  }),
+  story("menu-actions", {
+    fillStates: ["default"],
+    frame: "fill",
+    render: () => (
+      <DropdownMenu>
+        <DropdownMenuTrigger render={<Button variant="outline" />}>Row actions</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <MenuActionItems actions={[{ label: "Rename" }, { label: "Duplicate" }, { label: "Delete", variant: "destructive", separatorBefore: true }]} />
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ),
+  }),
+  story("data-table", {
+    controls: [{ name: "selectable", kind: "boolean" }, { name: "initialPageSize", kind: "number", min: 1, max: 20 }],
+    base: { selectable: false, initialPageSize: 10 },
+    states: { loading: { loading: true }, empty: { data: [], emptyMessage: "No records" }, selected: { selectable: true } },
+    render: (p) => (
+      <DataTable<Row>
+        data={p.data ?? ROWS}
+        columns={COLUMNS}
+        loading={p.loading}
+        emptyMessage={p.emptyMessage}
+        selectable={p.selectable}
+        initialPageSize={p.initialPageSize}
+        rowActions={() => [{ label: "Open" }, { label: "Delete", variant: "destructive" }]}
+      />
+    ),
+  }),
+  story("filter-bar", {
+    controls: [{ name: "searchPlaceholder", kind: "text" }],
+    base: { searchPlaceholder: "Search records" },
+    render: function Render(p) {
+      return <FilterDemo placeholder={p.searchPlaceholder} />
+    },
+  }),
+  story("metric-strip", {
+    states: { loading: { loading: true } },
+    render: (p) => (
+      <MetricStrip
+        loading={p.loading}
+        items={[
+          { id: "rows", label: "Rows", value: "1,204", icon: <ActivityIcon />, tone: "primary" },
+          { id: "errors", label: "Errors", value: "3", tone: "warning", hint: "since yesterday" },
+          { id: "ok", label: "Healthy", value: "98%", tone: "success" },
+        ]}
+      />
+    ),
+  }),
+  story("section-cards", {
+    states: { loading: { loading: true } },
+    render: (p) => (
+      <SectionCards
+        loading={p.loading}
+        metrics={[
+          { id: "revenue", label: "Revenue", value: "$12,400", delta: "+8%", trend: "up", headline: "Trending up", detail: "Last 30 days" },
+          { id: "users", label: "Users", value: "1,284", delta: "-2%", trend: "down", headline: "Slightly down", detail: "Last 30 days" },
+        ]}
+      />
+    ),
+  }),
+  story("chart-area-interactive", {
+    controls: [{ name: "title", kind: "text" }],
+    base: { title: "Visits" },
+    states: { loading: { loading: true }, empty: { data: [] } },
+    render: (p) => <ChartAreaInteractive title={p.title} loading={p.loading} data={p.data ?? DAYS} series={[{ key: "visits", label: "Visits" }, { key: "signups", label: "Signups", color: "var(--chart-2)" }]} />,
+  }),
+  story("site-header", {
+    controls: [{ name: "title", kind: "text" }],
+    base: { title: "Overview" },
+    render: (p) => (
+      <SidebarProvider className="min-h-0">
+        <SiteHeader title={p.title}>
+          <Button size="sm" variant="outline">Export</Button>
+        </SiteHeader>
+      </SidebarProvider>
+    ),
+  }),
+  story("sidebar-nav", {
+    frame: "fill",
+    states: { selected: {} },
+    render: (_p, { state }) => (
+      <SidebarStage>
+        <NavMain items={NAV_ITEMS.map((i, n) => ({ ...i, isActive: state === "selected" ? n === 1 : n === 0 }))} primaryAction={{ label: "Quick create" }} />
+        <NavSecondary items={[{ title: "Help", icon: <InboxIcon /> }]} className="mt-auto" />
+      </SidebarStage>
+    ),
+  }),
+  story("nav-documents", {
+    frame: "fill",
+    states: { empty: {} },
+    render: (_p, { state }) => (
+      <SidebarStage>
+        <NavDocuments
+          label="Recent"
+          items={state === "empty" ? [] : [{ id: "1", name: "Quarterly report", icon: <FileTextIcon />, actions: [{ label: "Rename" }, { label: "Delete", variant: "destructive" }] }, { id: "2", name: "Roadmap", icon: <FolderIcon /> }]}
+        />
+      </SidebarStage>
+    ),
+  }),
+  story("nav-user", {
+    frame: "fill",
+    fillStates: ["open"],
+    render: (_p, { state }) => (
+      <SidebarStage footer={<NavUser key={state} user={{ name: "Ada Lovelace", email: "ada@example.com" }} menuActions={[{ label: "Account" }, { label: "Sign out", separatorBefore: true }]} />} />
+    ),
+  }),
+  story("team-switcher", {
+    frame: "fill",
+    render: () => (
+      <SidebarStage header={<TeamSwitcher teams={[{ id: "acme", name: "Acme Inc", logo: <BuildingIcon />, description: "Team" }, { id: "home", name: "Personal", logo: <HomeIcon />, description: "Free" }]} />} />
+    ),
+  }),
+  story("nav-collapsible", {
+    frame: "fill",
+    states: { selected: {} },
+    render: (_p, { state }) => (
+      <SidebarStage>
+        <NavCollapsible
+          label="Settings"
+          items={[
+            { title: "General", icon: <SettingsIcon />, isActive: true, items: [{ title: "Profile", isActive: state === "selected" }, { title: "Billing" }] },
+            { title: "Team", icon: <BuildingIcon />, items: [{ title: "Members" }] },
+          ]}
+        />
+      </SidebarStage>
+    ),
+  }),
+  story("desktop-adapter", {
+    render: () => (
+      <DesktopProvider adapter={createBrowserAdapter()}>
+        <Runtime />
+      </DesktopProvider>
+    ),
+  }),
+  story("status-bar", {
+    render: () => (
+      <div className="overflow-hidden rounded-lg border">
+        <StatusBar start={[{ id: "state", label: "Ready", tone: "success" }]} end={[{ id: "rows", label: "1,204 rows" }, { id: "enc", label: "UTF-8" }]} />
+      </div>
+    ),
+  }),
+  story("log-panel", {
+    states: { empty: { entries: [] } },
+    render: (p) => (
+      <div className="h-56 overflow-hidden rounded-lg border">
+        <LogPanel entries={p.entries ?? [...LOGS]} onClear={() => undefined} />
+      </div>
+    ),
+  }),
+  story("command-palette", {
+    fillStates: ["open"],
+    render: (_p, { state }) => <PaletteDemo key={state} open={state === "open"} />,
+  }),
+  story("workspace-split-01", {
+    frame: "fill",
+    controls: [{ name: "secondaryLabel", kind: "text" }],
+    base: { secondaryLabel: "details" },
+    render: (p) => (
+      <div className="h-full overflow-hidden rounded-xl border">
+        <WorkspaceSplit
+          id="catalog-split"
+          primary={<WorkspacePane title="Items">A list or editor.</WorkspacePane>}
+          secondary={<WorkspacePane title="Details">The selected item.</WorkspacePane>}
+          secondaryLabel={p.secondaryLabel}
+          defaultSecondarySize={40}
+        />
+      </div>
+    ),
+  }),
+]

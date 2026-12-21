@@ -1,5 +1,8 @@
 import {
+  AppWindowIcon,
   Columns2Icon,
+  MousePointerClickIcon,
+  UserRoundIcon,
   MonitorIcon,
   LayoutDashboardIcon,
   MessageSquareWarningIcon,
@@ -18,6 +21,9 @@ const CATEGORY: Record<string, { icon: LucideIcon; tint: string }> = {
   data: { icon: TableIcon, tint: "bg-chart-4/20 text-foreground" },
   forms: { icon: TextCursorInputIcon, tint: "bg-chart-5/10 text-chart-5" },
   desktop: { icon: MonitorIcon, tint: "bg-chart-3/10 text-chart-3" },
+  actions: { icon: MousePointerClickIcon, tint: "bg-chart-1/10 text-chart-1" },
+  overlay: { icon: AppWindowIcon, tint: "bg-chart-5/10 text-chart-5" },
+  display: { icon: UserRoundIcon, tint: "bg-chart-2/15 text-chart-2" },
   feedback: { icon: MessageSquareWarningIcon, tint: "bg-warning/15 text-warning-foreground dark:text-warning" },
 }
 

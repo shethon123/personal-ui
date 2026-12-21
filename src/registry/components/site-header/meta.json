@@ -30,12 +30,6 @@
   "registryItem": "site-header",
   "source": "original",
   "license": "private project terms",
-  "previews": [
-    {
-      "label": "In dashboard-01",
-      "route": "dashboard-01"
-    }
-  ],
   "exports": [
     "SiteHeader"
   ]

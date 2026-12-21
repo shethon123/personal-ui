@@ -32,12 +32,6 @@
   "registryItem": "settings-section",
   "source": "original",
   "license": "private project terms",
-  "previews": [
-    {
-      "label": "In forms-01",
-      "route": "forms-01"
-    }
-  ],
   "exports": [
     "SettingsSection"
   ]

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { HeartPulseIcon, LayersIcon, LayoutGridIcon, LibraryBigIcon, SearchIcon } from "lucide-react"
+import { BoxesIcon, HeartPulseIcon, LayersIcon, LayoutGridIcon, LayoutTemplateIcon, SearchIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
@@ -11,7 +11,7 @@ import { GalleryPage } from "./GalleryPage"
 import { HealthPage } from "./HealthPage"
 import { ItemPage } from "./ItemPage"
 import { OverviewPage } from "./OverviewPage"
-import { categoryCounts, findItem, healthSummary, items } from "./registry-data"
+import { categoryCounts, components, everything, findItem, healthSummary, templates } from "./registry-data"
 import { go, href, parseHash, useHash, type Route } from "./router"
 
 function Palette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -22,19 +22,21 @@ function Palette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: b
   return (
     <CommandDialog open={open} onOpenChange={onOpenChange} title="Command palette" description="Jump to a page or an item">
       <Command>
-        <CommandInput placeholder="Search items and pages" />
+        <CommandInput placeholder="Search components, templates and pages" />
         <CommandList>
           <CommandEmpty>No results.</CommandEmpty>
           <CommandGroup heading="Pages">
             <CommandItem onSelect={() => pick(href.overview())}>Overview</CommandItem>
-            <CommandItem onSelect={() => pick(href.gallery())}>Gallery</CommandItem>
+            <CommandItem onSelect={() => pick(href.gallery())}>Components</CommandItem>
+            <CommandItem onSelect={() => pick(href.templates())}>Templates</CommandItem>
             <CommandItem onSelect={() => pick(href.health())}>Registry health</CommandItem>
           </CommandGroup>
-          <CommandGroup heading="Items">
-            {items.map((i) => (
-              <CommandItem key={i.id} value={`${i.title} ${i.id} ${i.tags.join(" ")}`} onSelect={() => pick(href.item(i.id))}>
+          <CommandGroup heading="Components and templates">
+            {everything.map((i) => (
+              <CommandItem key={i.id} value={`${i.title} ${i.id} ${i.level} ${i.tags.join(" ")} ${i.scenarios.join(" ")}`} onSelect={() => pick(href.item(i.id))}>
                 {i.title}
                 <span className="ml-2 font-mono text-xs text-muted-foreground">{i.id}</span>
+                <span className="ml-auto text-xs text-muted-foreground">{i.level}</span>
               </CommandItem>
             ))}
           </CommandGroup>
@@ -44,7 +46,7 @@ function Palette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: b
   )
 }
 
-const TITLES: Record<Route["name"], string> = { overview: "Overview", gallery: "Gallery", item: "Item", health: "Registry health" }
+const TITLES: Record<Route["name"], string> = { overview: "Overview", gallery: "Components", item: "Item", health: "Registry health" }
 
 export function CatalogApp() {
   const hash = useHash()
@@ -64,8 +66,19 @@ export function CatalogApp() {
     return () => document.removeEventListener("keydown", onKey, true)
   }, [])
 
-  const activeCategory = route.name === "gallery" ? route.query.get("category") : null
-  const title = route.name === "item" ? (findItem(route.id)?.title ?? "Item") : TITLES[route.name]
+  const gallery = route.name === "gallery" ? route : null
+  const activeCategory = gallery?.query.get("category") ?? null
+  const activeLevel = gallery?.query.get("level") ?? null
+  const viewing = route.name === "item" ? findItem(route.id) : undefined
+  const inTemplates = gallery?.scope === "templates" || viewing?.level === "template"
+  const inComponents = (gallery?.scope === "components" && !activeCategory && !activeLevel) || (route.name === "item" && !inTemplates)
+  const title = gallery?.scope === "templates" ? "Templates" : route.name === "item" ? (viewing?.title ?? "Item") : TITLES[route.name]
+  const levelLink = (level: "primitive" | "composite" | "layout", label: string, icon: React.ReactNode) => ({
+    title: `${label} (${components.filter((c) => c.level === level).length})`,
+    icon,
+    isActive: activeLevel === level,
+    url: href.gallery({ level }),
+  })
 
   return (
     <>
@@ -85,16 +98,18 @@ export function CatalogApp() {
             }}
             navMain={[
               { title: "Overview", icon: <LayoutGridIcon />, isActive: route.name === "overview", url: href.overview() },
-              { title: "Gallery", icon: <LibraryBigIcon />, isActive: (route.name === "gallery" && !activeCategory) || route.name === "item", url: href.gallery() },
+              { title: `Components (${components.length})`, icon: <BoxesIcon />, isActive: inComponents, url: href.gallery() },
+              { title: `Templates (${templates.length})`, icon: <LayoutTemplateIcon />, isActive: inTemplates, url: href.templates() },
               { title: failing ? `Health (${failing} failing)` : "Health", icon: <HeartPulseIcon />, isActive: route.name === "health", url: href.health() },
             ]}
             documents={{
               label: "Categories",
-              items: categoryCounts().map(({ category, count }) => {
+              items: categoryCounts(components).map(({ category, count }) => {
                 const { icon: Icon } = categoryMeta(category)
                 return { id: category, name: `${titleCase(category)} (${count})`, icon: <Icon />, url: href.gallery({ category }) }
               }),
             }}
+            navSecondary={[levelLink("primitive", "Primitives", <LayersIcon />), levelLink("composite", "Composites", <LayersIcon />), levelLink("layout", "Layouts", <LayersIcon />)]}
           />
         }
         header={
@@ -110,7 +125,7 @@ export function CatalogApp() {
         }
       >
         {route.name === "overview" && <OverviewPage />}
-        {route.name === "gallery" && <GalleryPage key={route.query.toString()} query={route.query} />}
+        {route.name === "gallery" && <GalleryPage key={`${route.scope}?${route.query.toString()}`} scope={route.scope} query={route.query} />}
         {route.name === "item" && <ItemPage key={route.id} id={route.id} />}
         {route.name === "health" && <HealthPage />}
       </DashboardLayout>
