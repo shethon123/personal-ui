@@ -1,0 +1,41 @@
+{
+  "id": "tree-view",
+  "title": "Tree view",
+  "category": "navigation",
+  "level": "composite",
+  "purpose": "Browse a hierarchy of items with keyboard support.",
+  "scenarios": [
+    "file explorer",
+    "document outline",
+    "category tree"
+  ],
+  "states": [
+    "default",
+    "empty",
+    "selected"
+  ],
+  "summary": "Hierarchical tree with selection, icons, metadata and the ARIA tree keyboard pattern.",
+  "tags": [
+    "tree",
+    "hierarchy",
+    "folders"
+  ],
+  "keywords": [
+    "outline",
+    "explorer",
+    "file tree"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "tree-view",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "TreeView",
+    "TreeNode"
+  ]
+}

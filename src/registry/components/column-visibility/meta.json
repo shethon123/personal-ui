@@ -1,0 +1,39 @@
+{
+  "id": "column-visibility",
+  "title": "Column visibility selector",
+  "category": "data-display",
+  "level": "composite",
+  "purpose": "Let people show or hide table columns.",
+  "scenarios": [
+    "wide table",
+    "customise columns"
+  ],
+  "states": [
+    "default",
+    "disabled"
+  ],
+  "summary": "Dropdown of column checkboxes with locked columns and a show-all reset.",
+  "tags": [
+    "columns",
+    "table",
+    "visibility"
+  ],
+  "keywords": [
+    "hide columns",
+    "show columns",
+    "column picker",
+    "customize table"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "column-visibility",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "ColumnVisibility"
+  ]
+}

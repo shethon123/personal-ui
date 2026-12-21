@@ -26,7 +26,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/compon
 import { Switch } from "@/components/ui/switch"
 import { ConfirmDemo, FilterDemo, PaletteDemo, ParametersDemo, Runtime, SidebarStage, UploadDemo } from "./demos"
 import { KeyValueList } from "@/registry/components/key-value-list/key-value-list"
-import { KeyValueDemo, NumberDemo, PaginationDemo, SegmentedDemo, TagDemo, ToolbarDemo } from "./control-demos"
+import { ColumnsDemo, PathDemo, TreeDemo, KeyValueDemo, NumberDemo, PaginationDemo, SegmentedDemo, TagDemo, ToolbarDemo } from "./control-demos"
 import { story } from "./types"
 
 // ---------------------------------------------------------------- sample data (catalog-only, not part of any item)
@@ -309,5 +309,25 @@ export const composites = [
     base: { total: 1204 },
     states: { loading: { loading: true }, empty: { total: 0 } },
     render: (p) => <PaginationDemo loading={p.loading} total={p.total} />,
+  }),
+  story("path-input", {
+    base: { kind: "directory", browse: true },
+    controls: [{ name: "kind", kind: "select", options: ["file", "directory"] }, { name: "browse", kind: "boolean", label: "Browse button" }, { name: "disabled", kind: "boolean" }],
+    states: { disabled: { disabled: true }, invalid: { invalid: true }, loading: { slow: true } },
+    render: (p, { state }) => <PathDemo key={`${state}${p.kind}`} kind={p.kind} browse={p.browse} disabled={p.disabled} invalid={p.invalid} slow={p.slow} />,
+  }),
+  story("column-visibility", {
+    controls: [{ name: "disabled", kind: "boolean" }],
+    states: { disabled: { disabled: true } },
+    frame: "fill",
+    render: (p) => (
+      <div className="flex h-full justify-end p-2">
+        <ColumnsDemo disabled={p.disabled} />
+      </div>
+    ),
+  }),
+  story("tree-view", {
+    states: { empty: { empty: true }, selected: { selected: true } },
+    render: (p, { state }) => <TreeDemo key={state} empty={p.empty} selected={p.selected} />,
   }),
 ]

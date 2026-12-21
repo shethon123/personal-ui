@@ -1,0 +1,42 @@
+{
+  "id": "path-input",
+  "title": "Path input",
+  "category": "file-management",
+  "level": "composite",
+  "purpose": "Enter or choose a file or folder path, with the chooser supplied by the app.",
+  "scenarios": [
+    "output folder setting",
+    "open file by path",
+    "working directory"
+  ],
+  "states": [
+    "default",
+    "disabled",
+    "invalid",
+    "loading"
+  ],
+  "summary": "Monospace path field with an optional Browse button that calls back to a native dialog or other chooser.",
+  "tags": [
+    "path",
+    "folder",
+    "file"
+  ],
+  "keywords": [
+    "directory",
+    "filesystem",
+    "browse button",
+    "location field"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "path-input",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "PathInput"
+  ]
+}
