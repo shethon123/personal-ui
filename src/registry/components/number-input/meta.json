@@ -1,0 +1,41 @@
+{
+  "id": "number-input",
+  "title": "Number input",
+  "category": "inputs",
+  "level": "composite",
+  "purpose": "Edit a bounded number with stepper buttons and arrow keys.",
+  "scenarios": [
+    "numeric setting",
+    "quantity",
+    "count field"
+  ],
+  "states": [
+    "default",
+    "disabled",
+    "invalid"
+  ],
+  "summary": "Numeric field with decrement and increment buttons, min and max clamping and a unit.",
+  "tags": [
+    "number",
+    "stepper",
+    "numeric"
+  ],
+  "keywords": [
+    "spinner",
+    "increment",
+    "decrement",
+    "quantity"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "number-input",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "NumberInput"
+  ]
+}

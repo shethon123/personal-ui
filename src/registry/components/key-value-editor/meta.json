@@ -1,0 +1,41 @@
+{
+  "id": "key-value-editor",
+  "title": "Key-value editor",
+  "category": "forms-settings",
+  "level": "composite",
+  "purpose": "Edit a list of key and value pairs in place.",
+  "scenarios": [
+    "environment variables",
+    "http headers",
+    "custom properties"
+  ],
+  "states": [
+    "default",
+    "empty",
+    "disabled",
+    "invalid"
+  ],
+  "summary": "Editable rows of key and value with add, remove and duplicate key detection.",
+  "tags": [
+    "key value",
+    "env",
+    "headers"
+  ],
+  "keywords": [
+    "dictionary",
+    "name value pairs",
+    "properties editor"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "key-value-editor",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "KeyValueEditor"
+  ]
+}

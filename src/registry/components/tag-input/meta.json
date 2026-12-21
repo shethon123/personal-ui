@@ -1,0 +1,40 @@
+{
+  "id": "tag-input",
+  "title": "Tag input",
+  "category": "inputs",
+  "level": "composite",
+  "purpose": "Enter several free-text labels as removable tags.",
+  "scenarios": [
+    "labels field",
+    "keywords",
+    "email recipients"
+  ],
+  "states": [
+    "default",
+    "disabled",
+    "invalid"
+  ],
+  "summary": "Text field that turns Enter or comma into removable tags, with validation and a maximum.",
+  "tags": [
+    "tags",
+    "chips",
+    "labels"
+  ],
+  "keywords": [
+    "multi value",
+    "keywords",
+    "token field"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "tag-input",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "TagInput"
+  ]
+}

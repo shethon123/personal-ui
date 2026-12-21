@@ -1,0 +1,41 @@
+{
+  "id": "segmented-control",
+  "title": "Segmented control",
+  "category": "selection",
+  "level": "composite",
+  "purpose": "Pick exactly one of a few options, always with one selected.",
+  "scenarios": [
+    "view mode switch",
+    "range picker",
+    "unit toggle"
+  ],
+  "states": [
+    "default",
+    "disabled",
+    "selected"
+  ],
+  "summary": "Single-select group of connected segments with optional icons.",
+  "tags": [
+    "segmented",
+    "toggle",
+    "view mode"
+  ],
+  "keywords": [
+    "tabs switch",
+    "radio buttons",
+    "option group",
+    "pill switch"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "segmented-control",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "SegmentedControl"
+  ]
+}

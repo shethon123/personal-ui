@@ -149,6 +149,17 @@ const HELD_OUT_V5: Case[] = [
   { query: "placeholder shape while loading", expect: "skeleton", within: 1 },
 ]
 
+// v6: the first essentials batch. Written together with the components (regression set; write v7 for a clean estimate). Result: 6/7; the miss is "switch between list grid and table view", where "table" pulls data-table first.
+const HELD_OUT_V6: Case[] = [
+  { query: "row of tool buttons with separators above an editor", expect: "app-toolbar", within: 2 },
+  { query: "switch between list grid and table view", expect: "segmented-control", within: 2 },
+  { query: "numeric field with plus and minus buttons", expect: "number-input", within: 1 },
+  { query: "type words and press enter to make removable chips", expect: "tag-input", within: 1 },
+  { query: "edit environment variables as name value rows", expect: "key-value-editor", within: 1 },
+  { query: "static list of labelled item properties", expect: "key-value-list", within: 2 },
+  { query: "next page previous page and rows per page under a table", expect: "table-pagination", within: 1 },
+]
+
 /**
  * Minimum passes per set. These can only go up: a drop means search got worse. Known misses are listed so they are
  * not forgotten:
@@ -157,7 +168,7 @@ const HELD_OUT_V5: Case[] = [
  *  - v4 (the current clean estimate, 9/12): "two columns where I can adjust the width" shares no words with
  *    the catalog; "try again" is not linked to "retry"; "empty list" is split between feedback-01 and data-view-01.
  */
-const MIN = { tuning: 28, v1: 11, v2: 13, v3: 13, v4: 11, v5: 23 }
+const MIN = { tuning: 28, v1: 11, v2: 13, v3: 13, v4: 11, v5: 23, v6: 6 }
 
 // A query written for a template is also answered correctly by any component that template is built from
 // ("empty state when there is no data" -> empty-state is a better answer than feedback-01). The MIN values below
@@ -212,6 +223,13 @@ describe("search quality", () => {
     const failed = results.filter((r) => !r.ok)
     console.log(`held-out v5: ${results.length - failed.length}/${results.length}`, failed.map((f) => `\n  "${f.query}" wanted ${f.expect}, got ${f.got.join(", ")}`).join(""))
     expect(results.length - failed.length).toBeGreaterThanOrEqual(MIN.v5)
+  })
+
+  it("held-out set v6 (essentials batch)", () => {
+    const results = score(HELD_OUT_V6)
+    const failed = results.filter((r) => !r.ok)
+    console.log(`held-out v6: ${results.length - failed.length}/${results.length}`, failed.map((f) => `\n  "${f.query}" wanted ${f.expect}, got ${f.got.join(", ")}`).join(""))
+    expect(results.length - failed.length).toBeGreaterThanOrEqual(MIN.v6)
   })
 
   it("returns nothing for things the catalog does not have", () => {

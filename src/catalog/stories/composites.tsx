@@ -25,6 +25,8 @@ import { WorkspacePane, WorkspaceSplit } from "@/registry/layouts/workspace-spli
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Switch } from "@/components/ui/switch"
 import { ConfirmDemo, FilterDemo, PaletteDemo, ParametersDemo, Runtime, SidebarStage, UploadDemo } from "./demos"
+import { KeyValueList } from "@/registry/components/key-value-list/key-value-list"
+import { KeyValueDemo, NumberDemo, PaginationDemo, SegmentedDemo, TagDemo, ToolbarDemo } from "./control-demos"
 import { story } from "./types"
 
 // ---------------------------------------------------------------- sample data (catalog-only, not part of any item)
@@ -266,5 +268,46 @@ export const composites = [
         />
       </div>
     ),
+  }),
+  story("app-toolbar", {
+    states: { disabled: { disabled: true } },
+    controls: [{ name: "disabled", kind: "boolean" }],
+    render: (p) => <ToolbarDemo disabled={p.disabled} />,
+  }),
+  story("segmented-control", {
+    main: "SegmentedControl",
+    base: { icons: false },
+    controls: [{ name: "size", kind: "select", options: ["default", "sm"] }, { name: "fullWidth", kind: "boolean" }, { name: "icons", kind: "boolean", label: "Icons" }, { name: "disabled", kind: "boolean" }],
+    states: { disabled: { disabled: true } },
+    render: (p) => <div className={p.fullWidth ? "w-80" : undefined}><SegmentedDemo disabled={p.disabled} size={p.size} fullWidth={p.fullWidth} icons={p.icons} /></div>,
+  }),
+  story("number-input", {
+    base: { min: 1, max: 64, step: 1, unit: "workers" },
+    controls: [{ name: "min", kind: "number" }, { name: "max", kind: "number" }, { name: "step", kind: "number", min: 0.1 }, { name: "unit", kind: "text" }, { name: "disabled", kind: "boolean" }, { name: "invalid", kind: "boolean" }],
+    states: { disabled: { disabled: true }, invalid: { invalid: true } },
+    render: (p) => <NumberDemo key={`${p.step}`} disabled={p.disabled} invalid={p.invalid} min={p.min} max={p.max} step={p.step} unit={p.unit} />,
+  }),
+  story("tag-input", {
+    base: { maxTags: 8 },
+    controls: [{ name: "maxTags", kind: "number", min: 1 }, { name: "disabled", kind: "boolean" }],
+    states: { disabled: { disabled: true }, invalid: { initial: ["this tag is much too long to accept"] } },
+    render: (p, { state }) => <TagDemo key={state} disabled={p.disabled} maxTags={p.maxTags} initial={p.initial} />,
+  }),
+  story("key-value-editor", {
+    controls: [{ name: "disabled", kind: "boolean" }],
+    states: { empty: { initial: [] }, disabled: { disabled: true }, invalid: { initial: [{ key: "A", value: "1" }, { key: "A", value: "2" }] } },
+    render: (p, { state }) => <KeyValueDemo key={state} disabled={p.disabled} initial={p.initial} />,
+  }),
+  story("key-value-list", {
+    main: "KeyValueList",
+    states: { loading: { loading: true }, empty: { items: [] } },
+    base: { layout: "inline", dividers: true, items: [{ label: "Name", value: "report.csv" }, { label: "Size", value: "1.2 MB" }, { label: "Path", value: "/home/ada/data/report.csv", mono: true }, { label: "Owner" }] },
+    render: (p) => <div className="w-96"><KeyValueList {...(p as React.ComponentProps<typeof KeyValueList>)} /></div>,
+  }),
+  story("table-pagination", {
+    controls: [{ name: "total", kind: "number", min: 0 }, { name: "loading", kind: "boolean" }],
+    base: { total: 1204 },
+    states: { loading: { loading: true }, empty: { total: 0 } },
+    render: (p) => <PaginationDemo loading={p.loading} total={p.total} />,
   }),
 ]

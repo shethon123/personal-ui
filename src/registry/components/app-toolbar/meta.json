@@ -1,0 +1,39 @@
+{
+  "id": "app-toolbar",
+  "title": "App toolbar",
+  "category": "application-controls",
+  "level": "composite",
+  "purpose": "Give a window or panel a row of grouped actions with keyboard navigation.",
+  "scenarios": [
+    "document actions",
+    "panel actions bar"
+  ],
+  "states": [
+    "default",
+    "disabled"
+  ],
+  "summary": "Grouped icon and text actions with separators, toggle state, tooltips with shortcuts and arrow-key navigation.",
+  "tags": [
+    "toolbar",
+    "actions",
+    "shortcut"
+  ],
+  "keywords": [
+    "button bar",
+    "command bar",
+    "tool strip",
+    "ribbon"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "app-toolbar",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "AppToolbar"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "key-value-list",
+  "title": "Property list",
+  "category": "data-display",
+  "level": "composite",
+  "purpose": "Show labelled details of one record in a static list.",
+  "scenarios": [
+    "record summary",
+    "selection metadata",
+    "item details"
+  ],
+  "states": [
+    "default",
+    "loading",
+    "empty"
+  ],
+  "summary": "Description list of labelled details, inline or stacked, with loading and empty states.",
+  "tags": [
+    "details",
+    "properties",
+    "metadata"
+  ],
+  "keywords": [
+    "description list",
+    "property grid",
+    "info list",
+    "attributes"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "key-value-list",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "KeyValueList"
+  ]
+}

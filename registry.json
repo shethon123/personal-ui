@@ -153,6 +153,44 @@
       }
     },
     {
+      "name": "app-toolbar",
+      "type": "registry:block",
+      "title": "App toolbar",
+      "description": "Grouped icon and text actions with separators, toggle state, tooltips with shortcuts and arrow-key navigation.",
+      "categories": [
+        "application-controls"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "button",
+        "separator",
+        "tooltip",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/app-toolbar/app-toolbar.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/app-toolbar/app-toolbar.tsx"
+        },
+        {
+          "path": "src/registry/components/app-toolbar/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/app-toolbar/index.ts"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
       "name": "chart-area-interactive",
       "type": "registry:block",
       "title": "Interactive area chart",
@@ -726,6 +764,78 @@
       }
     },
     {
+      "name": "key-value-editor",
+      "type": "registry:block",
+      "title": "Key-value editor",
+      "description": "Editable rows of key and value with add, remove and duplicate key detection.",
+      "categories": [
+        "forms-settings"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "button",
+        "input",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/key-value-editor/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/key-value-editor/index.ts"
+        },
+        {
+          "path": "src/registry/components/key-value-editor/key-value-editor.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/key-value-editor/key-value-editor.tsx"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "key-value-list",
+      "type": "registry:block",
+      "title": "Property list",
+      "description": "Description list of labelled details, inline or stacked, with loading and empty states.",
+      "categories": [
+        "data-display"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/key-value-list/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/key-value-list/index.ts"
+        },
+        {
+          "path": "src/registry/components/key-value-list/key-value-list.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/key-value-list/key-value-list.tsx"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
       "name": "log-panel",
       "type": "registry:block",
       "title": "Log panel",
@@ -961,6 +1071,43 @@
       }
     },
     {
+      "name": "number-input",
+      "type": "registry:block",
+      "title": "Number input",
+      "description": "Numeric field with decrement and increment buttons, min and max clamping and a unit.",
+      "categories": [
+        "inputs"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "button",
+        "input",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/number-input/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/number-input/index.ts"
+        },
+        {
+          "path": "src/registry/components/number-input/number-input.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/number-input/number-input.tsx"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
       "name": "parameter-panel",
       "type": "registry:block",
       "title": "Parameter panel",
@@ -1030,6 +1177,42 @@
           "path": "src/registry/components/section-cards/section-cards.tsx",
           "type": "registry:component",
           "target": "src/registry/components/section-cards/section-cards.tsx"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "segmented-control",
+      "type": "registry:block",
+      "title": "Segmented control",
+      "description": "Single-select group of connected segments with optional icons.",
+      "categories": [
+        "selection"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "toggle-group",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/segmented-control/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/segmented-control/index.ts"
+        },
+        {
+          "path": "src/registry/components/segmented-control/segmented-control.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/segmented-control/segmented-control.tsx"
         }
       ],
       "meta": {
@@ -1241,6 +1424,79 @@
           "path": "src/registry/components/status-bar/status-bar.tsx",
           "type": "registry:component",
           "target": "src/registry/components/status-bar/status-bar.tsx"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "table-pagination",
+      "type": "registry:block",
+      "title": "Table pagination",
+      "description": "Range summary, rows-per-page selector and first, previous, next and last buttons.",
+      "categories": [
+        "data-display"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "button",
+        "select",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/table-pagination/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/table-pagination/index.ts"
+        },
+        {
+          "path": "src/registry/components/table-pagination/table-pagination.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/table-pagination/table-pagination.tsx"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "tag-input",
+      "type": "registry:block",
+      "title": "Tag input",
+      "description": "Text field that turns Enter or comma into removable tags, with validation and a maximum.",
+      "categories": [
+        "inputs"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "badge",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/tag-input/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/tag-input/index.ts"
+        },
+        {
+          "path": "src/registry/components/tag-input/tag-input.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/tag-input/tag-input.tsx"
         }
       ],
       "meta": {

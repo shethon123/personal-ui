@@ -1,0 +1,40 @@
+{
+  "id": "table-pagination",
+  "title": "Table pagination",
+  "category": "data-display",
+  "level": "composite",
+  "purpose": "Page through a long table or list.",
+  "scenarios": [
+    "table footer",
+    "paged results"
+  ],
+  "states": [
+    "default",
+    "loading",
+    "empty"
+  ],
+  "summary": "Range summary, rows-per-page selector and first, previous, next and last buttons.",
+  "tags": [
+    "pagination",
+    "pages",
+    "table"
+  ],
+  "keywords": [
+    "pager",
+    "next page",
+    "rows per page",
+    "page size"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "table-pagination",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "TablePagination"
+  ]
+}
