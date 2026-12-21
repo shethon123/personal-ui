@@ -104,7 +104,7 @@ or Node. Persistence (layout sizes, preferences) is injected, not done inside a 
 
 ## 7. Inventory
 
-New registry items are `experimental`. Only the owner promotes an item to `approved`. On 2026-12-20 the owner approved the 22 original composites and `workspace-split-01`; everything added since, and all templates, remains experimental until it has been used in a real app. The 37 shadcn/ui primitives are
+New registry items are `experimental`. Only the owner promotes an item to `approved`. On 2026-12-20 the owner approved the 22 original composites and `workspace-split-01`; on the same date the owner also approved the eight components a fresh agent used in the run-browser trial (`app-toolbar`, `data-chart`, `filter-chips`, `key-value-list`, `master-detail-01`, `path-input`, `sort-selector`, `status-indicator`). Everything else added since, and all templates, remains experimental until it has been used in a real app. The 37 shadcn/ui primitives are
 `approved` (they are upstream code) and are catalogued in `src/registry/primitives.json`.
 
 | Level | What | Where |
@@ -279,7 +279,7 @@ pass `npm run build`, prove the install in a clean Vite app, and leave `status` 
 
 - Not built yet: pilot apps and token measurements, and an MCP server (add one only if the CLI proves insufficient).
   Catalog cards use icons, not screenshot thumbnails.
-- Templates and the components added in Phases 2 and 3 are still `experimental`, so default search omits them; agents
+- Templates and most components added in Phases 2 and 3 are still `experimental`, so default search omits them; agents
   need `--include-experimental`. Approving them is the owner's decision.
 - Search is keyword-based. Agents must be ready to try other words or `--level composite`.
 - Template previews are full-page frames without property controls; only components and primitives have controls.

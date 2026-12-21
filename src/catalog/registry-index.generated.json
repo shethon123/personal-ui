@@ -53,7 +53,7 @@
         "web",
         "electron"
       ],
-      "status": "experimental",
+      "status": "approved",
       "version": "1.0.0",
       "source": "original",
       "license": "private project terms",
@@ -1422,7 +1422,7 @@
         "web",
         "electron"
       ],
-      "status": "experimental",
+      "status": "approved",
       "version": "1.0.0",
       "source": "original",
       "license": "private project terms",
@@ -3603,7 +3603,7 @@
         "web",
         "electron"
       ],
-      "status": "experimental",
+      "status": "approved",
       "version": "1.0.0",
       "source": "original",
       "license": "private project terms",
@@ -4471,7 +4471,7 @@
         "web",
         "electron"
       ],
-      "status": "experimental",
+      "status": "approved",
       "version": "1.0.0",
       "source": "original",
       "license": "private project terms",
@@ -4706,7 +4706,7 @@
         "web",
         "electron"
       ],
-      "status": "experimental",
+      "status": "approved",
       "version": "1.0.0",
       "source": "original",
       "license": "private project terms",
@@ -6289,7 +6289,7 @@
         "web",
         "electron"
       ],
-      "status": "experimental",
+      "status": "approved",
       "version": "1.0.0",
       "source": "original",
       "license": "private project terms",
@@ -7356,7 +7356,7 @@
         "web",
         "electron"
       ],
-      "status": "experimental",
+      "status": "approved",
       "version": "1.0.0",
       "source": "original",
       "license": "private project terms",
@@ -7755,7 +7755,7 @@
         "web",
         "electron"
       ],
-      "status": "experimental",
+      "status": "approved",
       "version": "1.0.0",
       "source": "original",
       "license": "private project terms",
