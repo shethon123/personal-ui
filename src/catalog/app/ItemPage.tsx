@@ -11,7 +11,7 @@ import { EmptyState } from "@/registry/blocks/feedback-01"
 import { ComponentStage } from "./ComponentStage"
 import { findItem, registry, registriesConfig, usedBy, type CatalogItem } from "./registry-data"
 import { href } from "./router"
-import { titleCase } from "./category-meta"
+import { categoryLabel } from "./taxonomy"
 import { AddButton, CategoryTile, CodeBlock, LevelPill, Segmented, StatusPill } from "./shared"
 
 const WIDTHS = { desktop: "100%", tablet: "768px", mobile: "420px" } as const
@@ -91,7 +91,7 @@ function OverviewTab({ item }: { item: CatalogItem }) {
         <Fact label="Level">
           <LevelPill level={item.level} />
         </Fact>
-        <Fact label="Category">{titleCase(item.category)}</Fact>
+        <Fact label="Category">{categoryLabel(item.category)}</Fact>
         <Fact label="Platforms">{item.platforms.join(", ")}</Fact>
         <Fact label={item.level === "primitive" ? "Style" : "Version"}>{item.version}</Fact>
         {item.level !== "primitive" && <Fact label="Added">{item.added ?? "Not committed yet"}</Fact>}

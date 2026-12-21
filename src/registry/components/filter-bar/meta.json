@@ -1,7 +1,7 @@
 {
   "id": "filter-bar",
   "title": "Filter bar",
-  "category": "data",
+  "category": "search-filtering",
   "level": "composite",
   "purpose": "Filter a list by text and categories.",
   "scenarios": [

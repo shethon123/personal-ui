@@ -1,7 +1,7 @@
 {
   "id": "feedback-01",
   "title": "Feedback states",
-  "category": "feedback",
+  "category": "templates",
   "level": "template",
   "purpose": "Show empty, error and destructive-confirmation states consistently.",
   "scenarios": [

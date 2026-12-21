@@ -1,7 +1,7 @@
 {
   "id": "log-panel",
   "title": "Log panel",
-  "category": "desktop",
+  "category": "content",
   "level": "composite",
   "purpose": "Show process or app output.",
   "scenarios": [

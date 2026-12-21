@@ -1,4 +1,5 @@
 import raw from "@/catalog/registry-index.generated.json"
+import { categoryOrder } from "./taxonomy"
 
 export type PropInfo = { name: string; type: string; required: boolean; description: string }
 
@@ -65,7 +66,7 @@ export const findItem = (id: string) => everything.find((i) => i.id === id)
 export const usedBy = (id: string) => items.filter((i) => i.dependencies.requires.includes(id))
 
 export function categoryCounts(list: CatalogItem[] = everything) {
-  return [...new Set(list.map((i) => i.category))].sort().map((category) => ({ category, count: list.filter((i) => i.category === category).length }))
+  return [...new Set(list.map((i) => i.category))].sort((a, b) => categoryOrder(a) - categoryOrder(b)).map((category) => ({ category, count: list.filter((i) => i.category === category).length }))
 }
 
 export const LEVEL_LABEL: Record<CatalogItem["level"], string> = { primitive: "Primitive", composite: "Composite", layout: "Layout", template: "Template" }

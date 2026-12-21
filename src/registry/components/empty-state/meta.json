@@ -1,7 +1,7 @@
 {
   "id": "empty-state",
   "title": "Empty state",
-  "category": "feedback",
+  "category": "feedback-status",
   "level": "composite",
   "purpose": "Make blank lists and first-run screens explain themselves and offer the next step.",
   "scenarios": [

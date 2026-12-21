@@ -1,0 +1,52 @@
+{
+  "$comment": "Single source of truth for catalog categories. An item's `category` in meta.json / primitives.json must be a category id below. Categories classify by purpose; `level` (primitive, composite, layout, template) is separate. Groups with `pages: true` hold documentation pages, not items.",
+  "groups": [
+    {
+      "id": "foundations",
+      "label": "Foundations",
+      "pages": true,
+      "categories": [
+        { "id": "colors", "label": "Colors", "description": "Semantic colour tokens and surfaces." },
+        { "id": "typography", "label": "Typography", "description": "Type scale, weights and data fonts." },
+        { "id": "spacing-density", "label": "Spacing & Density", "description": "Spacing scale and compact/comfortable density." },
+        { "id": "borders-shadows", "label": "Borders & Shadows", "description": "Radii, border widths and elevation." },
+        { "id": "iconography", "label": "Iconography", "description": "Icon sizes, alignment and labelling." },
+        { "id": "interaction-states", "label": "Interaction States", "description": "Hover, focus, selected, disabled, loading and more." }
+      ]
+    },
+    {
+      "id": "components",
+      "label": "Components",
+      "categories": [
+        { "id": "actions", "label": "Actions", "description": "Buttons and toggles that trigger or switch something." },
+        { "id": "inputs", "label": "Inputs", "description": "Controls for typing or adjusting a single value." },
+        { "id": "selection", "label": "Selection", "description": "Choosing one or several options." },
+        { "id": "navigation", "label": "Navigation", "description": "Moving between places: sidebars, tabs, breadcrumbs, headers." },
+        { "id": "forms-settings", "label": "Forms & Settings", "description": "Fields, grouped settings and parameter forms." },
+        { "id": "data-display", "label": "Data Display", "description": "Tables, metrics and read-only records." },
+        { "id": "charts", "label": "Charts & Visualization", "description": "Charts and data visualisation." },
+        { "id": "search-filtering", "label": "Search & Filtering", "description": "Searching, filtering and narrowing results." },
+        { "id": "feedback-status", "label": "Feedback & Status", "description": "Progress, empty, error and loading states." },
+        { "id": "overlays", "label": "Overlays", "description": "Dialogs, sheets, menus, popovers and tooltips." }
+      ]
+    },
+    {
+      "id": "application",
+      "label": "Application Components",
+      "categories": [
+        { "id": "file-management", "label": "File Management", "description": "Picking, uploading and browsing files." },
+        { "id": "application-controls", "label": "Application Controls", "description": "Command palette, status bar and desktop integration." },
+        { "id": "content", "label": "Content & Editors", "description": "Viewers, logs and editors for content." },
+        { "id": "panels-containers", "label": "Panels & Containers", "description": "Cards, panes, scroll areas and dividers." }
+      ]
+    },
+    {
+      "id": "composition",
+      "label": "Composition",
+      "categories": [
+        { "id": "layouts", "label": "Layouts", "description": "Structural application shells and split panes." },
+        { "id": "templates", "label": "Templates", "description": "Complete example apps composed from components." }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "id": "error-panel",
   "title": "Error panel",
-  "category": "feedback",
+  "category": "feedback-status",
   "level": "composite",
   "purpose": "Show a recoverable failure in place instead of a silent failure or toast only.",
   "scenarios": [

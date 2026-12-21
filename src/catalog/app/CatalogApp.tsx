@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react"
-import { BoxesIcon, HeartPulseIcon, ShoppingBasketIcon, LayersIcon, LayoutGridIcon, LayoutTemplateIcon, SearchIcon } from "lucide-react"
+import { BoxesIcon, HeartPulseIcon, ShoppingBasketIcon, LayersIcon, LayoutGridIcon, SearchIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
-import { AppSidebar, DashboardLayout, SiteHeader } from "@/registry/blocks/dashboard-01"
+import { DashboardLayout, SiteHeader } from "@/registry/blocks/dashboard-01"
 import { DensityToggle } from "@/catalog/DensityToggle"
 import { ThemeToggle } from "@/catalog/ThemeToggle"
-import { categoryMeta, titleCase } from "./category-meta"
+import { CatalogSidebar } from "./CatalogSidebar"
 import { CollectionSheet } from "./CollectionSheet"
 import { CollectionsPage } from "./CollectionsPage"
 import { useCollections } from "@/catalog/collections/store"
@@ -14,7 +14,7 @@ import { GalleryPage } from "./GalleryPage"
 import { HealthPage } from "./HealthPage"
 import { ItemPage } from "./ItemPage"
 import { OverviewPage } from "./OverviewPage"
-import { categoryCounts, components, everything, findItem, healthSummary, templates } from "./registry-data"
+import { components, everything, findItem, healthSummary } from "./registry-data"
 import { go, href, parseHash, useHash, type Route } from "./router"
 
 function Palette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -77,7 +77,7 @@ export function CatalogApp() {
   const activeLevel = gallery?.query.get("level") ?? null
   const viewing = route.name === "item" ? findItem(route.id) : undefined
   const inTemplates = gallery?.scope === "templates" || viewing?.level === "template"
-  const inComponents = (gallery?.scope === "components" && !activeCategory && !activeLevel) || (route.name === "item" && !inTemplates)
+  const inComponents = (gallery?.scope === "components" && !activeCategory && !activeLevel)
   const title = gallery?.scope === "templates" ? "Templates" : route.name === "item" ? (viewing?.title ?? "Item") : TITLES[route.name]
   const levelLink = (level: "primitive" | "composite" | "layout", label: string, icon: React.ReactNode) => ({
     title: `${label} (${components.filter((c) => c.level === level).length})`,
@@ -90,9 +90,7 @@ export function CatalogApp() {
     <>
       <DashboardLayout
         sidebar={
-          <AppSidebar
-            spacious
-            collapsible="icon"
+          <CatalogSidebar
             brand={{
               name: "Personal UI",
               href: href.overview(),
@@ -104,19 +102,12 @@ export function CatalogApp() {
             }}
             navMain={[
               { title: "Overview", icon: <LayoutGridIcon />, isActive: route.name === "overview", url: href.overview() },
-              { title: `Components (${components.length})`, icon: <BoxesIcon />, isActive: inComponents, url: href.gallery() },
-              { title: `Templates (${templates.length})`, icon: <LayoutTemplateIcon />, isActive: inTemplates, url: href.templates() },
+              { title: `All components (${components.length})`, icon: <BoxesIcon />, isActive: inComponents, url: href.gallery() },
               { title: `Collections (${saved.length})`, icon: <ShoppingBasketIcon />, isActive: route.name === "collections", url: href.collections() },
               { title: failing ? `Health (${failing} failing)` : "Health", icon: <HeartPulseIcon />, isActive: route.name === "health", url: href.health() },
             ]}
-            documents={{
-              label: "Categories",
-              items: categoryCounts(components).map(({ category, count }) => {
-                const { icon: Icon } = categoryMeta(category)
-                return { id: category, name: `${titleCase(category)} (${count})`, icon: <Icon />, url: href.gallery({ category }) }
-              }),
-            }}
-            navSecondary={[levelLink("primitive", "Primitives", <LayersIcon />), levelLink("composite", "Composites", <LayersIcon />), levelLink("layout", "Layouts", <LayersIcon />)]}
+            activeCategory={inTemplates ? "templates" : (activeCategory ?? (viewing && route.name === "item" ? viewing.category : null))}
+            levels={[levelLink("primitive", "Primitives", <LayersIcon />), levelLink("composite", "Composites", <LayersIcon />), levelLink("layout", "Layouts", <LayersIcon />)]}
           />
         }
         header={

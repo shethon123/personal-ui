@@ -1,7 +1,7 @@
 {
   "id": "menu-actions",
   "title": "Menu actions",
-  "category": "navigation",
+  "category": "actions",
   "level": "composite",
   "purpose": "Share one action-list shape across row menus and user menus.",
   "scenarios": [

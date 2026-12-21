@@ -1,7 +1,7 @@
 {
   "id": "command-palette",
   "title": "Command palette",
-  "category": "desktop",
+  "category": "application-controls",
   "level": "composite",
   "purpose": "Keyboard-first access to every action.",
   "scenarios": [

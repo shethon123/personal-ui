@@ -53,7 +53,7 @@ densities.
 
 A new component needs: a folder under `src/registry/components/<id>/` with an `index.ts` barrel, `example.tsx` (a minimal
 usage, type-checked with the app and shown to agents) and `meta.json` with `level`, `purpose`, `scenarios`, `states`,
-`category`, `platforms`, `keywords` and `status: experimental`; a `story("<id>", ...)` in `src/catalog/stories/` so it can
+`category` (an id from `src/registry/categories.json`, the one place categories are defined; the registry build fails on an unknown id; category is separate from `level`), `platforms`, `keywords` and `status: experimental`; a `story("<id>", ...)` in `src/catalog/stories/` so it can
 be previewed (the registry build fails without one); and two or three natural-language queries for it in
 `tests/cli/search-quality.test.ts` (search quality may only go up: the `MIN` ratchet). It must pass `registry:check`:
 no app-level imports, no Electron or Node, no hardcoded colours. Items import each other by file

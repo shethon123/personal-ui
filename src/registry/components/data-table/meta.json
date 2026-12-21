@@ -1,7 +1,7 @@
 {
   "id": "data-table",
   "title": "Data table",
-  "category": "data",
+  "category": "data-display",
   "level": "composite",
   "purpose": "Show records in a rich table without the dashboard shell.",
   "scenarios": [

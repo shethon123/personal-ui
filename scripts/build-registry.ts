@@ -20,6 +20,7 @@ import ts from "typescript"
 const ROOT = process.cwd()
 const ITEM_ROOTS = ["src/registry/components", "src/registry/blocks", "src/registry/layouts"]
 const PRIMITIVES_FILE = "src/registry/primitives.json"
+const CATEGORIES_FILE = "src/registry/categories.json"
 const NAMESPACE = "@personal-ui"
 const BASE_URL = process.env.REGISTRY_BASE_URL ?? "http://localhost:5173/r"
 const THEME_ITEM = "calm-theme"
@@ -77,6 +78,19 @@ function walk(dir: string): string[] {
   })
 }
 
+// Categories are defined once, in CATEGORIES_FILE (also read by the catalog). Foundations hold pages, not items.
+type Taxonomy = { groups: { id: string; label: string; pages?: boolean; categories: { id: string; label: string }[] }[] }
+const taxonomy = JSON.parse(read(CATEGORIES_FILE)) as Taxonomy
+const itemGroups = taxonomy.groups.filter((g) => !g.pages)
+const CATEGORY_IDS = itemGroups.flatMap((g) => g.categories.map((c) => c.id))
+const groupOf = (category: string) => itemGroups.find((g) => g.categories.some((c) => c.id === category))?.id ?? null
+const checkCategory = (id: string, category: string) =>
+  CATEGORY_IDS.includes(category)
+    ? record("category-valid", id, "pass", `category "${category}"`)
+    : record("category-valid", id, "fail", `category "${category}" is not defined in ${CATEGORIES_FILE} (known: ${CATEGORY_IDS.join(", ")})`)
+/** Categories that hold items, in taxonomy order. */
+const orderedCategories = (used: string[]) => CATEGORY_IDS.filter((c) => used.includes(c))
+
 const pkg = JSON.parse(read("package.json")) as { dependencies: Record<string, string>; devDependencies: Record<string, string> }
 const versionOf = (name: string) => pkg.dependencies[name] ?? pkg.devDependencies[name]
 
@@ -95,6 +109,7 @@ for (const root of ITEM_ROOTS) {
     }
     const meta = JSON.parse(read(metaPath)) as Meta
     const sources = walk(dir).filter((f) => /\.(ts|tsx)$/.test(f) && !f.endsWith("/example.tsx")).sort()
+    checkCategory(meta.id ?? entry.name, meta.category)
     items.push({ dir, kind: root.endsWith("layouts") ? "layout" : root.endsWith("components") ? "component" : "block", meta, sources })
   }
 }
@@ -319,6 +334,7 @@ for (const name of uiFiles.filter((n) => primitiveMeta[n])) {
   const m = primitiveMeta[name]
   const file = `src/components/ui/${name}.tsx`
   const bad = [m.category, m.purpose].some((v) => !v) || !m.scenarios?.length || !m.states?.length || m.states.some((s) => !STATES.includes(s))
+  checkCategory(name, m.category)
   if (bad) record("primitive-metadata", name, "fail", "needs category, purpose, scenarios and states (from the known state list)")
   else record("primitive-metadata", name, "pass", "catalogued")
   if (storyIds.has(name)) record("story-coverage", name, "pass", "has a preview story")
@@ -481,7 +497,7 @@ const index = {
   registryUrlTemplate: `${BASE_URL}/{name}.json`,
   themeItem: THEME_ITEM,
   providersItem: PROVIDERS_ITEM,
-  categories: [...new Set(items.map((i) => i.meta.category))].sort(),
+  categories: orderedCategories([...items.map((i) => i.meta.category), ...Object.values(primitiveMeta).map((p) => p.category)]),
   items: indexItems,
   primitives: primitiveIndex,
   levels: LEVELS.map((level) => ({ level, count: level === "primitive" ? primitiveIndex.length : items.filter((i) => i.meta.level === level).length })),
@@ -521,7 +537,7 @@ fs.writeFileSync(
       version: 2,
       namespace: NAMESPACE,
       themeItem: THEME_ITEM,
-      categories: [...new Set(agentItems.map((i) => i.category as string))].sort().map((category) => ({ category, count: categoryCount(category) })),
+      categories: orderedCategories(agentItems.map((i) => i.category as string)).map((category) => ({ category, group: groupOf(category), count: categoryCount(category) })),
       levels: index.levels,
       items: agentItems.map(slim),
     },

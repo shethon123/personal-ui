@@ -1,7 +1,7 @@
 {
   "id": "metric-strip",
   "title": "Metric strip",
-  "category": "data",
+  "category": "data-display",
   "level": "composite",
   "purpose": "Summarise a dataset above a table or chart.",
   "scenarios": [

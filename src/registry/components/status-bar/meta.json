@@ -1,7 +1,7 @@
 {
   "id": "status-bar",
   "title": "Status bar",
-  "category": "desktop",
+  "category": "application-controls",
   "level": "composite",
   "purpose": "Show app state at the bottom of a desktop window.",
   "scenarios": [

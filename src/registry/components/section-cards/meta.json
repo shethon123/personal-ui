@@ -1,7 +1,7 @@
 {
   "id": "section-cards",
   "title": "Section cards",
-  "category": "data",
+  "category": "data-display",
   "level": "composite",
   "purpose": "Show headline KPIs on an overview page.",
   "scenarios": [

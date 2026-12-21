@@ -1,7 +1,7 @@
 {
   "id": "workspace-split-01",
   "title": "Split workspace",
-  "category": "layout",
+  "category": "layouts",
   "level": "layout",
   "purpose": "Split a desktop workspace into a main pane and a collapsible, resizable secondary pane.",
   "scenarios": [

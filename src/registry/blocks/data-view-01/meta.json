@@ -1,7 +1,7 @@
 {
   "id": "data-view-01",
   "title": "Data view",
-  "category": "data",
+  "category": "templates",
   "level": "template",
   "purpose": "Browse, search, filter and sort records with every data state handled.",
   "scenarios": [

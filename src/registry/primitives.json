@@ -1,6 +1,6 @@
 {
   "alert-dialog": {
-    "category": "overlay",
+    "category": "overlays",
     "purpose": "Interrupting confirmation that blocks until the user answers.",
     "scenarios": [
       "confirm a destructive action",
@@ -12,7 +12,7 @@
     ]
   },
   "avatar": {
-    "category": "display",
+    "category": "data-display",
     "purpose": "User or entity image with a text fallback.",
     "scenarios": [
       "user menus",
@@ -25,7 +25,7 @@
     ]
   },
   "badge": {
-    "category": "display",
+    "category": "data-display",
     "purpose": "Small status or count label.",
     "scenarios": [
       "status chips",
@@ -62,7 +62,7 @@
     ]
   },
   "card": {
-    "category": "layout",
+    "category": "panels-containers",
     "purpose": "Bordered surface that groups related content with header and footer.",
     "scenarios": [
       "metric tiles",
@@ -74,7 +74,7 @@
     ]
   },
   "chart": {
-    "category": "data",
+    "category": "charts",
     "purpose": "Themed chart container, tooltip and legend over Recharts.",
     "scenarios": [
       "trends over time",
@@ -87,7 +87,7 @@
     ]
   },
   "checkbox": {
-    "category": "forms",
+    "category": "selection",
     "purpose": "Boolean or indeterminate choice.",
     "scenarios": [
       "multi-select lists",
@@ -101,7 +101,7 @@
     ]
   },
   "collapsible": {
-    "category": "layout",
+    "category": "panels-containers",
     "purpose": "Region that expands and collapses.",
     "scenarios": [
       "advanced options",
@@ -113,7 +113,7 @@
     ]
   },
   "command": {
-    "category": "overlay",
+    "category": "search-filtering",
     "purpose": "Searchable command list; the base of the command palette and comboboxes.",
     "scenarios": [
       "command palette",
@@ -126,7 +126,7 @@
     ]
   },
   "context-menu": {
-    "category": "overlay",
+    "category": "overlays",
     "purpose": "Menu opened by right click.",
     "scenarios": [
       "row actions",
@@ -138,7 +138,7 @@
     ]
   },
   "dialog": {
-    "category": "overlay",
+    "category": "overlays",
     "purpose": "Modal window for focused tasks.",
     "scenarios": [
       "edit forms",
@@ -150,7 +150,7 @@
     ]
   },
   "drawer": {
-    "category": "overlay",
+    "category": "overlays",
     "purpose": "Panel that slides in from an edge, touch friendly.",
     "scenarios": [
       "mobile menus",
@@ -162,7 +162,7 @@
     ]
   },
   "dropdown-menu": {
-    "category": "overlay",
+    "category": "overlays",
     "purpose": "Menu opened from a trigger button.",
     "scenarios": [
       "row actions",
@@ -175,7 +175,7 @@
     ]
   },
   "field": {
-    "category": "forms",
+    "category": "forms-settings",
     "purpose": "Label, control, description and error layout for form fields.",
     "scenarios": [
       "any form row",
@@ -188,7 +188,7 @@
     ]
   },
   "input-group": {
-    "category": "forms",
+    "category": "forms-settings",
     "purpose": "Input with addons, icons or buttons attached.",
     "scenarios": [
       "search box",
@@ -202,7 +202,7 @@
     ]
   },
   "input": {
-    "category": "forms",
+    "category": "inputs",
     "purpose": "Single-line text input.",
     "scenarios": [
       "text fields",
@@ -216,7 +216,7 @@
     ]
   },
   "label": {
-    "category": "forms",
+    "category": "inputs",
     "purpose": "Accessible label bound to a control.",
     "scenarios": [
       "form fields"
@@ -226,7 +226,7 @@
     ]
   },
   "popover": {
-    "category": "overlay",
+    "category": "overlays",
     "purpose": "Floating panel anchored to a trigger.",
     "scenarios": [
       "filters",
@@ -239,7 +239,7 @@
     ]
   },
   "progress": {
-    "category": "feedback",
+    "category": "feedback-status",
     "purpose": "Determinate progress bar.",
     "scenarios": [
       "uploads",
@@ -251,7 +251,7 @@
     ]
   },
   "radio-group": {
-    "category": "forms",
+    "category": "selection",
     "purpose": "Choose exactly one of a few options.",
     "scenarios": [
       "settings choices",
@@ -265,7 +265,7 @@
     ]
   },
   "resizable": {
-    "category": "layout",
+    "category": "panels-containers",
     "purpose": "Draggable, keyboard-resizable split panels.",
     "scenarios": [
       "split panes",
@@ -276,7 +276,7 @@
     ]
   },
   "scroll-area": {
-    "category": "layout",
+    "category": "panels-containers",
     "purpose": "Scrollable region with themed scrollbars.",
     "scenarios": [
       "long lists",
@@ -287,7 +287,7 @@
     ]
   },
   "select": {
-    "category": "forms",
+    "category": "selection",
     "purpose": "Pick one value from a dropdown list.",
     "scenarios": [
       "filters",
@@ -301,7 +301,7 @@
     ]
   },
   "separator": {
-    "category": "layout",
+    "category": "panels-containers",
     "purpose": "Thin divider between groups.",
     "scenarios": [
       "toolbars",
@@ -312,7 +312,7 @@
     ]
   },
   "sheet": {
-    "category": "overlay",
+    "category": "overlays",
     "purpose": "Side panel overlay.",
     "scenarios": [
       "inspectors",
@@ -337,7 +337,7 @@
     ]
   },
   "skeleton": {
-    "category": "feedback",
+    "category": "feedback-status",
     "purpose": "Placeholder shape while content loads.",
     "scenarios": [
       "loading tables",
@@ -348,7 +348,7 @@
     ]
   },
   "slider": {
-    "category": "forms",
+    "category": "inputs",
     "purpose": "Range input with accessible thumb labels (customized).",
     "scenarios": [
       "numeric parameters",
@@ -361,7 +361,7 @@
     "customized": true
   },
   "sonner": {
-    "category": "feedback",
+    "category": "feedback-status",
     "purpose": "Toast notifications themed to the app (customized).",
     "scenarios": [
       "brief confirmation",
@@ -373,7 +373,7 @@
     "customized": true
   },
   "switch": {
-    "category": "forms",
+    "category": "selection",
     "purpose": "On/off setting that applies immediately.",
     "scenarios": [
       "preferences",
@@ -386,7 +386,7 @@
     ]
   },
   "table": {
-    "category": "data",
+    "category": "data-display",
     "purpose": "Semantic table parts with themed styling.",
     "scenarios": [
       "data grids",
@@ -411,7 +411,7 @@
     ]
   },
   "textarea": {
-    "category": "forms",
+    "category": "inputs",
     "purpose": "Multi-line text input.",
     "scenarios": [
       "notes",
@@ -424,7 +424,7 @@
     ]
   },
   "toggle-group": {
-    "category": "actions",
+    "category": "selection",
     "purpose": "Set of toggle buttons, single or multiple selection.",
     "scenarios": [
       "view switchers",
@@ -450,7 +450,7 @@
     ]
   },
   "tooltip": {
-    "category": "overlay",
+    "category": "overlays",
     "purpose": "Short hint on hover or focus.",
     "scenarios": [
       "icon button labels",

@@ -1,7 +1,7 @@
 {
   "id": "desktop-adapter",
   "title": "Desktop adapter",
-  "category": "desktop",
+  "category": "application-controls",
   "level": "composite",
   "purpose": "Let UI call open, save and menu actions without importing Electron.",
   "scenarios": [

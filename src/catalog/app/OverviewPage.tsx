@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { MetricStrip } from "@/registry/blocks/data-view-01"
 import { categoryCounts, components, everything, healthSummary, items, registry, registriesConfig, templates } from "./registry-data"
 import { href } from "./router"
-import { titleCase } from "./category-meta"
+import { categoryLabel } from "./taxonomy"
 import { CategoryTile, CodeBlock, Page, StatusPill } from "./shared"
 
 export function OverviewPage() {
@@ -41,7 +41,7 @@ export function OverviewPage() {
                     className="group flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   >
                     <CategoryTile category={category} />
-                    <span className="w-24 text-sm font-medium">{titleCase(category)}</span>
+                    <span className="w-44 truncate text-sm font-medium">{categoryLabel(category)}</span>
                     <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted group-hover:bg-background">
                       <span className="block h-full rounded-full bg-primary/70" style={{ width: `${(count / max) * 100}%` }} />
                     </span>

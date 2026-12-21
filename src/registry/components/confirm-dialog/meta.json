@@ -1,7 +1,7 @@
 {
   "id": "confirm-dialog",
   "title": "Confirm dialog",
-  "category": "feedback",
+  "category": "overlays",
   "level": "composite",
   "purpose": "Ask before deleting or discarding, with a clear destructive action.",
   "scenarios": [

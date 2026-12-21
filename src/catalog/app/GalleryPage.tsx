@@ -8,6 +8,7 @@ import { ALL, FilterBar, type Facet } from "@/registry/blocks/data-view-01"
 import { LEVEL_LABEL, categoryCounts, components, platformsOf, templates, type CatalogItem } from "./registry-data"
 import { href } from "./router"
 import { titleCase } from "./category-meta"
+import { categoryLabel } from "./taxonomy"
 import { AddButton, CategoryTile, LevelPill, Page, StatusPill } from "./shared"
 
 const searchText = (i: CatalogItem) => [i.id, i.title, i.summary, i.purpose, i.category, i.level, ...i.scenarios, ...i.states, ...i.keywords, ...i.tags, ...i.platforms].join(" ").toLowerCase()
@@ -37,7 +38,7 @@ function ItemCard({ item }: { item: CatalogItem }) {
         </div>
         <div className="flex items-center gap-3 border-t pt-3 pr-20 text-xs text-muted-foreground">
           <LevelPill level={item.level} />
-          <span>{titleCase(item.category)}</span>
+          <span>{categoryLabel(item.category)}</span>
           <span className="ml-auto">{item.level === "primitive" ? "shadcn/ui" : `v${item.version}`}</span>
         </div>
       </a>
@@ -87,7 +88,7 @@ export function GalleryPage({ scope, query }: { scope: "components" | "templates
           } satisfies Facet,
         ]
       : []),
-    { id: "category", label: "categories", options: categoryCounts(items).map(({ category }) => ({ value: category, label: titleCase(category) })) },
+    { id: "category", label: "categories", options: categoryCounts(items).map(({ category }) => ({ value: category, label: categoryLabel(category) })) },
     { id: "state", label: "states", options: [...new Set(items.flatMap((i) => i.states))].sort().map((s) => ({ value: s, label: titleCase(s) })) },
     { id: "platform", label: "platforms", options: platformsOf().map((p) => ({ value: p, label: titleCase(p) })) },
   ]

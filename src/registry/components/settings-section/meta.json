@@ -1,7 +1,7 @@
 {
   "id": "settings-section",
   "title": "Settings section",
-  "category": "forms",
+  "category": "forms-settings",
   "level": "composite",
   "purpose": "Give settings pages a consistent grouped layout.",
   "scenarios": [

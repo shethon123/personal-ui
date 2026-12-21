@@ -1,7 +1,7 @@
 {
   "id": "desktop-01",
   "title": "Desktop essentials",
-  "category": "desktop",
+  "category": "templates",
   "level": "template",
   "purpose": "Wire an app to native desktop features through a typed adapter, with a status bar, log panel and command palette.",
   "scenarios": [

@@ -1,7 +1,7 @@
 {
   "id": "file-upload",
   "title": "File upload",
-  "category": "forms",
+  "category": "file-management",
   "level": "composite",
   "purpose": "Accept files with clear validation errors.",
   "scenarios": [

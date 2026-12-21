@@ -1,7 +1,7 @@
 {
   "id": "sidebar-07",
   "title": "Icon sidebar",
-  "category": "navigation",
+  "category": "templates",
   "level": "template",
   "purpose": "Provide navigation that collapses to an icon rail, with a workspace switcher and breadcrumb header.",
   "scenarios": [

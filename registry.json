@@ -158,7 +158,7 @@
       "title": "Interactive area chart",
       "description": "Area chart with time-range selector built on the themed chart primitive.",
       "categories": [
-        "data"
+        "charts"
       ],
       "dependencies": [
         "recharts@^3.11.3"
@@ -206,7 +206,7 @@
       "title": "Command palette",
       "description": "Ctrl/Cmd+K searchable command dialog.",
       "categories": [
-        "desktop"
+        "application-controls"
       ],
       "dependencies": [],
       "registryDependencies": [
@@ -242,7 +242,7 @@
       "title": "Confirm dialog",
       "description": "Confirmation dialog for destructive or irreversible actions.",
       "categories": [
-        "feedback"
+        "overlays"
       ],
       "dependencies": [],
       "registryDependencies": [
@@ -278,7 +278,7 @@
       "title": "Dashboard shell",
       "description": "Dashboard shell: sidebar (spacious or compact, icon-collapsible), header, metric cards, area chart, generic data table",
       "categories": [
-        "dashboard"
+        "templates"
       ],
       "dependencies": [],
       "registryDependencies": [
@@ -332,7 +332,7 @@
       "title": "Data table",
       "description": "Generic typed table with sortable rows, drag reordering, selection, tabs and row actions.",
       "categories": [
-        "data"
+        "data-display"
       ],
       "dependencies": [
         "@dnd-kit/core@^6.3.1",
@@ -383,7 +383,7 @@
       "title": "Data view",
       "description": "Searchable, filterable, sortable table with metric strip and loading, error, empty and no-results states",
       "categories": [
-        "data"
+        "templates"
       ],
       "dependencies": [],
       "registryDependencies": [
@@ -424,7 +424,7 @@
       "title": "Desktop essentials",
       "description": "Renderer-only desktop UI: typed host adapter with a browser fallback, status bar, filterable log panel and command palette",
       "categories": [
-        "desktop"
+        "templates"
       ],
       "dependencies": [],
       "registryDependencies": [
@@ -458,7 +458,7 @@
       "title": "Desktop adapter",
       "description": "Typed host adapter, browser fallback, provider and useDesktop hook; native features arrive as callbacks.",
       "categories": [
-        "desktop"
+        "application-controls"
       ],
       "dependencies": [],
       "registryDependencies": [
@@ -513,7 +513,7 @@
       "title": "Empty state",
       "description": "Icon, title, description and optional action shown when there is nothing to display.",
       "categories": [
-        "feedback"
+        "feedback-status"
       ],
       "dependencies": [],
       "registryDependencies": [
@@ -548,7 +548,7 @@
       "title": "Error panel",
       "description": "Inline error message with detail and a retry action.",
       "categories": [
-        "feedback"
+        "feedback-status"
       ],
       "dependencies": [],
       "registryDependencies": [
@@ -584,7 +584,7 @@
       "title": "Feedback states",
       "description": "Empty state, inline error panel with retry, and confirmation dialog for destructive actions",
       "categories": [
-        "feedback"
+        "templates"
       ],
       "dependencies": [],
       "registryDependencies": [
@@ -617,7 +617,7 @@
       "title": "File upload",
       "description": "Drag-and-drop file picker with type and size validation and per-file status.",
       "categories": [
-        "forms"
+        "file-management"
       ],
       "dependencies": [],
       "registryDependencies": [
@@ -659,7 +659,7 @@
       "title": "Filter bar",
       "description": "Search box with facet filters and a clear action.",
       "categories": [
-        "data"
+        "search-filtering"
       ],
       "dependencies": [],
       "registryDependencies": [
@@ -698,7 +698,7 @@
       "title": "Settings forms",
       "description": "Settings section layout, typed parameter panel, and drag-and-drop file upload with validation",
       "categories": [
-        "forms"
+        "templates"
       ],
       "dependencies": [],
       "registryDependencies": [
@@ -731,7 +731,7 @@
       "title": "Log panel",
       "description": "Filterable, scrollable log view with level badges and empty state.",
       "categories": [
-        "desktop"
+        "content"
       ],
       "dependencies": [],
       "registryDependencies": [
@@ -770,7 +770,7 @@
       "title": "Menu actions",
       "description": "Renders a list of typed menu actions inside a dropdown, with destructive and separator support.",
       "categories": [
-        "navigation"
+        "actions"
       ],
       "dependencies": [],
       "registryDependencies": [
@@ -811,7 +811,7 @@
       "title": "Metric strip",
       "description": "Compact row of labelled metrics with loading state.",
       "categories": [
-        "data"
+        "data-display"
       ],
       "dependencies": [],
       "registryDependencies": [
@@ -966,7 +966,7 @@
       "title": "Parameter panel",
       "description": "Typed panel of number, choice, toggle and text parameters generated from a schema.",
       "categories": [
-        "forms"
+        "forms-settings"
       ],
       "dependencies": [],
       "registryDependencies": [
@@ -1011,7 +1011,7 @@
       "title": "Section cards",
       "description": "Grid of metric cards with value, trend badge and footer.",
       "categories": [
-        "data"
+        "data-display"
       ],
       "dependencies": [],
       "registryDependencies": [
@@ -1049,7 +1049,7 @@
       "title": "Settings section",
       "description": "Titled section with description that groups related setting rows.",
       "categories": [
-        "forms"
+        "forms-settings"
       ],
       "dependencies": [],
       "registryDependencies": [
@@ -1084,7 +1084,7 @@
       "title": "Icon sidebar",
       "description": "Sidebar that collapses to an icon rail, with team switcher, collapsible nav groups and a breadcrumb header layout",
       "categories": [
-        "navigation"
+        "templates"
       ],
       "dependencies": [],
       "registryDependencies": [
@@ -1225,7 +1225,7 @@
       "title": "Status bar",
       "description": "Bottom status line with segments for state, counts and messages.",
       "categories": [
-        "desktop"
+        "application-controls"
       ],
       "dependencies": [],
       "registryDependencies": [
@@ -1302,7 +1302,7 @@
       "title": "Split workspace",
       "description": "Resizable two-pane desktop workspace with a collapsible secondary pane",
       "categories": [
-        "layout"
+        "layouts"
       ],
       "dependencies": [
         "react-resizable-panels@^4.27.6"

@@ -1,7 +1,7 @@
 {
   "id": "forms-01",
   "title": "Settings forms",
-  "category": "forms",
+  "category": "templates",
   "level": "template",
   "purpose": "Lay out settings and parameters, and accept validated file uploads.",
   "scenarios": [

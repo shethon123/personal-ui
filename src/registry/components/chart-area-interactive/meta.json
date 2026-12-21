@@ -1,7 +1,7 @@
 {
   "id": "chart-area-interactive",
   "title": "Interactive area chart",
-  "category": "data",
+  "category": "charts",
   "level": "composite",
   "purpose": "Show a trend over time with selectable range.",
   "scenarios": [

@@ -1,7 +1,7 @@
 {
   "id": "parameter-panel",
   "title": "Parameter panel",
-  "category": "forms",
+  "category": "forms-settings",
   "level": "composite",
   "purpose": "Edit a set of named parameters without hand-building each control.",
   "scenarios": [
