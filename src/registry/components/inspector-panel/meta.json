@@ -1,0 +1,40 @@
+{
+  "id": "inspector-panel",
+  "title": "Inspector panel",
+  "category": "panels-containers",
+  "level": "composite",
+  "purpose": "Show details or settings of the current selection beside the main content.",
+  "scenarios": [
+    "properties side panel",
+    "selection details"
+  ],
+  "states": [
+    "default",
+    "empty"
+  ],
+  "summary": "Side panel with fixed header and footer, scrolling body, optional close and collapsible sections.",
+  "tags": [
+    "inspector",
+    "panel",
+    "details"
+  ],
+  "keywords": [
+    "side panel",
+    "properties pane",
+    "detail pane",
+    "sidebar details"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "inspector-panel",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "InspectorPanel",
+    "InspectorSection"
+  ]
+}

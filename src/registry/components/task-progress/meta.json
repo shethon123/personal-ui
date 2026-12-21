@@ -1,0 +1,41 @@
+{
+  "id": "task-progress",
+  "title": "Task progress",
+  "category": "feedback-status",
+  "level": "composite",
+  "purpose": "Show background tasks with progress, cancel and retry.",
+  "scenarios": [
+    "import queue",
+    "export jobs",
+    "long running work"
+  ],
+  "states": [
+    "default",
+    "empty",
+    "error"
+  ],
+  "summary": "List of tasks with status icons, determinate or indeterminate progress, cancel, retry and clear finished.",
+  "tags": [
+    "tasks",
+    "progress",
+    "queue"
+  ],
+  "keywords": [
+    "jobs",
+    "background work",
+    "operation status",
+    "batch"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "task-progress",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "TaskProgress"
+  ]
+}

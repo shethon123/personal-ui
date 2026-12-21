@@ -1,0 +1,43 @@
+{
+  "id": "data-chart",
+  "title": "Data chart",
+  "category": "charts",
+  "level": "composite",
+  "purpose": "Plot data as a line, bar, stacked bar or area chart in the shared Calm style.",
+  "scenarios": [
+    "metrics over time",
+    "compare categories",
+    "training curves"
+  ],
+  "states": [
+    "default",
+    "loading",
+    "empty"
+  ],
+  "summary": "One chart component for line, bar, stacked bar and area, with shared axes, tooltip, legend and calm series colours.",
+  "tags": [
+    "chart",
+    "line",
+    "bar",
+    "area"
+  ],
+  "keywords": [
+    "graph",
+    "plot",
+    "stacked",
+    "time series",
+    "visualization"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "data-chart",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "DataChart"
+  ]
+}

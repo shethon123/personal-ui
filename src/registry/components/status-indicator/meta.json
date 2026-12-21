@@ -1,0 +1,39 @@
+{
+  "id": "status-indicator",
+  "title": "Status indicator",
+  "category": "feedback-status",
+  "level": "composite",
+  "purpose": "Show a state as a coloured dot with a text label.",
+  "scenarios": [
+    "connection state",
+    "unsaved changes",
+    "service health"
+  ],
+  "states": [
+    "default"
+  ],
+  "summary": "Dot and label in success, warning, error, info or neutral, with optional pulse.",
+  "tags": [
+    "status",
+    "connection",
+    "unsaved"
+  ],
+  "keywords": [
+    "online offline",
+    "health dot",
+    "saved indicator",
+    "badge dot"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "status-indicator",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "StatusIndicator"
+  ]
+}

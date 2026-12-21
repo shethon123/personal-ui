@@ -1,0 +1,40 @@
+{
+  "id": "code-viewer",
+  "title": "Code viewer",
+  "category": "content",
+  "level": "composite",
+  "purpose": "Display code or structured text as static monospace lines.",
+  "scenarios": [
+    "json preview",
+    "config file view",
+    "command output"
+  ],
+  "states": [
+    "default",
+    "empty"
+  ],
+  "summary": "Monospace viewer with line numbers, line emphasis, wrapping and a copy button.",
+  "tags": [
+    "code",
+    "viewer",
+    "json"
+  ],
+  "keywords": [
+    "source view",
+    "text preview",
+    "line numbers",
+    "snippet"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "code-viewer",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "CodeViewer"
+  ]
+}

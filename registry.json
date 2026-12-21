@@ -239,6 +239,42 @@
       }
     },
     {
+      "name": "code-viewer",
+      "type": "registry:block",
+      "title": "Code viewer",
+      "description": "Monospace viewer with line numbers, line emphasis, wrapping and a copy button.",
+      "categories": [
+        "content"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "button",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/code-viewer/code-viewer.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/code-viewer/code-viewer.tsx"
+        },
+        {
+          "path": "src/registry/components/code-viewer/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/code-viewer/index.ts"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
       "name": "column-visibility",
       "type": "registry:block",
       "title": "Column visibility selector",
@@ -399,6 +435,45 @@
         ],
         "source": "shadcn/ui dashboard-01 (adapted, see licenses/THIRD_PARTY.md)",
         "license": "MIT"
+      }
+    },
+    {
+      "name": "data-chart",
+      "type": "registry:block",
+      "title": "Data chart",
+      "description": "One chart component for line, bar, stacked bar and area, with shared axes, tooltip, legend and calm series colours.",
+      "categories": [
+        "charts"
+      ],
+      "dependencies": [
+        "recharts@^3.11.3"
+      ],
+      "registryDependencies": [
+        "chart",
+        "skeleton",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/data-chart/data-chart.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/data-chart/data-chart.tsx"
+        },
+        {
+          "path": "src/registry/components/data-chart/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/data-chart/index.ts"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
       }
     },
     {
@@ -768,6 +843,43 @@
       }
     },
     {
+      "name": "filter-chips",
+      "type": "registry:block",
+      "title": "Filter chips",
+      "description": "Row of removable filter chips with a clear-all action; renders nothing when empty.",
+      "categories": [
+        "search-filtering"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "badge",
+        "button",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/filter-chips/filter-chips.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/filter-chips/filter-chips.tsx"
+        },
+        {
+          "path": "src/registry/components/filter-chips/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/filter-chips/index.ts"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
       "name": "forms-01",
       "type": "registry:block",
       "title": "Settings forms",
@@ -787,6 +899,115 @@
           "path": "src/registry/blocks/forms-01/index.ts",
           "type": "registry:component",
           "target": "src/registry/blocks/forms-01/index.ts"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "highlighted-text",
+      "type": "registry:block",
+      "title": "Highlighted text",
+      "description": "Wraps matches of one or more terms in a highlight mark, matched literally and safely.",
+      "categories": [
+        "search-filtering"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/highlighted-text/highlighted-text.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/highlighted-text/highlighted-text.tsx"
+        },
+        {
+          "path": "src/registry/components/highlighted-text/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/highlighted-text/index.ts"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "inline-message",
+      "type": "registry:block",
+      "title": "Inline message",
+      "description": "Info, success, warning or error message with optional title, action and dismiss.",
+      "categories": [
+        "feedback-status"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "button",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/inline-message/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/inline-message/index.ts"
+        },
+        {
+          "path": "src/registry/components/inline-message/inline-message.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/inline-message/inline-message.tsx"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "inspector-panel",
+      "type": "registry:block",
+      "title": "Inspector panel",
+      "description": "Side panel with fixed header and footer, scrolling body, optional close and collapsible sections.",
+      "categories": [
+        "panels-containers"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "button",
+        "collapsible",
+        "scroll-area",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/inspector-panel/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/inspector-panel/index.ts"
+        },
+        {
+          "path": "src/registry/components/inspector-panel/inspector-panel.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/inspector-panel/inspector-panel.tsx"
         }
       ],
       "meta": {
@@ -1477,6 +1698,41 @@
       }
     },
     {
+      "name": "sparkline",
+      "type": "registry:block",
+      "title": "Sparkline",
+      "description": "Axis-free line drawn as plain SVG, with tone and optional fill.",
+      "categories": [
+        "charts"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/sparkline/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/sparkline/index.ts"
+        },
+        {
+          "path": "src/registry/components/sparkline/sparkline.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/sparkline/sparkline.tsx"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
       "name": "status-bar",
       "type": "registry:block",
       "title": "Status bar",
@@ -1498,6 +1754,41 @@
           "path": "src/registry/components/status-bar/status-bar.tsx",
           "type": "registry:component",
           "target": "src/registry/components/status-bar/status-bar.tsx"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "status-indicator",
+      "type": "registry:block",
+      "title": "Status indicator",
+      "description": "Dot and label in success, warning, error, info or neutral, with optional pulse.",
+      "categories": [
+        "feedback-status"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/status-indicator/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/status-indicator/index.ts"
+        },
+        {
+          "path": "src/registry/components/status-indicator/status-indicator.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/status-indicator/status-indicator.tsx"
         }
       ],
       "meta": {
@@ -1571,6 +1862,43 @@
           "path": "src/registry/components/tag-input/tag-input.tsx",
           "type": "registry:component",
           "target": "src/registry/components/tag-input/tag-input.tsx"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "task-progress",
+      "type": "registry:block",
+      "title": "Task progress",
+      "description": "List of tasks with status icons, determinate or indeterminate progress, cancel, retry and clear finished.",
+      "categories": [
+        "feedback-status"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "button",
+        "progress",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/task-progress/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/task-progress/index.ts"
+        },
+        {
+          "path": "src/registry/components/task-progress/task-progress.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/task-progress/task-progress.tsx"
         }
       ],
       "meta": {

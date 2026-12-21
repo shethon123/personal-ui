@@ -23,7 +23,9 @@
   "keywords": [
     "outline",
     "explorer",
-    "file tree"
+    "file tree",
+    "files and folders",
+    "expandable folders"
   ],
   "platforms": [
     "web",

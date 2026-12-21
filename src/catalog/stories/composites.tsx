@@ -26,7 +26,13 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/compon
 import { Switch } from "@/components/ui/switch"
 import { ConfirmDemo, FilterDemo, PaletteDemo, ParametersDemo, Runtime, SidebarStage, UploadDemo } from "./demos"
 import { KeyValueList } from "@/registry/components/key-value-list/key-value-list"
-import { ColumnsDemo, PathDemo, TreeDemo, KeyValueDemo, NumberDemo, PaginationDemo, SegmentedDemo, TagDemo, ToolbarDemo } from "./control-demos"
+import { Sparkline } from "@/registry/components/sparkline/sparkline"
+import { InlineMessage } from "@/registry/components/inline-message/inline-message"
+import { StatusIndicator } from "@/registry/components/status-indicator/status-indicator"
+import { InspectorPanel, InspectorSection } from "@/registry/components/inspector-panel/inspector-panel"
+import { CodeViewer } from "@/registry/components/code-viewer/code-viewer"
+import { HighlightedText } from "@/registry/components/highlighted-text/highlighted-text"
+import { ChartDemo, ChipsDemo, TasksDemo, ColumnsDemo, PathDemo, TreeDemo, KeyValueDemo, NumberDemo, PaginationDemo, SegmentedDemo, TagDemo, ToolbarDemo } from "./control-demos"
 import { story } from "./types"
 
 // ---------------------------------------------------------------- sample data (catalog-only, not part of any item)
@@ -329,5 +335,66 @@ export const composites = [
   story("tree-view", {
     states: { empty: { empty: true }, selected: { selected: true } },
     render: (p, { state }) => <TreeDemo key={state} empty={p.empty} selected={p.selected} />,
+  }),
+  story("data-chart", {
+    base: { type: "line" },
+    controls: [{ name: "type", kind: "select", options: ["line", "bar", "stacked-bar", "area"] }, { name: "legend", kind: "boolean" }, { name: "percent", kind: "boolean", label: "Format as %" }],
+    states: { loading: { loading: true }, empty: { empty: true } },
+    render: (p) => <ChartDemo type={p.type} legend={p.legend} percent={p.percent} loading={p.loading} empty={p.empty} />,
+  }),
+  story("sparkline", {
+    main: "Sparkline",
+    base: { values: [3, 5, 4, 8, 6, 9, 12, 10, 14], ariaLabel: "Requests, last 12 hours", tone: "default", filled: true },
+    states: { empty: { values: [] } },
+    render: (p) => <Sparkline {...(p as React.ComponentProps<typeof Sparkline>)} className="h-10 w-40" />,
+  }),
+  story("task-progress", {
+    states: { empty: { empty: true }, error: { error: true } },
+    render: (p, { state }) => <TasksDemo key={state} empty={p.empty} error={p.error} />,
+  }),
+  story("inline-message", {
+    base: { tone: "warning", title: "Unsaved changes", children: "Leaving this page discards your edits." },
+    render: (p) => (
+      <div className="w-[28rem] max-w-full">
+        <InlineMessage tone={p.tone} title={p.title || undefined} onDismiss={() => undefined} action={{ label: "Save", onSelect: () => undefined }}>
+          {p.children}
+        </InlineMessage>
+      </div>
+    ),
+  }),
+  story("status-indicator", {
+    base: { tone: "success", label: "Connected", pulse: false },
+    render: (p) => <StatusIndicator tone={p.tone} label={p.label} pulse={p.pulse} />,
+  }),
+  story("inspector-panel", {
+    main: "InspectorPanel",
+    frame: "fill",
+    states: { empty: { empty: true } },
+    base: { title: "report.csv", subtitle: "CSV file", empty: false },
+    render: (p) => (
+      <div className="h-full w-80 max-w-full overflow-hidden rounded-lg border">
+        <InspectorPanel title={p.title} subtitle={p.subtitle} empty={p.empty} onClose={() => undefined} footer={<><Button size="sm" variant="outline">Reset</Button><Button size="sm">Apply</Button></>}>
+          <InspectorSection title="Details">
+            <KeyValueList dividers={false} items={[{ label: "Size", value: "1.2 MB" }, { label: "Rows", value: "20,000" }, { label: "Path", value: "/data/report.csv", mono: true }]} />
+          </InspectorSection>
+          <InspectorSection title="Format" defaultOpen={false}>
+            <KeyValueList dividers={false} items={[{ label: "Delimiter", value: "," }, { label: "Encoding", value: "UTF-8" }]} />
+          </InspectorSection>
+        </InspectorPanel>
+      </div>
+    ),
+  }),
+  story("code-viewer", {
+    base: { label: "config.json", code: JSON.stringify({ name: "demo", retries: 3, endpoints: ["https://a.test", "https://b.test"], verbose: false }, null, 2), lineNumbers: true, wrap: false },
+    states: { empty: { code: "" } },
+    render: (p) => <div className="w-[28rem] max-w-full"><CodeViewer {...(p as React.ComponentProps<typeof CodeViewer>)} highlightLines={[3]} className="max-h-64" /></div>,
+  }),
+  story("filter-chips", {
+    states: { empty: { empty: true } },
+    render: (p, { state }) => <ChipsDemo key={state} empty={p.empty} />,
+  }),
+  story("highlighted-text", {
+    base: { text: "Quarterly report for the finance team", query: "report finance" },
+    render: (p) => <p className="text-sm"><HighlightedText text={p.text} query={String(p.query).split(" ")} /></p>,
   }),
 ]

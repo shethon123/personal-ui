@@ -1,0 +1,37 @@
+{
+  "id": "highlighted-text",
+  "title": "Highlighted text",
+  "category": "search-filtering",
+  "level": "composite",
+  "purpose": "Mark search terms inside result text.",
+  "scenarios": [
+    "search results",
+    "autocomplete suggestions"
+  ],
+  "states": [
+    "default"
+  ],
+  "summary": "Wraps matches of one or more terms in a highlight mark, matched literally and safely.",
+  "tags": [
+    "highlight",
+    "search",
+    "match"
+  ],
+  "keywords": [
+    "mark",
+    "emphasize match",
+    "find in text"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "highlighted-text",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "HighlightedText"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "inline-message",
+  "title": "Inline message",
+  "category": "feedback-status",
+  "level": "composite",
+  "purpose": "Show a note or validation summary in the flow of a page.",
+  "scenarios": [
+    "form validation summary",
+    "warning banner",
+    "confirmation note"
+  ],
+  "states": [
+    "default"
+  ],
+  "summary": "Info, success, warning or error message with optional title, action and dismiss.",
+  "tags": [
+    "message",
+    "alert",
+    "validation"
+  ],
+  "keywords": [
+    "banner",
+    "callout",
+    "notice"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "inline-message",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "InlineMessage"
+  ]
+}

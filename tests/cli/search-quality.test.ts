@@ -26,7 +26,8 @@ const TUNING: Case[] = [
   { query: "metric strip summary numbers", expect: "data-view-01", within: 1 },
   { query: "split pane master detail", expect: "workspace-split-01", within: 1 },
   { query: "resizable two panel layout", expect: "workspace-split-01", within: 1 },
-  { query: "inspector panel next to a list", expect: "workspace-split-01", within: 1 },
+  // within 2 since the inspector-panel component was added: it is a literal match for this query and the split layout is the other valid answer.
+  { query: "inspector panel next to a list", expect: "workspace-split-01", within: 2 },
   { query: "settings page form", expect: "forms-01", within: 1 },
   { query: "file upload with drag and drop", expect: "forms-01", within: 1 },
   { query: "slider and number parameters", expect: "forms-01", within: 1 },
@@ -167,6 +168,19 @@ const HELD_OUT_V7: Case[] = [
   { query: "expandable folders and files list", expect: "tree-view", within: 1 },
 ]
 
+// v8: the Phase 3 essentials batch. Written with the components (regression set). Result: 8/9; the miss is "line chart of values over time", where chart-area-interactive ranks first.
+const HELD_OUT_V8: Case[] = [
+  { query: "line chart of values over time", expect: "data-chart", within: 1 },
+  { query: "tiny trend line inside a table cell", expect: "sparkline", within: 1 },
+  { query: "list of background jobs with progress and cancel", expect: "task-progress", within: 1 },
+  { query: "warning banner above a form", expect: "inline-message", within: 1 },
+  { query: "green dot saying connected", expect: "status-indicator", within: 1 },
+  { query: "side panel showing details of the selected item", expect: "inspector-panel", within: 1 },
+  { query: "read only json with line numbers and copy", expect: "code-viewer", within: 1 },
+  { query: "removable chips for active filters", expect: "filter-chips", within: 1 },
+  { query: "highlight the matching words in search results", expect: "highlighted-text", within: 1 },
+]
+
 /**
  * Minimum passes per set. These can only go up: a drop means search got worse. Known misses are listed so they are
  * not forgotten:
@@ -175,7 +189,7 @@ const HELD_OUT_V7: Case[] = [
  *  - v4 (the current clean estimate, 9/12): "two columns where I can adjust the width" shares no words with
  *    the catalog; "try again" is not linked to "retry"; "empty list" is split between feedback-01 and data-view-01.
  */
-const MIN = { tuning: 28, v1: 11, v2: 13, v3: 13, v4: 11, v5: 23, v6: 6, v7: 0 }
+const MIN = { tuning: 28, v1: 11, v2: 13, v3: 13, v4: 11, v5: 23, v6: 6, v7: 3, v8: 8 }
 
 // A query written for a template is also answered correctly by any component that template is built from
 // ("empty state when there is no data" -> empty-state is a better answer than feedback-01). The MIN values below
@@ -244,6 +258,13 @@ describe("search quality", () => {
     const failed = results.filter((r) => !r.ok)
     console.log(`held-out v7: ${results.length - failed.length}/${results.length}`, failed.map((f) => `\n  "${f.query}" wanted ${f.expect}, got ${f.got.join(", ")}`).join(""))
     expect(results.length - failed.length).toBeGreaterThanOrEqual(MIN.v7)
+  })
+
+  it("held-out set v8 (Phase 3 essentials)", () => {
+    const results = score(HELD_OUT_V8)
+    const failed = results.filter((r) => !r.ok)
+    console.log(`held-out v8: ${results.length - failed.length}/${results.length}`, failed.map((f) => `\n  "${f.query}" wanted ${f.expect}, got ${f.got.join(", ")}`).join(""))
+    expect(results.length - failed.length).toBeGreaterThanOrEqual(MIN.v8)
   })
 
   it("returns nothing for things the catalog does not have", () => {

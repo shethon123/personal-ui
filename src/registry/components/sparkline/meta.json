@@ -1,0 +1,38 @@
+{
+  "id": "sparkline",
+  "title": "Sparkline",
+  "category": "charts",
+  "level": "composite",
+  "purpose": "Show a trend in a tiny inline line.",
+  "scenarios": [
+    "table cell chart",
+    "metric tile chart"
+  ],
+  "states": [
+    "default",
+    "empty"
+  ],
+  "summary": "Axis-free line drawn as plain SVG, with tone and optional fill.",
+  "tags": [
+    "sparkline",
+    "inline"
+  ],
+  "keywords": [
+    "mini chart",
+    "tiny chart",
+    "micro chart",
+    "trend line"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "sparkline",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "Sparkline"
+  ]
+}

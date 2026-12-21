@@ -1,0 +1,38 @@
+{
+  "id": "filter-chips",
+  "title": "Filter chips",
+  "category": "search-filtering",
+  "level": "composite",
+  "purpose": "Show active filters as removable chips.",
+  "scenarios": [
+    "active filters row",
+    "applied search criteria"
+  ],
+  "states": [
+    "default",
+    "empty"
+  ],
+  "summary": "Row of removable filter chips with a clear-all action; renders nothing when empty.",
+  "tags": [
+    "filters",
+    "chips",
+    "active"
+  ],
+  "keywords": [
+    "applied filters",
+    "remove filter",
+    "facets"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "filter-chips",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "FilterChips"
+  ]
+}
