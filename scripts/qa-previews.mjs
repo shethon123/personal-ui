@@ -1,3 +1,4 @@
+// @ts-nocheck -- dev-only script; it drives a browser and evaluates code inside the page, so it is not type-checked.
 /**
  * Visual QA sweep: opens the preview of every component, primitive and layout (every declared state) in light and
  * dark, comfortable and compact, at a wide and a narrow width, and fails on console errors or horizontal overflow.
