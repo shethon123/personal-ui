@@ -6,7 +6,12 @@ export type CatalogItem = {
   id: string
   title: string
   category: string
-  kind: "block" | "layout"
+  kind: "component" | "block" | "layout" | "primitive"
+  level: "primitive" | "composite" | "layout" | "template"
+  purpose: string
+  scenarios: string[]
+  states: string[]
+  customized?: boolean
   summary: string
   tags: string[]
   keywords: string[]
@@ -40,6 +45,8 @@ type RegistryIndex = {
   providersItem: string
   categories: string[]
   items: CatalogItem[]
+  primitives: CatalogItem[]
+  levels: { level: CatalogItem["level"]; count: number }[]
   health: HealthCheck[]
 }
 

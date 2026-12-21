@@ -2,6 +2,18 @@
   "id": "desktop-01",
   "title": "Desktop essentials",
   "category": "desktop",
+  "level": "template",
+  "purpose": "Wire an app to native desktop features through a typed adapter, with a status bar, log panel and command palette.",
+  "scenarios": [
+    "Electron apps",
+    "file open and export",
+    "command palette"
+  ],
+  "states": [
+    "default",
+    "empty",
+    "disabled"
+  ],
   "summary": "Renderer-only desktop UI: typed host adapter with a browser fallback, status bar, filterable log panel and command palette",
   "tags": [
     "desktop",

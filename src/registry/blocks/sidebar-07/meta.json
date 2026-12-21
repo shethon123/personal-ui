@@ -2,6 +2,17 @@
   "id": "sidebar-07",
   "title": "Icon sidebar",
   "category": "navigation",
+  "level": "template",
+  "purpose": "Provide navigation that collapses to an icon rail, with a workspace switcher and breadcrumb header.",
+  "scenarios": [
+    "multi-workspace apps",
+    "deep navigation"
+  ],
+  "states": [
+    "default",
+    "selected",
+    "open"
+  ],
   "summary": "Sidebar that collapses to an icon rail, with team switcher, collapsible nav groups and a breadcrumb header layout",
   "tags": [
     "sidebar",

@@ -2,6 +2,19 @@
   "id": "forms-01",
   "title": "Settings forms",
   "category": "forms",
+  "level": "template",
+  "purpose": "Lay out settings and parameters, and accept validated file uploads.",
+  "scenarios": [
+    "preferences pages",
+    "model or job parameters",
+    "file import"
+  ],
+  "states": [
+    "default",
+    "disabled",
+    "invalid",
+    "error"
+  ],
   "summary": "Settings section layout, typed parameter panel, and drag-and-drop file upload with validation",
   "tags": [
     "forms",

@@ -2,6 +2,20 @@
   "id": "data-view-01",
   "title": "Data view",
   "category": "data",
+  "level": "template",
+  "purpose": "Browse, search, filter and sort records with every data state handled.",
+  "scenarios": [
+    "record lists",
+    "CSV or log explorers",
+    "admin tables"
+  ],
+  "states": [
+    "default",
+    "loading",
+    "empty",
+    "error",
+    "no-results"
+  ],
   "summary": "Searchable, filterable, sortable table with metric strip and loading, error, empty and no-results states",
   "tags": [
     "table",

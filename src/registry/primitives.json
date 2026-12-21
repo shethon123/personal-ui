@@ -1,0 +1,464 @@
+{
+  "alert-dialog": {
+    "category": "overlay",
+    "purpose": "Interrupting confirmation that blocks until the user answers.",
+    "scenarios": [
+      "confirm a destructive action",
+      "unsaved changes warning"
+    ],
+    "states": [
+      "default",
+      "open"
+    ]
+  },
+  "avatar": {
+    "category": "display",
+    "purpose": "User or entity image with a text fallback.",
+    "scenarios": [
+      "user menus",
+      "comment authors",
+      "team lists"
+    ],
+    "states": [
+      "default",
+      "empty"
+    ]
+  },
+  "badge": {
+    "category": "display",
+    "purpose": "Small status or count label.",
+    "scenarios": [
+      "status chips",
+      "counts",
+      "tags"
+    ],
+    "states": [
+      "default"
+    ]
+  },
+  "breadcrumb": {
+    "category": "navigation",
+    "purpose": "Path of ancestors to the current page.",
+    "scenarios": [
+      "page header",
+      "nested settings"
+    ],
+    "states": [
+      "default"
+    ]
+  },
+  "button": {
+    "category": "actions",
+    "purpose": "Triggers an action; variants and sizes cover primary to destructive.",
+    "scenarios": [
+      "form submit",
+      "toolbar action",
+      "icon button"
+    ],
+    "states": [
+      "default",
+      "disabled",
+      "loading"
+    ]
+  },
+  "card": {
+    "category": "layout",
+    "purpose": "Bordered surface that groups related content with header and footer.",
+    "scenarios": [
+      "metric tiles",
+      "settings groups",
+      "list items"
+    ],
+    "states": [
+      "default"
+    ]
+  },
+  "chart": {
+    "category": "data",
+    "purpose": "Themed chart container, tooltip and legend over Recharts.",
+    "scenarios": [
+      "trends over time",
+      "category comparison"
+    ],
+    "states": [
+      "default",
+      "loading",
+      "empty"
+    ]
+  },
+  "checkbox": {
+    "category": "forms",
+    "purpose": "Boolean or indeterminate choice.",
+    "scenarios": [
+      "multi-select lists",
+      "terms and options"
+    ],
+    "states": [
+      "default",
+      "disabled",
+      "invalid",
+      "selected"
+    ]
+  },
+  "collapsible": {
+    "category": "layout",
+    "purpose": "Region that expands and collapses.",
+    "scenarios": [
+      "advanced options",
+      "nav groups"
+    ],
+    "states": [
+      "default",
+      "open"
+    ]
+  },
+  "command": {
+    "category": "overlay",
+    "purpose": "Searchable command list; the base of the command palette and comboboxes.",
+    "scenarios": [
+      "command palette",
+      "searchable pickers"
+    ],
+    "states": [
+      "default",
+      "empty",
+      "no-results"
+    ]
+  },
+  "context-menu": {
+    "category": "overlay",
+    "purpose": "Menu opened by right click.",
+    "scenarios": [
+      "row actions",
+      "canvas actions"
+    ],
+    "states": [
+      "default",
+      "open"
+    ]
+  },
+  "dialog": {
+    "category": "overlay",
+    "purpose": "Modal window for focused tasks.",
+    "scenarios": [
+      "edit forms",
+      "detail views"
+    ],
+    "states": [
+      "default",
+      "open"
+    ]
+  },
+  "drawer": {
+    "category": "overlay",
+    "purpose": "Panel that slides in from an edge, touch friendly.",
+    "scenarios": [
+      "mobile menus",
+      "secondary tasks"
+    ],
+    "states": [
+      "default",
+      "open"
+    ]
+  },
+  "dropdown-menu": {
+    "category": "overlay",
+    "purpose": "Menu opened from a trigger button.",
+    "scenarios": [
+      "row actions",
+      "user menu",
+      "overflow menu"
+    ],
+    "states": [
+      "default",
+      "open"
+    ]
+  },
+  "field": {
+    "category": "forms",
+    "purpose": "Label, control, description and error layout for form fields.",
+    "scenarios": [
+      "any form row",
+      "validation messages"
+    ],
+    "states": [
+      "default",
+      "disabled",
+      "invalid"
+    ]
+  },
+  "input-group": {
+    "category": "forms",
+    "purpose": "Input with addons, icons or buttons attached.",
+    "scenarios": [
+      "search box",
+      "unit suffix",
+      "password reveal"
+    ],
+    "states": [
+      "default",
+      "disabled",
+      "invalid"
+    ]
+  },
+  "input": {
+    "category": "forms",
+    "purpose": "Single-line text input.",
+    "scenarios": [
+      "text fields",
+      "search",
+      "numbers"
+    ],
+    "states": [
+      "default",
+      "disabled",
+      "invalid"
+    ]
+  },
+  "label": {
+    "category": "forms",
+    "purpose": "Accessible label bound to a control.",
+    "scenarios": [
+      "form fields"
+    ],
+    "states": [
+      "default"
+    ]
+  },
+  "popover": {
+    "category": "overlay",
+    "purpose": "Floating panel anchored to a trigger.",
+    "scenarios": [
+      "filters",
+      "small forms",
+      "help"
+    ],
+    "states": [
+      "default",
+      "open"
+    ]
+  },
+  "progress": {
+    "category": "feedback",
+    "purpose": "Determinate progress bar.",
+    "scenarios": [
+      "uploads",
+      "multi-step tasks"
+    ],
+    "states": [
+      "default",
+      "loading"
+    ]
+  },
+  "radio-group": {
+    "category": "forms",
+    "purpose": "Choose exactly one of a few options.",
+    "scenarios": [
+      "settings choices",
+      "density or theme pickers"
+    ],
+    "states": [
+      "default",
+      "disabled",
+      "invalid",
+      "selected"
+    ]
+  },
+  "resizable": {
+    "category": "layout",
+    "purpose": "Draggable, keyboard-resizable split panels.",
+    "scenarios": [
+      "split panes",
+      "inspector layouts"
+    ],
+    "states": [
+      "default"
+    ]
+  },
+  "scroll-area": {
+    "category": "layout",
+    "purpose": "Scrollable region with themed scrollbars.",
+    "scenarios": [
+      "long lists",
+      "log panels"
+    ],
+    "states": [
+      "default"
+    ]
+  },
+  "select": {
+    "category": "forms",
+    "purpose": "Pick one value from a dropdown list.",
+    "scenarios": [
+      "filters",
+      "settings"
+    ],
+    "states": [
+      "default",
+      "disabled",
+      "invalid",
+      "open"
+    ]
+  },
+  "separator": {
+    "category": "layout",
+    "purpose": "Thin divider between groups.",
+    "scenarios": [
+      "toolbars",
+      "menus"
+    ],
+    "states": [
+      "default"
+    ]
+  },
+  "sheet": {
+    "category": "overlay",
+    "purpose": "Side panel overlay.",
+    "scenarios": [
+      "inspectors",
+      "mobile navigation"
+    ],
+    "states": [
+      "default",
+      "open"
+    ]
+  },
+  "sidebar": {
+    "category": "navigation",
+    "purpose": "Collapsible application sidebar with groups, menu buttons and icon rail.",
+    "scenarios": [
+      "app navigation",
+      "workspace switchers"
+    ],
+    "states": [
+      "default",
+      "selected",
+      "open"
+    ]
+  },
+  "skeleton": {
+    "category": "feedback",
+    "purpose": "Placeholder shape while content loads.",
+    "scenarios": [
+      "loading tables",
+      "loading cards"
+    ],
+    "states": [
+      "loading"
+    ]
+  },
+  "slider": {
+    "category": "forms",
+    "purpose": "Range input with accessible thumb labels (customized).",
+    "scenarios": [
+      "numeric parameters",
+      "volume or threshold"
+    ],
+    "states": [
+      "default",
+      "disabled"
+    ],
+    "customized": true
+  },
+  "sonner": {
+    "category": "feedback",
+    "purpose": "Toast notifications themed to the app (customized).",
+    "scenarios": [
+      "brief confirmation",
+      "non-blocking errors"
+    ],
+    "states": [
+      "default"
+    ],
+    "customized": true
+  },
+  "switch": {
+    "category": "forms",
+    "purpose": "On/off setting that applies immediately.",
+    "scenarios": [
+      "preferences",
+      "feature toggles"
+    ],
+    "states": [
+      "default",
+      "disabled",
+      "selected"
+    ]
+  },
+  "table": {
+    "category": "data",
+    "purpose": "Semantic table parts with themed styling.",
+    "scenarios": [
+      "data grids",
+      "simple lists"
+    ],
+    "states": [
+      "default",
+      "empty"
+    ]
+  },
+  "tabs": {
+    "category": "navigation",
+    "purpose": "Switch between related views in place.",
+    "scenarios": [
+      "settings sections",
+      "detail views"
+    ],
+    "states": [
+      "default",
+      "disabled",
+      "selected"
+    ]
+  },
+  "textarea": {
+    "category": "forms",
+    "purpose": "Multi-line text input.",
+    "scenarios": [
+      "notes",
+      "descriptions"
+    ],
+    "states": [
+      "default",
+      "disabled",
+      "invalid"
+    ]
+  },
+  "toggle-group": {
+    "category": "actions",
+    "purpose": "Set of toggle buttons, single or multiple selection.",
+    "scenarios": [
+      "view switchers",
+      "formatting toolbars"
+    ],
+    "states": [
+      "default",
+      "disabled",
+      "selected"
+    ]
+  },
+  "toggle": {
+    "category": "actions",
+    "purpose": "Two-state button.",
+    "scenarios": [
+      "bold/italic",
+      "filters"
+    ],
+    "states": [
+      "default",
+      "disabled",
+      "selected"
+    ]
+  },
+  "tooltip": {
+    "category": "overlay",
+    "purpose": "Short hint on hover or focus.",
+    "scenarios": [
+      "icon button labels",
+      "truncated text"
+    ],
+    "states": [
+      "default",
+      "open"
+    ]
+  }
+}

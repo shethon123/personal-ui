@@ -2,6 +2,18 @@
   "id": "dashboard-01",
   "title": "Dashboard shell",
   "category": "dashboard",
+  "level": "template",
+  "purpose": "Give a desktop or web app an admin-style shell with navigation, metrics, a chart and a table.",
+  "scenarios": [
+    "internal tools",
+    "analytics overview",
+    "admin home"
+  ],
+  "states": [
+    "default",
+    "loading",
+    "empty"
+  ],
   "summary": "Dashboard shell: sidebar (spacious or compact, icon-collapsible), header, metric cards, area chart, generic data table",
   "tags": [
     "dashboard",

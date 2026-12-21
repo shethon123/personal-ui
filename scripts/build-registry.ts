@@ -18,7 +18,8 @@ import path from "node:path"
 import ts from "typescript"
 
 const ROOT = process.cwd()
-const ITEM_ROOTS = ["src/registry/blocks", "src/registry/layouts"]
+const ITEM_ROOTS = ["src/registry/components", "src/registry/blocks", "src/registry/layouts"]
+const PRIMITIVES_FILE = "src/registry/primitives.json"
 const NAMESPACE = "@personal-ui"
 const BASE_URL = process.env.REGISTRY_BASE_URL ?? "http://localhost:5173/r"
 const THEME_ITEM = "calm-theme"
@@ -32,12 +33,22 @@ const CUSTOMIZED_PRIMITIVES: Record<string, string> = {
 const TEMPLATE_PACKAGES = new Set(["react", "react-dom", "lucide-react", "class-variance-authority", "clsx", "tailwind-merge", "@base-ui/react"])
 const STATUSES = ["experimental", "approved", "deprecated"]
 const PLATFORMS = ["web", "electron"]
-const REQUIRED_META = ["id", "title", "category", "summary", "tags", "platforms", "status", "version", "registryItem", "source", "license", "previews", "exports"] as const
+/** primitive: a shadcn/ui element. composite: primitives combined. layout: shell or structure. template: a complete example. */
+const LEVELS = ["primitive", "composite", "layout", "template"]
+const STATES = ["default", "loading", "empty", "error", "disabled", "no-results", "selected", "readonly", "open", "invalid"]
+const REQUIRED_META = ["id", "title", "category", "level", "summary", "tags", "platforms", "status", "version", "registryItem", "source", "license", "previews", "exports"] as const
 
 type Meta = {
   id: string
   title: string
   category: string
+  level: string
+  /** One sentence: the problem this solves. */
+  purpose?: string
+  /** When to reach for it. */
+  scenarios?: string[]
+  /** States the component renders or accepts (see STATES). */
+  states?: string[]
   summary: string
   tags: string[]
   keywords?: string[]
@@ -69,7 +80,7 @@ const pkg = JSON.parse(read("package.json")) as { dependencies: Record<string, s
 const versionOf = (name: string) => pkg.dependencies[name] ?? pkg.devDependencies[name]
 
 // ---------------------------------------------------------------- discover
-type Item = { dir: string; kind: "block" | "layout"; meta: Meta; sources: string[] }
+type Item = { dir: string; kind: "component" | "block" | "layout"; meta: Meta; sources: string[] }
 const items: Item[] = []
 for (const root of ITEM_ROOTS) {
   if (!exists(root)) continue
@@ -83,7 +94,7 @@ for (const root of ITEM_ROOTS) {
     }
     const meta = JSON.parse(read(metaPath)) as Meta
     const sources = walk(dir).filter((f) => /\.(ts|tsx)$/.test(f) && !f.endsWith("/example.tsx")).sort()
-    items.push({ dir, kind: root.endsWith("layouts") ? "layout" : "block", meta, sources })
+    items.push({ dir, kind: root.endsWith("layouts") ? "layout" : root.endsWith("components") ? "component" : "block", meta, sources })
   }
 }
 items.sort((a, b) => a.meta.id.localeCompare(b.meta.id))
@@ -189,7 +200,7 @@ function analyse(item: Item): Analysis {
         if (![base, `${base}.ts`, `${base}.tsx`, `${base}/index.ts`, `${base}/index.tsx`].some(exists)) record("imports-resolve", id, "fail", `${file}: cannot resolve "${spec}"`)
       } else if (spec.startsWith("@/")) {
         const m = spec.match(/^@\/components\/ui\/([a-z0-9-]+)$/)
-        const reg = spec.match(/^@\/registry\/(?:blocks|layouts)\/([a-z0-9-]+)/)
+        const reg = spec.match(/^@\/registry\/(?:components|blocks|layouts)\/([a-z0-9-]+)/)
         const hook = spec.match(/^@\/hooks\/([a-z0-9-]+)$/)
         if (m) {
           if (!exists(`src/components/ui/${m[1]}.tsx`)) record("imports-resolve", id, "fail", `${file}: ui primitive "${m[1]}" does not exist`)
@@ -200,7 +211,7 @@ function analyse(item: Item): Analysis {
             a.requires.add(reg[1])
             // The shadcn CLI rewrites `@/registry/blocks/<item>` (a bare folder) to a path that does not exist,
             // but leaves `@/registry/blocks/<item>/<file>` alone. So items must import each other by file.
-            if (/^@\/registry\/(?:blocks|layouts)\/[a-z0-9-]+\/?$/.test(spec)) {
+            if (/^@\/registry\/(?:components|blocks|layouts)\/[a-z0-9-]+\/?$/.test(spec)) {
               record("cross-item-imports", id, "fail", `${file}: import "${spec}" must name a file (for example "${spec}/<file>"); the shadcn CLI rewrites bare item folders`)
             }
           }
@@ -242,6 +253,15 @@ for (const item of items) {
   if (meta.id !== path.basename(item.dir)) record("id-matches-folder", id, "fail", `id "${meta.id}" does not match folder "${path.basename(item.dir)}"`)
   if (meta.registryItem !== meta.id) record("id-matches-folder", id, "fail", `registryItem "${meta.registryItem}" must equal id`)
   if (!STATUSES.includes(meta.status)) record("metadata-valid", id, "fail", `status "${meta.status}" not one of ${STATUSES.join(", ")}`)
+  if (meta.level !== undefined && !LEVELS.includes(meta.level)) record("metadata-valid", id, "fail", `level "${meta.level}" not one of ${LEVELS.join(", ")}`)
+  if (meta.level === "primitive") record("metadata-valid", id, "fail", "primitives are catalogued in src/registry/primitives.json, not as registry items")
+  if (item.kind === "component" && meta.level && !["composite", "layout"].includes(meta.level)) record("metadata-valid", id, "fail", `items under src/registry/components must be composite or layout, not "${meta.level}"`)
+  if (item.kind === "block" && meta.level && meta.level !== "template") record("metadata-valid", id, "warn", `items under src/registry/blocks are templates; level is "${meta.level}"`)
+  for (const field of ["purpose", "scenarios", "states"] as const) {
+    if (meta.level && meta.level !== "primitive" && (meta[field] === undefined || meta[field]!.length === 0)) record("component-metadata", id, "warn", `no ${field}: agents search on purpose, scenarios and states`)
+  }
+  if (meta.states?.some((s) => !STATES.includes(s))) record("metadata-valid", id, "fail", `states must be from ${STATES.join(", ")}`)
+  if (meta.scenarios !== undefined && !(Array.isArray(meta.scenarios) && meta.scenarios.every((k) => typeof k === "string" && k.trim()))) record("metadata-valid", id, "fail", "scenarios must be a list of non-empty strings")
   if (meta.platforms?.some((p) => !PLATFORMS.includes(p))) record("metadata-valid", id, "fail", `platforms must be from ${PLATFORMS.join(", ")}`)
   if (!/^\d+\.\d+\.\d+$/.test(meta.version ?? "")) record("metadata-valid", id, "fail", `version "${meta.version}" is not semver`)
   for (const p of meta.previews ?? []) if (!previewRoutes.has(p.route)) record("preview-route", id, "fail", `preview route "${p.route}" is not registered in src/App.tsx`)
@@ -273,6 +293,46 @@ for (const [id, a] of analyses) {
   for (const r of a.requires) if (analyses.get(r)?.requires.has(id)) record("no-cycles", id, "fail", `circular dependency with "${r}"`)
 }
 record("tests", null, "warn", "the registry tooling has unit tests (npm test); UI components are verified by hand in a browser, not by an automated suite (see docs/design/system.md)")
+
+// ---------------------------------------------------------------- primitives (shadcn/ui elements, catalogued but never copied)
+type PrimitiveMeta = { category: string; purpose: string; scenarios: string[]; states: string[]; customized?: boolean }
+const primitiveMeta = JSON.parse(read(PRIMITIVES_FILE)) as Record<string, PrimitiveMeta>
+const uiFiles = fs.readdirSync(path.join(ROOT, "src/components/ui")).filter((f) => f.endsWith(".tsx")).map((f) => f.replace(/\.tsx$/, "")).sort()
+for (const name of uiFiles) if (!primitiveMeta[name]) record("primitive-metadata", name, "fail", `src/components/ui/${name}.tsx has no entry in ${PRIMITIVES_FILE}`)
+for (const name of Object.keys(primitiveMeta)) if (!uiFiles.includes(name)) record("primitive-metadata", name, "fail", `${PRIMITIVES_FILE} lists "${name}" but src/components/ui/${name}.tsx does not exist`)
+const primitiveIndex: Record<string, unknown>[] = []
+for (const name of uiFiles.filter((n) => primitiveMeta[n])) {
+  const m = primitiveMeta[name]
+  const file = `src/components/ui/${name}.tsx`
+  const bad = [m.category, m.purpose].some((v) => !v) || !m.scenarios?.length || !m.states?.length || m.states.some((s) => !STATES.includes(s))
+  if (bad) record("primitive-metadata", name, "fail", "needs category, purpose, scenarios and states (from the known state list)")
+  else record("primitive-metadata", name, "pass", "catalogued")
+  // Same analysis as items, run on the one file. Hardcoded-colour warnings are shadcn's own and are not reported for primitives.
+  const before = checks.length
+  const a = analyse({ dir: "src/components/ui", kind: "component", meta: { id: name } as Meta, sources: [file] })
+  checks.splice(before)
+  primitiveIndex.push({
+    id: name,
+    title: name.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" "),
+    category: m.category,
+    kind: "primitive",
+    level: "primitive",
+    purpose: m.purpose,
+    scenarios: m.scenarios,
+    states: m.states,
+    summary: m.purpose,
+    platforms: PLATFORMS,
+    status: "approved",
+    version: "base-nova",
+    source: m.customized ? "shadcn/ui (customized)" : "shadcn/ui",
+    license: "MIT",
+    customized: Boolean(m.customized),
+    exports: exportsOf(file).map((s) => s.name).sort(),
+    dependencies: { npm: [...a.npm].map(([n, v]) => `${n}@${v}`).sort(), shadcn: [...a.shadcn].filter((d) => d !== name).sort(), requires: [], ships: [] },
+    files: [{ path: file, type: "registry:ui", lines: read(file).split("\n").length }],
+    install: { command: m.customized ? "Already in this project: customized, do not overwrite with `shadcn add`" : `npx shadcn@latest add ${name}`, url: "" },
+  })
+}
 
 // ---------------------------------------------------------------- build registry.json
 function cssBlock(css: string, selector: string) {
@@ -360,6 +420,10 @@ for (const item of items) {
     title: meta.title,
     category: meta.category,
     kind: item.kind,
+    level: meta.level,
+    purpose: meta.purpose ?? meta.summary,
+    scenarios: meta.scenarios ?? [],
+    states: meta.states ?? [],
     summary: meta.summary,
     tags: meta.tags,
     keywords: meta.keywords ?? [],
@@ -400,6 +464,8 @@ const index = {
   providersItem: PROVIDERS_ITEM,
   categories: [...new Set(items.map((i) => i.meta.category))].sort(),
   items: indexItems,
+  primitives: primitiveIndex,
+  levels: LEVELS.map((level) => ({ level, count: level === "primitive" ? primitiveIndex.length : items.filter((i) => i.meta.level === level).length })),
   health: checks.map((c, i) => ({ key: i + 1, ...c })),
 }
 fs.writeFileSync(path.join(ROOT, "src/catalog/registry-index.generated.json"), `${JSON.stringify(index, null, 2)}\n`)

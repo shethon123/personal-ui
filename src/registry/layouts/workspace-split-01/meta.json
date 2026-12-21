@@ -2,6 +2,16 @@
   "id": "workspace-split-01",
   "title": "Split workspace",
   "category": "layout",
+  "level": "layout",
+  "purpose": "Split a desktop workspace into a main pane and a collapsible, resizable secondary pane.",
+  "scenarios": [
+    "editor with inspector",
+    "master-detail",
+    "data with preview"
+  ],
+  "states": [
+    "default"
+  ],
   "summary": "Resizable two-pane desktop workspace with a collapsible secondary pane",
   "tags": [
     "editor",

@@ -18,6 +18,18 @@
       "title": "Dashboard shell",
       "category": "dashboard",
       "kind": "block",
+      "level": "template",
+      "purpose": "Give a desktop or web app an admin-style shell with navigation, metrics, a chart and a table.",
+      "scenarios": [
+        "internal tools",
+        "analytics overview",
+        "admin home"
+      ],
+      "states": [
+        "default",
+        "loading",
+        "empty"
+      ],
       "summary": "Dashboard shell: sidebar (spacious or compact, icon-collapsible), header, metric cards, area chart, generic data table",
       "tags": [
         "dashboard",
@@ -857,6 +869,20 @@
       "title": "Data view",
       "category": "data",
       "kind": "block",
+      "level": "template",
+      "purpose": "Browse, search, filter and sort records with every data state handled.",
+      "scenarios": [
+        "record lists",
+        "CSV or log explorers",
+        "admin tables"
+      ],
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error",
+        "no-results"
+      ],
       "summary": "Searchable, filterable, sortable table with metric strip and loading, error, empty and no-results states",
       "tags": [
         "table",
@@ -1353,6 +1379,18 @@
       "title": "Desktop essentials",
       "category": "desktop",
       "kind": "block",
+      "level": "template",
+      "purpose": "Wire an app to native desktop features through a typed adapter, with a status bar, log panel and command palette.",
+      "scenarios": [
+        "Electron apps",
+        "file open and export",
+        "command palette"
+      ],
+      "states": [
+        "default",
+        "empty",
+        "disabled"
+      ],
       "summary": "Renderer-only desktop UI: typed host adapter with a browser fallback, status bar, filterable log panel and command palette",
       "tags": [
         "desktop",
@@ -1850,6 +1888,19 @@
       "title": "Feedback states",
       "category": "feedback",
       "kind": "block",
+      "level": "template",
+      "purpose": "Show empty, error and destructive-confirmation states consistently.",
+      "scenarios": [
+        "empty lists",
+        "failed requests",
+        "delete confirmation"
+      ],
+      "states": [
+        "default",
+        "empty",
+        "error",
+        "open"
+      ],
       "summary": "Empty state, inline error panel with retry, and confirmation dialog for destructive actions",
       "tags": [
         "empty",
@@ -2054,6 +2105,19 @@
       "title": "Settings forms",
       "category": "forms",
       "kind": "block",
+      "level": "template",
+      "purpose": "Lay out settings and parameters, and accept validated file uploads.",
+      "scenarios": [
+        "preferences pages",
+        "model or job parameters",
+        "file import"
+      ],
+      "states": [
+        "default",
+        "disabled",
+        "invalid",
+        "error"
+      ],
       "summary": "Settings section layout, typed parameter panel, and drag-and-drop file upload with validation",
       "tags": [
         "forms",
@@ -2583,6 +2647,17 @@
       "title": "Icon sidebar",
       "category": "navigation",
       "kind": "block",
+      "level": "template",
+      "purpose": "Provide navigation that collapses to an icon rail, with a workspace switcher and breadcrumb header.",
+      "scenarios": [
+        "multi-workspace apps",
+        "deep navigation"
+      ],
+      "states": [
+        "default",
+        "selected",
+        "open"
+      ],
       "summary": "Sidebar that collapses to an icon rail, with team switcher, collapsible nav groups and a breadcrumb header layout",
       "tags": [
         "sidebar",
@@ -2900,6 +2975,16 @@
       "title": "Split workspace",
       "category": "layout",
       "kind": "layout",
+      "level": "layout",
+      "purpose": "Split a desktop workspace into a main pane and a collapsible, resizable secondary pane.",
+      "scenarios": [
+        "editor with inspector",
+        "master-detail",
+        "data with preview"
+      ],
+      "states": [
+        "default"
+      ],
       "summary": "Resizable two-pane desktop workspace with a collapsible secondary pane",
       "tags": [
         "editor",
@@ -3104,6 +3189,1953 @@
         "command": "npx shadcn@latest add @personal-ui/workspace-split-01",
         "url": "http://localhost:5173/r/workspace-split-01.json"
       }
+    }
+  ],
+  "primitives": [
+    {
+      "id": "alert-dialog",
+      "title": "Alert Dialog",
+      "category": "overlay",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Interrupting confirmation that blocks until the user answers.",
+      "scenarios": [
+        "confirm a destructive action",
+        "unsaved changes warning"
+      ],
+      "states": [
+        "default",
+        "open"
+      ],
+      "summary": "Interrupting confirmation that blocks until the user answers.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "AlertDialog",
+        "AlertDialogAction",
+        "AlertDialogCancel",
+        "AlertDialogContent",
+        "AlertDialogDescription",
+        "AlertDialogFooter",
+        "AlertDialogHeader",
+        "AlertDialogMedia",
+        "AlertDialogOverlay",
+        "AlertDialogPortal",
+        "AlertDialogTitle",
+        "AlertDialogTrigger"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [
+          "button"
+        ],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/alert-dialog.tsx",
+          "type": "registry:ui",
+          "lines": 186
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add alert-dialog",
+        "url": ""
+      }
+    },
+    {
+      "id": "avatar",
+      "title": "Avatar",
+      "category": "display",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "User or entity image with a text fallback.",
+      "scenarios": [
+        "user menus",
+        "comment authors",
+        "team lists"
+      ],
+      "states": [
+        "default",
+        "empty"
+      ],
+      "summary": "User or entity image with a text fallback.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "Avatar",
+        "AvatarBadge",
+        "AvatarFallback",
+        "AvatarGroup",
+        "AvatarGroupCount",
+        "AvatarImage"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/avatar.tsx",
+          "type": "registry:ui",
+          "lines": 107
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add avatar",
+        "url": ""
+      }
+    },
+    {
+      "id": "badge",
+      "title": "Badge",
+      "category": "display",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Small status or count label.",
+      "scenarios": [
+        "status chips",
+        "counts",
+        "tags"
+      ],
+      "states": [
+        "default"
+      ],
+      "summary": "Small status or count label.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "Badge",
+        "badgeVariants"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/badge.tsx",
+          "type": "registry:ui",
+          "lines": 52
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add badge",
+        "url": ""
+      }
+    },
+    {
+      "id": "breadcrumb",
+      "title": "Breadcrumb",
+      "category": "navigation",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Path of ancestors to the current page.",
+      "scenarios": [
+        "page header",
+        "nested settings"
+      ],
+      "states": [
+        "default"
+      ],
+      "summary": "Path of ancestors to the current page.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "Breadcrumb",
+        "BreadcrumbEllipsis",
+        "BreadcrumbItem",
+        "BreadcrumbLink",
+        "BreadcrumbList",
+        "BreadcrumbPage",
+        "BreadcrumbSeparator"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/breadcrumb.tsx",
+          "type": "registry:ui",
+          "lines": 125
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add breadcrumb",
+        "url": ""
+      }
+    },
+    {
+      "id": "button",
+      "title": "Button",
+      "category": "actions",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Triggers an action; variants and sizes cover primary to destructive.",
+      "scenarios": [
+        "form submit",
+        "toolbar action",
+        "icon button"
+      ],
+      "states": [
+        "default",
+        "disabled",
+        "loading"
+      ],
+      "summary": "Triggers an action; variants and sizes cover primary to destructive.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "Button",
+        "buttonVariants"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/button.tsx",
+          "type": "registry:ui",
+          "lines": 58
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add button",
+        "url": ""
+      }
+    },
+    {
+      "id": "card",
+      "title": "Card",
+      "category": "layout",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Bordered surface that groups related content with header and footer.",
+      "scenarios": [
+        "metric tiles",
+        "settings groups",
+        "list items"
+      ],
+      "states": [
+        "default"
+      ],
+      "summary": "Bordered surface that groups related content with header and footer.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "Card",
+        "CardAction",
+        "CardContent",
+        "CardDescription",
+        "CardFooter",
+        "CardHeader",
+        "CardTitle"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/card.tsx",
+          "type": "registry:ui",
+          "lines": 103
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add card",
+        "url": ""
+      }
+    },
+    {
+      "id": "chart",
+      "title": "Chart",
+      "category": "data",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Themed chart container, tooltip and legend over Recharts.",
+      "scenarios": [
+        "trends over time",
+        "category comparison"
+      ],
+      "states": [
+        "default",
+        "loading",
+        "empty"
+      ],
+      "summary": "Themed chart container, tooltip and legend over Recharts.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "ChartConfig",
+        "ChartContainer",
+        "ChartLegend",
+        "ChartLegendContent",
+        "ChartStyle",
+        "ChartTooltip",
+        "ChartTooltipContent"
+      ],
+      "dependencies": {
+        "npm": [
+          "recharts@^3.11.3"
+        ],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/chart.tsx",
+          "type": "registry:ui",
+          "lines": 373
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add chart",
+        "url": ""
+      }
+    },
+    {
+      "id": "checkbox",
+      "title": "Checkbox",
+      "category": "forms",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Boolean or indeterminate choice.",
+      "scenarios": [
+        "multi-select lists",
+        "terms and options"
+      ],
+      "states": [
+        "default",
+        "disabled",
+        "invalid",
+        "selected"
+      ],
+      "summary": "Boolean or indeterminate choice.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "Checkbox"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/checkbox.tsx",
+          "type": "registry:ui",
+          "lines": 29
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add checkbox",
+        "url": ""
+      }
+    },
+    {
+      "id": "collapsible",
+      "title": "Collapsible",
+      "category": "layout",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Region that expands and collapses.",
+      "scenarios": [
+        "advanced options",
+        "nav groups"
+      ],
+      "states": [
+        "default",
+        "open"
+      ],
+      "summary": "Region that expands and collapses.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "Collapsible",
+        "CollapsibleContent",
+        "CollapsibleTrigger"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/collapsible.tsx",
+          "type": "registry:ui",
+          "lines": 20
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add collapsible",
+        "url": ""
+      }
+    },
+    {
+      "id": "command",
+      "title": "Command",
+      "category": "overlay",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Searchable command list; the base of the command palette and comboboxes.",
+      "scenarios": [
+        "command palette",
+        "searchable pickers"
+      ],
+      "states": [
+        "default",
+        "empty",
+        "no-results"
+      ],
+      "summary": "Searchable command list; the base of the command palette and comboboxes.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "Command",
+        "CommandDialog",
+        "CommandEmpty",
+        "CommandGroup",
+        "CommandInput",
+        "CommandItem",
+        "CommandList",
+        "CommandSeparator",
+        "CommandShortcut"
+      ],
+      "dependencies": {
+        "npm": [
+          "cmdk@^1.1.1"
+        ],
+        "shadcn": [
+          "dialog",
+          "input-group"
+        ],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/command.tsx",
+          "type": "registry:ui",
+          "lines": 197
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add command",
+        "url": ""
+      }
+    },
+    {
+      "id": "context-menu",
+      "title": "Context Menu",
+      "category": "overlay",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Menu opened by right click.",
+      "scenarios": [
+        "row actions",
+        "canvas actions"
+      ],
+      "states": [
+        "default",
+        "open"
+      ],
+      "summary": "Menu opened by right click.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "ContextMenu",
+        "ContextMenuCheckboxItem",
+        "ContextMenuContent",
+        "ContextMenuGroup",
+        "ContextMenuItem",
+        "ContextMenuLabel",
+        "ContextMenuPortal",
+        "ContextMenuRadioGroup",
+        "ContextMenuRadioItem",
+        "ContextMenuSeparator",
+        "ContextMenuShortcut",
+        "ContextMenuSub",
+        "ContextMenuSubContent",
+        "ContextMenuSubTrigger",
+        "ContextMenuTrigger"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/context-menu.tsx",
+          "type": "registry:ui",
+          "lines": 271
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add context-menu",
+        "url": ""
+      }
+    },
+    {
+      "id": "dialog",
+      "title": "Dialog",
+      "category": "overlay",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Modal window for focused tasks.",
+      "scenarios": [
+        "edit forms",
+        "detail views"
+      ],
+      "states": [
+        "default",
+        "open"
+      ],
+      "summary": "Modal window for focused tasks.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "Dialog",
+        "DialogClose",
+        "DialogContent",
+        "DialogDescription",
+        "DialogFooter",
+        "DialogHeader",
+        "DialogOverlay",
+        "DialogPortal",
+        "DialogTitle",
+        "DialogTrigger"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [
+          "button"
+        ],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/dialog.tsx",
+          "type": "registry:ui",
+          "lines": 161
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add dialog",
+        "url": ""
+      }
+    },
+    {
+      "id": "drawer",
+      "title": "Drawer",
+      "category": "overlay",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Panel that slides in from an edge, touch friendly.",
+      "scenarios": [
+        "mobile menus",
+        "secondary tasks"
+      ],
+      "states": [
+        "default",
+        "open"
+      ],
+      "summary": "Panel that slides in from an edge, touch friendly.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "Drawer",
+        "DrawerClose",
+        "DrawerContent",
+        "DrawerDescription",
+        "DrawerFooter",
+        "DrawerHeader",
+        "DrawerOverlay",
+        "DrawerPortal",
+        "DrawerSwipeHandle",
+        "DrawerTitle",
+        "DrawerTrigger"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/drawer.tsx",
+          "type": "registry:ui",
+          "lines": 228
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add drawer",
+        "url": ""
+      }
+    },
+    {
+      "id": "dropdown-menu",
+      "title": "Dropdown Menu",
+      "category": "overlay",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Menu opened from a trigger button.",
+      "scenarios": [
+        "row actions",
+        "user menu",
+        "overflow menu"
+      ],
+      "states": [
+        "default",
+        "open"
+      ],
+      "summary": "Menu opened from a trigger button.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "DropdownMenu",
+        "DropdownMenuCheckboxItem",
+        "DropdownMenuContent",
+        "DropdownMenuGroup",
+        "DropdownMenuItem",
+        "DropdownMenuLabel",
+        "DropdownMenuPortal",
+        "DropdownMenuRadioGroup",
+        "DropdownMenuRadioItem",
+        "DropdownMenuSeparator",
+        "DropdownMenuShortcut",
+        "DropdownMenuSub",
+        "DropdownMenuSubContent",
+        "DropdownMenuSubTrigger",
+        "DropdownMenuTrigger"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/dropdown-menu.tsx",
+          "type": "registry:ui",
+          "lines": 266
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add dropdown-menu",
+        "url": ""
+      }
+    },
+    {
+      "id": "field",
+      "title": "Field",
+      "category": "forms",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Label, control, description and error layout for form fields.",
+      "scenarios": [
+        "any form row",
+        "validation messages"
+      ],
+      "states": [
+        "default",
+        "disabled",
+        "invalid"
+      ],
+      "summary": "Label, control, description and error layout for form fields.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "Field",
+        "FieldContent",
+        "FieldDescription",
+        "FieldError",
+        "FieldGroup",
+        "FieldLabel",
+        "FieldLegend",
+        "FieldSeparator",
+        "FieldSet",
+        "FieldTitle"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [
+          "label",
+          "separator"
+        ],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/field.tsx",
+          "type": "registry:ui",
+          "lines": 237
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add field",
+        "url": ""
+      }
+    },
+    {
+      "id": "input",
+      "title": "Input",
+      "category": "forms",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Single-line text input.",
+      "scenarios": [
+        "text fields",
+        "search",
+        "numbers"
+      ],
+      "states": [
+        "default",
+        "disabled",
+        "invalid"
+      ],
+      "summary": "Single-line text input.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "Input"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:ui",
+          "lines": 20
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add input",
+        "url": ""
+      }
+    },
+    {
+      "id": "input-group",
+      "title": "Input Group",
+      "category": "forms",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Input with addons, icons or buttons attached.",
+      "scenarios": [
+        "search box",
+        "unit suffix",
+        "password reveal"
+      ],
+      "states": [
+        "default",
+        "disabled",
+        "invalid"
+      ],
+      "summary": "Input with addons, icons or buttons attached.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "InputGroup",
+        "InputGroupAddon",
+        "InputGroupButton",
+        "InputGroupInput",
+        "InputGroupText",
+        "InputGroupTextarea"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [
+          "button",
+          "input",
+          "textarea"
+        ],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/input-group.tsx",
+          "type": "registry:ui",
+          "lines": 159
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add input-group",
+        "url": ""
+      }
+    },
+    {
+      "id": "label",
+      "title": "Label",
+      "category": "forms",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Accessible label bound to a control.",
+      "scenarios": [
+        "form fields"
+      ],
+      "states": [
+        "default"
+      ],
+      "summary": "Accessible label bound to a control.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "Label"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/label.tsx",
+          "type": "registry:ui",
+          "lines": 18
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add label",
+        "url": ""
+      }
+    },
+    {
+      "id": "popover",
+      "title": "Popover",
+      "category": "overlay",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Floating panel anchored to a trigger.",
+      "scenarios": [
+        "filters",
+        "small forms",
+        "help"
+      ],
+      "states": [
+        "default",
+        "open"
+      ],
+      "summary": "Floating panel anchored to a trigger.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "Popover",
+        "PopoverContent",
+        "PopoverDescription",
+        "PopoverHeader",
+        "PopoverTitle",
+        "PopoverTrigger"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/popover.tsx",
+          "type": "registry:ui",
+          "lines": 88
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add popover",
+        "url": ""
+      }
+    },
+    {
+      "id": "progress",
+      "title": "Progress",
+      "category": "feedback",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Determinate progress bar.",
+      "scenarios": [
+        "uploads",
+        "multi-step tasks"
+      ],
+      "states": [
+        "default",
+        "loading"
+      ],
+      "summary": "Determinate progress bar.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "Progress",
+        "ProgressIndicator",
+        "ProgressLabel",
+        "ProgressTrack",
+        "ProgressValue"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/progress.tsx",
+          "type": "registry:ui",
+          "lines": 83
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add progress",
+        "url": ""
+      }
+    },
+    {
+      "id": "radio-group",
+      "title": "Radio Group",
+      "category": "forms",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Choose exactly one of a few options.",
+      "scenarios": [
+        "settings choices",
+        "density or theme pickers"
+      ],
+      "states": [
+        "default",
+        "disabled",
+        "invalid",
+        "selected"
+      ],
+      "summary": "Choose exactly one of a few options.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "RadioGroup",
+        "RadioGroupItem"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/radio-group.tsx",
+          "type": "registry:ui",
+          "lines": 38
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add radio-group",
+        "url": ""
+      }
+    },
+    {
+      "id": "resizable",
+      "title": "Resizable",
+      "category": "layout",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Draggable, keyboard-resizable split panels.",
+      "scenarios": [
+        "split panes",
+        "inspector layouts"
+      ],
+      "states": [
+        "default"
+      ],
+      "summary": "Draggable, keyboard-resizable split panels.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "ResizableHandle",
+        "ResizablePanel",
+        "ResizablePanelGroup"
+      ],
+      "dependencies": {
+        "npm": [
+          "react-resizable-panels@^4.27.6"
+        ],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/resizable.tsx",
+          "type": "registry:ui",
+          "lines": 48
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add resizable",
+        "url": ""
+      }
+    },
+    {
+      "id": "scroll-area",
+      "title": "Scroll Area",
+      "category": "layout",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Scrollable region with themed scrollbars.",
+      "scenarios": [
+        "long lists",
+        "log panels"
+      ],
+      "states": [
+        "default"
+      ],
+      "summary": "Scrollable region with themed scrollbars.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "ScrollArea",
+        "ScrollBar"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/scroll-area.tsx",
+          "type": "registry:ui",
+          "lines": 54
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add scroll-area",
+        "url": ""
+      }
+    },
+    {
+      "id": "select",
+      "title": "Select",
+      "category": "forms",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Pick one value from a dropdown list.",
+      "scenarios": [
+        "filters",
+        "settings"
+      ],
+      "states": [
+        "default",
+        "disabled",
+        "invalid",
+        "open"
+      ],
+      "summary": "Pick one value from a dropdown list.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "Select",
+        "SelectContent",
+        "SelectGroup",
+        "SelectItem",
+        "SelectLabel",
+        "SelectScrollDownButton",
+        "SelectScrollUpButton",
+        "SelectSeparator",
+        "SelectTrigger",
+        "SelectValue"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/select.tsx",
+          "type": "registry:ui",
+          "lines": 199
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add select",
+        "url": ""
+      }
+    },
+    {
+      "id": "separator",
+      "title": "Separator",
+      "category": "layout",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Thin divider between groups.",
+      "scenarios": [
+        "toolbars",
+        "menus"
+      ],
+      "states": [
+        "default"
+      ],
+      "summary": "Thin divider between groups.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "Separator"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/separator.tsx",
+          "type": "registry:ui",
+          "lines": 23
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add separator",
+        "url": ""
+      }
+    },
+    {
+      "id": "sheet",
+      "title": "Sheet",
+      "category": "overlay",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Side panel overlay.",
+      "scenarios": [
+        "inspectors",
+        "mobile navigation"
+      ],
+      "states": [
+        "default",
+        "open"
+      ],
+      "summary": "Side panel overlay.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "Sheet",
+        "SheetClose",
+        "SheetContent",
+        "SheetDescription",
+        "SheetFooter",
+        "SheetHeader",
+        "SheetTitle",
+        "SheetTrigger"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [
+          "button"
+        ],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/sheet.tsx",
+          "type": "registry:ui",
+          "lines": 137
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add sheet",
+        "url": ""
+      }
+    },
+    {
+      "id": "sidebar",
+      "title": "Sidebar",
+      "category": "navigation",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Collapsible application sidebar with groups, menu buttons and icon rail.",
+      "scenarios": [
+        "app navigation",
+        "workspace switchers"
+      ],
+      "states": [
+        "default",
+        "selected",
+        "open"
+      ],
+      "summary": "Collapsible application sidebar with groups, menu buttons and icon rail.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "Sidebar",
+        "SidebarContent",
+        "SidebarFooter",
+        "SidebarGroup",
+        "SidebarGroupAction",
+        "SidebarGroupContent",
+        "SidebarGroupLabel",
+        "SidebarHeader",
+        "SidebarInput",
+        "SidebarInset",
+        "SidebarMenu",
+        "SidebarMenuAction",
+        "SidebarMenuBadge",
+        "SidebarMenuButton",
+        "SidebarMenuItem",
+        "SidebarMenuSkeleton",
+        "SidebarMenuSub",
+        "SidebarMenuSubButton",
+        "SidebarMenuSubItem",
+        "SidebarProvider",
+        "SidebarRail",
+        "SidebarSeparator",
+        "SidebarTrigger",
+        "useSidebar"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [
+          "button",
+          "input",
+          "separator",
+          "sheet",
+          "skeleton",
+          "tooltip",
+          "use-mobile"
+        ],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/sidebar.tsx",
+          "type": "registry:ui",
+          "lines": 722
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add sidebar",
+        "url": ""
+      }
+    },
+    {
+      "id": "skeleton",
+      "title": "Skeleton",
+      "category": "feedback",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Placeholder shape while content loads.",
+      "scenarios": [
+        "loading tables",
+        "loading cards"
+      ],
+      "states": [
+        "loading"
+      ],
+      "summary": "Placeholder shape while content loads.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "Skeleton"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/skeleton.tsx",
+          "type": "registry:ui",
+          "lines": 14
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add skeleton",
+        "url": ""
+      }
+    },
+    {
+      "id": "slider",
+      "title": "Slider",
+      "category": "forms",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Range input with accessible thumb labels (customized).",
+      "scenarios": [
+        "numeric parameters",
+        "volume or threshold"
+      ],
+      "states": [
+        "default",
+        "disabled"
+      ],
+      "summary": "Range input with accessible thumb labels (customized).",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui (customized)",
+      "license": "MIT",
+      "customized": true,
+      "exports": [
+        "Slider"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/slider.tsx",
+          "type": "registry:ui",
+          "lines": 54
+        }
+      ],
+      "install": {
+        "command": "Already in this project: customized, do not overwrite with `shadcn add`",
+        "url": ""
+      }
+    },
+    {
+      "id": "sonner",
+      "title": "Sonner",
+      "category": "feedback",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Toast notifications themed to the app (customized).",
+      "scenarios": [
+        "brief confirmation",
+        "non-blocking errors"
+      ],
+      "states": [
+        "default"
+      ],
+      "summary": "Toast notifications themed to the app (customized).",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui (customized)",
+      "license": "MIT",
+      "customized": true,
+      "exports": [
+        "Toaster"
+      ],
+      "dependencies": {
+        "npm": [
+          "sonner@^2.0.8"
+        ],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/sonner.tsx",
+          "type": "registry:ui",
+          "lines": 48
+        }
+      ],
+      "install": {
+        "command": "Already in this project: customized, do not overwrite with `shadcn add`",
+        "url": ""
+      }
+    },
+    {
+      "id": "switch",
+      "title": "Switch",
+      "category": "forms",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "On/off setting that applies immediately.",
+      "scenarios": [
+        "preferences",
+        "feature toggles"
+      ],
+      "states": [
+        "default",
+        "disabled",
+        "selected"
+      ],
+      "summary": "On/off setting that applies immediately.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "Switch"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/switch.tsx",
+          "type": "registry:ui",
+          "lines": 30
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add switch",
+        "url": ""
+      }
+    },
+    {
+      "id": "table",
+      "title": "Table",
+      "category": "data",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Semantic table parts with themed styling.",
+      "scenarios": [
+        "data grids",
+        "simple lists"
+      ],
+      "states": [
+        "default",
+        "empty"
+      ],
+      "summary": "Semantic table parts with themed styling.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "Table",
+        "TableBody",
+        "TableCaption",
+        "TableCell",
+        "TableFooter",
+        "TableHead",
+        "TableHeader",
+        "TableRow"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/table.tsx",
+          "type": "registry:ui",
+          "lines": 114
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add table",
+        "url": ""
+      }
+    },
+    {
+      "id": "tabs",
+      "title": "Tabs",
+      "category": "navigation",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Switch between related views in place.",
+      "scenarios": [
+        "settings sections",
+        "detail views"
+      ],
+      "states": [
+        "default",
+        "disabled",
+        "selected"
+      ],
+      "summary": "Switch between related views in place.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "Tabs",
+        "TabsContent",
+        "TabsList",
+        "TabsTrigger",
+        "tabsListVariants"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/tabs.tsx",
+          "type": "registry:ui",
+          "lines": 82
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add tabs",
+        "url": ""
+      }
+    },
+    {
+      "id": "textarea",
+      "title": "Textarea",
+      "category": "forms",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Multi-line text input.",
+      "scenarios": [
+        "notes",
+        "descriptions"
+      ],
+      "states": [
+        "default",
+        "disabled",
+        "invalid"
+      ],
+      "summary": "Multi-line text input.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "Textarea"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/textarea.tsx",
+          "type": "registry:ui",
+          "lines": 18
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add textarea",
+        "url": ""
+      }
+    },
+    {
+      "id": "toggle",
+      "title": "Toggle",
+      "category": "actions",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Two-state button.",
+      "scenarios": [
+        "bold/italic",
+        "filters"
+      ],
+      "states": [
+        "default",
+        "disabled",
+        "selected"
+      ],
+      "summary": "Two-state button.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "Toggle",
+        "toggleVariants"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/toggle.tsx",
+          "type": "registry:ui",
+          "lines": 43
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add toggle",
+        "url": ""
+      }
+    },
+    {
+      "id": "toggle-group",
+      "title": "Toggle Group",
+      "category": "actions",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Set of toggle buttons, single or multiple selection.",
+      "scenarios": [
+        "view switchers",
+        "formatting toolbars"
+      ],
+      "states": [
+        "default",
+        "disabled",
+        "selected"
+      ],
+      "summary": "Set of toggle buttons, single or multiple selection.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "ToggleGroup",
+        "ToggleGroupItem"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [
+          "toggle"
+        ],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/toggle-group.tsx",
+          "type": "registry:ui",
+          "lines": 88
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add toggle-group",
+        "url": ""
+      }
+    },
+    {
+      "id": "tooltip",
+      "title": "Tooltip",
+      "category": "overlay",
+      "kind": "primitive",
+      "level": "primitive",
+      "purpose": "Short hint on hover or focus.",
+      "scenarios": [
+        "icon button labels",
+        "truncated text"
+      ],
+      "states": [
+        "default",
+        "open"
+      ],
+      "summary": "Short hint on hover or focus.",
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "approved",
+      "version": "base-nova",
+      "source": "shadcn/ui",
+      "license": "MIT",
+      "customized": false,
+      "exports": [
+        "Tooltip",
+        "TooltipContent",
+        "TooltipProvider",
+        "TooltipTrigger"
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/components/ui/tooltip.tsx",
+          "type": "registry:ui",
+          "lines": 66
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add tooltip",
+        "url": ""
+      }
+    }
+  ],
+  "levels": [
+    {
+      "level": "primitive",
+      "count": 37
+    },
+    {
+      "level": "composite",
+      "count": 0
+    },
+    {
+      "level": "layout",
+      "count": 1
+    },
+    {
+      "level": "template",
+      "count": 6
     }
   ],
   "health": [
@@ -3456,6 +5488,265 @@
       "item": null,
       "status": "warn",
       "detail": "the registry tooling has unit tests (npm test); UI components are verified by hand in a browser, not by an automated suite (see docs/design/system.md)"
+    },
+    {
+      "key": 51,
+      "id": "primitive-metadata",
+      "item": "alert-dialog",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 52,
+      "id": "primitive-metadata",
+      "item": "avatar",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 53,
+      "id": "primitive-metadata",
+      "item": "badge",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 54,
+      "id": "primitive-metadata",
+      "item": "breadcrumb",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 55,
+      "id": "primitive-metadata",
+      "item": "button",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 56,
+      "id": "primitive-metadata",
+      "item": "card",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 57,
+      "id": "primitive-metadata",
+      "item": "chart",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 58,
+      "id": "primitive-metadata",
+      "item": "checkbox",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 59,
+      "id": "primitive-metadata",
+      "item": "collapsible",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 60,
+      "id": "primitive-metadata",
+      "item": "command",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 61,
+      "id": "primitive-metadata",
+      "item": "context-menu",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 62,
+      "id": "primitive-metadata",
+      "item": "dialog",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 63,
+      "id": "primitive-metadata",
+      "item": "drawer",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 64,
+      "id": "primitive-metadata",
+      "item": "dropdown-menu",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 65,
+      "id": "primitive-metadata",
+      "item": "field",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 66,
+      "id": "primitive-metadata",
+      "item": "input",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 67,
+      "id": "primitive-metadata",
+      "item": "input-group",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 68,
+      "id": "primitive-metadata",
+      "item": "label",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 69,
+      "id": "primitive-metadata",
+      "item": "popover",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 70,
+      "id": "primitive-metadata",
+      "item": "progress",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 71,
+      "id": "primitive-metadata",
+      "item": "radio-group",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 72,
+      "id": "primitive-metadata",
+      "item": "resizable",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 73,
+      "id": "primitive-metadata",
+      "item": "scroll-area",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 74,
+      "id": "primitive-metadata",
+      "item": "select",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 75,
+      "id": "primitive-metadata",
+      "item": "separator",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 76,
+      "id": "primitive-metadata",
+      "item": "sheet",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 77,
+      "id": "primitive-metadata",
+      "item": "sidebar",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 78,
+      "id": "primitive-metadata",
+      "item": "skeleton",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 79,
+      "id": "primitive-metadata",
+      "item": "slider",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 80,
+      "id": "primitive-metadata",
+      "item": "sonner",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 81,
+      "id": "primitive-metadata",
+      "item": "switch",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 82,
+      "id": "primitive-metadata",
+      "item": "table",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 83,
+      "id": "primitive-metadata",
+      "item": "tabs",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 84,
+      "id": "primitive-metadata",
+      "item": "textarea",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 85,
+      "id": "primitive-metadata",
+      "item": "toggle",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 86,
+      "id": "primitive-metadata",
+      "item": "toggle-group",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 87,
+      "id": "primitive-metadata",
+      "item": "tooltip",
+      "status": "pass",
+      "detail": "catalogued"
     }
   ]
 }
