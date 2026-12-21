@@ -1367,6 +1367,11 @@
           "lines": 69
         },
         {
+          "path": "src/registry/blocks/dashboard-01/dashboard-01-types.ts",
+          "type": "registry:component",
+          "lines": 3
+        },
+        {
           "path": "src/registry/blocks/dashboard-01/dashboard-layout.tsx",
           "type": "registry:component",
           "lines": 43
@@ -1375,11 +1380,6 @@
           "path": "src/registry/blocks/dashboard-01/index.ts",
           "type": "registry:component",
           "lines": 15
-        },
-        {
-          "path": "src/registry/blocks/dashboard-01/types.ts",
-          "type": "registry:component",
-          "lines": 3
         }
       ],
       "install": {
@@ -2687,6 +2687,11 @@
           "lines": 82
         },
         {
+          "path": "src/registry/components/desktop-adapter/desktop-adapter-types.ts",
+          "type": "registry:component",
+          "lines": 62
+        },
+        {
           "path": "src/registry/components/desktop-adapter/desktop-context.ts",
           "type": "registry:component",
           "lines": 6
@@ -2700,11 +2705,6 @@
           "path": "src/registry/components/desktop-adapter/index.ts",
           "type": "registry:component",
           "lines": 6
-        },
-        {
-          "path": "src/registry/components/desktop-adapter/types.ts",
-          "type": "registry:component",
-          "lines": 62
         },
         {
           "path": "src/registry/components/desktop-adapter/use-desktop.ts",
@@ -4902,7 +4902,7 @@
           "lines": 21
         },
         {
-          "path": "src/registry/components/menu-actions/types.ts",
+          "path": "src/registry/components/menu-actions/menu-actions-types.ts",
           "type": "registry:component",
           "lines": 12
         }
@@ -5368,14 +5368,14 @@
           "lines": 3
         },
         {
+          "path": "src/registry/components/nav-collapsible/nav-collapsible-types.ts",
+          "type": "registry:component",
+          "lines": 18
+        },
+        {
           "path": "src/registry/components/nav-collapsible/nav-collapsible.tsx",
           "type": "registry:component",
           "lines": 64
-        },
-        {
-          "path": "src/registry/components/nav-collapsible/types.ts",
-          "type": "registry:component",
-          "lines": 18
         }
       ],
       "install": {
@@ -7020,24 +7020,24 @@
       },
       "files": [
         {
-          "path": "src/registry/blocks/sidebar-07/app-sidebar.tsx",
-          "type": "registry:component",
-          "lines": 45
-        },
-        {
           "path": "src/registry/blocks/sidebar-07/index.ts",
           "type": "registry:component",
           "lines": 6
         },
         {
+          "path": "src/registry/blocks/sidebar-07/sidebar-07-app-sidebar.tsx",
+          "type": "registry:component",
+          "lines": 45
+        },
+        {
+          "path": "src/registry/blocks/sidebar-07/sidebar-07-types.ts",
+          "type": "registry:component",
+          "lines": 8
+        },
+        {
           "path": "src/registry/blocks/sidebar-07/sidebar-layout.tsx",
           "type": "registry:component",
           "lines": 64
-        },
-        {
-          "path": "src/registry/blocks/sidebar-07/types.ts",
-          "type": "registry:component",
-          "lines": 8
         }
       ],
       "install": {
@@ -7229,7 +7229,7 @@
           "lines": 8
         },
         {
-          "path": "src/registry/components/sidebar-nav/types.ts",
+          "path": "src/registry/components/sidebar-nav/sidebar-nav-types.ts",
           "type": "registry:component",
           "lines": 11
         }
@@ -8378,14 +8378,14 @@
           "lines": 3
         },
         {
+          "path": "src/registry/components/team-switcher/team-switcher-types.ts",
+          "type": "registry:component",
+          "lines": 10
+        },
+        {
           "path": "src/registry/components/team-switcher/team-switcher.tsx",
           "type": "registry:component",
           "lines": 107
-        },
-        {
-          "path": "src/registry/components/team-switcher/types.ts",
-          "type": "registry:component",
-          "lines": 10
         }
       ],
       "install": {
@@ -14499,783 +14499,1147 @@
     },
     {
       "key": 463,
+      "id": "unique-filenames",
+      "item": "app-toolbar",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 464,
+      "id": "unique-filenames",
+      "item": "chart-area-interactive",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 465,
+      "id": "unique-filenames",
+      "item": "code-viewer",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 466,
+      "id": "unique-filenames",
+      "item": "column-visibility",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 467,
+      "id": "unique-filenames",
+      "item": "command-palette",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 468,
+      "id": "unique-filenames",
+      "item": "confirm-dialog",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 469,
+      "id": "unique-filenames",
+      "item": "dashboard-01",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 470,
+      "id": "unique-filenames",
+      "item": "data-chart",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 471,
+      "id": "unique-filenames",
+      "item": "data-table",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 472,
+      "id": "unique-filenames",
+      "item": "data-view-01",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 473,
+      "id": "unique-filenames",
+      "item": "desktop-01",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 474,
+      "id": "unique-filenames",
+      "item": "desktop-adapter",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 475,
+      "id": "unique-filenames",
+      "item": "empty-state",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 476,
+      "id": "unique-filenames",
+      "item": "error-panel",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 477,
+      "id": "unique-filenames",
+      "item": "feedback-01",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 478,
+      "id": "unique-filenames",
+      "item": "file-upload",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 479,
+      "id": "unique-filenames",
+      "item": "filter-bar",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 480,
+      "id": "unique-filenames",
+      "item": "filter-chips",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 481,
+      "id": "unique-filenames",
+      "item": "forms-01",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 482,
+      "id": "unique-filenames",
+      "item": "highlighted-text",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 483,
+      "id": "unique-filenames",
+      "item": "inline-message",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 484,
+      "id": "unique-filenames",
+      "item": "inspector-panel",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 485,
+      "id": "unique-filenames",
+      "item": "key-value-editor",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 486,
+      "id": "unique-filenames",
+      "item": "key-value-list",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 487,
+      "id": "unique-filenames",
+      "item": "log-panel",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 488,
+      "id": "unique-filenames",
+      "item": "master-detail-01",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 489,
+      "id": "unique-filenames",
+      "item": "menu-actions",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 490,
+      "id": "unique-filenames",
+      "item": "metric-comparison",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 491,
+      "id": "unique-filenames",
+      "item": "metric-strip",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 492,
+      "id": "unique-filenames",
+      "item": "nav-collapsible",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 493,
+      "id": "unique-filenames",
+      "item": "nav-documents",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 494,
+      "id": "unique-filenames",
+      "item": "nav-user",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 495,
+      "id": "unique-filenames",
+      "item": "number-input",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 496,
+      "id": "unique-filenames",
+      "item": "page-header",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 497,
+      "id": "unique-filenames",
+      "item": "parameter-panel",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 498,
+      "id": "unique-filenames",
+      "item": "path-input",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 499,
+      "id": "unique-filenames",
+      "item": "section-cards",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 500,
+      "id": "unique-filenames",
+      "item": "segmented-control",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 501,
+      "id": "unique-filenames",
+      "item": "settings-section",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 502,
+      "id": "unique-filenames",
+      "item": "sidebar-07",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 503,
+      "id": "unique-filenames",
+      "item": "sidebar-nav",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 504,
+      "id": "unique-filenames",
+      "item": "site-header",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 505,
+      "id": "unique-filenames",
+      "item": "sort-selector",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 506,
+      "id": "unique-filenames",
+      "item": "sparkline",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 507,
+      "id": "unique-filenames",
+      "item": "status-bar",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 508,
+      "id": "unique-filenames",
+      "item": "status-indicator",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 509,
+      "id": "unique-filenames",
+      "item": "table-pagination",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 510,
+      "id": "unique-filenames",
+      "item": "tag-input",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 511,
+      "id": "unique-filenames",
+      "item": "task-progress",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 512,
+      "id": "unique-filenames",
+      "item": "team-switcher",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 513,
+      "id": "unique-filenames",
+      "item": "tree-view",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 514,
+      "id": "unique-filenames",
+      "item": "workspace-split-01",
+      "status": "pass",
+      "detail": "file names are unique across items"
+    },
+    {
+      "key": 515,
       "id": "tests",
       "item": null,
       "status": "warn",
       "detail": "the registry tooling has unit tests (npm test); UI components are verified by hand in a browser, not by an automated suite (see docs/design/system.md)"
     },
     {
-      "key": 464,
+      "key": 516,
       "id": "category-valid",
       "item": "alert-dialog",
       "status": "pass",
       "detail": "category \"overlays\""
     },
     {
-      "key": 465,
+      "key": 517,
       "id": "primitive-metadata",
       "item": "alert-dialog",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 466,
+      "key": 518,
       "id": "story-coverage",
       "item": "alert-dialog",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 467,
+      "key": 519,
       "id": "category-valid",
       "item": "avatar",
       "status": "pass",
       "detail": "category \"data-display\""
     },
     {
-      "key": 468,
+      "key": 520,
       "id": "primitive-metadata",
       "item": "avatar",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 469,
+      "key": 521,
       "id": "story-coverage",
       "item": "avatar",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 470,
+      "key": 522,
       "id": "category-valid",
       "item": "badge",
       "status": "pass",
       "detail": "category \"data-display\""
     },
     {
-      "key": 471,
+      "key": 523,
       "id": "primitive-metadata",
       "item": "badge",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 472,
+      "key": 524,
       "id": "story-coverage",
       "item": "badge",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 473,
+      "key": 525,
       "id": "category-valid",
       "item": "breadcrumb",
       "status": "pass",
       "detail": "category \"navigation\""
     },
     {
-      "key": 474,
+      "key": 526,
       "id": "primitive-metadata",
       "item": "breadcrumb",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 475,
+      "key": 527,
       "id": "story-coverage",
       "item": "breadcrumb",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 476,
+      "key": 528,
       "id": "category-valid",
       "item": "button",
       "status": "pass",
       "detail": "category \"actions\""
     },
     {
-      "key": 477,
+      "key": 529,
       "id": "primitive-metadata",
       "item": "button",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 478,
+      "key": 530,
       "id": "story-coverage",
       "item": "button",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 479,
+      "key": 531,
       "id": "category-valid",
       "item": "card",
       "status": "pass",
       "detail": "category \"panels-containers\""
     },
     {
-      "key": 480,
+      "key": 532,
       "id": "primitive-metadata",
       "item": "card",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 481,
+      "key": 533,
       "id": "story-coverage",
       "item": "card",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 482,
+      "key": 534,
       "id": "category-valid",
       "item": "chart",
       "status": "pass",
       "detail": "category \"charts\""
     },
     {
-      "key": 483,
+      "key": 535,
       "id": "primitive-metadata",
       "item": "chart",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 484,
+      "key": 536,
       "id": "story-coverage",
       "item": "chart",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 485,
+      "key": 537,
       "id": "category-valid",
       "item": "checkbox",
       "status": "pass",
       "detail": "category \"selection\""
     },
     {
-      "key": 486,
+      "key": 538,
       "id": "primitive-metadata",
       "item": "checkbox",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 487,
+      "key": 539,
       "id": "story-coverage",
       "item": "checkbox",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 488,
+      "key": 540,
       "id": "category-valid",
       "item": "collapsible",
       "status": "pass",
       "detail": "category \"panels-containers\""
     },
     {
-      "key": 489,
+      "key": 541,
       "id": "primitive-metadata",
       "item": "collapsible",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 490,
+      "key": 542,
       "id": "story-coverage",
       "item": "collapsible",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 491,
+      "key": 543,
       "id": "category-valid",
       "item": "command",
       "status": "pass",
       "detail": "category \"search-filtering\""
     },
     {
-      "key": 492,
+      "key": 544,
       "id": "primitive-metadata",
       "item": "command",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 493,
+      "key": 545,
       "id": "story-coverage",
       "item": "command",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 494,
+      "key": 546,
       "id": "category-valid",
       "item": "context-menu",
       "status": "pass",
       "detail": "category \"overlays\""
     },
     {
-      "key": 495,
+      "key": 547,
       "id": "primitive-metadata",
       "item": "context-menu",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 496,
+      "key": 548,
       "id": "story-coverage",
       "item": "context-menu",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 497,
+      "key": 549,
       "id": "category-valid",
       "item": "dialog",
       "status": "pass",
       "detail": "category \"overlays\""
     },
     {
-      "key": 498,
+      "key": 550,
       "id": "primitive-metadata",
       "item": "dialog",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 499,
+      "key": 551,
       "id": "story-coverage",
       "item": "dialog",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 500,
+      "key": 552,
       "id": "category-valid",
       "item": "drawer",
       "status": "pass",
       "detail": "category \"overlays\""
     },
     {
-      "key": 501,
+      "key": 553,
       "id": "primitive-metadata",
       "item": "drawer",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 502,
+      "key": 554,
       "id": "story-coverage",
       "item": "drawer",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 503,
+      "key": 555,
       "id": "category-valid",
       "item": "dropdown-menu",
       "status": "pass",
       "detail": "category \"overlays\""
     },
     {
-      "key": 504,
+      "key": 556,
       "id": "primitive-metadata",
       "item": "dropdown-menu",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 505,
+      "key": 557,
       "id": "story-coverage",
       "item": "dropdown-menu",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 506,
+      "key": 558,
       "id": "category-valid",
       "item": "field",
       "status": "pass",
       "detail": "category \"forms-settings\""
     },
     {
-      "key": 507,
+      "key": 559,
       "id": "primitive-metadata",
       "item": "field",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 508,
+      "key": 560,
       "id": "story-coverage",
       "item": "field",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 509,
+      "key": 561,
       "id": "category-valid",
       "item": "input",
       "status": "pass",
       "detail": "category \"inputs\""
     },
     {
-      "key": 510,
+      "key": 562,
       "id": "primitive-metadata",
       "item": "input",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 511,
+      "key": 563,
       "id": "story-coverage",
       "item": "input",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 512,
+      "key": 564,
       "id": "category-valid",
       "item": "input-group",
       "status": "pass",
       "detail": "category \"forms-settings\""
     },
     {
-      "key": 513,
+      "key": 565,
       "id": "primitive-metadata",
       "item": "input-group",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 514,
+      "key": 566,
       "id": "story-coverage",
       "item": "input-group",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 515,
+      "key": 567,
       "id": "category-valid",
       "item": "label",
       "status": "pass",
       "detail": "category \"inputs\""
     },
     {
-      "key": 516,
+      "key": 568,
       "id": "primitive-metadata",
       "item": "label",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 517,
+      "key": 569,
       "id": "story-coverage",
       "item": "label",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 518,
+      "key": 570,
       "id": "category-valid",
       "item": "popover",
       "status": "pass",
       "detail": "category \"overlays\""
     },
     {
-      "key": 519,
+      "key": 571,
       "id": "primitive-metadata",
       "item": "popover",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 520,
+      "key": 572,
       "id": "story-coverage",
       "item": "popover",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 521,
+      "key": 573,
       "id": "category-valid",
       "item": "progress",
       "status": "pass",
       "detail": "category \"feedback-status\""
     },
     {
-      "key": 522,
+      "key": 574,
       "id": "primitive-metadata",
       "item": "progress",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 523,
+      "key": 575,
       "id": "story-coverage",
       "item": "progress",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 524,
+      "key": 576,
       "id": "category-valid",
       "item": "radio-group",
       "status": "pass",
       "detail": "category \"selection\""
     },
     {
-      "key": 525,
+      "key": 577,
       "id": "primitive-metadata",
       "item": "radio-group",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 526,
+      "key": 578,
       "id": "story-coverage",
       "item": "radio-group",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 527,
+      "key": 579,
       "id": "category-valid",
       "item": "resizable",
       "status": "pass",
       "detail": "category \"panels-containers\""
     },
     {
-      "key": 528,
+      "key": 580,
       "id": "primitive-metadata",
       "item": "resizable",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 529,
+      "key": 581,
       "id": "story-coverage",
       "item": "resizable",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 530,
+      "key": 582,
       "id": "category-valid",
       "item": "scroll-area",
       "status": "pass",
       "detail": "category \"panels-containers\""
     },
     {
-      "key": 531,
+      "key": 583,
       "id": "primitive-metadata",
       "item": "scroll-area",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 532,
+      "key": 584,
       "id": "story-coverage",
       "item": "scroll-area",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 533,
+      "key": 585,
       "id": "category-valid",
       "item": "select",
       "status": "pass",
       "detail": "category \"selection\""
     },
     {
-      "key": 534,
+      "key": 586,
       "id": "primitive-metadata",
       "item": "select",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 535,
+      "key": 587,
       "id": "story-coverage",
       "item": "select",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 536,
+      "key": 588,
       "id": "category-valid",
       "item": "separator",
       "status": "pass",
       "detail": "category \"panels-containers\""
     },
     {
-      "key": 537,
+      "key": 589,
       "id": "primitive-metadata",
       "item": "separator",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 538,
+      "key": 590,
       "id": "story-coverage",
       "item": "separator",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 539,
+      "key": 591,
       "id": "category-valid",
       "item": "sheet",
       "status": "pass",
       "detail": "category \"overlays\""
     },
     {
-      "key": 540,
+      "key": 592,
       "id": "primitive-metadata",
       "item": "sheet",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 541,
+      "key": 593,
       "id": "story-coverage",
       "item": "sheet",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 542,
+      "key": 594,
       "id": "category-valid",
       "item": "sidebar",
       "status": "pass",
       "detail": "category \"navigation\""
     },
     {
-      "key": 543,
+      "key": 595,
       "id": "primitive-metadata",
       "item": "sidebar",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 544,
+      "key": 596,
       "id": "story-coverage",
       "item": "sidebar",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 545,
+      "key": 597,
       "id": "category-valid",
       "item": "skeleton",
       "status": "pass",
       "detail": "category \"feedback-status\""
     },
     {
-      "key": 546,
+      "key": 598,
       "id": "primitive-metadata",
       "item": "skeleton",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 547,
+      "key": 599,
       "id": "story-coverage",
       "item": "skeleton",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 548,
+      "key": 600,
       "id": "category-valid",
       "item": "slider",
       "status": "pass",
       "detail": "category \"inputs\""
     },
     {
-      "key": 549,
+      "key": 601,
       "id": "primitive-metadata",
       "item": "slider",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 550,
+      "key": 602,
       "id": "story-coverage",
       "item": "slider",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 551,
+      "key": 603,
       "id": "category-valid",
       "item": "sonner",
       "status": "pass",
       "detail": "category \"feedback-status\""
     },
     {
-      "key": 552,
+      "key": 604,
       "id": "primitive-metadata",
       "item": "sonner",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 553,
+      "key": 605,
       "id": "story-coverage",
       "item": "sonner",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 554,
+      "key": 606,
       "id": "category-valid",
       "item": "switch",
       "status": "pass",
       "detail": "category \"selection\""
     },
     {
-      "key": 555,
+      "key": 607,
       "id": "primitive-metadata",
       "item": "switch",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 556,
+      "key": 608,
       "id": "story-coverage",
       "item": "switch",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 557,
+      "key": 609,
       "id": "category-valid",
       "item": "table",
       "status": "pass",
       "detail": "category \"data-display\""
     },
     {
-      "key": 558,
+      "key": 610,
       "id": "primitive-metadata",
       "item": "table",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 559,
+      "key": 611,
       "id": "story-coverage",
       "item": "table",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 560,
+      "key": 612,
       "id": "category-valid",
       "item": "tabs",
       "status": "pass",
       "detail": "category \"navigation\""
     },
     {
-      "key": 561,
+      "key": 613,
       "id": "primitive-metadata",
       "item": "tabs",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 562,
+      "key": 614,
       "id": "story-coverage",
       "item": "tabs",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 563,
+      "key": 615,
       "id": "category-valid",
       "item": "textarea",
       "status": "pass",
       "detail": "category \"inputs\""
     },
     {
-      "key": 564,
+      "key": 616,
       "id": "primitive-metadata",
       "item": "textarea",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 565,
+      "key": 617,
       "id": "story-coverage",
       "item": "textarea",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 566,
+      "key": 618,
       "id": "category-valid",
       "item": "toggle",
       "status": "pass",
       "detail": "category \"actions\""
     },
     {
-      "key": 567,
+      "key": 619,
       "id": "primitive-metadata",
       "item": "toggle",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 568,
+      "key": 620,
       "id": "story-coverage",
       "item": "toggle",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 569,
+      "key": 621,
       "id": "category-valid",
       "item": "toggle-group",
       "status": "pass",
       "detail": "category \"selection\""
     },
     {
-      "key": 570,
+      "key": 622,
       "id": "primitive-metadata",
       "item": "toggle-group",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 571,
+      "key": 623,
       "id": "story-coverage",
       "item": "toggle-group",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 572,
+      "key": 624,
       "id": "category-valid",
       "item": "tooltip",
       "status": "pass",
       "detail": "category \"overlays\""
     },
     {
-      "key": 573,
+      "key": 625,
       "id": "primitive-metadata",
       "item": "tooltip",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 574,
+      "key": 626,
       "id": "story-coverage",
       "item": "tooltip",
       "status": "pass",

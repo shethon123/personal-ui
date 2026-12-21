@@ -1,4 +1,4 @@
-export * from "./types"
+export * from "./desktop-adapter-types"
 export * from "./browser-adapter"
 export * from "./desktop-context"
 export * from "./desktop-provider"

@@ -1,2 +1,2 @@
 export * from "./team-switcher"
-export * from "./types"
+export * from "./team-switcher-types"

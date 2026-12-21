@@ -1,2 +1,2 @@
 export * from "./menu-action-items"
-export * from "./types"
+export * from "./menu-actions-types"

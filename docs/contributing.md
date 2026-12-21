@@ -18,7 +18,7 @@ unasked.
    to agents). Persistence, navigation and native features arrive as props or callbacks.
 6. **Register.** `meta.json`: `id`, `title`, `category` (an id from `src/registry/categories.json`), `level`, `purpose`,
    `scenarios`, `states`, `summary`, `tags`, `keywords`, `platforms`, `status: "experimental"`, `version`, `source`,
-   `license`, `exports`. Dependencies and props are derived; do not write them. Add `index.ts`.
+   `license`, `exports`. Dependencies and props are derived; do not write them. Add `index.ts`. Give every source file a name no other item uses (`<id>-types.ts`, not `types.ts`): the shadcn CLI rewrites an item's imports of its own files by name, and a shared name made an install import the wrong item's file. The registry build fails on duplicates.
 7. **Preview.** `story("<id>", ...)` in `src/catalog/stories/` (demo components go in `control-demos.tsx`, never in the
    item). Layouts point their `previews` at `preview/<id>`. Controls come from the typed props.
 8. **Test.** In the catalog page `#/catalog/items/<id>`: every state, every variant, light and dark, comfortable and

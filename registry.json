@@ -419,6 +419,11 @@
           "target": "src/registry/blocks/dashboard-01/app-sidebar.tsx"
         },
         {
+          "path": "src/registry/blocks/dashboard-01/dashboard-01-types.ts",
+          "type": "registry:component",
+          "target": "src/registry/blocks/dashboard-01/dashboard-01-types.ts"
+        },
+        {
           "path": "src/registry/blocks/dashboard-01/dashboard-layout.tsx",
           "type": "registry:component",
           "target": "src/registry/blocks/dashboard-01/dashboard-layout.tsx"
@@ -427,11 +432,6 @@
           "path": "src/registry/blocks/dashboard-01/index.ts",
           "type": "registry:component",
           "target": "src/registry/blocks/dashboard-01/index.ts"
-        },
-        {
-          "path": "src/registry/blocks/dashboard-01/types.ts",
-          "type": "registry:component",
-          "target": "src/registry/blocks/dashboard-01/types.ts"
         }
       ],
       "meta": {
@@ -629,6 +629,11 @@
           "target": "src/registry/components/desktop-adapter/browser-adapter.ts"
         },
         {
+          "path": "src/registry/components/desktop-adapter/desktop-adapter-types.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/desktop-adapter/desktop-adapter-types.ts"
+        },
+        {
           "path": "src/registry/components/desktop-adapter/desktop-context.ts",
           "type": "registry:component",
           "target": "src/registry/components/desktop-adapter/desktop-context.ts"
@@ -642,11 +647,6 @@
           "path": "src/registry/components/desktop-adapter/index.ts",
           "type": "registry:component",
           "target": "src/registry/components/desktop-adapter/index.ts"
-        },
-        {
-          "path": "src/registry/components/desktop-adapter/types.ts",
-          "type": "registry:component",
-          "target": "src/registry/components/desktop-adapter/types.ts"
         },
         {
           "path": "src/registry/components/desktop-adapter/use-desktop.ts",
@@ -1201,9 +1201,9 @@
           "target": "src/registry/components/menu-actions/menu-action-items.tsx"
         },
         {
-          "path": "src/registry/components/menu-actions/types.ts",
+          "path": "src/registry/components/menu-actions/menu-actions-types.ts",
           "type": "registry:component",
-          "target": "src/registry/components/menu-actions/types.ts"
+          "target": "src/registry/components/menu-actions/menu-actions-types.ts"
         }
       ],
       "meta": {
@@ -1310,14 +1310,14 @@
           "target": "src/registry/components/nav-collapsible/index.ts"
         },
         {
+          "path": "src/registry/components/nav-collapsible/nav-collapsible-types.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/nav-collapsible/nav-collapsible-types.ts"
+        },
+        {
           "path": "src/registry/components/nav-collapsible/nav-collapsible.tsx",
           "type": "registry:component",
           "target": "src/registry/components/nav-collapsible/nav-collapsible.tsx"
-        },
-        {
-          "path": "src/registry/components/nav-collapsible/types.ts",
-          "type": "registry:component",
-          "target": "src/registry/components/nav-collapsible/types.ts"
         }
       ],
       "meta": {
@@ -1692,24 +1692,24 @@
       ],
       "files": [
         {
-          "path": "src/registry/blocks/sidebar-07/app-sidebar.tsx",
-          "type": "registry:component",
-          "target": "src/registry/blocks/sidebar-07/app-sidebar.tsx"
-        },
-        {
           "path": "src/registry/blocks/sidebar-07/index.ts",
           "type": "registry:component",
           "target": "src/registry/blocks/sidebar-07/index.ts"
         },
         {
+          "path": "src/registry/blocks/sidebar-07/sidebar-07-app-sidebar.tsx",
+          "type": "registry:component",
+          "target": "src/registry/blocks/sidebar-07/sidebar-07-app-sidebar.tsx"
+        },
+        {
+          "path": "src/registry/blocks/sidebar-07/sidebar-07-types.ts",
+          "type": "registry:component",
+          "target": "src/registry/blocks/sidebar-07/sidebar-07-types.ts"
+        },
+        {
           "path": "src/registry/blocks/sidebar-07/sidebar-layout.tsx",
           "type": "registry:component",
           "target": "src/registry/blocks/sidebar-07/sidebar-layout.tsx"
-        },
-        {
-          "path": "src/registry/blocks/sidebar-07/types.ts",
-          "type": "registry:component",
-          "target": "src/registry/blocks/sidebar-07/types.ts"
         }
       ],
       "meta": {
@@ -1759,9 +1759,9 @@
           "target": "src/registry/components/sidebar-nav/nav-styles.ts"
         },
         {
-          "path": "src/registry/components/sidebar-nav/types.ts",
+          "path": "src/registry/components/sidebar-nav/sidebar-nav-types.ts",
           "type": "registry:component",
-          "target": "src/registry/components/sidebar-nav/types.ts"
+          "target": "src/registry/components/sidebar-nav/sidebar-nav-types.ts"
         }
       ],
       "meta": {
@@ -2085,14 +2085,14 @@
           "target": "src/registry/components/team-switcher/index.ts"
         },
         {
+          "path": "src/registry/components/team-switcher/team-switcher-types.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/team-switcher/team-switcher-types.ts"
+        },
+        {
           "path": "src/registry/components/team-switcher/team-switcher.tsx",
           "type": "registry:component",
           "target": "src/registry/components/team-switcher/team-switcher.tsx"
-        },
-        {
-          "path": "src/registry/components/team-switcher/types.ts",
-          "type": "registry:component",
-          "target": "src/registry/components/team-switcher/types.ts"
         }
       ],
       "meta": {

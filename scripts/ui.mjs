@@ -443,13 +443,17 @@ export function withRegistry(config, template) {
 }
 
 /**
- * Has the Calm theme been applied to this project's stylesheet? (Its semantic status tokens are the marker.)
+ * Has the Calm theme been applied to this project's stylesheet? Its status tokens alone do not say so: a plain
+ * `shadcn add` of anything that depends on the theme adds those without replacing the project's own colours. The marker
+ * is therefore the status token plus Calm's accent (hue 262).
  * @param {string} cwd
  * @param {any} config
  */
 export function themeApplied(cwd, config) {
   const css = join(cwd, config?.tailwind?.css ?? "src/index.css")
-  return existsSync(css) && /--success\s*:/.test(readFileSync(css, "utf8"))
+  if (!existsSync(css)) return false
+  const text = readFileSync(css, "utf8")
+  return /--success\s*:/.test(text) && /--primary\s*:\s*oklch\([^)]*\b262\b/.test(text)
 }
 
 /** @param {string} cwd @returns {Manifest | null} */
@@ -741,6 +745,8 @@ export async function run(argv, overrides = {}) {
         const setupTemplate = registry.kind === "url" ? registry.template : null
         const withReg = withRegistry(setupConfig, setupTemplate ?? "")
         if (withReg.changed && !setupTemplate) throw new Error(`components.json has no ${NAMESPACE} registry, and the registry here is a folder. Serve it over http and pass --registry <url>.`)
+        // The providers are built on the Calm tokens, and only an overwriting add of the theme applies its colours.
+        if (setupIds.includes("app-providers") && !setupIds.includes("calm-theme")) setupIds.unshift("calm-theme")
         // These items replace files the shadcn template created (theme-provider.tsx, the tokens), so --overwrite is implied.
         if (args.flags["dry-run"]) {
           print(`Would install ${setupIds.join(", ")}: shadcn add ${setupIds.map((id) => `${NAMESPACE}/${id}`).join(" ")} --overwrite${withReg.changed ? ` (and add the ${NAMESPACE} registry to components.json)` : ""}`)

@@ -13,7 +13,7 @@ import { NavDocuments, type NavDocumentsProps } from "@/registry/components/nav-
 import { NavMain, type NavMainProps } from "@/registry/components/sidebar-nav/nav-main"
 import { NavSecondary } from "@/registry/components/sidebar-nav/nav-secondary"
 import { NavUser, type NavUserProps } from "@/registry/components/nav-user/nav-user"
-import type { NavItem } from "./types"
+import type { NavItem } from "./dashboard-01-types"
 
 export type AppSidebarProps = {
   brand: { name: string; icon?: React.ReactNode; href?: string }

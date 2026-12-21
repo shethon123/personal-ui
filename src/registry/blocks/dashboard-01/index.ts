@@ -1,6 +1,6 @@
 export * from "./app-sidebar"
 export * from "./dashboard-layout"
-export * from "./types"
+export * from "./dashboard-01-types"
 export * from "@/registry/components/chart-area-interactive/chart-area-interactive"
 export * from "@/registry/components/chart-area-interactive/chart-ranges"
 export * from "@/registry/components/data-table/data-table"

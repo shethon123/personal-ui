@@ -1,7 +1,7 @@
 import { useContext } from "react"
 
 import { DesktopContext } from "./desktop-context"
-import type { DesktopAdapter } from "./types"
+import type { DesktopAdapter } from "./desktop-adapter-types"
 
 /** The current `DesktopAdapter`. Must be used inside `DesktopProvider`. */
 export function useDesktop(): DesktopAdapter {

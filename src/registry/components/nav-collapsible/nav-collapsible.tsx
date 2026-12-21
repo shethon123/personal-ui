@@ -15,7 +15,7 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
 } from "@/components/ui/sidebar"
-import type { NavGroupItem } from "./types"
+import type { NavGroupItem } from "./nav-collapsible-types"
 
 export type NavCollapsibleProps = {
   label?: string

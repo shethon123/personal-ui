@@ -84,7 +84,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { MenuActionItems } from "@/registry/components/menu-actions/menu-action-items"
-import type { MenuAction } from "@/registry/components/menu-actions/types"
+import type { MenuAction } from "@/registry/components/menu-actions/menu-actions-types"
 
 // Declare only the table features used; anything unregistered is tree-shaken.
 const features = tableFeatures({

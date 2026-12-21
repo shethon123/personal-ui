@@ -1,2 +1,2 @@
 export * from "./nav-collapsible"
-export * from "./types"
+export * from "./nav-collapsible-types"

@@ -321,6 +321,19 @@ for (const [id, a] of analyses) {
 for (const [id, a] of analyses) {
   for (const r of a.requires) if (analyses.get(r)?.requires.has(id)) record("no-cycles", id, "fail", `circular dependency with "${r}"`)
 }
+// The shadcn CLI resolves an item's imports of its own files by file name. Two items with a same-named file (two
+// `types.ts`) make it rewrite an import to the wrong item, which breaks the install in a real project.
+const fileOwners = new Map<string, string>()
+for (const item of items) {
+  for (const file of item.sources) {
+    const base = path.basename(file)
+    if (base === "index.ts") continue
+    const owner = fileOwners.get(base)
+    if (owner && owner !== item.meta.id) record("unique-filenames", item.meta.id, "fail", `${base} is also a file of "${owner}"; name files uniquely across items (for example ${item.meta.id}-${base}) so the shadcn CLI cannot rewrite an import to the wrong one`)
+    else fileOwners.set(base, item.meta.id)
+  }
+  if (![...fileOwners].some(([, o]) => o === item.meta.id) || item.sources.every((f) => path.basename(f) === "index.ts" || fileOwners.get(path.basename(f)) === item.meta.id)) record("unique-filenames", item.meta.id, "pass", "file names are unique across items")
+}
 record("tests", null, "warn", "the registry tooling has unit tests (npm test); UI components are verified by hand in a browser, not by an automated suite (see docs/design/system.md)")
 
 // ---------------------------------------------------------------- primitives (shadcn/ui elements, catalogued but never copied)

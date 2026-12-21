@@ -9,7 +9,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
 import { SPACIOUS_BUTTON, SPACIOUS_MENU } from "./nav-styles"
-import type { NavItem } from "@/registry/components/sidebar-nav/types"
+import type { NavItem } from "@/registry/components/sidebar-nav/sidebar-nav-types"
 
 export type NavMainAction = {
   label: string

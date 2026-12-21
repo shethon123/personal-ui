@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/breadcrumb"
 import { Separator } from "@/components/ui/separator"
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
-import type { Breadcrumb as BreadcrumbEntry } from "./types"
+import type { Breadcrumb as BreadcrumbEntry } from "./sidebar-07-types"
 
 export type SidebarLayoutProps = {
   /** An `IconSidebar` (or any `Sidebar`). */

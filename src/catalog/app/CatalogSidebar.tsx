@@ -14,7 +14,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
-import type { NavItem } from "@/registry/blocks/dashboard-01/types"
+import type { NavItem } from "@/registry/blocks/dashboard-01/dashboard-01-types"
 import { NavMain } from "@/registry/components/sidebar-nav/nav-main"
 import { NavSecondary } from "@/registry/components/sidebar-nav/nav-secondary"
 import { cn } from "@/lib/utils"

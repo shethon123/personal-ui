@@ -84,6 +84,9 @@ async function ui(argv: string[], over: Parameters<typeof run>[1] = {}) {
 }
 
 // ---------------------------------------------------------------- pure helpers
+/** A stylesheet the Calm theme has been applied to: the status tokens plus Calm's accent. */
+const CALM_CSS = ":root { --success: green; --primary: oklch(55% .2 262); }"
+
 describe("parseArgs", () => {
   it("handles positionals, --flag, --flag=value and --flag value", () => {
     expect(parseArgs(["search", "a", "b", "--limit", "3", "--category=data", "--json"])).toEqual({ _: ["search", "a", "b"], flags: { limit: "3", category: "data", json: true } })
@@ -215,11 +218,14 @@ describe("shadcn output and project checks", () => {
     expect(withRegistry({ registries: { "@personal-ui": "x" } }, "y").changed).toBe(false)
     expect(withRegistry({}, "y").config.registries).toEqual({ "@personal-ui": "y" })
   })
-  it("detects an applied theme by its status tokens", () => {
+  it("detects an applied theme by its status tokens and Calm accent, not by the status tokens alone", () => {
     writeFileSync(join(project, "src", "index.css"), ":root { --primary: red; }")
     expect(themeApplied(project, {})).toBe(false)
-    writeFileSync(join(project, "src", "index.css"), ":root { --success: green; }")
+    writeFileSync(join(project, "src", "index.css"), CALM_CSS)
     expect(themeApplied(project, {})).toBe(true)
+    // A plain shadcn add of something that depends on the theme leaves the project's own accent and adds only the status tokens.
+    writeFileSync(join(project, "src", "index.css"), ":root { --success: green; --primary: oklch(0.205 0 0); }")
+    expect(themeApplied(project, {})).toBe(false)
     expect(themeApplied(project, { tailwind: { css: "missing.css" } })).toBe(false)
   })
 })
@@ -308,7 +314,7 @@ describe("commands", () => {
       const runShadcn = (args: string[], cwd: string) => {
         calls.push(args)
         if (args.includes("--dry-run")) return { status: 0, output: dryRunOverwrites.map((f) => `│ ~ ${f}   overwrite`).join("\n") }
-        if (args.some((a) => a.endsWith("/calm-theme"))) writeFileSync(join(cwd, "src", "index.css"), ":root { --success: green; }")
+        if (args.some((a) => a.endsWith("/calm-theme"))) writeFileSync(join(cwd, "src", "index.css"), CALM_CSS)
         // Like the real CLI, put each requested item's files on disk.
         if (!status) {
           // Setup items (calm-theme, app-providers) have no docs file in the fixture; only components do.
@@ -354,11 +360,12 @@ describe("commands", () => {
       expect(info.out).toContain("ThemeProvider")
       expect(info.out).toContain("Toaster")
       const dry = await ui(["install", "app-providers", "--dry-run"], { ...url(), runShadcn: f.runShadcn })
-      expect(dry.out).toContain("@personal-ui/app-providers --overwrite")
+      expect(dry.out).toContain("@personal-ui/calm-theme @personal-ui/app-providers --overwrite")
       expect(f.calls).toEqual([])
       const r = await ui(["install", "app-providers"], { ...url(), runShadcn: f.runShadcn })
       expect(r.code).toBe(0)
-      expect(f.calls).toEqual([["add", "@personal-ui/app-providers", "--overwrite", "-y"]])
+      // The providers are built on the Calm tokens, so the theme is applied (overwriting) in the same call.
+      expect(f.calls).toEqual([["add", "@personal-ui/calm-theme", "@personal-ui/app-providers", "--overwrite", "-y"]])
       expect(JSON.parse(readFileSync(join(project, "components.json"), "utf8")).registries["@personal-ui"]).toBe("http://registry.test/r/{name}.json")
       expect((await ui(["search", "app providers"], url())).out).not.toContain("app-providers  ")
     })
@@ -387,7 +394,7 @@ describe("commands", () => {
     })
     it("does not re-apply the theme, and --overwrite is passed only when asked", async () => {
       setupProject()
-      writeFileSync(join(project, "src", "index.css"), ":root { --success: green; }")
+      writeFileSync(join(project, "src", "index.css"), CALM_CSS)
       const f = fakeShadcn()
       await ui(["install", "alpha-table"], { ...url(), runShadcn: f.runShadcn })
       expect(f.calls).toEqual([["add", "@personal-ui/alpha-table", "--dry-run"], ["add", "@personal-ui/alpha-table", "-y"]])
@@ -396,7 +403,7 @@ describe("commands", () => {
     })
     it("reports what changed from the preview, not from the install's own output", async () => {
       setupProject()
-      writeFileSync(join(project, "src", "index.css"), ":root { --success: green; }")
+      writeFileSync(join(project, "src", "index.css"), CALM_CSS)
       const f = fakeShadcn()
       const runShadcn = (args: string[], cwd: string) =>
         args.includes("--dry-run")
@@ -414,7 +421,7 @@ describe("commands", () => {
     it("--dry-run reports which existing files would be overwritten", async () => {
       setupProject()
       writeFileSync(join(project, "components.json"), JSON.stringify({ tailwind: { css: "src/index.css" }, registries: { "@personal-ui": "http://registry.test/r/{name}.json" } }))
-      writeFileSync(join(project, "src", "index.css"), ":root { --success: green; }")
+      writeFileSync(join(project, "src", "index.css"), CALM_CSS)
       const runShadcn = (args: string[]) => ({ status: 0, output: args.includes("--dry-run") ? "│ ~ src/components/ui/select.tsx   overwrite\n│ + src/registry/blocks/alpha-table/index.ts   create\n" : "" })
       const r = await ui(["install", "alpha-table", "--dry-run"], { ...url(), runShadcn })
       expect(r.out).toContain("1 new, 1 would be overwritten")
@@ -524,7 +531,7 @@ describe("components, primitives and collections", () => {
       writeFileSync(join(registryDir, "docs", `${i.id}.json`), JSON.stringify(doc(i.id, { ...i, api: {}, customized: Boolean((i as Record<string, unknown>).customized), install: { command: primitive ? `npx shadcn@latest add ${i.id}` : `npx shadcn@latest add @personal-ui/${i.id}` }, files: [{ path: primitive ? `src/components/ui/${i.id}.tsx` : `src/registry/components/${i.id}/index.ts`, lines: 5 }] })))
     }
     writeFileSync(join(project, "components.json"), JSON.stringify({ tailwind: { css: "src/index.css" }, registries: { "@personal-ui": "http://registry.test/r/{name}.json" } }))
-    writeFileSync(join(project, "src", "index.css"), ":root { --success: green; }")
+    writeFileSync(join(project, "src", "index.css"), CALM_CSS)
   })
   const reg = () => ({ env: { PERSONAL_UI_REGISTRY: registryDir } })
 

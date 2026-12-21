@@ -16,7 +16,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { MenuActionItems } from "@/registry/components/menu-actions/menu-action-items"
-import type { MenuAction } from "@/registry/components/menu-actions/types"
+import type { MenuAction } from "@/registry/components/menu-actions/menu-actions-types"
 
 export type NavDocumentItem = {
   id: string
