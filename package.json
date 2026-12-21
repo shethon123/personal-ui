@@ -4,10 +4,16 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "npm run registry:build",
     "dev": "vite",
+    "prebuild": "npm run registry:build",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "registry:index": "node scripts/build-registry.ts",
+    "registry:check": "node scripts/build-registry.ts --check",
+    "registry:build": "node scripts/build-registry.ts --check && shadcn build",
+    "registry:validate": "shadcn registry validate"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

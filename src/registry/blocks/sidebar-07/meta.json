@@ -1,14 +1,34 @@
 {
   "id": "sidebar-07",
+  "title": "Icon sidebar",
   "category": "navigation",
   "summary": "Sidebar that collapses to an icon rail, with team switcher, collapsible nav groups and breadcrumb layout",
-  "tags": ["sidebar", "navigation", "icon-rail", "breadcrumb", "desktop"],
-  "platforms": ["web", "electron"],
+  "tags": [
+    "sidebar",
+    "navigation",
+    "icon-rail",
+    "breadcrumb",
+    "desktop"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
   "status": "experimental",
   "version": "1.0.0",
   "registryItem": "sidebar-07",
   "source": "shadcn/ui sidebar-07 (adapted, see licenses/THIRD_PARTY.md)",
   "license": "MIT",
-  "registryDependencies": ["sidebar", "breadcrumb", "collapsible", "dropdown-menu", "separator", "dashboard-01 (nav-user, nav-documents)"],
-  "exports": ["IconSidebar", "NavCollapsible", "TeamSwitcher", "SidebarLayout"]
+  "previews": [
+    {
+      "label": "Default",
+      "route": "sidebar-07"
+    }
+  ],
+  "exports": [
+    "IconSidebar",
+    "NavCollapsible",
+    "TeamSwitcher",
+    "SidebarLayout"
+  ]
 }

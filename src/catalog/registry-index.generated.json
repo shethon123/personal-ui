@@ -1,0 +1,1826 @@
+{
+  "namespace": "@personal-ui",
+  "registryUrlTemplate": "http://localhost:5173/r/{name}.json",
+  "themeItem": "calm-theme",
+  "providersItem": "app-providers",
+  "categories": [
+    "dashboard",
+    "data",
+    "feedback",
+    "forms",
+    "layout",
+    "navigation"
+  ],
+  "items": [
+    {
+      "id": "dashboard-01",
+      "title": "Dashboard shell",
+      "category": "dashboard",
+      "kind": "block",
+      "summary": "Dashboard shell: sidebar (spacious or compact, icon-collapsible), header, metric cards, area chart, generic data table",
+      "tags": [
+        "dashboard",
+        "sidebar",
+        "chart",
+        "table",
+        "metrics",
+        "desktop"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "shadcn/ui dashboard-01 (adapted, see licenses/THIRD_PARTY.md)",
+      "license": "MIT",
+      "added": "2026-12-20",
+      "previews": [
+        {
+          "label": "Dashboard",
+          "route": "dashboard-01"
+        },
+        {
+          "label": "Reference screen",
+          "route": "reference-dashboard"
+        },
+        {
+          "label": "Collapsed sidebar",
+          "route": "reference-dashboard-collapsed"
+        }
+      ],
+      "exports": [
+        "DashboardLayout",
+        "AppSidebar",
+        "SiteHeader",
+        "SectionCards",
+        "ChartAreaInteractive",
+        "DataTable",
+        "DataTableRowDrawer",
+        "NavUser",
+        "NavDocuments"
+      ],
+      "api": {
+        "DashboardLayout": [
+          {
+            "name": "sidebar",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": "An `AppSidebar` (or any `Sidebar`)."
+          },
+          {
+            "name": "header",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": "A `SiteHeader`."
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "defaultSidebarOpen",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Start with the sidebar open (default) or collapsed. Pair with `collapsible=\"icon\"` on the sidebar."
+          }
+        ],
+        "AppSidebar": [
+          {
+            "name": "brand",
+            "type": "{ name: string; icon?: React.ReactNode; href?: string; }",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "navMain",
+            "type": "NavItem[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "primaryAction",
+            "type": "NavMainAction | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "secondaryAction",
+            "type": "NavMainAction | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "documents",
+            "type": "(Omit<NavDocumentsProps, \"items\"> & { items: NavDocumentsProps[\"items\"]; }) | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "navSecondary",
+            "type": "NavItem[] | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "user",
+            "type": "NavUserProps | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "spacious",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Taller rows and wider gaps in the navigation lists."
+          }
+        ],
+        "SiteHeader": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Right-aligned actions (search, theme toggle, buttons)."
+          }
+        ],
+        "SectionCards": [
+          {
+            "name": "metrics",
+            "type": "Metric[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "skeletonCount",
+            "type": "number | undefined",
+            "required": false,
+            "description": "Number of placeholder cards while loading."
+          },
+          {
+            "name": "emptyMessage",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          }
+        ],
+        "ChartAreaInteractive": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "description",
+            "type": "string | ((range: ChartRange) => string) | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "data",
+            "type": "Record<string, string | number>[]",
+            "required": true,
+            "description": "Rows containing an ISO date under `xKey` and a number under each series key."
+          },
+          {
+            "name": "series",
+            "type": "ChartSeries[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "xKey",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "ranges",
+            "type": "ChartRange[] | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "defaultRange",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "mobileRange",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Range used on narrow screens. Falls back to `defaultRange`."
+          },
+          {
+            "name": "loading",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "emptyMessage",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          }
+        ],
+        "DataTable": [
+          {
+            "name": "data",
+            "type": "T[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "columns",
+            "type": "DataTableColumn<T>[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "emptyMessage",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "selectable",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Adds a checkbox column."
+          },
+          {
+            "name": "onSelectionChange",
+            "type": "((rows: T[]) => void) | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "onReorder",
+            "type": "((rows: T[]) => void) | undefined",
+            "required": false,
+            "description": "Adds a drag handle column. Reordering is controlled: update `data` in `onReorder`."
+          },
+          {
+            "name": "rowActions",
+            "type": "((row: T) => MenuAction[]) | undefined",
+            "required": false,
+            "description": "Per-row overflow menu."
+          },
+          {
+            "name": "toolbarStart",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Left side of the toolbar (title, filters, view switcher)."
+          },
+          {
+            "name": "toolbarEnd",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Right side of the toolbar, next to the column menu."
+          },
+          {
+            "name": "footerStart",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Left side of the footer, before the selection count (for example \"Showing 8 of 64\")."
+          },
+          {
+            "name": "pageSizeOptions",
+            "type": "number[] | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "initialPageSize",
+            "type": "number | undefined",
+            "required": false,
+            "description": ""
+          }
+        ],
+        "DataTableRowDrawer": [
+          {
+            "name": "triggerLabel",
+            "type": "string",
+            "required": true,
+            "description": "Text of the link-style button that opens the drawer; place it inside a column cell."
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "description",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": "Drawer body."
+          },
+          {
+            "name": "footer",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Footer content. Defaults to a single \"Done\" close button."
+          }
+        ],
+        "NavUser": [
+          {
+            "name": "user",
+            "type": "NavUserData",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "menuActions",
+            "type": "MenuAction[] | undefined",
+            "required": false,
+            "description": ""
+          }
+        ],
+        "NavDocuments": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "items",
+            "type": "NavDocumentItem[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "onMore",
+            "type": "(() => void) | undefined",
+            "required": false,
+            "description": "Renders a trailing \"More\" entry when provided."
+          },
+          {
+            "name": "moreLabel",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      "dependencies": {
+        "npm": [
+          "@dnd-kit/core@^6.3.1",
+          "@dnd-kit/modifiers@^9.0.0",
+          "@dnd-kit/sortable@^10.0.0",
+          "@dnd-kit/utilities@^3.2.2",
+          "@tanstack/react-table@^9.3.3",
+          "recharts@^3.11.3"
+        ],
+        "shadcn": [
+          "avatar",
+          "badge",
+          "button",
+          "card",
+          "chart",
+          "checkbox",
+          "drawer",
+          "dropdown-menu",
+          "label",
+          "select",
+          "separator",
+          "sidebar",
+          "skeleton",
+          "table",
+          "toggle-group",
+          "use-mobile"
+        ],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/registry/blocks/dashboard-01/app-sidebar.tsx",
+          "type": "registry:component",
+          "lines": 69
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/chart-area-interactive.tsx",
+          "type": "registry:component",
+          "lines": 189
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/chart-ranges.ts",
+          "type": "registry:component",
+          "lines": 13
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/dashboard-layout.tsx",
+          "type": "registry:component",
+          "lines": 43
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/data-table.tsx",
+          "type": "registry:component",
+          "lines": 502
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/index.ts",
+          "type": "registry:component",
+          "lines": 13
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/menu-action-items.tsx",
+          "type": "registry:component",
+          "lines": 21
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/nav-documents.tsx",
+          "type": "registry:component",
+          "lines": 85
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/nav-main.tsx",
+          "type": "registry:component",
+          "lines": 80
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/nav-secondary.tsx",
+          "type": "registry:component",
+          "lines": 43
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/nav-styles.ts",
+          "type": "registry:component",
+          "lines": 8
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/nav-user.tsx",
+          "type": "registry:component",
+          "lines": 89
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/section-cards.tsx",
+          "type": "registry:component",
+          "lines": 99
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/site-header.tsx",
+          "type": "registry:component",
+          "lines": 24
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/types.ts",
+          "type": "registry:component",
+          "lines": 21
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/dashboard-01",
+        "url": "http://localhost:5173/r/dashboard-01.json"
+      }
+    },
+    {
+      "id": "data-view-01",
+      "title": "Data view",
+      "category": "data",
+      "kind": "block",
+      "summary": "Searchable, filterable, sortable table with metric strip and loading, error, empty and no-results states",
+      "tags": [
+        "table",
+        "search",
+        "filter",
+        "sort",
+        "metrics",
+        "data"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "original",
+      "license": "private project terms",
+      "added": "2026-12-20",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "data-view-01"
+        }
+      ],
+      "exports": [
+        "DataView",
+        "FilterBar",
+        "MetricStrip"
+      ],
+      "api": {
+        "DataView": [
+          {
+            "name": "data",
+            "type": "T[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "columns",
+            "type": "DataViewColumn<T>[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "getSearchText",
+            "type": "(row: T) => string",
+            "required": true,
+            "description": "Text the search box matches against (case-insensitive substring)."
+          },
+          {
+            "name": "facets",
+            "type": "DataViewFacet<T>[] | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "metrics",
+            "type": "((rows: T[]) => MetricStripItem[]) | undefined",
+            "required": false,
+            "description": "Computed from the rows that pass the filters."
+          },
+          {
+            "name": "loading",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "error",
+            "type": "{ message: string; onRetry?: () => void; } | null | undefined",
+            "required": false,
+            "description": "Replaces the view with an error panel."
+          },
+          {
+            "name": "emptyState",
+            "type": "{ title: string; description?: string; action?: React.ReactNode; } | undefined",
+            "required": false,
+            "description": "Shown when `data` is empty (before any filtering)."
+          },
+          {
+            "name": "searchPlaceholder",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "defaultSort",
+            "type": "SortState | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "initialPageSize",
+            "type": "number | undefined",
+            "required": false,
+            "description": ""
+          }
+        ],
+        "FilterBar": [
+          {
+            "name": "search",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "onSearchChange",
+            "type": "(value: string) => void",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "searchPlaceholder",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "searchLabel",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "facets",
+            "type": "Facet[] | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "facetValues",
+            "type": "Record<string, string> | undefined",
+            "required": false,
+            "description": "Selected value per facet id; missing or `ALL` means no filter."
+          },
+          {
+            "name": "onFacetChange",
+            "type": "((facetId: string, value: string) => void) | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "onClear",
+            "type": "(() => void) | undefined",
+            "required": false,
+            "description": "Shows \"Clear filters\" when search or a facet is active."
+          },
+          {
+            "name": "shownCount",
+            "type": "number | undefined",
+            "required": false,
+            "description": "\"Showing {shown} of {total}\" summary. Omit both to hide."
+          },
+          {
+            "name": "totalCount",
+            "type": "number | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Right-aligned extra controls."
+          }
+        ],
+        "MetricStrip": [
+          {
+            "name": "items",
+            "type": "MetricStripItem[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "skeletonCount",
+            "type": "number | undefined",
+            "required": false,
+            "description": "Placeholder count while loading."
+          }
+        ]
+      },
+      "dependencies": {
+        "npm": [],
+        "shadcn": [
+          "button",
+          "input-group",
+          "select",
+          "skeleton",
+          "toggle-group"
+        ],
+        "requires": [
+          "dashboard-01",
+          "feedback-01"
+        ],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/registry/blocks/data-view-01/data-view.tsx",
+          "type": "registry:component",
+          "lines": 237
+        },
+        {
+          "path": "src/registry/blocks/data-view-01/filter-bar.tsx",
+          "type": "registry:component",
+          "lines": 154
+        },
+        {
+          "path": "src/registry/blocks/data-view-01/index.ts",
+          "type": "registry:component",
+          "lines": 4
+        },
+        {
+          "path": "src/registry/blocks/data-view-01/metric-strip.tsx",
+          "type": "registry:component",
+          "lines": 75
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/data-view-01",
+        "url": "http://localhost:5173/r/data-view-01.json"
+      }
+    },
+    {
+      "id": "feedback-01",
+      "title": "Feedback states",
+      "category": "feedback",
+      "kind": "block",
+      "summary": "Empty state, inline error panel with retry, and confirmation dialog for destructive actions",
+      "tags": [
+        "empty",
+        "error",
+        "retry",
+        "confirm",
+        "feedback"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "original",
+      "license": "private project terms",
+      "added": "2026-12-20",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "feedback-01"
+        }
+      ],
+      "exports": [
+        "EmptyState",
+        "ErrorPanel",
+        "ConfirmDialog"
+      ],
+      "api": {
+        "EmptyState": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "description",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "icon",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Primary action(s), typically a `Button`."
+          },
+          {
+            "name": "className",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          }
+        ],
+        "ErrorPanel": [
+          {
+            "name": "title",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "message",
+            "type": "string",
+            "required": true,
+            "description": "What went wrong, in words a user can act on."
+          },
+          {
+            "name": "onRetry",
+            "type": "(() => void) | undefined",
+            "required": false,
+            "description": "Shows a retry button when provided."
+          },
+          {
+            "name": "retryLabel",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "details",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Technical detail (error code, request id) shown in a monospace block."
+          },
+          {
+            "name": "className",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          }
+        ],
+        "ConfirmDialog": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": "Say what will happen: \"Delete 'Quarterly plan'?\", not \"Are you sure?\"."
+          },
+          {
+            "name": "description",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Consequences, including whether it can be undone."
+          },
+          {
+            "name": "confirmLabel",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Name the action: \"Delete\", \"Discard changes\", not \"OK\"."
+          },
+          {
+            "name": "cancelLabel",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "destructive",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Styles the confirm button as destructive."
+          },
+          {
+            "name": "onConfirm",
+            "type": "() => void",
+            "required": true,
+            "description": "Runs when the user confirms. The dialog closes afterwards."
+          }
+        ]
+      },
+      "dependencies": {
+        "npm": [],
+        "shadcn": [
+          "alert-dialog",
+          "button"
+        ],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/registry/blocks/feedback-01/confirm-dialog.tsx",
+          "type": "registry:component",
+          "lines": 65
+        },
+        {
+          "path": "src/registry/blocks/feedback-01/empty-state.tsx",
+          "type": "registry:component",
+          "lines": 34
+        },
+        {
+          "path": "src/registry/blocks/feedback-01/error-panel.tsx",
+          "type": "registry:component",
+          "lines": 54
+        },
+        {
+          "path": "src/registry/blocks/feedback-01/index.ts",
+          "type": "registry:component",
+          "lines": 4
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/feedback-01",
+        "url": "http://localhost:5173/r/feedback-01.json"
+      }
+    },
+    {
+      "id": "forms-01",
+      "title": "Settings forms",
+      "category": "forms",
+      "kind": "block",
+      "summary": "Settings section layout, typed parameter panel, and drag-and-drop file upload with validation",
+      "tags": [
+        "forms",
+        "settings",
+        "parameters",
+        "upload",
+        "validation"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "original",
+      "license": "private project terms",
+      "added": "2026-12-20",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "forms-01"
+        }
+      ],
+      "exports": [
+        "SettingsSection",
+        "ParameterPanel",
+        "FileUpload"
+      ],
+      "api": {
+        "SettingsSection": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "description",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "icon",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Small icon shown in a tinted tile beside the title."
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": "The fields. Compose with `FieldGroup` and `Field` from the field primitive."
+          },
+          {
+            "name": "footer",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Footer row, usually Save / Cancel buttons."
+          },
+          {
+            "name": "className",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          }
+        ],
+        "ParameterPanel": [
+          {
+            "name": "parameters",
+            "type": "Parameter[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "values",
+            "type": "Record<string, ParameterValue>",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "onChange",
+            "type": "(id: string, value: ParameterValue) => void",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "onReset",
+            "type": "(() => void) | undefined",
+            "required": false,
+            "description": "Adds a \"Reset\" button in the panel header when provided."
+          },
+          {
+            "name": "errors",
+            "type": "Record<string, string | undefined> | undefined",
+            "required": false,
+            "description": "Validation messages keyed by parameter id."
+          },
+          {
+            "name": "title",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          }
+        ],
+        "FileUpload": [
+          {
+            "name": "items",
+            "type": "UploadItem[]",
+            "required": true,
+            "description": "Files to list. The host owns this list and any upload work."
+          },
+          {
+            "name": "onAddFiles",
+            "type": "(files: File[]) => void",
+            "required": true,
+            "description": "Accepted browser `File`s that passed validation."
+          },
+          {
+            "name": "onRemove",
+            "type": "(id: string) => void",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "accept",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Same syntax as `<input accept>`: \".csv,text/csv,image/*\"."
+          },
+          {
+            "name": "multiple",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "maxSizeBytes",
+            "type": "number | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "maxFiles",
+            "type": "number | undefined",
+            "required": false,
+            "description": "Maximum total files, counting `items`."
+          },
+          {
+            "name": "onReject",
+            "type": "((rejections: FileRejection[]) => void) | undefined",
+            "required": false,
+            "description": "Called with files that failed validation (they are also listed inline)."
+          },
+          {
+            "name": "onBrowse",
+            "type": "(() => void) | undefined",
+            "required": false,
+            "description": "Replaces the built-in file picker. Use it to open a native dialog (for example in Electron) and then add the results to `items` yourself."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "hint",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "className",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      "dependencies": {
+        "npm": [],
+        "shadcn": [
+          "button",
+          "field",
+          "input",
+          "progress",
+          "select",
+          "switch"
+        ],
+        "requires": [],
+        "ships": [
+          "src/components/ui/slider.tsx"
+        ]
+      },
+      "files": [
+        {
+          "path": "src/registry/blocks/forms-01/file-upload.tsx",
+          "type": "registry:component",
+          "lines": 223
+        },
+        {
+          "path": "src/registry/blocks/forms-01/format-bytes.ts",
+          "type": "registry:component",
+          "lines": 12
+        },
+        {
+          "path": "src/registry/blocks/forms-01/index.ts",
+          "type": "registry:component",
+          "lines": 5
+        },
+        {
+          "path": "src/registry/blocks/forms-01/parameter-panel.tsx",
+          "type": "registry:component",
+          "lines": 213
+        },
+        {
+          "path": "src/registry/blocks/forms-01/settings-section.tsx",
+          "type": "registry:component",
+          "lines": 51
+        },
+        {
+          "path": "src/components/ui/slider.tsx",
+          "type": "registry:ui",
+          "lines": 54
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/forms-01",
+        "url": "http://localhost:5173/r/forms-01.json"
+      }
+    },
+    {
+      "id": "sidebar-07",
+      "title": "Icon sidebar",
+      "category": "navigation",
+      "kind": "block",
+      "summary": "Sidebar that collapses to an icon rail, with team switcher, collapsible nav groups and breadcrumb layout",
+      "tags": [
+        "sidebar",
+        "navigation",
+        "icon-rail",
+        "breadcrumb",
+        "desktop"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "shadcn/ui sidebar-07 (adapted, see licenses/THIRD_PARTY.md)",
+      "license": "MIT",
+      "added": "2026-12-20",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "sidebar-07"
+        }
+      ],
+      "exports": [
+        "IconSidebar",
+        "NavCollapsible",
+        "TeamSwitcher",
+        "SidebarLayout"
+      ],
+      "api": {
+        "IconSidebar": [
+          {
+            "name": "teams",
+            "type": "TeamSwitcherProps | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "nav",
+            "type": "NavCollapsibleProps",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "secondary",
+            "type": "NavDocumentsProps | undefined",
+            "required": false,
+            "description": "Secondary list (projects, documents...). Hidden when the sidebar is collapsed to icons."
+          },
+          {
+            "name": "user",
+            "type": "NavUserProps | undefined",
+            "required": false,
+            "description": ""
+          }
+        ],
+        "NavCollapsible": [
+          {
+            "name": "label",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "items",
+            "type": "NavGroupItem[]",
+            "required": true,
+            "description": ""
+          }
+        ],
+        "TeamSwitcher": [
+          {
+            "name": "teams",
+            "type": "Team[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "defaultActiveId",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Initially selected team id. Defaults to the first team."
+          },
+          {
+            "name": "onChange",
+            "type": "((team: Team) => void) | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "onAdd",
+            "type": "(() => void) | undefined",
+            "required": false,
+            "description": "Shows an \"Add\" entry at the bottom of the menu when provided."
+          },
+          {
+            "name": "menuLabel",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "addLabel",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          }
+        ],
+        "SidebarLayout": [
+          {
+            "name": "sidebar",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": "An `IconSidebar` (or any `Sidebar`)."
+          },
+          {
+            "name": "breadcrumbs",
+            "type": "BreadcrumbEntry[] | undefined",
+            "required": false,
+            "description": "Trail shown in the header; the last entry is the current page."
+          },
+          {
+            "name": "headerActions",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Right-aligned header actions."
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": ""
+          }
+        ]
+      },
+      "dependencies": {
+        "npm": [],
+        "shadcn": [
+          "breadcrumb",
+          "collapsible",
+          "dropdown-menu",
+          "separator",
+          "sidebar"
+        ],
+        "requires": [
+          "dashboard-01"
+        ],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/registry/blocks/sidebar-07/app-sidebar.tsx",
+          "type": "registry:component",
+          "lines": 45
+        },
+        {
+          "path": "src/registry/blocks/sidebar-07/index.ts",
+          "type": "registry:component",
+          "lines": 6
+        },
+        {
+          "path": "src/registry/blocks/sidebar-07/nav-collapsible.tsx",
+          "type": "registry:component",
+          "lines": 64
+        },
+        {
+          "path": "src/registry/blocks/sidebar-07/sidebar-layout.tsx",
+          "type": "registry:component",
+          "lines": 64
+        },
+        {
+          "path": "src/registry/blocks/sidebar-07/team-switcher.tsx",
+          "type": "registry:component",
+          "lines": 107
+        },
+        {
+          "path": "src/registry/blocks/sidebar-07/types.ts",
+          "type": "registry:component",
+          "lines": 31
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/sidebar-07",
+        "url": "http://localhost:5173/r/sidebar-07.json"
+      }
+    },
+    {
+      "id": "workspace-split-01",
+      "title": "Split workspace",
+      "category": "layout",
+      "kind": "layout",
+      "summary": "Resizable two-pane desktop workspace with a collapsible secondary pane",
+      "tags": [
+        "editor",
+        "data",
+        "desktop",
+        "split",
+        "inspector"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "original",
+      "license": "private project terms",
+      "added": "2026-12-20",
+      "previews": [
+        {
+          "label": "Default",
+          "route": "workspace-split-01"
+        }
+      ],
+      "exports": [
+        "WorkspaceSplit",
+        "WorkspacePane"
+      ],
+      "api": {
+        "WorkspaceSplit": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": "Stable identifier. Used to namespace the saved layout, so two splits with different ids never share sizes."
+          },
+          {
+            "name": "primary",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": "Main pane (editor, table, canvas)."
+          },
+          {
+            "name": "secondary",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": "Supporting pane (inspector, preview, log). Collapsible."
+          },
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\" | undefined",
+            "required": false,
+            "description": "`horizontal` places panes side by side; `vertical` stacks them."
+          },
+          {
+            "name": "secondaryPosition",
+            "type": "\"start\" | \"end\" | undefined",
+            "required": false,
+            "description": "Where the secondary pane sits: after (`end`, default) or before (`start`) the primary pane."
+          },
+          {
+            "name": "defaultSecondarySize",
+            "type": "number | undefined",
+            "required": false,
+            "description": "Initial secondary size in percent. Ignored when `defaultLayout` is given."
+          },
+          {
+            "name": "minPrimarySize",
+            "type": "number | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "minSecondarySize",
+            "type": "number | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "secondaryCollapsible",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Allow hiding the secondary pane (toolbar button, or drag past its minimum). Default true."
+          },
+          {
+            "name": "defaultSecondaryCollapsed",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "secondaryLabel",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Used in the toggle button's accessible name, e.g. \"details\" gives \"Hide details\"."
+          },
+          {
+            "name": "toolbar",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Content shown at the left of the toolbar strip."
+          },
+          {
+            "name": "defaultLayout",
+            "type": "Layout | undefined",
+            "required": false,
+            "description": "Restore a saved layout: pane id (`primary` / `secondary`) to percent."
+          },
+          {
+            "name": "onLayoutChanged",
+            "type": "((layout: Layout) => void) | undefined",
+            "required": false,
+            "description": "Called when a resize or collapse finishes. Persist the layout wherever the host app prefers (localStorage, Electron store, ...). The component never touches storage."
+          },
+          {
+            "name": "stackOnMobile",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Stack the panes on narrow screens. Default true."
+          },
+          {
+            "name": "className",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          }
+        ],
+        "WorkspacePane": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "actions",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Right-aligned header controls."
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "className",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "bodyClassName",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Class for the scrolling body (for example to remove padding)."
+          }
+        ]
+      },
+      "dependencies": {
+        "npm": [
+          "react-resizable-panels@^4.27.6"
+        ],
+        "shadcn": [
+          "button",
+          "resizable",
+          "use-mobile"
+        ],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/registry/layouts/workspace-split-01/index.ts",
+          "type": "registry:component",
+          "lines": 3
+        },
+        {
+          "path": "src/registry/layouts/workspace-split-01/workspace-pane.tsx",
+          "type": "registry:component",
+          "lines": 30
+        },
+        {
+          "path": "src/registry/layouts/workspace-split-01/workspace-split.tsx",
+          "type": "registry:component",
+          "lines": 147
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/workspace-split-01",
+        "url": "http://localhost:5173/r/workspace-split-01.json"
+      }
+    }
+  ],
+  "health": [
+    {
+      "key": 1,
+      "id": "metadata-complete",
+      "item": "dashboard-01",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 2,
+      "id": "preview-route",
+      "item": "dashboard-01",
+      "status": "pass",
+      "detail": "3 preview route(s) registered"
+    },
+    {
+      "key": 3,
+      "id": "exports-exist",
+      "item": "dashboard-01",
+      "status": "pass",
+      "detail": "9 documented export(s) found"
+    },
+    {
+      "key": 4,
+      "id": "provenance",
+      "item": "dashboard-01",
+      "status": "pass",
+      "detail": "provenance recorded in licenses/THIRD_PARTY.md"
+    },
+    {
+      "key": 5,
+      "id": "metadata-complete",
+      "item": "data-view-01",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 6,
+      "id": "preview-route",
+      "item": "data-view-01",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 7,
+      "id": "exports-exist",
+      "item": "data-view-01",
+      "status": "pass",
+      "detail": "3 documented export(s) found"
+    },
+    {
+      "key": 8,
+      "id": "provenance",
+      "item": "data-view-01",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 9,
+      "id": "metadata-complete",
+      "item": "feedback-01",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 10,
+      "id": "preview-route",
+      "item": "feedback-01",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 11,
+      "id": "exports-exist",
+      "item": "feedback-01",
+      "status": "pass",
+      "detail": "3 documented export(s) found"
+    },
+    {
+      "key": 12,
+      "id": "provenance",
+      "item": "feedback-01",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 13,
+      "id": "metadata-complete",
+      "item": "forms-01",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 14,
+      "id": "preview-route",
+      "item": "forms-01",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 15,
+      "id": "exports-exist",
+      "item": "forms-01",
+      "status": "pass",
+      "detail": "3 documented export(s) found"
+    },
+    {
+      "key": 16,
+      "id": "provenance",
+      "item": "forms-01",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 17,
+      "id": "metadata-complete",
+      "item": "sidebar-07",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 18,
+      "id": "preview-route",
+      "item": "sidebar-07",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 19,
+      "id": "exports-exist",
+      "item": "sidebar-07",
+      "status": "pass",
+      "detail": "4 documented export(s) found"
+    },
+    {
+      "key": 20,
+      "id": "provenance",
+      "item": "sidebar-07",
+      "status": "pass",
+      "detail": "provenance recorded in licenses/THIRD_PARTY.md"
+    },
+    {
+      "key": 21,
+      "id": "metadata-complete",
+      "item": "workspace-split-01",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 22,
+      "id": "preview-route",
+      "item": "workspace-split-01",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 23,
+      "id": "exports-exist",
+      "item": "workspace-split-01",
+      "status": "pass",
+      "detail": "2 documented export(s) found"
+    },
+    {
+      "key": 24,
+      "id": "provenance",
+      "item": "workspace-split-01",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 25,
+      "id": "imports-resolve",
+      "item": "dashboard-01",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 26,
+      "id": "semantic-tokens",
+      "item": "dashboard-01",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 27,
+      "id": "imports-resolve",
+      "item": "data-view-01",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 28,
+      "id": "semantic-tokens",
+      "item": "data-view-01",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 29,
+      "id": "imports-resolve",
+      "item": "feedback-01",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 30,
+      "id": "semantic-tokens",
+      "item": "feedback-01",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 31,
+      "id": "imports-resolve",
+      "item": "forms-01",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 32,
+      "id": "semantic-tokens",
+      "item": "forms-01",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 33,
+      "id": "imports-resolve",
+      "item": "sidebar-07",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 34,
+      "id": "semantic-tokens",
+      "item": "sidebar-07",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 35,
+      "id": "imports-resolve",
+      "item": "workspace-split-01",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 36,
+      "id": "semantic-tokens",
+      "item": "workspace-split-01",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 37,
+      "id": "tests",
+      "item": null,
+      "status": "warn",
+      "detail": "no automated test suite in the repo yet; UI is verified manually (see docs/design/system.md)"
+    }
+  ]
+}

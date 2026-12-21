@@ -1,14 +1,34 @@
 {
   "id": "data-view-01",
+  "title": "Data view",
   "category": "data",
   "summary": "Searchable, filterable, sortable table with metric strip and loading, error, empty and no-results states",
-  "tags": ["table", "search", "filter", "sort", "metrics", "data"],
-  "platforms": ["web", "electron"],
+  "tags": [
+    "table",
+    "search",
+    "filter",
+    "sort",
+    "metrics",
+    "data"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
   "status": "experimental",
   "version": "1.0.0",
   "registryItem": "data-view-01",
   "source": "original",
   "license": "private project terms",
-  "registryDependencies": ["input-group", "select", "button", "skeleton", "dashboard-01 (data-table)", "feedback-01"],
-  "exports": ["DataView", "FilterBar", "MetricStrip"]
+  "previews": [
+    {
+      "label": "Default",
+      "route": "data-view-01"
+    }
+  ],
+  "exports": [
+    "DataView",
+    "FilterBar",
+    "MetricStrip"
+  ]
 }

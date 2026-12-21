@@ -1,0 +1,350 @@
+/**
+ * Builds the registry from the source tree.
+ *
+ *   node scripts/build-registry.ts            write registry.json and the catalog index
+ *   node scripts/build-registry.ts --check    exit 1 if any health check fails
+ *
+ * Inputs : src/registry/{blocks,layouts}/<id>/meta.json and the item's source files
+ * Outputs: registry.json (shadcn schema; `shadcn build` turns it into public/r/*.json)
+ *          src/catalog/registry-index.generated.json (compact index + health report)
+ *
+ * meta.json holds only descriptive fields. Everything mechanical (npm dependencies,
+ * shadcn dependencies, dependencies on other items, public props, health) is derived
+ * from the source so it cannot drift.
+ */
+import { execFileSync } from "node:child_process"
+import fs from "node:fs"
+import path from "node:path"
+import ts from "typescript"
+
+const ROOT = process.cwd()
+const ITEM_ROOTS = ["src/registry/blocks", "src/registry/layouts"]
+const NAMESPACE = "@personal-ui"
+const BASE_URL = process.env.REGISTRY_BASE_URL ?? "http://localhost:5173/r"
+const THEME_ITEM = "calm-theme"
+const PROVIDERS_ITEM = "app-providers"
+
+/** Primitives we have modified. Items ship our file instead of depending on upstream's. */
+const CUSTOMIZED_PRIMITIVES: Record<string, string> = {
+  slider: "src/components/ui/slider.tsx",
+}
+/** Packages every shadcn project already has, so items need not declare them. */
+const TEMPLATE_PACKAGES = new Set(["react", "react-dom", "lucide-react", "class-variance-authority", "clsx", "tailwind-merge", "@base-ui/react"])
+const STATUSES = ["experimental", "approved", "deprecated"]
+const PLATFORMS = ["web", "electron"]
+const REQUIRED_META = ["id", "title", "category", "summary", "tags", "platforms", "status", "version", "registryItem", "source", "license", "previews", "exports"] as const
+
+type Meta = {
+  id: string
+  title: string
+  category: string
+  summary: string
+  tags: string[]
+  platforms: string[]
+  status: string
+  version: string
+  registryItem: string
+  source: string
+  license: string
+  previews: { label: string; route: string }[]
+  exports: string[]
+}
+type Check = { id: string; item: string | null; status: "pass" | "warn" | "fail"; detail: string }
+type PropInfo = { name: string; type: string; required: boolean; description: string }
+
+const read = (p: string) => fs.readFileSync(path.join(ROOT, p), "utf8")
+const exists = (p: string) => fs.existsSync(path.join(ROOT, p))
+const checks: Check[] = []
+const record = (id: string, item: string | null, status: Check["status"], detail: string) => checks.push({ id, item, status, detail })
+
+function walk(dir: string): string[] {
+  return fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((e) => {
+    const p = `${dir}/${e.name}`
+    return e.isDirectory() ? walk(p) : [p]
+  })
+}
+
+const pkg = JSON.parse(read("package.json")) as { dependencies: Record<string, string>; devDependencies: Record<string, string> }
+const versionOf = (name: string) => pkg.dependencies[name] ?? pkg.devDependencies[name]
+
+// ---------------------------------------------------------------- discover
+type Item = { dir: string; kind: "block" | "layout"; meta: Meta; sources: string[] }
+const items: Item[] = []
+for (const root of ITEM_ROOTS) {
+  if (!exists(root)) continue
+  for (const entry of fs.readdirSync(path.join(ROOT, root), { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue
+    const dir = `${root}/${entry.name}`
+    const metaPath = `${dir}/meta.json`
+    if (!exists(metaPath)) {
+      record("metadata-present", entry.name, "fail", `${metaPath} is missing`)
+      continue
+    }
+    const meta = JSON.parse(read(metaPath)) as Meta
+    const sources = walk(dir).filter((f) => /\.(ts|tsx)$/.test(f)).sort()
+    items.push({ dir, kind: root.endsWith("layouts") ? "layout" : "block", meta, sources })
+  }
+}
+items.sort((a, b) => a.meta.id.localeCompare(b.meta.id))
+
+// ---------------------------------------------------------------- preview routes
+const appSource = read("src/App.tsx")
+const previewBlock = appSource.slice(appSource.indexOf("const PREVIEWS"), appSource.indexOf("}\n", appSource.indexOf("const PREVIEWS")))
+const previewRoutes = new Set([...previewBlock.matchAll(/^\s*"?([a-z0-9-]+)"?\s*:/gm)].map((m) => m[1]))
+
+// ---------------------------------------------------------------- TypeScript program (for exports and props)
+const tsconfigPath = path.join(ROOT, "tsconfig.app.json")
+const parsed = ts.parseJsonConfigFileContent(ts.readConfigFile(tsconfigPath, ts.sys.readFile).config, ts.sys, ROOT)
+const program = ts.createProgram(parsed.fileNames, { ...parsed.options, noEmit: true })
+const checker = program.getTypeChecker()
+
+function exportsOf(barrel: string) {
+  const sf = program.getSourceFile(path.join(ROOT, barrel))
+  const sym = sf && checker.getSymbolAtLocation(sf)
+  return sym ? checker.getExportsOfModule(sym) : []
+}
+
+function propsFor(item: Item, name: string): PropInfo[] {
+  const barrel = exportsOf(`${item.dir}/index.ts`)
+  const propsSymbol = barrel.find((s) => s.name === `${name}Props`)
+  if (!propsSymbol) return []
+  const resolved = propsSymbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(propsSymbol) : propsSymbol
+  const type = checker.getDeclaredTypeOfSymbol(resolved)
+  const itemDir = path.join(ROOT, item.dir) + path.sep
+  const out: PropInfo[] = []
+  for (const prop of checker.getPropertiesOfType(type)) {
+    const decl = prop.declarations?.[0]
+    // Skip inherited DOM or library props: only document what this item declares.
+    if (!decl || !decl.getSourceFile().fileName.startsWith(itemDir)) continue
+    const propType = checker.getTypeOfSymbolAtLocation(prop, decl)
+    out.push({
+      name: prop.name,
+      type: checker.typeToString(propType, decl, ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope),
+      required: !(prop.flags & ts.SymbolFlags.Optional),
+      description: ts.displayPartsToString(prop.getDocumentationComment(checker)).replace(/\s+/g, " ").trim(),
+    })
+  }
+  return out
+}
+
+// ---------------------------------------------------------------- per-item analysis
+type Analysis = {
+  npm: Map<string, string>
+  shadcn: Set<string>
+  requires: Set<string>
+  ships: Set<string>
+}
+const COLOR_PATTERNS = [
+  /#[0-9a-fA-F]{3,8}\b/,
+  /\b(?:oklch|rgba?|hsla?)\(/,
+  /\b(?:bg|text|border|ring|fill|stroke|from|to|via)-(?:white|black|slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)(?:-\d{2,3})?\b/,
+]
+
+function analyse(item: Item): Analysis {
+  const a: Analysis = { npm: new Map(), shadcn: new Set(), requires: new Set(), ships: new Set() }
+  const id = item.meta.id
+  for (const file of item.sources) {
+    const text = read(file)
+    const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
+    const specs: string[] = []
+    sf.forEachChild((n) => {
+      if ((ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) && n.moduleSpecifier && ts.isStringLiteral(n.moduleSpecifier)) specs.push(n.moduleSpecifier.text)
+    })
+    for (const spec of specs) {
+      if (spec.startsWith(".")) {
+        const base = path.posix.join(path.posix.dirname(file), spec)
+        if (![base, `${base}.ts`, `${base}.tsx`, `${base}/index.ts`, `${base}/index.tsx`].some(exists)) record("imports-resolve", id, "fail", `${file}: cannot resolve "${spec}"`)
+      } else if (spec.startsWith("@/")) {
+        const m = spec.match(/^@\/components\/ui\/([a-z0-9-]+)$/)
+        const reg = spec.match(/^@\/registry\/(?:blocks|layouts)\/([a-z0-9-]+)/)
+        const hook = spec.match(/^@\/hooks\/([a-z0-9-]+)$/)
+        if (m) {
+          if (!exists(`src/components/ui/${m[1]}.tsx`)) record("imports-resolve", id, "fail", `${file}: ui primitive "${m[1]}" does not exist`)
+          else if (CUSTOMIZED_PRIMITIVES[m[1]]) a.ships.add(CUSTOMIZED_PRIMITIVES[m[1]])
+          else a.shadcn.add(m[1])
+        } else if (reg) {
+          if (reg[1] !== id) a.requires.add(reg[1])
+        } else if (hook) {
+          a.shadcn.add(hook[1])
+        } else if (spec !== "@/lib/utils") {
+          record("self-contained", id, "fail", `${file}: imports app-level module "${spec}"; registry items may only use ui primitives, hooks, utils and other items`)
+        }
+      } else if (spec === "electron" || spec.startsWith("node:") || ["fs", "path", "child_process", "os"].includes(spec)) {
+        record("renderer-compatible", id, "fail", `${file}: imports "${spec}"; shared UI must not use Electron or Node APIs`)
+      } else {
+        const name = spec.startsWith("@") ? spec.split("/").slice(0, 2).join("/") : spec.split("/")[0]
+        if (TEMPLATE_PACKAGES.has(name)) continue
+        const version = versionOf(name)
+        if (!version) record("imports-resolve", id, "fail", `${file}: package "${name}" is not in package.json`)
+        else a.npm.set(name, version)
+      }
+    }
+    // colour check, comments stripped
+    const stripped = text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1")
+    for (const re of COLOR_PATTERNS) {
+      const hit = stripped.match(re)
+      if (hit) record("semantic-tokens", id, "warn", `${file}: hardcoded colour "${hit[0]}"; use semantic tokens`)
+    }
+  }
+  return a
+}
+
+// ---------------------------------------------------------------- validate meta
+const seen = new Set<string>()
+for (const item of items) {
+  const { meta } = item
+  const id = meta.id ?? path.basename(item.dir)
+  const missing = REQUIRED_META.filter((k) => meta[k] === undefined || meta[k] === "" || (Array.isArray(meta[k]) && (meta[k] as unknown[]).length === 0))
+  if (missing.length) record("metadata-complete", id, "fail", `missing or empty: ${missing.join(", ")}`)
+  else record("metadata-complete", id, "pass", "all required fields present")
+  if (seen.has(id)) record("unique-id", id, "fail", "duplicate id")
+  seen.add(id)
+  if (meta.id !== path.basename(item.dir)) record("id-matches-folder", id, "fail", `id "${meta.id}" does not match folder "${path.basename(item.dir)}"`)
+  if (meta.registryItem !== meta.id) record("id-matches-folder", id, "fail", `registryItem "${meta.registryItem}" must equal id`)
+  if (!STATUSES.includes(meta.status)) record("metadata-valid", id, "fail", `status "${meta.status}" not one of ${STATUSES.join(", ")}`)
+  if (meta.platforms?.some((p) => !PLATFORMS.includes(p))) record("metadata-valid", id, "fail", `platforms must be from ${PLATFORMS.join(", ")}`)
+  if (!/^\d+\.\d+\.\d+$/.test(meta.version ?? "")) record("metadata-valid", id, "fail", `version "${meta.version}" is not semver`)
+  for (const p of meta.previews ?? []) if (!previewRoutes.has(p.route)) record("preview-route", id, "fail", `preview route "${p.route}" is not registered in src/App.tsx`)
+  if (meta.previews?.length && meta.previews.every((p) => previewRoutes.has(p.route))) record("preview-route", id, "pass", `${meta.previews.length} preview route(s) registered`)
+  if (!exists(`${item.dir}/index.ts`)) record("exports-exist", id, "fail", "index.ts barrel is missing")
+  else {
+    const names = new Set(exportsOf(`${item.dir}/index.ts`).map((s) => s.name))
+    const absent = (meta.exports ?? []).filter((e) => !names.has(e))
+    if (absent.length) record("exports-exist", id, "fail", `not exported from index.ts: ${absent.join(", ")}`)
+    else record("exports-exist", id, "pass", `${meta.exports.length} documented export(s) found`)
+  }
+  if (meta.source?.startsWith("shadcn") && !read("licenses/THIRD_PARTY.md").includes(`## ${meta.id}`)) record("provenance", id, "fail", "imported item has no entry in licenses/THIRD_PARTY.md")
+  else record("provenance", id, "pass", meta.source?.startsWith("shadcn") ? "provenance recorded in licenses/THIRD_PARTY.md" : "original work")
+}
+const ids = new Set(items.map((i) => i.meta.id))
+
+const analyses = new Map(items.map((i) => [i.meta.id, analyse(i)]))
+for (const [id, a] of analyses) {
+  for (const r of a.requires) if (!ids.has(r)) record("requires-exist", id, "fail", `requires unknown item "${r}"`)
+  const bad = [...checks].filter((c) => c.item === id && c.status !== "pass" && ["imports-resolve", "self-contained", "renderer-compatible"].includes(c.id))
+  if (!bad.length) record("imports-resolve", id, "pass", "all imports resolve; renderer-compatible and self-contained")
+  if (!checks.some((c) => c.item === id && c.id === "semantic-tokens")) record("semantic-tokens", id, "pass", "no hardcoded colours")
+}
+// cycles between items
+for (const [id, a] of analyses) {
+  for (const r of a.requires) if (analyses.get(r)?.requires.has(id)) record("no-cycles", id, "fail", `circular dependency with "${r}"`)
+}
+record("tests", null, "warn", "no automated test suite in the repo yet; UI is verified manually (see docs/design/system.md)")
+
+// ---------------------------------------------------------------- build registry.json
+function cssBlock(css: string, selector: string) {
+  const start = css.indexOf(`${selector} {`)
+  if (start < 0) throw new Error(`selector ${selector} not found in src/index.css`)
+  const end = css.indexOf("\n}", start)
+  return css.slice(start, end)
+}
+const declarations = (block: string) => Object.fromEntries([...block.matchAll(/^\s*--([a-z0-9-]+):\s*([^;]+);/gm)].map((m) => [m[1], m[2].replace(/\s*\/\*.*\*\/$/, "").trim()]))
+const indexCss = read("src/index.css")
+const light = declarations(cssBlock(indexCss, ":root"))
+const dark = declarations(cssBlock(indexCss, ".dark"))
+const themeBlock = declarations(cssBlock(indexCss, "@theme inline"))
+const themeExtras = Object.fromEntries(Object.entries(themeBlock).filter(([k]) => /^color-(success|warning|info)/.test(k)))
+const densityCss: Record<string, Record<string, string>> = {}
+for (const d of ["comfortable", "compact"]) densityCss[`html[data-density="${d}"]`] = declarations(cssBlock(indexCss, `html[data-density="${d}"]`))
+
+const fileEntry = (p: string, type: string) => ({ path: p, type, target: p })
+const registryItems: Record<string, unknown>[] = [
+  {
+    name: THEME_ITEM,
+    type: "registry:theme",
+    title: "Calm theme",
+    description: "Calm design tokens: semantic colours (including success, warning and info), chart palette, light and dark, and the density scale.",
+    cssVars: { theme: themeExtras, light, dark },
+    css: densityCss,
+    docs: "Add data-density to <html> (see app-providers) to use compact density. Requires the base-nova style.",
+    meta: { kind: "theme" },
+  },
+  {
+    name: PROVIDERS_ITEM,
+    type: "registry:block",
+    title: "App providers",
+    description: "ThemeProvider (light, dark, system) and DensityProvider (comfortable, compact), with matching pre-paint script.",
+    files: [fileEntry("src/components/theme-provider.tsx", "registry:component"), fileEntry("src/components/density-provider.tsx", "registry:component")],
+    registryDependencies: [`${NAMESPACE}/${THEME_ITEM}`],
+    docs: "Wrap your app: <ThemeProvider><DensityProvider>...</DensityProvider></ThemeProvider>. Copy the inline script from this project's index.html into yours so the saved theme and density apply before first paint.",
+    meta: { kind: "providers" },
+  },
+]
+
+const indexItems: Record<string, unknown>[] = []
+for (const item of items) {
+  const { meta } = item
+  const a = analyses.get(meta.id)!
+  const requires = [...a.requires].sort()
+  const shadcn = [...a.shadcn].sort()
+  const npm = [...a.npm].sort(([x], [y]) => x.localeCompare(y)).map(([n, v]) => `${n}@${v}`)
+  const files = [...item.sources.map((f) => fileEntry(f, "registry:component")), ...[...a.ships].sort().map((f) => fileEntry(f, "registry:ui"))]
+  registryItems.push({
+    name: meta.id,
+    type: "registry:block",
+    title: meta.title,
+    description: meta.summary,
+    categories: [meta.category],
+    dependencies: npm,
+    registryDependencies: [...shadcn, `${NAMESPACE}/${THEME_ITEM}`, ...requires.map((r) => `${NAMESPACE}/${r}`)],
+    files,
+    meta: { status: meta.status, version: meta.version, platforms: meta.platforms, source: meta.source, license: meta.license },
+  })
+  const added = (() => {
+    try {
+      return execFileSync("git", ["log", "--diff-filter=A", "--format=%as", "-1", "--", `${item.dir}/meta.json`], { cwd: ROOT, encoding: "utf8" }).trim() || null
+    } catch {
+      return null // not a git checkout
+    }
+  })()
+  const api = Object.fromEntries(meta.exports.map((e) => [e, propsFor(item, e)]).filter(([, p]) => (p as PropInfo[]).length > 0))
+  indexItems.push({
+    id: meta.id,
+    title: meta.title,
+    category: meta.category,
+    kind: item.kind,
+    summary: meta.summary,
+    tags: meta.tags,
+    platforms: meta.platforms,
+    status: meta.status,
+    version: meta.version,
+    source: meta.source,
+    license: meta.license,
+    added,
+    previews: meta.previews,
+    exports: meta.exports,
+    api,
+    dependencies: { npm, shadcn, requires, ships: [...a.ships].sort() },
+    files: files.map((f) => ({ path: f.path, type: f.type, lines: read(f.path).split("\n").length })),
+    install: {
+      command: `npx shadcn@latest add ${NAMESPACE}/${meta.id}`,
+      url: `${BASE_URL}/${meta.id}.json`,
+    },
+  })
+}
+
+const registry = {
+  $schema: "https://ui.shadcn.com/schema/registry.json",
+  name: "personal-ui",
+  homepage: "http://localhost:5173",
+  items: registryItems,
+}
+fs.writeFileSync(path.join(ROOT, "registry.json"), `${JSON.stringify(registry, null, 2)}\n`)
+
+// ---------------------------------------------------------------- index + health
+const failing = checks.filter((c) => c.status === "fail")
+const index = {
+  namespace: NAMESPACE,
+  registryUrlTemplate: `${BASE_URL}/{name}.json`,
+  themeItem: THEME_ITEM,
+  providersItem: PROVIDERS_ITEM,
+  categories: [...new Set(items.map((i) => i.meta.category))].sort(),
+  items: indexItems,
+  health: checks.map((c, i) => ({ key: i + 1, ...c })),
+}
+fs.writeFileSync(path.join(ROOT, "src/catalog/registry-index.generated.json"), `${JSON.stringify(index, null, 2)}\n`)
+
+const warn = checks.filter((c) => c.status === "warn").length
+console.log(`registry: ${items.length} items, ${checks.length} checks (${failing.length} failed, ${warn} warnings)`)
+for (const c of checks.filter((c) => c.status !== "pass")) console.log(`  ${c.status.toUpperCase()}  ${c.item ?? "-"}  ${c.id}: ${c.detail}`)
+if (process.argv.includes("--check") && failing.length) process.exit(1)

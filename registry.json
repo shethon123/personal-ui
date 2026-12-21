@@ -1,0 +1,528 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "personal-ui",
+  "homepage": "http://localhost:5173",
+  "items": [
+    {
+      "name": "calm-theme",
+      "type": "registry:theme",
+      "title": "Calm theme",
+      "description": "Calm design tokens: semantic colours (including success, warning and info), chart palette, light and dark, and the density scale.",
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-success-foreground": "var(--success-foreground)",
+          "color-warning": "var(--warning)",
+          "color-warning-foreground": "var(--warning-foreground)",
+          "color-info": "var(--info)",
+          "color-info-foreground": "var(--info-foreground)"
+        },
+        "light": {
+          "background": "oklch(0.952 0.01 258)",
+          "foreground": "oklch(0.205 0.02 262)",
+          "card": "oklch(1 0 0)",
+          "card-foreground": "oklch(0.205 0.02 262)",
+          "popover": "oklch(1 0 0)",
+          "popover-foreground": "oklch(0.205 0.02 262)",
+          "primary": "oklch(0.55 0.2 262)",
+          "primary-foreground": "oklch(0.985 0 0)",
+          "secondary": "oklch(0.925 0.012 258)",
+          "secondary-foreground": "oklch(0.25 0.02 262)",
+          "muted": "oklch(0.925 0.01 258)",
+          "muted-foreground": "oklch(0.5 0.02 260)",
+          "accent": "oklch(0.94 0.02 262)",
+          "accent-foreground": "oklch(0.3 0.08 262)",
+          "border": "oklch(0.905 0.01 260)",
+          "input": "oklch(0.89 0.01 260)",
+          "ring": "oklch(0.6 0.17 262)",
+          "destructive": "oklch(0.58 0.22 25)",
+          "success": "oklch(0.6 0.15 150)",
+          "success-foreground": "oklch(0.985 0 0)",
+          "warning": "oklch(0.76 0.15 75)",
+          "warning-foreground": "oklch(0.2 0.03 75)",
+          "info": "oklch(0.6 0.13 235)",
+          "info-foreground": "oklch(0.985 0 0)",
+          "chart-1": "oklch(0.55 0.2 262)",
+          "chart-2": "oklch(0.7 0.12 200)",
+          "chart-3": "oklch(0.62 0.17 295)",
+          "chart-4": "oklch(0.78 0.14 80)",
+          "chart-5": "oklch(0.65 0.18 15)",
+          "radius": "0.5rem",
+          "sidebar": "oklch(0.952 0.01 258)",
+          "sidebar-foreground": "oklch(0.32 0.02 262)",
+          "sidebar-primary": "oklch(0.55 0.2 262)",
+          "sidebar-primary-foreground": "oklch(0.985 0 0)",
+          "sidebar-accent": "oklch(1 0 0)",
+          "sidebar-accent-foreground": "oklch(0.35 0.14 262)",
+          "sidebar-border": "oklch(0.905 0.01 260)",
+          "sidebar-ring": "oklch(0.6 0.17 262)"
+        },
+        "dark": {
+          "background": "oklch(0.165 0.014 262)",
+          "foreground": "oklch(0.95 0.005 260)",
+          "card": "oklch(0.205 0.016 262)",
+          "card-foreground": "oklch(0.95 0.005 260)",
+          "popover": "oklch(0.225 0.017 262)",
+          "popover-foreground": "oklch(0.95 0.005 260)",
+          "primary": "oklch(0.68 0.16 262)",
+          "primary-foreground": "oklch(0.15 0.02 262)",
+          "secondary": "oklch(0.26 0.018 262)",
+          "secondary-foreground": "oklch(0.95 0.005 260)",
+          "muted": "oklch(0.25 0.016 262)",
+          "muted-foreground": "oklch(0.7 0.018 260)",
+          "accent": "oklch(0.29 0.04 262)",
+          "accent-foreground": "oklch(0.92 0.03 262)",
+          "border": "oklch(1 0 0 / 8%)",
+          "input": "oklch(1 0 0 / 12%)",
+          "ring": "oklch(0.62 0.15 262)",
+          "destructive": "oklch(0.7 0.19 22)",
+          "success": "oklch(0.7 0.15 150)",
+          "success-foreground": "oklch(0.15 0.03 150)",
+          "warning": "oklch(0.8 0.14 78)",
+          "warning-foreground": "oklch(0.2 0.03 75)",
+          "info": "oklch(0.7 0.12 235)",
+          "info-foreground": "oklch(0.15 0.03 235)",
+          "chart-1": "oklch(0.68 0.16 262)",
+          "chart-2": "oklch(0.75 0.11 200)",
+          "chart-3": "oklch(0.7 0.15 295)",
+          "chart-4": "oklch(0.8 0.13 80)",
+          "chart-5": "oklch(0.72 0.16 15)",
+          "sidebar": "oklch(0.165 0.014 262)",
+          "sidebar-foreground": "oklch(0.85 0.01 260)",
+          "sidebar-primary": "oklch(0.68 0.16 262)",
+          "sidebar-primary-foreground": "oklch(0.15 0.02 262)",
+          "sidebar-accent": "oklch(0.24 0.02 262)",
+          "sidebar-accent-foreground": "oklch(0.95 0.02 262)",
+          "sidebar-border": "oklch(1 0 0 / 8%)",
+          "sidebar-ring": "oklch(0.62 0.15 262)"
+        }
+      },
+      "css": {
+        "html[data-density=\"comfortable\"]": {
+          "spacing": "0.25rem"
+        },
+        "html[data-density=\"compact\"]": {
+          "spacing": "0.21875rem"
+        }
+      },
+      "docs": "Add data-density to <html> (see app-providers) to use compact density. Requires the base-nova style.",
+      "meta": {
+        "kind": "theme"
+      }
+    },
+    {
+      "name": "app-providers",
+      "type": "registry:block",
+      "title": "App providers",
+      "description": "ThemeProvider (light, dark, system) and DensityProvider (comfortable, compact), with matching pre-paint script.",
+      "files": [
+        {
+          "path": "src/components/theme-provider.tsx",
+          "type": "registry:component",
+          "target": "src/components/theme-provider.tsx"
+        },
+        {
+          "path": "src/components/density-provider.tsx",
+          "type": "registry:component",
+          "target": "src/components/density-provider.tsx"
+        }
+      ],
+      "registryDependencies": [
+        "@personal-ui/calm-theme"
+      ],
+      "docs": "Wrap your app: <ThemeProvider><DensityProvider>...</DensityProvider></ThemeProvider>. Copy the inline script from this project's index.html into yours so the saved theme and density apply before first paint.",
+      "meta": {
+        "kind": "providers"
+      }
+    },
+    {
+      "name": "dashboard-01",
+      "type": "registry:block",
+      "title": "Dashboard shell",
+      "description": "Dashboard shell: sidebar (spacious or compact, icon-collapsible), header, metric cards, area chart, generic data table",
+      "categories": [
+        "dashboard"
+      ],
+      "dependencies": [
+        "@dnd-kit/core@^6.3.1",
+        "@dnd-kit/modifiers@^9.0.0",
+        "@dnd-kit/sortable@^10.0.0",
+        "@dnd-kit/utilities@^3.2.2",
+        "@tanstack/react-table@^9.3.3",
+        "recharts@^3.11.3"
+      ],
+      "registryDependencies": [
+        "avatar",
+        "badge",
+        "button",
+        "card",
+        "chart",
+        "checkbox",
+        "drawer",
+        "dropdown-menu",
+        "label",
+        "select",
+        "separator",
+        "sidebar",
+        "skeleton",
+        "table",
+        "toggle-group",
+        "use-mobile",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/dashboard-01/app-sidebar.tsx",
+          "type": "registry:component",
+          "target": "src/registry/blocks/dashboard-01/app-sidebar.tsx"
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/chart-area-interactive.tsx",
+          "type": "registry:component",
+          "target": "src/registry/blocks/dashboard-01/chart-area-interactive.tsx"
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/chart-ranges.ts",
+          "type": "registry:component",
+          "target": "src/registry/blocks/dashboard-01/chart-ranges.ts"
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/dashboard-layout.tsx",
+          "type": "registry:component",
+          "target": "src/registry/blocks/dashboard-01/dashboard-layout.tsx"
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/data-table.tsx",
+          "type": "registry:component",
+          "target": "src/registry/blocks/dashboard-01/data-table.tsx"
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/blocks/dashboard-01/index.ts"
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/menu-action-items.tsx",
+          "type": "registry:component",
+          "target": "src/registry/blocks/dashboard-01/menu-action-items.tsx"
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/nav-documents.tsx",
+          "type": "registry:component",
+          "target": "src/registry/blocks/dashboard-01/nav-documents.tsx"
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/nav-main.tsx",
+          "type": "registry:component",
+          "target": "src/registry/blocks/dashboard-01/nav-main.tsx"
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/nav-secondary.tsx",
+          "type": "registry:component",
+          "target": "src/registry/blocks/dashboard-01/nav-secondary.tsx"
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/nav-styles.ts",
+          "type": "registry:component",
+          "target": "src/registry/blocks/dashboard-01/nav-styles.ts"
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/nav-user.tsx",
+          "type": "registry:component",
+          "target": "src/registry/blocks/dashboard-01/nav-user.tsx"
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/section-cards.tsx",
+          "type": "registry:component",
+          "target": "src/registry/blocks/dashboard-01/section-cards.tsx"
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/site-header.tsx",
+          "type": "registry:component",
+          "target": "src/registry/blocks/dashboard-01/site-header.tsx"
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/types.ts",
+          "type": "registry:component",
+          "target": "src/registry/blocks/dashboard-01/types.ts"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "shadcn/ui dashboard-01 (adapted, see licenses/THIRD_PARTY.md)",
+        "license": "MIT"
+      }
+    },
+    {
+      "name": "data-view-01",
+      "type": "registry:block",
+      "title": "Data view",
+      "description": "Searchable, filterable, sortable table with metric strip and loading, error, empty and no-results states",
+      "categories": [
+        "data"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "button",
+        "input-group",
+        "select",
+        "skeleton",
+        "toggle-group",
+        "@personal-ui/calm-theme",
+        "@personal-ui/dashboard-01",
+        "@personal-ui/feedback-01"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/data-view-01/data-view.tsx",
+          "type": "registry:component",
+          "target": "src/registry/blocks/data-view-01/data-view.tsx"
+        },
+        {
+          "path": "src/registry/blocks/data-view-01/filter-bar.tsx",
+          "type": "registry:component",
+          "target": "src/registry/blocks/data-view-01/filter-bar.tsx"
+        },
+        {
+          "path": "src/registry/blocks/data-view-01/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/blocks/data-view-01/index.ts"
+        },
+        {
+          "path": "src/registry/blocks/data-view-01/metric-strip.tsx",
+          "type": "registry:component",
+          "target": "src/registry/blocks/data-view-01/metric-strip.tsx"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "feedback-01",
+      "type": "registry:block",
+      "title": "Feedback states",
+      "description": "Empty state, inline error panel with retry, and confirmation dialog for destructive actions",
+      "categories": [
+        "feedback"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "alert-dialog",
+        "button",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/feedback-01/confirm-dialog.tsx",
+          "type": "registry:component",
+          "target": "src/registry/blocks/feedback-01/confirm-dialog.tsx"
+        },
+        {
+          "path": "src/registry/blocks/feedback-01/empty-state.tsx",
+          "type": "registry:component",
+          "target": "src/registry/blocks/feedback-01/empty-state.tsx"
+        },
+        {
+          "path": "src/registry/blocks/feedback-01/error-panel.tsx",
+          "type": "registry:component",
+          "target": "src/registry/blocks/feedback-01/error-panel.tsx"
+        },
+        {
+          "path": "src/registry/blocks/feedback-01/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/blocks/feedback-01/index.ts"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "forms-01",
+      "type": "registry:block",
+      "title": "Settings forms",
+      "description": "Settings section layout, typed parameter panel, and drag-and-drop file upload with validation",
+      "categories": [
+        "forms"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "button",
+        "field",
+        "input",
+        "progress",
+        "select",
+        "switch",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/forms-01/file-upload.tsx",
+          "type": "registry:component",
+          "target": "src/registry/blocks/forms-01/file-upload.tsx"
+        },
+        {
+          "path": "src/registry/blocks/forms-01/format-bytes.ts",
+          "type": "registry:component",
+          "target": "src/registry/blocks/forms-01/format-bytes.ts"
+        },
+        {
+          "path": "src/registry/blocks/forms-01/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/blocks/forms-01/index.ts"
+        },
+        {
+          "path": "src/registry/blocks/forms-01/parameter-panel.tsx",
+          "type": "registry:component",
+          "target": "src/registry/blocks/forms-01/parameter-panel.tsx"
+        },
+        {
+          "path": "src/registry/blocks/forms-01/settings-section.tsx",
+          "type": "registry:component",
+          "target": "src/registry/blocks/forms-01/settings-section.tsx"
+        },
+        {
+          "path": "src/components/ui/slider.tsx",
+          "type": "registry:ui",
+          "target": "src/components/ui/slider.tsx"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "sidebar-07",
+      "type": "registry:block",
+      "title": "Icon sidebar",
+      "description": "Sidebar that collapses to an icon rail, with team switcher, collapsible nav groups and breadcrumb layout",
+      "categories": [
+        "navigation"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "breadcrumb",
+        "collapsible",
+        "dropdown-menu",
+        "separator",
+        "sidebar",
+        "@personal-ui/calm-theme",
+        "@personal-ui/dashboard-01"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/sidebar-07/app-sidebar.tsx",
+          "type": "registry:component",
+          "target": "src/registry/blocks/sidebar-07/app-sidebar.tsx"
+        },
+        {
+          "path": "src/registry/blocks/sidebar-07/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/blocks/sidebar-07/index.ts"
+        },
+        {
+          "path": "src/registry/blocks/sidebar-07/nav-collapsible.tsx",
+          "type": "registry:component",
+          "target": "src/registry/blocks/sidebar-07/nav-collapsible.tsx"
+        },
+        {
+          "path": "src/registry/blocks/sidebar-07/sidebar-layout.tsx",
+          "type": "registry:component",
+          "target": "src/registry/blocks/sidebar-07/sidebar-layout.tsx"
+        },
+        {
+          "path": "src/registry/blocks/sidebar-07/team-switcher.tsx",
+          "type": "registry:component",
+          "target": "src/registry/blocks/sidebar-07/team-switcher.tsx"
+        },
+        {
+          "path": "src/registry/blocks/sidebar-07/types.ts",
+          "type": "registry:component",
+          "target": "src/registry/blocks/sidebar-07/types.ts"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "shadcn/ui sidebar-07 (adapted, see licenses/THIRD_PARTY.md)",
+        "license": "MIT"
+      }
+    },
+    {
+      "name": "workspace-split-01",
+      "type": "registry:block",
+      "title": "Split workspace",
+      "description": "Resizable two-pane desktop workspace with a collapsible secondary pane",
+      "categories": [
+        "layout"
+      ],
+      "dependencies": [
+        "react-resizable-panels@^4.27.6"
+      ],
+      "registryDependencies": [
+        "button",
+        "resizable",
+        "use-mobile",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/layouts/workspace-split-01/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/layouts/workspace-split-01/index.ts"
+        },
+        {
+          "path": "src/registry/layouts/workspace-split-01/workspace-pane.tsx",
+          "type": "registry:component",
+          "target": "src/registry/layouts/workspace-split-01/workspace-pane.tsx"
+        },
+        {
+          "path": "src/registry/layouts/workspace-split-01/workspace-split.tsx",
+          "type": "registry:component",
+          "target": "src/registry/layouts/workspace-split-01/workspace-split.tsx"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    }
+  ]
+}

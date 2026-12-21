@@ -27,6 +27,15 @@ export function DensityProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.dataset.density = density
   }, [density])
 
+  // Follow changes made in another window or frame (for example the catalog's preview frame).
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY || e.key === null) setDensityState(readStored())
+    }
+    window.addEventListener("storage", onStorage)
+    return () => window.removeEventListener("storage", onStorage)
+  }, [])
+
   const setDensity = useCallback((d: Density) => {
     if (d === "comfortable") localStorage.removeItem(STORAGE_KEY)
     else localStorage.setItem(STORAGE_KEY, d)

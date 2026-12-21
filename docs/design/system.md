@@ -111,17 +111,55 @@ All items are `experimental`. Only the owner promotes an item to `approved`.
 | dashboard-01 (adapted from shadcn) | `src/registry/blocks/dashboard-01` | `#dashboard-01`, `#reference-dashboard`, `#reference-dashboard-collapsed` |
 | sidebar-07 (adapted from shadcn) | `src/registry/blocks/sidebar-07` | `#sidebar-07` |
 | workspace-split-01 (original) | `src/registry/layouts/workspace-split-01` | `#workspace-split-01` |
-| feedback-01 (original) | `src/registry/blocks/feedback-01` | used by the data view |
+| feedback-01 (original) | `src/registry/blocks/feedback-01` | `#feedback-01` |
 | data-view-01 (original) | `src/registry/blocks/data-view-01` | `#data-view-01` |
 | forms-01 (original) | `src/registry/blocks/forms-01` | `#forms-01` |
 
 Dependencies between items: `sidebar-07` uses `dashboard-01` (`NavUser`, `NavDocuments`); `data-view-01` uses
 `dashboard-01` (`DataTable`) and `feedback-01`. Provenance for imported items is in `licenses/THIRD_PARTY.md`.
 
-## 8. Adding or changing an item
+## 8. Registry and catalog
+
+The catalog app is the default screen (`/`, or `#/catalog`): Overview, Gallery (search, status chips, category
+and platform filters), item pages (live preview in a frame with variant, light or dark, density and window
+width controls; Overview, API, Files and Install tabs) and Health. The sidebar lists categories. Ctrl or Cmd + K
+jumps to any page or item.
+
+**Source of truth.** Each item's `meta.json` holds descriptive fields only (id, title, category, summary, tags,
+platforms, status, version, source, license, previews, exports). `scripts/build-registry.ts` derives the rest from
+the source: npm dependencies (with the versions in `package.json`), shadcn primitives from `@/components/ui/*`
+imports, dependencies on other items from `@/registry/*` imports, public props from the `*Props` types, file lists
+and line counts, and the "added" date from git.
+
+**Outputs.** `registry.json` (shadcn schema, validated by `shadcn registry validate`), `public/r/*.json` (from
+`shadcn build`, git-ignored) and `src/catalog/registry-index.generated.json` (the compact index and health report).
+Customised primitives (currently `slider`) ship inside the items that use them, so consumers get our version.
+Files install to the same `src/registry/...` paths, so imports between items need no rewriting.
+
+**Health checks** (a failure stops `npm run dev` and `npm run build`): metadata complete and valid, unique ids,
+id matches folder, preview routes registered, exports exist, imports resolve, items only import primitives,
+hooks, utils and other items, no Electron or Node imports, no import cycles, provenance recorded for imported
+items. Hardcoded colours and the missing test suite are warnings.
+
+**Installing into another project** (verified in a clean `shadcn init -t vite -b base -p nova` app):
+
+1. Add to `components.json` (the style must be `base-nova`):
+   `"registries": { "@personal-ui": "http://localhost:5173/r/{name}.json" }`. Point it at wherever `public/r` is
+   hosted; items reference each other by `@personal-ui/<id>`, so the host can change without a rebuild.
+2. Apply the theme once: `npx shadcn@latest add @personal-ui/calm-theme --overwrite`. Without `--overwrite`
+   the CLI only adds new tokens (success, warning, info) and keeps the project's existing colours.
+3. Optional providers: `npx shadcn@latest add @personal-ui/app-providers --overwrite` replaces the template's
+   `theme-provider.tsx` and adds density. Copy the pre-paint script from this project's `index.html`.
+4. Install items: `npx shadcn@latest add @personal-ui/<id>`. Dependencies resolve automatically.
+
+Heads-up: `forms-01` replaces `src/components/ui/slider.tsx` with our accessible version; wrap the app in
+`TooltipProvider` when installing anything that uses the sidebar.
+
+## 9. Adding or changing an item
 
 1. Search the inventory first. Extend an existing item if the need is small.
 2. Put it under `src/registry/blocks|layouts/<id>/` with an `index.ts` and a `meta.json` (`status: experimental`).
+   Run `npm run registry:build`; it must pass.
 3. Add a preview in `src/catalog/previews/` with deterministic mock data in `src/catalog/mock/`, and a route in
    `src/App.tsx`.
 4. Imported code: stage it in a disposable copy, review the diff, rewrite it to the component contract, and add
@@ -129,10 +167,12 @@ Dependencies between items: `sidebar-07` uses `dashboard-01` (`NavUser`, `NavDoc
 5. Acceptance: renders alone and in a reference layout; light and dark; keyboard and focus; both densities;
    narrow width; no hardcoded data, missing dependencies or console errors; source, license, version and API recorded.
 
-## 9. Known gaps
+## 10. Known gaps
 
-- Not built yet: the Electron starter, the registry build and install flow (`registry.json`, `public/r/`),
-  the searchable catalog app, and the agent search CLI or MCP server (Phases 4 to 6 of the playbook).
+- Not built yet: the Electron starter, the agent search CLI or MCP server, pilot apps and token measurements
+  (Phases 5 to 7 of the playbook). Catalog cards use icons, not screenshot thumbnails.
+- The registry is served from the dev server on localhost. Hosting it elsewhere, with access control, is untested.
+- The install flow is verified by hand in a clean project; it is not part of an automated test.
 - There is no automated test suite in the repo; UI is verified by hand in a browser.
 - `npm run lint` reports a few `react-refresh` and `set-state-in-effect` errors in shadcn-generated files
   (`badge`, `button`, `sidebar`, `tabs`, `toggle`, `use-mobile`).

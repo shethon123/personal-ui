@@ -1,14 +1,33 @@
 {
   "id": "forms-01",
+  "title": "Settings forms",
   "category": "forms",
   "summary": "Settings section layout, typed parameter panel, and drag-and-drop file upload with validation",
-  "tags": ["forms", "settings", "parameters", "upload", "validation"],
-  "platforms": ["web", "electron"],
+  "tags": [
+    "forms",
+    "settings",
+    "parameters",
+    "upload",
+    "validation"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
   "status": "experimental",
   "version": "1.0.0",
   "registryItem": "forms-01",
   "source": "original",
   "license": "private project terms",
-  "registryDependencies": ["field", "input", "select", "slider", "switch", "progress", "button"],
-  "exports": ["SettingsSection", "ParameterPanel", "FileUpload"]
+  "previews": [
+    {
+      "label": "Default",
+      "route": "forms-01"
+    }
+  ],
+  "exports": [
+    "SettingsSection",
+    "ParameterPanel",
+    "FileUpload"
+  ]
 }

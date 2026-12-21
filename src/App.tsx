@@ -1,8 +1,11 @@
 import { useEffect, useState, type ComponentType } from "react"
 
+import { CatalogApp } from "@/catalog/app/CatalogApp"
+import { parseHash } from "@/catalog/app/router"
 import { CheckpointDemo } from "@/catalog/CheckpointDemo"
 import { Dashboard01Preview } from "@/catalog/previews/Dashboard01Preview"
 import { DataView01Preview } from "@/catalog/previews/DataView01Preview"
+import { Feedback01Preview } from "@/catalog/previews/Feedback01Preview"
 import { Forms01Preview } from "@/catalog/previews/Forms01Preview"
 import { Sidebar07Preview } from "@/catalog/previews/Sidebar07Preview"
 import { ReferenceDashboardPreview } from "@/catalog/previews/ReferenceDashboardPreview"
@@ -15,12 +18,13 @@ const PREVIEWS: Record<string, ComponentType> = {
   "reference-dashboard-collapsed": () => <ReferenceDashboardPreview collapsed />,
   "dashboard-01": Dashboard01Preview,
   "data-view-01": DataView01Preview,
+  "feedback-01": Feedback01Preview,
   "forms-01": Forms01Preview,
   "sidebar-07": Sidebar07Preview,
   "workspace-split-01": WorkspaceSplit01Preview,
 }
 
-const currentKey = () => window.location.hash.slice(1) || "checkpoint"
+const currentKey = () => window.location.hash.slice(1)
 
 export default function App() {
   const [key, setKey] = useState(currentKey)
@@ -29,6 +33,8 @@ export default function App() {
     window.addEventListener("hashchange", onChange)
     return () => window.removeEventListener("hashchange", onChange)
   }, [])
+  // The catalog owns the empty hash and anything under #/catalog; every other hash is a preview route.
+  if (parseHash(`#${key}`)) return <CatalogApp />
   const Preview = PREVIEWS[key] ?? CheckpointDemo
   return <Preview />
 }
