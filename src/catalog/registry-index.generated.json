@@ -4950,7 +4950,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import { MetricComparison } from \"@/registry/components/metric-comparison/metric-comparison\"\n\n/** Two runs compared on accuracy (higher is better) and loss (lower is better). */\nexport function Example() {\n  return (\n    <MetricComparison\n      columns={[{ id: \"a\", label: \"Run A\" }, { id: \"b\", label: \"Run B\" }]}\n      rows={[\n        { id: \"acc\", label: \"Accuracy\", better: \"higher\", format: (v) => `${(v * 100).toFixed(1)}%`, values: { a: 0.912, b: 0.934 } },\n        { id: \"loss\", label: \"Loss\", better: \"lower\", values: { a: 0.31, b: 0.28 } },\n      ]}\n    />\n  )\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "Default",
@@ -7791,6 +7791,12 @@
             "description": "Pulse the dot for ongoing work such as connecting. Stops under reduced motion."
           },
           {
+            "name": "size",
+            "type": "\"sm\" | \"md\" | undefined",
+            "required": false,
+            "description": "`md` (default) suits page content and toolbars; `sm` suits dense tables and status bars."
+          },
+          {
             "name": "className",
             "type": "string | undefined",
             "required": false,
@@ -7814,7 +7820,7 @@
         {
           "path": "src/registry/components/status-indicator/status-indicator.tsx",
           "type": "registry:component",
-          "lines": 24
+          "lines": 28
         }
       ],
       "install": {

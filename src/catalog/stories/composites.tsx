@@ -366,8 +366,8 @@ export const composites = [
     ),
   }),
   story("status-indicator", {
-    base: { tone: "success", label: "Connected", pulse: false },
-    render: (p) => <StatusIndicator tone={p.tone} label={p.label} pulse={p.pulse} />,
+    base: { tone: "success", label: "Connected", pulse: false, size: "md" },
+    render: (p) => <StatusIndicator tone={p.tone} label={p.label} pulse={p.pulse} size={p.size} />,
   }),
   story("inspector-panel", {
     main: "InspectorPanel",
