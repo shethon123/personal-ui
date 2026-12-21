@@ -1,75 +1,76 @@
-# React + TypeScript + Vite
+# personal-ui
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A private, agent-friendly UI design system and component registry. It gives every app I build the same look, the same
+behavior and the same reusable building blocks, so a new app starts from approved parts instead of from scratch.
 
-Currently, two official plugins are available:
+Built with React 19, TypeScript, Vite, Tailwind v4 and shadcn/ui (`base-nova` style, Base UI primitives).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## What it accomplishes
 
-## React Compiler
+- **One design system ("Calm").** Semantic tokens for colour, type, radius and density, in light and dark, with
+  comfortable and compact density. See [`docs/design/system.md`](docs/design/system.md).
+- **A private shadcn registry.** Reusable blocks and layouts are built into `public/r/*.json` and installed into any app
+  with `npx shadcn@latest add @personal-ui/<item>`.
+- **A catalog app.** Opens at `/` and shows every item with previews, typed props, dependencies and health checks.
+- **An agent CLI.** Coding agents search the catalog, read typed props and install items without reading source files,
+  which keeps generated apps consistent. Rules for agents are in [`AGENTS.md`](AGENTS.md).
+- **A desktop starter.** An Electron + React starter with secure IPC, dialogs, settings, logging, packaging and tests, in
+  [`starters/electron`](starters/electron).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Registry items
 
-## Expanding the ESLint configuration
+| Item | What it is |
+|---|---|
+| `dashboard-01` | Dashboard screen with stat tiles and charts |
+| `data-view-01` | Searchable, filterable data table |
+| `forms-01` | Form patterns and validation |
+| `feedback-01` | Empty, error, loading and confirm patterns |
+| `sidebar-07` | Collapsible app sidebar and navigation |
+| `desktop-01` | `DesktopAdapter` contract with a browser implementation, so renderer code never touches Electron or Node |
+| `workspace-split-01` | Split-pane workspace layout |
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+New items start as `experimental` until approved. Each item has typed props, an `example.tsx`, a `meta.json` and must
+pass `npm run registry:check` (no app-level imports, no Electron or Node, no hardcoded colours).
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Getting started
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+npm run dev        # http://localhost:5173 (catalog and previews)
+npm run build      # registry build, type-check, production build
+npm run lint
+npm test           # registry tooling: CLI, install flow, search-quality ratchet
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Previews are hash routes listed in `src/App.tsx` (for example `#reference-dashboard`, `#data-view-01`).
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Using the CLI
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm run ui -- search "searchable table with filters"   # find items
+npm run ui -- info data-view-01                        # typed props and example for one item
+npm run ui -- install data-view-01                     # install and record in personal-ui.manifest.json
+npm run ui -- report --only src/features/my-app        # what was reused
+```
+
+## Project layout
 
 ```
+src/components/ui/        shadcn primitives
+src/registry/blocks/      reusable blocks (index.ts, example.tsx, meta.json each)
+src/registry/layouts/     reusable layouts
+src/catalog/              catalog app, previews, mock data
+scripts/                  registry build and agent CLI
+starters/electron/        Electron desktop starter
+docs/design/              design system doc and screenshots
+tests/                    CLI and registry tests
+licenses/THIRD_PARTY.md   record of every third-party import
+```
+
+## Principles
+
+- Semantic tokens only; sizes use spacing utilities so density works.
+- Everything is keyboard reachable with a visible focus ring; Ctrl/Cmd+K opens the command palette, Ctrl/Cmd+B toggles
+  the sidebar.
+- Shared patterns for empty, error and loading states and destructive confirmation; no silent failures.
+- Native features arrive as callbacks or adapters, never as direct Electron or Node imports in registry code.
