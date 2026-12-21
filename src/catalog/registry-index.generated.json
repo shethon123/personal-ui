@@ -58,7 +58,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import { CopyIcon, SaveIcon, Trash2Icon } from \"lucide-react\"\n\nimport { AppToolbar } from \"@/registry/components/app-toolbar/app-toolbar\"\n\n/** Editor toolbar: file actions, then edit actions, with a destructive one at the end. */\nexport function Example() {\n  return (\n    <AppToolbar\n      ariaLabel=\"Editor tools\"\n      groups={[\n        { id: \"file\", actions: [{ id: \"save\", label: \"Save\", icon: <SaveIcon />, shortcut: \"Ctrl+S\", showLabel: true }] },\n        { id: \"edit\", actions: [{ id: \"copy\", label: \"Copy\", icon: <CopyIcon /> }, { id: \"delete\", label: \"Delete\", icon: <Trash2Icon />, variant: \"destructive\" }] },\n      ]}\n    />\n  )\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "Default",
@@ -3429,7 +3429,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import * as React from \"react\"\n\nimport { KeyValueEditor, type KeyValueEntry } from \"@/registry/components/key-value-editor/key-value-editor\"\n\n/** Environment variables: add, edit and remove rows; duplicate keys are flagged. */\nexport function Example() {\n  const [entries, setEntries] = React.useState<KeyValueEntry[]>([{ key: \"API_URL\", value: \"https://example.test\" }])\n  return <KeyValueEditor value={entries} onValueChange={setEntries} keyLabel=\"Name\" addLabel=\"Add variable\" />\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "Default",
@@ -3594,7 +3594,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import { KeyValueList } from \"@/registry/components/key-value-list/key-value-list\"\n\n/** File details as read-only pairs. */\nexport function Example() {\n  return (\n    <KeyValueList\n      items={[\n        { label: \"Name\", value: \"report.csv\" },\n        { label: \"Size\", value: \"1.2 MB\" },\n        { label: \"Path\", value: \"/home/ada/data/report.csv\", mono: true },\n        { label: \"Owner\" },\n      ]}\n    />\n  )\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "Default",
@@ -4506,7 +4506,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import * as React from \"react\"\n\nimport { NumberInput } from \"@/registry/components/number-input/number-input\"\n\n/** A bounded numeric setting with stepper buttons and a unit. */\nexport function Example() {\n  const [value, setValue] = React.useState<number | null>(8)\n  return <NumberInput ariaLabel=\"Worker count\" value={value} onValueChange={setValue} min={1} max={64} unit=\"workers\" />\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "Default",
@@ -5137,7 +5137,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import * as React from \"react\"\n\nimport { SegmentedControl } from \"@/registry/components/segmented-control/segmented-control\"\n\n/** Switch between a few views; one option is always selected. */\nexport function Example() {\n  const [view, setView] = React.useState(\"list\")\n  return (\n    <SegmentedControl\n      ariaLabel=\"View mode\"\n      value={view}\n      onValueChange={setView}\n      options={[\n        { value: \"list\", label: \"List\" },\n        { value: \"grid\", label: \"Grid\" },\n        { value: \"table\", label: \"Table\" },\n      ]}\n    />\n  )\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "Default",
@@ -6041,7 +6041,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import * as React from \"react\"\n\nimport { TablePagination } from \"@/registry/components/table-pagination/table-pagination\"\n\n/** Page controls under a table of 1,204 rows. */\nexport function Example() {\n  const [page, setPage] = React.useState(1)\n  const [size, setSize] = React.useState(25)\n  return <TablePagination page={page} pageSize={size} total={1204} onPageChange={setPage} onPageSizeChange={(n) => { setSize(n); setPage(1) }} />\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "Default",
@@ -6167,7 +6167,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import * as React from \"react\"\n\nimport { TagInput } from \"@/registry/components/tag-input/tag-input\"\n\n/** Free-text labels; Enter or comma adds a tag. */\nexport function Example() {\n  const [tags, setTags] = React.useState([\"design\", \"draft\"])\n  return <TagInput ariaLabel=\"Labels\" value={tags} onValueChange={setTags} maxTags={8} />\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "Default",

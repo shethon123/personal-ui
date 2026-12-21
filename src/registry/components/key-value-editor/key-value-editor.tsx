@@ -37,13 +37,13 @@ export function KeyValueEditor({
   className,
 }: KeyValueEditorProps) {
   const refs = React.useRef<(HTMLInputElement | null)[]>([])
-  const [focusLast, setFocusLast] = React.useState(false)
+  const focusLast = React.useRef(false)
   React.useEffect(() => {
-    if (focusLast) {
+    if (focusLast.current) {
+      focusLast.current = false
       refs.current[value.length - 1]?.focus()
-      setFocusLast(false)
     }
-  }, [focusLast, value.length])
+  }, [value.length])
 
   const keyError = (entry: KeyValueEntry, index: number) => {
     if (entry.key === "") return null
@@ -104,7 +104,7 @@ export function KeyValueEditor({
           disabled={disabled}
           onClick={() => {
             onValueChange([...value, { key: "", value: "" }])
-            setFocusLast(true)
+            focusLast.current = true
           }}
         >
           <PlusIcon data-icon="inline-start" /> {addLabel}
