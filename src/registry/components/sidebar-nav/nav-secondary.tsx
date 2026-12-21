@@ -8,7 +8,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
 import { SPACIOUS_BUTTON, SPACIOUS_MENU } from "./nav-styles"
-import type { NavItem } from "./types"
+import type { NavItem } from "@/registry/components/sidebar-nav/types"
 
 export type NavSecondaryProps = {
   items: NavItem[]

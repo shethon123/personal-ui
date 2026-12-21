@@ -1,0 +1,46 @@
+{
+  "id": "command-palette",
+  "title": "Command palette",
+  "category": "desktop",
+  "level": "composite",
+  "purpose": "Keyboard-first access to every action.",
+  "scenarios": [
+    "global commands",
+    "quick switcher"
+  ],
+  "states": [
+    "default",
+    "open",
+    "empty"
+  ],
+  "summary": "Ctrl/Cmd+K searchable command dialog.",
+  "tags": [
+    "command",
+    "palette",
+    "search"
+  ],
+  "keywords": [
+    "cmd k",
+    "command bar",
+    "spotlight",
+    "quick actions"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "command-palette",
+  "source": "original",
+  "license": "private project terms",
+  "previews": [
+    {
+      "label": "In desktop-01",
+      "route": "desktop-01"
+    }
+  ],
+  "exports": [
+    "CommandPalette"
+  ]
+}

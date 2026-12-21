@@ -1,0 +1,44 @@
+{
+  "id": "section-cards",
+  "title": "Section cards",
+  "category": "data",
+  "level": "composite",
+  "purpose": "Show headline KPIs on an overview page.",
+  "scenarios": [
+    "overview kpis",
+    "dashboard header"
+  ],
+  "states": [
+    "default",
+    "loading"
+  ],
+  "summary": "Grid of metric cards with value, trend badge and footer.",
+  "tags": [
+    "cards",
+    "metrics",
+    "kpi"
+  ],
+  "keywords": [
+    "stat cards",
+    "tiles",
+    "trend"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "section-cards",
+  "source": "original",
+  "license": "private project terms",
+  "previews": [
+    {
+      "label": "In dashboard-01",
+      "route": "dashboard-01"
+    }
+  ],
+  "exports": [
+    "SectionCards"
+  ]
+}

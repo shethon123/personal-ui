@@ -1,0 +1,41 @@
+{
+  "id": "menu-actions",
+  "title": "Menu actions",
+  "category": "navigation",
+  "level": "composite",
+  "purpose": "Share one action-list shape across row menus and user menus.",
+  "scenarios": [
+    "row actions",
+    "overflow menu"
+  ],
+  "states": [
+    "default"
+  ],
+  "summary": "Renders a list of typed menu actions inside a dropdown, with destructive and separator support.",
+  "tags": [
+    "menu",
+    "actions"
+  ],
+  "keywords": [
+    "dropdown items",
+    "context actions"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "menu-actions",
+  "source": "original",
+  "license": "private project terms",
+  "previews": [
+    {
+      "label": "In dashboard-01",
+      "route": "dashboard-01"
+    }
+  ],
+  "exports": [
+    "MenuActionItems"
+  ]
+}

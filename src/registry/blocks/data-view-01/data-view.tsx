@@ -2,11 +2,11 @@ import * as React from "react"
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, FilterXIcon, InboxIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { DataTable, type DataTableColumn, type DataTableProps, type DataTableRow } from "@/registry/blocks/dashboard-01/data-table"
-import { EmptyState } from "@/registry/blocks/feedback-01/empty-state"
-import { ErrorPanel } from "@/registry/blocks/feedback-01/error-panel"
-import { ALL, FilterBar, type Facet } from "./filter-bar"
-import { MetricStrip, type MetricStripItem } from "./metric-strip"
+import { DataTable, type DataTableColumn, type DataTableProps, type DataTableRow } from "@/registry/components/data-table/data-table"
+import { EmptyState } from "@/registry/components/empty-state/empty-state"
+import { ErrorPanel } from "@/registry/components/error-panel/error-panel"
+import { ALL, FilterBar, type Facet } from "@/registry/components/filter-bar/filter-bar"
+import { MetricStrip, type MetricStripItem } from "@/registry/components/metric-strip/metric-strip"
 
 export type DataViewColumn<T> = Omit<DataTableColumn<T>, "ariaSort"> & {
   /** Makes the column sortable by this value. Numbers sort numerically, strings naturally. */

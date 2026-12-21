@@ -1,0 +1,46 @@
+{
+  "id": "chart-area-interactive",
+  "title": "Interactive area chart",
+  "category": "data",
+  "level": "composite",
+  "purpose": "Show a trend over time with selectable range.",
+  "scenarios": [
+    "trend over time",
+    "usage chart"
+  ],
+  "states": [
+    "default",
+    "loading",
+    "empty"
+  ],
+  "summary": "Area chart with time-range selector built on the themed chart primitive.",
+  "tags": [
+    "chart",
+    "area",
+    "time"
+  ],
+  "keywords": [
+    "graph",
+    "line chart",
+    "time series",
+    "range picker"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "chart-area-interactive",
+  "source": "original",
+  "license": "private project terms",
+  "previews": [
+    {
+      "label": "In dashboard-01",
+      "route": "dashboard-01"
+    }
+  ],
+  "exports": [
+    "ChartAreaInteractive"
+  ]
+}

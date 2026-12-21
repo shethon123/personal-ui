@@ -1,5 +1,5 @@
 export * from "./app-sidebar"
-export * from "./nav-collapsible"
 export * from "./sidebar-layout"
-export * from "./team-switcher"
 export * from "./types"
+export * from "@/registry/components/nav-collapsible/nav-collapsible"
+export * from "@/registry/components/team-switcher/team-switcher"

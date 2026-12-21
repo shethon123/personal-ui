@@ -1,0 +1,44 @@
+{
+  "id": "settings-section",
+  "title": "Settings section",
+  "category": "forms",
+  "level": "composite",
+  "purpose": "Give settings pages a consistent grouped layout.",
+  "scenarios": [
+    "preferences page",
+    "settings group"
+  ],
+  "states": [
+    "default"
+  ],
+  "summary": "Titled section with description that groups related setting rows.",
+  "tags": [
+    "settings",
+    "layout",
+    "forms"
+  ],
+  "keywords": [
+    "preferences",
+    "group",
+    "fieldset",
+    "form section"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "settings-section",
+  "source": "original",
+  "license": "private project terms",
+  "previews": [
+    {
+      "label": "In forms-01",
+      "route": "forms-01"
+    }
+  ],
+  "exports": [
+    "SettingsSection"
+  ]
+}

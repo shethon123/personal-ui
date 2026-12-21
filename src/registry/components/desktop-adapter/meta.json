@@ -1,0 +1,49 @@
+{
+  "id": "desktop-adapter",
+  "title": "Desktop adapter",
+  "category": "desktop",
+  "level": "composite",
+  "purpose": "Let UI call open, save and menu actions without importing Electron.",
+  "scenarios": [
+    "Electron apps",
+    "web fallback"
+  ],
+  "states": [
+    "default"
+  ],
+  "summary": "Typed host adapter, browser fallback, provider and useDesktop hook; native features arrive as callbacks.",
+  "tags": [
+    "desktop",
+    "electron",
+    "adapter"
+  ],
+  "keywords": [
+    "ipc",
+    "host",
+    "native",
+    "open file",
+    "save file",
+    "provider"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "desktop-adapter",
+  "source": "original",
+  "license": "private project terms",
+  "previews": [
+    {
+      "label": "In desktop-01",
+      "route": "desktop-01"
+    }
+  ],
+  "exports": [
+    "createBrowserAdapter",
+    "DesktopContext",
+    "DesktopProvider",
+    "useDesktop"
+  ]
+}

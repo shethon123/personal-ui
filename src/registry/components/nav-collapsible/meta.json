@@ -1,0 +1,45 @@
+{
+  "id": "nav-collapsible",
+  "title": "Collapsible nav",
+  "category": "navigation",
+  "level": "composite",
+  "purpose": "Deep navigation in a sidebar.",
+  "scenarios": [
+    "nested navigation",
+    "settings sections"
+  ],
+  "states": [
+    "default",
+    "selected",
+    "open"
+  ],
+  "summary": "Nav groups that expand to show sub-items.",
+  "tags": [
+    "nav",
+    "collapsible",
+    "sidebar"
+  ],
+  "keywords": [
+    "accordion nav",
+    "tree",
+    "sub menu"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "nav-collapsible",
+  "source": "original",
+  "license": "private project terms",
+  "previews": [
+    {
+      "label": "In sidebar-07",
+      "route": "sidebar-07"
+    }
+  ],
+  "exports": [
+    "NavCollapsible"
+  ]
+}

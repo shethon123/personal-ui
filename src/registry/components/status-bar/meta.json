@@ -1,0 +1,41 @@
+{
+  "id": "status-bar",
+  "title": "Status bar",
+  "category": "desktop",
+  "level": "composite",
+  "purpose": "Show app state at the bottom of a desktop window.",
+  "scenarios": [
+    "editor status",
+    "sync status"
+  ],
+  "states": [
+    "default"
+  ],
+  "summary": "Bottom status line with segments for state, counts and messages.",
+  "tags": [
+    "status",
+    "desktop"
+  ],
+  "keywords": [
+    "footer",
+    "status line"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "status-bar",
+  "source": "original",
+  "license": "private project terms",
+  "previews": [
+    {
+      "label": "In desktop-01",
+      "route": "desktop-01"
+    }
+  ],
+  "exports": [
+    "StatusBar"
+  ]
+}

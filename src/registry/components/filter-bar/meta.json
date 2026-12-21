@@ -1,0 +1,45 @@
+{
+  "id": "filter-bar",
+  "title": "Filter bar",
+  "category": "data",
+  "level": "composite",
+  "purpose": "Filter a list by text and categories.",
+  "scenarios": [
+    "table toolbar",
+    "search and filter"
+  ],
+  "states": [
+    "default",
+    "disabled"
+  ],
+  "summary": "Search box with facet filters and a clear action.",
+  "tags": [
+    "filter",
+    "search",
+    "data"
+  ],
+  "keywords": [
+    "facets",
+    "search box",
+    "toolbar"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "filter-bar",
+  "source": "original",
+  "license": "private project terms",
+  "previews": [
+    {
+      "label": "In data-view-01",
+      "route": "data-view-01"
+    }
+  ],
+  "exports": [
+    "ALL",
+    "FilterBar"
+  ]
+}

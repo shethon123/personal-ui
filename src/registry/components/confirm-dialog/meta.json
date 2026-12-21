@@ -1,0 +1,46 @@
+{
+  "id": "confirm-dialog",
+  "title": "Confirm dialog",
+  "category": "feedback",
+  "level": "composite",
+  "purpose": "Ask before deleting or discarding, with a clear destructive action.",
+  "scenarios": [
+    "delete confirmation",
+    "discard changes"
+  ],
+  "states": [
+    "default",
+    "open",
+    "disabled"
+  ],
+  "summary": "Confirmation dialog for destructive or irreversible actions.",
+  "tags": [
+    "confirm",
+    "dialog",
+    "destructive"
+  ],
+  "keywords": [
+    "modal",
+    "are you sure",
+    "delete",
+    "alert dialog"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "confirm-dialog",
+  "source": "original",
+  "license": "private project terms",
+  "previews": [
+    {
+      "label": "In feedback-01",
+      "route": "feedback-01"
+    }
+  ],
+  "exports": [
+    "ConfirmDialog"
+  ]
+}

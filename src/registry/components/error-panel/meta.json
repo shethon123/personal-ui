@@ -1,0 +1,46 @@
+{
+  "id": "error-panel",
+  "title": "Error panel",
+  "category": "feedback",
+  "level": "composite",
+  "purpose": "Show a recoverable failure in place instead of a silent failure or toast only.",
+  "scenarios": [
+    "failed request",
+    "load error",
+    "retry"
+  ],
+  "states": [
+    "default",
+    "error"
+  ],
+  "summary": "Inline error message with detail and a retry action.",
+  "tags": [
+    "error",
+    "retry",
+    "feedback"
+  ],
+  "keywords": [
+    "failure",
+    "something went wrong",
+    "alert",
+    "retry button"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "error-panel",
+  "source": "original",
+  "license": "private project terms",
+  "previews": [
+    {
+      "label": "In feedback-01",
+      "route": "feedback-01"
+    }
+  ],
+  "exports": [
+    "ErrorPanel"
+  ]
+}

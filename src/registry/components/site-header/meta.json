@@ -1,0 +1,42 @@
+{
+  "id": "site-header",
+  "title": "Site header",
+  "category": "navigation",
+  "level": "composite",
+  "purpose": "Top bar for an app shell with sidebar.",
+  "scenarios": [
+    "page header",
+    "app bar"
+  ],
+  "states": [
+    "default"
+  ],
+  "summary": "Header bar with sidebar trigger, title and optional actions.",
+  "tags": [
+    "header",
+    "navigation"
+  ],
+  "keywords": [
+    "app bar",
+    "top bar",
+    "title bar"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "site-header",
+  "source": "original",
+  "license": "private project terms",
+  "previews": [
+    {
+      "label": "In dashboard-01",
+      "route": "dashboard-01"
+    }
+  ],
+  "exports": [
+    "SiteHeader"
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "empty-state",
+  "title": "Empty state",
+  "category": "feedback",
+  "level": "composite",
+  "purpose": "Make blank lists and first-run screens explain themselves and offer the next step.",
+  "scenarios": [
+    "empty list",
+    "first run",
+    "no results"
+  ],
+  "states": [
+    "default",
+    "empty"
+  ],
+  "summary": "Icon, title, description and optional action shown when there is nothing to display.",
+  "tags": [
+    "empty",
+    "feedback",
+    "blank"
+  ],
+  "keywords": [
+    "blank slate",
+    "no data",
+    "nothing here",
+    "zero state"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "empty-state",
+  "source": "original",
+  "license": "private project terms",
+  "previews": [
+    {
+      "label": "In feedback-01",
+      "route": "feedback-01"
+    }
+  ],
+  "exports": [
+    "EmptyState"
+  ]
+}

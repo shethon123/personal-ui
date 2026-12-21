@@ -7,10 +7,10 @@ import {
   SidebarHeader,
   SidebarRail,
 } from "@/components/ui/sidebar"
-import { NavDocuments, type NavDocumentsProps } from "@/registry/blocks/dashboard-01/nav-documents"
-import { NavUser, type NavUserProps } from "@/registry/blocks/dashboard-01/nav-user"
-import { NavCollapsible, type NavCollapsibleProps } from "./nav-collapsible"
-import { TeamSwitcher, type TeamSwitcherProps } from "./team-switcher"
+import { NavDocuments, type NavDocumentsProps } from "@/registry/components/nav-documents/nav-documents"
+import { NavUser, type NavUserProps } from "@/registry/components/nav-user/nav-user"
+import { NavCollapsible, type NavCollapsibleProps } from "@/registry/components/nav-collapsible/nav-collapsible"
+import { TeamSwitcher, type TeamSwitcherProps } from "@/registry/components/team-switcher/team-switcher"
 
 export type IconSidebarProps = {
   teams?: TeamSwitcherProps

@@ -1,0 +1,47 @@
+{
+  "id": "file-upload",
+  "title": "File upload",
+  "category": "forms",
+  "level": "composite",
+  "purpose": "Accept files with clear validation errors.",
+  "scenarios": [
+    "import data",
+    "attach files"
+  ],
+  "states": [
+    "default",
+    "disabled",
+    "error"
+  ],
+  "summary": "Drag-and-drop file picker with type and size validation and per-file status.",
+  "tags": [
+    "upload",
+    "drag-drop",
+    "forms"
+  ],
+  "keywords": [
+    "dropzone",
+    "file picker",
+    "import",
+    "attach"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "file-upload",
+  "source": "original",
+  "license": "private project terms",
+  "previews": [
+    {
+      "label": "In forms-01",
+      "route": "forms-01"
+    }
+  ],
+  "exports": [
+    "FileUpload",
+    "formatBytes"
+  ]
+}

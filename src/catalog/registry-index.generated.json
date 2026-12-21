@@ -14,6 +14,482 @@
   ],
   "items": [
     {
+      "id": "chart-area-interactive",
+      "title": "Interactive area chart",
+      "category": "data",
+      "kind": "component",
+      "level": "composite",
+      "purpose": "Show a trend over time with selectable range.",
+      "scenarios": [
+        "trend over time",
+        "usage chart"
+      ],
+      "states": [
+        "default",
+        "loading",
+        "empty"
+      ],
+      "summary": "Area chart with time-range selector built on the themed chart primitive.",
+      "tags": [
+        "chart",
+        "area",
+        "time"
+      ],
+      "keywords": [
+        "graph",
+        "line chart",
+        "time series",
+        "range picker"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "original",
+      "license": "private project terms",
+      "example": "import { ChartAreaInteractive } from \"@/registry/components/chart-area-interactive/chart-area-interactive\"\n\nconst DATA = Array.from({ length: 30 }, (_, i) => ({ date: `2026-01-${String(i + 1).padStart(2, \"0\")}`, visits: 100 + ((i * 37) % 60) }))\n\n/** Time series with a range selector. */\nexport function Example() {\n  return <ChartAreaInteractive title=\"Visits\" data={DATA} series={[{ key: \"visits\", label: \"Visits\" }]} />\n}\n",
+      "added": null,
+      "previews": [
+        {
+          "label": "In dashboard-01",
+          "route": "dashboard-01"
+        }
+      ],
+      "exports": [
+        "ChartAreaInteractive"
+      ],
+      "api": {
+        "ChartAreaInteractive": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "description",
+            "type": "string | ((range: ChartRange) => string) | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "data",
+            "type": "Record<string, string | number>[]",
+            "required": true,
+            "description": "Rows containing an ISO date under `xKey` and a number under each series key."
+          },
+          {
+            "name": "series",
+            "type": "ChartSeries[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "xKey",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "ranges",
+            "type": "ChartRange[] | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "defaultRange",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "mobileRange",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Range used on narrow screens. Falls back to `defaultRange`."
+          },
+          {
+            "name": "loading",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "emptyMessage",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      "types": [
+        {
+          "name": "ChartSeries",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "key",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "color",
+              "type": "string | undefined",
+              "optional": true,
+              "description": "Any CSS color. Defaults to the theme primary."
+            }
+          ]
+        },
+        {
+          "name": "ChartRange",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "value",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "days",
+              "type": "number",
+              "optional": false,
+              "description": "Number of days back from the newest data point."
+            }
+          ]
+        }
+      ],
+      "dependencies": {
+        "npm": [
+          "recharts@^3.11.3"
+        ],
+        "shadcn": [
+          "card",
+          "chart",
+          "select",
+          "skeleton",
+          "toggle-group",
+          "use-mobile"
+        ],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/registry/components/chart-area-interactive/chart-area-interactive.tsx",
+          "type": "registry:component",
+          "lines": 189
+        },
+        {
+          "path": "src/registry/components/chart-area-interactive/chart-ranges.ts",
+          "type": "registry:component",
+          "lines": 13
+        },
+        {
+          "path": "src/registry/components/chart-area-interactive/index.ts",
+          "type": "registry:component",
+          "lines": 3
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/chart-area-interactive",
+        "url": "http://localhost:5173/r/chart-area-interactive.json"
+      }
+    },
+    {
+      "id": "command-palette",
+      "title": "Command palette",
+      "category": "desktop",
+      "kind": "component",
+      "level": "composite",
+      "purpose": "Keyboard-first access to every action.",
+      "scenarios": [
+        "global commands",
+        "quick switcher"
+      ],
+      "states": [
+        "default",
+        "open",
+        "empty"
+      ],
+      "summary": "Ctrl/Cmd+K searchable command dialog.",
+      "tags": [
+        "command",
+        "palette",
+        "search"
+      ],
+      "keywords": [
+        "cmd k",
+        "command bar",
+        "spotlight",
+        "quick actions"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "original",
+      "license": "private project terms",
+      "example": "import { useState } from \"react\"\n\nimport { CommandPalette } from \"@/registry/components/command-palette/command-palette\"\n\n/** Ctrl/Cmd+K opens it; each command is a label and a callback. */\nexport function Example() {\n  const [open, setOpen] = useState(false)\n  return <CommandPalette open={open} onOpenChange={setOpen} commands={[{ id: \"new\", label: \"New file\", group: \"File\", onSelect: () => setOpen(false) }]} />\n}\n",
+      "added": null,
+      "previews": [
+        {
+          "label": "In desktop-01",
+          "route": "desktop-01"
+        }
+      ],
+      "exports": [
+        "CommandPalette"
+      ],
+      "api": {
+        "CommandPalette": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "commands",
+            "type": "PaletteCommand[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "placeholder",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "hotkey",
+            "type": "string | null | undefined",
+            "required": false,
+            "description": "Key that opens the palette with Ctrl or Cmd held. Set to `null` to bind no shortcut. Default \"k\"."
+          }
+        ]
+      },
+      "types": [
+        {
+          "name": "PaletteCommand",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "group",
+              "type": "string | undefined",
+              "optional": true,
+              "description": "Section heading. Commands without one appear first, ungrouped."
+            },
+            {
+              "name": "shortcut",
+              "type": "string | undefined",
+              "optional": true,
+              "description": "Display only, for example \"Ctrl O\". The host binds the real shortcut."
+            },
+            {
+              "name": "keywords",
+              "type": "string[] | undefined",
+              "optional": true,
+              "description": "Extra words that should match the search."
+            },
+            {
+              "name": "onSelect",
+              "type": "() => void",
+              "optional": false,
+              "description": ""
+            }
+          ]
+        }
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [
+          "command"
+        ],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/registry/components/command-palette/command-palette.tsx",
+          "type": "registry:component",
+          "lines": 72
+        },
+        {
+          "path": "src/registry/components/command-palette/index.ts",
+          "type": "registry:component",
+          "lines": 2
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/command-palette",
+        "url": "http://localhost:5173/r/command-palette.json"
+      }
+    },
+    {
+      "id": "confirm-dialog",
+      "title": "Confirm dialog",
+      "category": "feedback",
+      "kind": "component",
+      "level": "composite",
+      "purpose": "Ask before deleting or discarding, with a clear destructive action.",
+      "scenarios": [
+        "delete confirmation",
+        "discard changes"
+      ],
+      "states": [
+        "default",
+        "open",
+        "disabled"
+      ],
+      "summary": "Confirmation dialog for destructive or irreversible actions.",
+      "tags": [
+        "confirm",
+        "dialog",
+        "destructive"
+      ],
+      "keywords": [
+        "modal",
+        "are you sure",
+        "delete",
+        "alert dialog"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "original",
+      "license": "private project terms",
+      "example": "import { useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { ConfirmDialog } from \"@/registry/components/confirm-dialog/confirm-dialog\"\n\n/** Ask before a destructive action. */\nexport function Example() {\n  const [open, setOpen] = useState(false)\n  return (\n    <>\n      <Button variant=\"destructive\" onClick={() => setOpen(true)}>\n        Delete all\n      </Button>\n      <ConfirmDialog open={open} onOpenChange={setOpen} title=\"Delete all items?\" description=\"This cannot be undone.\" confirmLabel=\"Delete\" destructive onConfirm={() => setOpen(false)} />\n    </>\n  )\n}\n",
+      "added": null,
+      "previews": [
+        {
+          "label": "In feedback-01",
+          "route": "feedback-01"
+        }
+      ],
+      "exports": [
+        "ConfirmDialog"
+      ],
+      "api": {
+        "ConfirmDialog": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": "Say what will happen: \"Delete 'Quarterly plan'?\", not \"Are you sure?\"."
+          },
+          {
+            "name": "description",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Consequences, including whether it can be undone."
+          },
+          {
+            "name": "confirmLabel",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Name the action: \"Delete\", \"Discard changes\", not \"OK\"."
+          },
+          {
+            "name": "cancelLabel",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "destructive",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Styles the confirm button as destructive."
+          },
+          {
+            "name": "onConfirm",
+            "type": "() => void",
+            "required": true,
+            "description": "Runs when the user confirms. The dialog closes afterwards."
+          }
+        ]
+      },
+      "types": [],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [
+          "alert-dialog"
+        ],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/registry/components/confirm-dialog/confirm-dialog.tsx",
+          "type": "registry:component",
+          "lines": 65
+        },
+        {
+          "path": "src/registry/components/confirm-dialog/index.ts",
+          "type": "registry:component",
+          "lines": 2
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/confirm-dialog",
+        "url": "http://localhost:5173/r/confirm-dialog.json"
+      }
+    },
+    {
       "id": "dashboard-01",
       "title": "Dashboard shell",
       "category": "dashboard",
@@ -416,57 +892,215 @@
           }
         ]
       },
+      "types": [],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [
+          "sidebar"
+        ],
+        "requires": [
+          "chart-area-interactive",
+          "data-table",
+          "menu-actions",
+          "nav-documents",
+          "nav-user",
+          "section-cards",
+          "sidebar-nav",
+          "site-header"
+        ],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/registry/blocks/dashboard-01/app-sidebar.tsx",
+          "type": "registry:component",
+          "lines": 69
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/dashboard-layout.tsx",
+          "type": "registry:component",
+          "lines": 43
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/index.ts",
+          "type": "registry:component",
+          "lines": 15
+        },
+        {
+          "path": "src/registry/blocks/dashboard-01/types.ts",
+          "type": "registry:component",
+          "lines": 3
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/dashboard-01",
+        "url": "http://localhost:5173/r/dashboard-01.json"
+      }
+    },
+    {
+      "id": "data-table",
+      "title": "Data table",
+      "category": "data",
+      "kind": "component",
+      "level": "composite",
+      "purpose": "Show records in a rich table without the dashboard shell.",
+      "scenarios": [
+        "records list",
+        "admin table"
+      ],
+      "states": [
+        "default",
+        "selected",
+        "empty"
+      ],
+      "summary": "Generic typed table with sortable rows, drag reordering, selection, tabs and row actions.",
+      "tags": [
+        "table",
+        "data",
+        "sort"
+      ],
+      "keywords": [
+        "grid",
+        "datatable",
+        "rows",
+        "columns",
+        "drag reorder"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "original",
+      "license": "private project terms",
+      "example": "import { DataTable, type DataTableColumn } from \"@/registry/components/data-table/data-table\"\n\ntype Row = { id: number; name: string; status: string }\nconst COLUMNS: DataTableColumn<Row>[] = [\n  { id: \"name\", header: \"Name\", cell: (r) => r.name },\n  { id: \"status\", header: \"Status\", cell: (r) => r.status },\n]\n\n/** Typed table with paging; add selectable, rowActions or onReorder as needed. */\nexport function Example() {\n  return <DataTable data={[{ id: 1, name: \"Alpha\", status: \"Active\" }, { id: 2, name: \"Beta\", status: \"Paused\" }]} columns={COLUMNS} />\n}\n",
+      "added": null,
+      "previews": [
+        {
+          "label": "In dashboard-01",
+          "route": "dashboard-01"
+        }
+      ],
+      "exports": [
+        "DataTable",
+        "DataTableRowDrawer"
+      ],
+      "api": {
+        "DataTable": [
+          {
+            "name": "data",
+            "type": "T[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "columns",
+            "type": "DataTableColumn<T>[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "emptyMessage",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "selectable",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Adds a checkbox column."
+          },
+          {
+            "name": "onSelectionChange",
+            "type": "((rows: T[]) => void) | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "onReorder",
+            "type": "((rows: T[]) => void) | undefined",
+            "required": false,
+            "description": "Adds a drag handle column. Reordering is controlled: update `data` in `onReorder`."
+          },
+          {
+            "name": "rowActions",
+            "type": "((row: T) => MenuAction[]) | undefined",
+            "required": false,
+            "description": "Per-row overflow menu."
+          },
+          {
+            "name": "toolbarStart",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Left side of the toolbar (title, filters, view switcher)."
+          },
+          {
+            "name": "toolbarEnd",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Right side of the toolbar, next to the column menu."
+          },
+          {
+            "name": "footerStart",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Left side of the footer, before the selection count (for example \"Showing 8 of 64\")."
+          },
+          {
+            "name": "pageSizeOptions",
+            "type": "number[] | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "initialPageSize",
+            "type": "number | undefined",
+            "required": false,
+            "description": ""
+          }
+        ],
+        "DataTableRowDrawer": [
+          {
+            "name": "triggerLabel",
+            "type": "string",
+            "required": true,
+            "description": "Text of the link-style button that opens the drawer; place it inside a column cell."
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "description",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": "Drawer body."
+          },
+          {
+            "name": "footer",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Footer content. Defaults to a single \"Done\" close button."
+          }
+        ]
+      },
       "types": [
-        {
-          "name": "ChartSeries",
-          "kind": "alias",
-          "text": null,
-          "members": [
-            {
-              "name": "key",
-              "type": "string",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "label",
-              "type": "string",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "color",
-              "type": "string | undefined",
-              "optional": true,
-              "description": "Any CSS color. Defaults to the theme primary."
-            }
-          ]
-        },
-        {
-          "name": "ChartRange",
-          "kind": "alias",
-          "text": null,
-          "members": [
-            {
-              "name": "value",
-              "type": "string",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "label",
-              "type": "string",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "days",
-              "type": "number",
-              "optional": false,
-              "description": "Number of days back from the newest data point."
-            }
-          ]
-        },
         {
           "name": "DataTableRow",
           "kind": "alias",
@@ -534,222 +1168,6 @@
               "description": "Sets `aria-sort` on this column's header. Use when the host sorts the data."
             }
           ]
-        },
-        {
-          "name": "NavDocumentItem",
-          "kind": "alias",
-          "text": null,
-          "members": [
-            {
-              "name": "id",
-              "type": "string",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "name",
-              "type": "string",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "icon",
-              "type": "React.ReactNode",
-              "optional": true,
-              "description": ""
-            },
-            {
-              "name": "url",
-              "type": "string | undefined",
-              "optional": true,
-              "description": ""
-            },
-            {
-              "name": "onSelect",
-              "type": "(() => void) | undefined",
-              "optional": true,
-              "description": ""
-            },
-            {
-              "name": "actions",
-              "type": "MenuAction[] | undefined",
-              "optional": true,
-              "description": "Per-item overflow menu. Omit to hide the menu button."
-            }
-          ]
-        },
-        {
-          "name": "NavMainAction",
-          "kind": "alias",
-          "text": null,
-          "members": [
-            {
-              "name": "label",
-              "type": "string",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "icon",
-              "type": "React.ReactNode",
-              "optional": true,
-              "description": ""
-            },
-            {
-              "name": "onSelect",
-              "type": "(() => void) | undefined",
-              "optional": true,
-              "description": ""
-            }
-          ]
-        },
-        {
-          "name": "NavUserData",
-          "kind": "alias",
-          "text": null,
-          "members": [
-            {
-              "name": "name",
-              "type": "string",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "email",
-              "type": "string | undefined",
-              "optional": true,
-              "description": ""
-            },
-            {
-              "name": "avatarUrl",
-              "type": "string | undefined",
-              "optional": true,
-              "description": ""
-            }
-          ]
-        },
-        {
-          "name": "Metric",
-          "kind": "alias",
-          "text": null,
-          "members": [
-            {
-              "name": "id",
-              "type": "string",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "label",
-              "type": "string",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "value",
-              "type": "string",
-              "optional": false,
-              "description": "Pre-formatted display value."
-            },
-            {
-              "name": "delta",
-              "type": "string | undefined",
-              "optional": true,
-              "description": "Pre-formatted change badge, e.g. \"+12.5%\"."
-            },
-            {
-              "name": "trend",
-              "type": "\"up\" | \"down\" | undefined",
-              "optional": true,
-              "description": ""
-            },
-            {
-              "name": "headline",
-              "type": "string | undefined",
-              "optional": true,
-              "description": ""
-            },
-            {
-              "name": "detail",
-              "type": "string | undefined",
-              "optional": true,
-              "description": ""
-            }
-          ]
-        },
-        {
-          "name": "MenuAction",
-          "kind": "alias",
-          "text": null,
-          "members": [
-            {
-              "name": "label",
-              "type": "string",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "icon",
-              "type": "React.ReactNode",
-              "optional": true,
-              "description": ""
-            },
-            {
-              "name": "onSelect",
-              "type": "(() => void) | undefined",
-              "optional": true,
-              "description": ""
-            },
-            {
-              "name": "variant",
-              "type": "\"default\" | \"destructive\" | undefined",
-              "optional": true,
-              "description": ""
-            },
-            {
-              "name": "separatorBefore",
-              "type": "boolean | undefined",
-              "optional": true,
-              "description": "Render a separator above this item."
-            }
-          ]
-        },
-        {
-          "name": "NavItem",
-          "kind": "alias",
-          "text": null,
-          "members": [
-            {
-              "name": "title",
-              "type": "string",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "icon",
-              "type": "React.ReactNode",
-              "optional": true,
-              "description": ""
-            },
-            {
-              "name": "url",
-              "type": "string | undefined",
-              "optional": true,
-              "description": ""
-            },
-            {
-              "name": "isActive",
-              "type": "boolean | undefined",
-              "optional": true,
-              "description": ""
-            },
-            {
-              "name": "onSelect",
-              "type": "(() => void) | undefined",
-              "optional": true,
-              "description": ""
-            }
-          ]
         }
       ],
       "dependencies": {
@@ -758,110 +1176,39 @@
           "@dnd-kit/modifiers@^9.0.0",
           "@dnd-kit/sortable@^10.0.0",
           "@dnd-kit/utilities@^3.2.2",
-          "@tanstack/react-table@^9.3.3",
-          "recharts@^3.11.3"
+          "@tanstack/react-table@^9.3.3"
         ],
         "shadcn": [
-          "avatar",
-          "badge",
           "button",
-          "card",
-          "chart",
           "checkbox",
           "drawer",
           "dropdown-menu",
           "label",
           "select",
-          "separator",
-          "sidebar",
           "skeleton",
           "table",
-          "toggle-group",
           "use-mobile"
         ],
-        "requires": [],
+        "requires": [
+          "menu-actions"
+        ],
         "ships": []
       },
       "files": [
         {
-          "path": "src/registry/blocks/dashboard-01/app-sidebar.tsx",
-          "type": "registry:component",
-          "lines": 69
-        },
-        {
-          "path": "src/registry/blocks/dashboard-01/chart-area-interactive.tsx",
-          "type": "registry:component",
-          "lines": 189
-        },
-        {
-          "path": "src/registry/blocks/dashboard-01/chart-ranges.ts",
-          "type": "registry:component",
-          "lines": 13
-        },
-        {
-          "path": "src/registry/blocks/dashboard-01/dashboard-layout.tsx",
-          "type": "registry:component",
-          "lines": 43
-        },
-        {
-          "path": "src/registry/blocks/dashboard-01/data-table.tsx",
+          "path": "src/registry/components/data-table/data-table.tsx",
           "type": "registry:component",
           "lines": 502
         },
         {
-          "path": "src/registry/blocks/dashboard-01/index.ts",
+          "path": "src/registry/components/data-table/index.ts",
           "type": "registry:component",
-          "lines": 13
-        },
-        {
-          "path": "src/registry/blocks/dashboard-01/menu-action-items.tsx",
-          "type": "registry:component",
-          "lines": 21
-        },
-        {
-          "path": "src/registry/blocks/dashboard-01/nav-documents.tsx",
-          "type": "registry:component",
-          "lines": 85
-        },
-        {
-          "path": "src/registry/blocks/dashboard-01/nav-main.tsx",
-          "type": "registry:component",
-          "lines": 80
-        },
-        {
-          "path": "src/registry/blocks/dashboard-01/nav-secondary.tsx",
-          "type": "registry:component",
-          "lines": 43
-        },
-        {
-          "path": "src/registry/blocks/dashboard-01/nav-styles.ts",
-          "type": "registry:component",
-          "lines": 8
-        },
-        {
-          "path": "src/registry/blocks/dashboard-01/nav-user.tsx",
-          "type": "registry:component",
-          "lines": 89
-        },
-        {
-          "path": "src/registry/blocks/dashboard-01/section-cards.tsx",
-          "type": "registry:component",
-          "lines": 99
-        },
-        {
-          "path": "src/registry/blocks/dashboard-01/site-header.tsx",
-          "type": "registry:component",
-          "lines": 24
-        },
-        {
-          "path": "src/registry/blocks/dashboard-01/types.ts",
-          "type": "registry:component",
-          "lines": 21
+          "lines": 2
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/dashboard-01",
-        "url": "http://localhost:5173/r/dashboard-01.json"
+        "command": "npx shadcn@latest add @personal-ui/data-table",
+        "url": "http://localhost:5173/r/data-table.json"
       }
     },
     {
@@ -1225,125 +1572,19 @@
               "description": ""
             }
           ]
-        },
-        {
-          "name": "FacetOption",
-          "kind": "alias",
-          "text": null,
-          "members": [
-            {
-              "name": "value",
-              "type": "string",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "label",
-              "type": "string",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "count",
-              "type": "number | undefined",
-              "optional": true,
-              "description": ""
-            }
-          ]
-        },
-        {
-          "name": "Facet",
-          "kind": "alias",
-          "text": null,
-          "members": [
-            {
-              "name": "id",
-              "type": "string",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "label",
-              "type": "string",
-              "optional": false,
-              "description": "Shown in the trigger and as \"All {label}\"."
-            },
-            {
-              "name": "options",
-              "type": "FacetOption[]",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "display",
-              "type": "\"select\" | \"chips\" | undefined",
-              "optional": true,
-              "description": "`select` (default) is a dropdown; `chips` is a row of quick-filter buttons, best for 2-5 options."
-            }
-          ]
-        },
-        {
-          "name": "MetricTone",
-          "kind": "alias",
-          "text": "\"primary\" | \"success\" | \"warning\" | \"info\"",
-          "members": []
-        },
-        {
-          "name": "MetricStripItem",
-          "kind": "alias",
-          "text": null,
-          "members": [
-            {
-              "name": "id",
-              "type": "string",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "label",
-              "type": "string",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "value",
-              "type": "string",
-              "optional": false,
-              "description": "Pre-formatted display value."
-            },
-            {
-              "name": "hint",
-              "type": "string | undefined",
-              "optional": true,
-              "description": ""
-            },
-            {
-              "name": "icon",
-              "type": "React.ReactNode",
-              "optional": true,
-              "description": "Shown in a tinted tile beside the value."
-            },
-            {
-              "name": "tone",
-              "type": "MetricTone | undefined",
-              "optional": true,
-              "description": ""
-            }
-          ]
         }
       ],
       "dependencies": {
         "npm": [],
         "shadcn": [
-          "button",
-          "input-group",
-          "select",
-          "skeleton",
-          "toggle-group"
+          "button"
         ],
         "requires": [
-          "dashboard-01",
-          "feedback-01"
+          "data-table",
+          "empty-state",
+          "error-panel",
+          "filter-bar",
+          "metric-strip"
         ],
         "ships": []
       },
@@ -1354,19 +1595,9 @@
           "lines": 237
         },
         {
-          "path": "src/registry/blocks/data-view-01/filter-bar.tsx",
-          "type": "registry:component",
-          "lines": 154
-        },
-        {
           "path": "src/registry/blocks/data-view-01/index.ts",
           "type": "registry:component",
           "lines": 4
-        },
-        {
-          "path": "src/registry/blocks/data-view-01/metric-strip.tsx",
-          "type": "registry:component",
-          "lines": 75
         }
       ],
       "install": {
@@ -1528,87 +1759,97 @@
           }
         ]
       },
+      "types": [],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [
+          "command-palette",
+          "desktop-adapter",
+          "log-panel",
+          "status-bar"
+        ],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/registry/blocks/desktop-01/index.ts",
+          "type": "registry:component",
+          "lines": 9
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/desktop-01",
+        "url": "http://localhost:5173/r/desktop-01.json"
+      }
+    },
+    {
+      "id": "desktop-adapter",
+      "title": "Desktop adapter",
+      "category": "desktop",
+      "kind": "component",
+      "level": "composite",
+      "purpose": "Let UI call open, save and menu actions without importing Electron.",
+      "scenarios": [
+        "Electron apps",
+        "web fallback"
+      ],
+      "states": [
+        "default"
+      ],
+      "summary": "Typed host adapter, browser fallback, provider and useDesktop hook; native features arrive as callbacks.",
+      "tags": [
+        "desktop",
+        "electron",
+        "adapter"
+      ],
+      "keywords": [
+        "ipc",
+        "host",
+        "native",
+        "open file",
+        "save file",
+        "provider"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "original",
+      "license": "private project terms",
+      "example": "import { createBrowserAdapter } from \"@/registry/components/desktop-adapter/browser-adapter\"\nimport { DesktopProvider } from \"@/registry/components/desktop-adapter/desktop-provider\"\nimport { useDesktop } from \"@/registry/components/desktop-adapter/use-desktop\"\n\nfunction Runtime() {\n  return <span>{useDesktop().runtime}</span>\n}\n\n/** Components call useDesktop(); the host supplies an adapter (browser fallback by default). */\nexport function Example() {\n  return (\n    <DesktopProvider adapter={createBrowserAdapter()}>\n      <Runtime />\n    </DesktopProvider>\n  )\n}\n",
+      "added": null,
+      "previews": [
+        {
+          "label": "In desktop-01",
+          "route": "desktop-01"
+        }
+      ],
+      "exports": [
+        "createBrowserAdapter",
+        "DesktopContext",
+        "DesktopProvider",
+        "useDesktop"
+      ],
+      "api": {
+        "DesktopProvider": [
+          {
+            "name": "adapter",
+            "type": "DesktopAdapter | undefined",
+            "required": false,
+            "description": "The host's adapter. Defaults to a browser adapter so the UI also runs on the web."
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": ""
+          }
+        ]
+      },
       "types": [
-        {
-          "name": "PaletteCommand",
-          "kind": "alias",
-          "text": null,
-          "members": [
-            {
-              "name": "id",
-              "type": "string",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "label",
-              "type": "string",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "group",
-              "type": "string | undefined",
-              "optional": true,
-              "description": "Section heading. Commands without one appear first, ungrouped."
-            },
-            {
-              "name": "shortcut",
-              "type": "string | undefined",
-              "optional": true,
-              "description": "Display only, for example \"Ctrl O\". The host binds the real shortcut."
-            },
-            {
-              "name": "keywords",
-              "type": "string[] | undefined",
-              "optional": true,
-              "description": "Extra words that should match the search."
-            },
-            {
-              "name": "onSelect",
-              "type": "() => void",
-              "optional": false,
-              "description": ""
-            }
-          ]
-        },
-        {
-          "name": "StatusItem",
-          "kind": "alias",
-          "text": null,
-          "members": [
-            {
-              "name": "id",
-              "type": "string",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "label",
-              "type": "string",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "icon",
-              "type": "React.ReactNode",
-              "optional": true,
-              "description": ""
-            },
-            {
-              "name": "tone",
-              "type": "\"default\" | \"success\" | \"warning\" | \"error\" | undefined",
-              "optional": true,
-              "description": ""
-            },
-            {
-              "name": "onSelect",
-              "type": "(() => void) | undefined",
-              "optional": true,
-              "description": "Makes the item a button."
-            }
-          ]
-        },
         {
           "name": "ThemeSetting",
           "kind": "alias",
@@ -1618,7 +1859,7 @@
         {
           "name": "LogLevel",
           "kind": "alias",
-          "text": "\"info\" | \"error\" | \"debug\" | \"warn\"",
+          "text": "\"debug\" | \"info\" | \"warn\" | \"error\"",
           "members": []
         },
         {
@@ -1821,66 +2062,263 @@
       ],
       "dependencies": {
         "npm": [],
-        "shadcn": [
-          "button",
-          "command",
-          "toggle-group"
-        ],
-        "requires": [
-          "feedback-01"
-        ],
+        "shadcn": [],
+        "requires": [],
         "ships": []
       },
       "files": [
         {
-          "path": "src/registry/blocks/desktop-01/browser-adapter.ts",
+          "path": "src/registry/components/desktop-adapter/browser-adapter.ts",
           "type": "registry:component",
           "lines": 82
         },
         {
-          "path": "src/registry/blocks/desktop-01/command-palette.tsx",
-          "type": "registry:component",
-          "lines": 72
-        },
-        {
-          "path": "src/registry/blocks/desktop-01/desktop-context.ts",
+          "path": "src/registry/components/desktop-adapter/desktop-context.ts",
           "type": "registry:component",
           "lines": 6
         },
         {
-          "path": "src/registry/blocks/desktop-01/desktop-provider.tsx",
+          "path": "src/registry/components/desktop-adapter/desktop-provider.tsx",
           "type": "registry:component",
           "lines": 17
         },
         {
-          "path": "src/registry/blocks/desktop-01/index.ts",
+          "path": "src/registry/components/desktop-adapter/index.ts",
           "type": "registry:component",
-          "lines": 8
+          "lines": 6
         },
         {
-          "path": "src/registry/blocks/desktop-01/log-panel.tsx",
-          "type": "registry:component",
-          "lines": 87
-        },
-        {
-          "path": "src/registry/blocks/desktop-01/status-bar.tsx",
-          "type": "registry:component",
-          "lines": 63
-        },
-        {
-          "path": "src/registry/blocks/desktop-01/types.ts",
+          "path": "src/registry/components/desktop-adapter/types.ts",
           "type": "registry:component",
           "lines": 62
         },
         {
-          "path": "src/registry/blocks/desktop-01/use-desktop.ts",
+          "path": "src/registry/components/desktop-adapter/use-desktop.ts",
           "type": "registry:component",
           "lines": 12
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/desktop-01",
-        "url": "http://localhost:5173/r/desktop-01.json"
+        "command": "npx shadcn@latest add @personal-ui/desktop-adapter",
+        "url": "http://localhost:5173/r/desktop-adapter.json"
+      }
+    },
+    {
+      "id": "empty-state",
+      "title": "Empty state",
+      "category": "feedback",
+      "kind": "component",
+      "level": "composite",
+      "purpose": "Make blank lists and first-run screens explain themselves and offer the next step.",
+      "scenarios": [
+        "empty list",
+        "first run",
+        "no results"
+      ],
+      "states": [
+        "default",
+        "empty"
+      ],
+      "summary": "Icon, title, description and optional action shown when there is nothing to display.",
+      "tags": [
+        "empty",
+        "feedback",
+        "blank"
+      ],
+      "keywords": [
+        "blank slate",
+        "no data",
+        "nothing here",
+        "zero state"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "original",
+      "license": "private project terms",
+      "example": "import { InboxIcon } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { EmptyState } from \"@/registry/components/empty-state/empty-state\"\n\n/** Shown when a list has no items yet. */\nexport function Example() {\n  return (\n    <EmptyState title=\"No items yet\" description=\"Create one to get started.\" icon={<InboxIcon />}>\n      <Button size=\"sm\">New item</Button>\n    </EmptyState>\n  )\n}\n",
+      "added": null,
+      "previews": [
+        {
+          "label": "In feedback-01",
+          "route": "feedback-01"
+        }
+      ],
+      "exports": [
+        "EmptyState"
+      ],
+      "api": {
+        "EmptyState": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "description",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "icon",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Primary action(s), typically a `Button`."
+          },
+          {
+            "name": "className",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      "types": [],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/registry/components/empty-state/empty-state.tsx",
+          "type": "registry:component",
+          "lines": 34
+        },
+        {
+          "path": "src/registry/components/empty-state/index.ts",
+          "type": "registry:component",
+          "lines": 2
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/empty-state",
+        "url": "http://localhost:5173/r/empty-state.json"
+      }
+    },
+    {
+      "id": "error-panel",
+      "title": "Error panel",
+      "category": "feedback",
+      "kind": "component",
+      "level": "composite",
+      "purpose": "Show a recoverable failure in place instead of a silent failure or toast only.",
+      "scenarios": [
+        "failed request",
+        "load error",
+        "retry"
+      ],
+      "states": [
+        "default",
+        "error"
+      ],
+      "summary": "Inline error message with detail and a retry action.",
+      "tags": [
+        "error",
+        "retry",
+        "feedback"
+      ],
+      "keywords": [
+        "failure",
+        "something went wrong",
+        "alert",
+        "retry button"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "original",
+      "license": "private project terms",
+      "example": "import { ErrorPanel } from \"@/registry/components/error-panel/error-panel\"\n\n/** Inline, recoverable failure with a retry. */\nexport function Example() {\n  return <ErrorPanel message=\"The list could not be loaded.\" onRetry={() => location.reload()} />\n}\n",
+      "added": null,
+      "previews": [
+        {
+          "label": "In feedback-01",
+          "route": "feedback-01"
+        }
+      ],
+      "exports": [
+        "ErrorPanel"
+      ],
+      "api": {
+        "ErrorPanel": [
+          {
+            "name": "title",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "message",
+            "type": "string",
+            "required": true,
+            "description": "What went wrong, in words a user can act on."
+          },
+          {
+            "name": "onRetry",
+            "type": "(() => void) | undefined",
+            "required": false,
+            "description": "Shows a retry button when provided."
+          },
+          {
+            "name": "retryLabel",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "details",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Technical detail (error code, request id) shown in a monospace block."
+          },
+          {
+            "name": "className",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      "types": [],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [
+          "button"
+        ],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/registry/components/error-panel/error-panel.tsx",
+          "type": "registry:component",
+          "lines": 54
+        },
+        {
+          "path": "src/registry/components/error-panel/index.ts",
+          "type": "registry:component",
+          "lines": 2
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/error-panel",
+        "url": "http://localhost:5173/r/error-panel.json"
       }
     },
     {
@@ -2066,29 +2504,15 @@
       "types": [],
       "dependencies": {
         "npm": [],
-        "shadcn": [
-          "alert-dialog",
-          "button"
+        "shadcn": [],
+        "requires": [
+          "confirm-dialog",
+          "empty-state",
+          "error-panel"
         ],
-        "requires": [],
         "ships": []
       },
       "files": [
-        {
-          "path": "src/registry/blocks/feedback-01/confirm-dialog.tsx",
-          "type": "registry:component",
-          "lines": 65
-        },
-        {
-          "path": "src/registry/blocks/feedback-01/empty-state.tsx",
-          "type": "registry:component",
-          "lines": 34
-        },
-        {
-          "path": "src/registry/blocks/feedback-01/error-panel.tsx",
-          "type": "registry:component",
-          "lines": 54
-        },
         {
           "path": "src/registry/blocks/feedback-01/index.ts",
           "type": "registry:component",
@@ -2098,6 +2522,439 @@
       "install": {
         "command": "npx shadcn@latest add @personal-ui/feedback-01",
         "url": "http://localhost:5173/r/feedback-01.json"
+      }
+    },
+    {
+      "id": "file-upload",
+      "title": "File upload",
+      "category": "forms",
+      "kind": "component",
+      "level": "composite",
+      "purpose": "Accept files with clear validation errors.",
+      "scenarios": [
+        "import data",
+        "attach files"
+      ],
+      "states": [
+        "default",
+        "disabled",
+        "error"
+      ],
+      "summary": "Drag-and-drop file picker with type and size validation and per-file status.",
+      "tags": [
+        "upload",
+        "drag-drop",
+        "forms"
+      ],
+      "keywords": [
+        "dropzone",
+        "file picker",
+        "import",
+        "attach"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "original",
+      "license": "private project terms",
+      "example": "import { useState } from \"react\"\n\nimport { FileUpload, type UploadItem } from \"@/registry/components/file-upload/file-upload\"\n\n/** Drag and drop with validation; the caller owns the upload itself. */\nexport function Example() {\n  const [items, setItems] = useState<UploadItem[]>([])\n  return (\n    <FileUpload\n      items={items}\n      accept=\".csv\"\n      maxSizeBytes={5_000_000}\n      onAddFiles={(files) => setItems((cur) => [...cur, ...files.map((f) => ({ id: f.name, name: f.name, size: f.size, status: \"done\" as const }))])}\n      onRemove={(id) => setItems((cur) => cur.filter((i) => i.id !== id))}\n    />\n  )\n}\n",
+      "added": null,
+      "previews": [
+        {
+          "label": "In forms-01",
+          "route": "forms-01"
+        }
+      ],
+      "exports": [
+        "FileUpload",
+        "formatBytes"
+      ],
+      "api": {
+        "FileUpload": [
+          {
+            "name": "items",
+            "type": "UploadItem[]",
+            "required": true,
+            "description": "Files to list. The host owns this list and any upload work."
+          },
+          {
+            "name": "onAddFiles",
+            "type": "(files: File[]) => void",
+            "required": true,
+            "description": "Accepted browser `File`s that passed validation."
+          },
+          {
+            "name": "onRemove",
+            "type": "(id: string) => void",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "accept",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Same syntax as `<input accept>`: \".csv,text/csv,image/*\"."
+          },
+          {
+            "name": "multiple",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "maxSizeBytes",
+            "type": "number | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "maxFiles",
+            "type": "number | undefined",
+            "required": false,
+            "description": "Maximum total files, counting `items`."
+          },
+          {
+            "name": "onReject",
+            "type": "((rejections: FileRejection[]) => void) | undefined",
+            "required": false,
+            "description": "Called with files that failed validation (they are also listed inline)."
+          },
+          {
+            "name": "onBrowse",
+            "type": "(() => void) | undefined",
+            "required": false,
+            "description": "Replaces the built-in file picker. Use it to open a native dialog (for example in Electron) and then add the results to `items` yourself."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "hint",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "className",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      "types": [
+        {
+          "name": "UploadItem",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "size",
+              "type": "number",
+              "optional": false,
+              "description": "Bytes."
+            },
+            {
+              "name": "status",
+              "type": "\"error\" | \"pending\" | \"uploading\" | \"done\" | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "progress",
+              "type": "number | undefined",
+              "optional": true,
+              "description": "0-100, shown while `status` is \"uploading\"."
+            },
+            {
+              "name": "error",
+              "type": "string | undefined",
+              "optional": true,
+              "description": ""
+            }
+          ]
+        },
+        {
+          "name": "FileRejection",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "reason",
+              "type": "\"type\" | \"size\" | \"count\"",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            }
+          ]
+        }
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [
+          "button",
+          "progress"
+        ],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/registry/components/file-upload/file-upload.tsx",
+          "type": "registry:component",
+          "lines": 223
+        },
+        {
+          "path": "src/registry/components/file-upload/format-bytes.ts",
+          "type": "registry:component",
+          "lines": 12
+        },
+        {
+          "path": "src/registry/components/file-upload/index.ts",
+          "type": "registry:component",
+          "lines": 3
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/file-upload",
+        "url": "http://localhost:5173/r/file-upload.json"
+      }
+    },
+    {
+      "id": "filter-bar",
+      "title": "Filter bar",
+      "category": "data",
+      "kind": "component",
+      "level": "composite",
+      "purpose": "Filter a list by text and categories.",
+      "scenarios": [
+        "table toolbar",
+        "search and filter"
+      ],
+      "states": [
+        "default",
+        "disabled"
+      ],
+      "summary": "Search box with facet filters and a clear action.",
+      "tags": [
+        "filter",
+        "search",
+        "data"
+      ],
+      "keywords": [
+        "facets",
+        "search box",
+        "toolbar"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "original",
+      "license": "private project terms",
+      "example": "import { useState } from \"react\"\n\nimport { FilterBar } from \"@/registry/components/filter-bar/filter-bar\"\n\n/** Text search plus facet filters. */\nexport function Example() {\n  const [search, setSearch] = useState(\"\")\n  const [status, setStatus] = useState(\"all\")\n  return (\n    <FilterBar\n      search={search}\n      onSearchChange={setSearch}\n      facets={[{ id: \"status\", label: \"Status\", options: [{ value: \"all\", label: \"All\" }, { value: \"active\", label: \"Active\" }] }]}\n      facetValues={{ status }}\n      onFacetChange={(_, value) => setStatus(value)}\n    />\n  )\n}\n",
+      "added": null,
+      "previews": [
+        {
+          "label": "In data-view-01",
+          "route": "data-view-01"
+        }
+      ],
+      "exports": [
+        "ALL",
+        "FilterBar"
+      ],
+      "api": {
+        "FilterBar": [
+          {
+            "name": "search",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "onSearchChange",
+            "type": "(value: string) => void",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "searchPlaceholder",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "searchLabel",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "facets",
+            "type": "Facet[] | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "facetValues",
+            "type": "Record<string, string> | undefined",
+            "required": false,
+            "description": "Selected value per facet id; missing or `ALL` means no filter."
+          },
+          {
+            "name": "onFacetChange",
+            "type": "((facetId: string, value: string) => void) | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "onClear",
+            "type": "(() => void) | undefined",
+            "required": false,
+            "description": "Shows \"Clear filters\" when search or a facet is active."
+          },
+          {
+            "name": "shownCount",
+            "type": "number | undefined",
+            "required": false,
+            "description": "\"Showing {shown} of {total}\" summary. Omit both to hide."
+          },
+          {
+            "name": "totalCount",
+            "type": "number | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Right-aligned extra controls."
+          }
+        ]
+      },
+      "types": [
+        {
+          "name": "FacetOption",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "value",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "count",
+              "type": "number | undefined",
+              "optional": true,
+              "description": ""
+            }
+          ]
+        },
+        {
+          "name": "Facet",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "description": "Shown in the trigger and as \"All {label}\"."
+            },
+            {
+              "name": "options",
+              "type": "FacetOption[]",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "display",
+              "type": "\"select\" | \"chips\" | undefined",
+              "optional": true,
+              "description": "`select` (default) is a dropdown; `chips` is a row of quick-filter buttons, best for 2-5 options."
+            }
+          ]
+        }
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [
+          "button",
+          "input-group",
+          "select",
+          "toggle-group"
+        ],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/registry/components/filter-bar/filter-bar.tsx",
+          "type": "registry:component",
+          "lines": 154
+        },
+        {
+          "path": "src/registry/components/filter-bar/index.ts",
+          "type": "registry:component",
+          "lines": 2
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/filter-bar",
+        "url": "http://localhost:5173/r/filter-bar.json"
       }
     },
     {
@@ -2318,9 +3175,615 @@
           }
         ]
       },
+      "types": [],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [
+          "file-upload",
+          "parameter-panel",
+          "settings-section"
+        ],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/registry/blocks/forms-01/index.ts",
+          "type": "registry:component",
+          "lines": 5
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/forms-01",
+        "url": "http://localhost:5173/r/forms-01.json"
+      }
+    },
+    {
+      "id": "log-panel",
+      "title": "Log panel",
+      "category": "desktop",
+      "kind": "component",
+      "level": "composite",
+      "purpose": "Show process or app output.",
+      "scenarios": [
+        "console output",
+        "activity log"
+      ],
+      "states": [
+        "default",
+        "empty"
+      ],
+      "summary": "Filterable, scrollable log view with level badges and empty state.",
+      "tags": [
+        "log",
+        "console",
+        "desktop"
+      ],
+      "keywords": [
+        "output",
+        "console",
+        "log viewer",
+        "filter by level"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "original",
+      "license": "private project terms",
+      "example": "import { LogPanel } from \"@/registry/components/log-panel/log-panel\"\n\n/** Filterable output with level badges. */\nexport function Example() {\n  return <LogPanel entries={[{ id: \"1\", time: \"12:00:00\", level: \"info\", source: \"renderer\", message: \"Loaded 1,204 rows\" }]} />\n}\n",
+      "added": null,
+      "previews": [
+        {
+          "label": "In desktop-01",
+          "route": "desktop-01"
+        }
+      ],
+      "exports": [
+        "LogPanel"
+      ],
+      "api": {
+        "LogPanel": [
+          {
+            "name": "entries",
+            "type": "LogEntry[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "onClear",
+            "type": "(() => void) | undefined",
+            "required": false,
+            "description": "Shows a clear button when provided."
+          },
+          {
+            "name": "className",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      "types": [],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [
+          "button",
+          "toggle-group"
+        ],
+        "requires": [
+          "desktop-adapter",
+          "empty-state"
+        ],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/registry/components/log-panel/index.ts",
+          "type": "registry:component",
+          "lines": 2
+        },
+        {
+          "path": "src/registry/components/log-panel/log-panel.tsx",
+          "type": "registry:component",
+          "lines": 87
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/log-panel",
+        "url": "http://localhost:5173/r/log-panel.json"
+      }
+    },
+    {
+      "id": "menu-actions",
+      "title": "Menu actions",
+      "category": "navigation",
+      "kind": "component",
+      "level": "composite",
+      "purpose": "Share one action-list shape across row menus and user menus.",
+      "scenarios": [
+        "row actions",
+        "overflow menu"
+      ],
+      "states": [
+        "default"
+      ],
+      "summary": "Renders a list of typed menu actions inside a dropdown, with destructive and separator support.",
+      "tags": [
+        "menu",
+        "actions"
+      ],
+      "keywords": [
+        "dropdown items",
+        "context actions"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "original",
+      "license": "private project terms",
+      "example": "import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from \"@/components/ui/dropdown-menu\"\nimport { MenuActionItems } from \"@/registry/components/menu-actions/menu-action-items\"\n\n/** Turns a typed list of actions into dropdown items. */\nexport function Example() {\n  return (\n    <DropdownMenu>\n      <DropdownMenuTrigger>Actions</DropdownMenuTrigger>\n      <DropdownMenuContent>\n        <MenuActionItems actions={[{ label: \"Rename\" }, { label: \"Delete\", variant: \"destructive\", separatorBefore: true }]} />\n      </DropdownMenuContent>\n    </DropdownMenu>\n  )\n}\n",
+      "added": null,
+      "previews": [
+        {
+          "label": "In dashboard-01",
+          "route": "dashboard-01"
+        }
+      ],
+      "exports": [
+        "MenuActionItems"
+      ],
+      "api": {},
       "types": [
         {
-          "name": "UploadItem",
+          "name": "MenuAction",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "icon",
+              "type": "React.ReactNode",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "onSelect",
+              "type": "(() => void) | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "variant",
+              "type": "\"default\" | \"destructive\" | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "separatorBefore",
+              "type": "boolean | undefined",
+              "optional": true,
+              "description": "Render a separator above this item."
+            }
+          ]
+        }
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [
+          "dropdown-menu"
+        ],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/registry/components/menu-actions/index.ts",
+          "type": "registry:component",
+          "lines": 3
+        },
+        {
+          "path": "src/registry/components/menu-actions/menu-action-items.tsx",
+          "type": "registry:component",
+          "lines": 21
+        },
+        {
+          "path": "src/registry/components/menu-actions/types.ts",
+          "type": "registry:component",
+          "lines": 12
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/menu-actions",
+        "url": "http://localhost:5173/r/menu-actions.json"
+      }
+    },
+    {
+      "id": "metric-strip",
+      "title": "Metric strip",
+      "category": "data",
+      "kind": "component",
+      "level": "composite",
+      "purpose": "Summarise a dataset above a table or chart.",
+      "scenarios": [
+        "summary above table",
+        "key numbers"
+      ],
+      "states": [
+        "default",
+        "loading"
+      ],
+      "summary": "Compact row of labelled metrics with loading state.",
+      "tags": [
+        "metrics",
+        "kpi",
+        "data"
+      ],
+      "keywords": [
+        "stats",
+        "summary",
+        "counters"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "original",
+      "license": "private project terms",
+      "example": "import { MetricStrip } from \"@/registry/components/metric-strip/metric-strip\"\n\n/** Key numbers above a table or chart. */\nexport function Example() {\n  return <MetricStrip items={[{ id: \"rows\", label: \"Rows\", value: \"1,204\" }, { id: \"errors\", label: \"Errors\", value: \"3\", tone: \"warning\" }]} />\n}\n",
+      "added": null,
+      "previews": [
+        {
+          "label": "In data-view-01",
+          "route": "data-view-01"
+        }
+      ],
+      "exports": [
+        "MetricStrip"
+      ],
+      "api": {
+        "MetricStrip": [
+          {
+            "name": "items",
+            "type": "MetricStripItem[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "skeletonCount",
+            "type": "number | undefined",
+            "required": false,
+            "description": "Placeholder count while loading."
+          }
+        ]
+      },
+      "types": [
+        {
+          "name": "MetricTone",
+          "kind": "alias",
+          "text": "\"info\" | \"primary\" | \"success\" | \"warning\"",
+          "members": []
+        },
+        {
+          "name": "MetricStripItem",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "value",
+              "type": "string",
+              "optional": false,
+              "description": "Pre-formatted display value."
+            },
+            {
+              "name": "hint",
+              "type": "string | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "icon",
+              "type": "React.ReactNode",
+              "optional": true,
+              "description": "Shown in a tinted tile beside the value."
+            },
+            {
+              "name": "tone",
+              "type": "MetricTone | undefined",
+              "optional": true,
+              "description": ""
+            }
+          ]
+        }
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [
+          "skeleton"
+        ],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/registry/components/metric-strip/index.ts",
+          "type": "registry:component",
+          "lines": 2
+        },
+        {
+          "path": "src/registry/components/metric-strip/metric-strip.tsx",
+          "type": "registry:component",
+          "lines": 75
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/metric-strip",
+        "url": "http://localhost:5173/r/metric-strip.json"
+      }
+    },
+    {
+      "id": "nav-collapsible",
+      "title": "Collapsible nav",
+      "category": "navigation",
+      "kind": "component",
+      "level": "composite",
+      "purpose": "Deep navigation in a sidebar.",
+      "scenarios": [
+        "nested navigation",
+        "settings sections"
+      ],
+      "states": [
+        "default",
+        "selected",
+        "open"
+      ],
+      "summary": "Nav groups that expand to show sub-items.",
+      "tags": [
+        "nav",
+        "collapsible",
+        "sidebar"
+      ],
+      "keywords": [
+        "accordion nav",
+        "tree",
+        "sub menu"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "original",
+      "license": "private project terms",
+      "example": "import { Sidebar, SidebarContent, SidebarProvider } from \"@/components/ui/sidebar\"\nimport { NavCollapsible } from \"@/registry/components/nav-collapsible/nav-collapsible\"\n\n/** Nested navigation that expands in place. */\nexport function Example() {\n  return (\n    <SidebarProvider>\n      <Sidebar>\n        <SidebarContent>\n          <NavCollapsible label=\"Settings\" items={[{ title: \"General\", isActive: true, items: [{ title: \"Profile\" }, { title: \"Billing\" }] }]} />\n        </SidebarContent>\n      </Sidebar>\n    </SidebarProvider>\n  )\n}\n",
+      "added": null,
+      "previews": [
+        {
+          "label": "In sidebar-07",
+          "route": "sidebar-07"
+        }
+      ],
+      "exports": [
+        "NavCollapsible"
+      ],
+      "api": {
+        "NavCollapsible": [
+          {
+            "name": "label",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "items",
+            "type": "NavGroupItem[]",
+            "required": true,
+            "description": ""
+          }
+        ]
+      },
+      "types": [
+        {
+          "name": "NavSubItem",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "title",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "url",
+              "type": "string | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "isActive",
+              "type": "boolean | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "onSelect",
+              "type": "(() => void) | undefined",
+              "optional": true,
+              "description": ""
+            }
+          ]
+        },
+        {
+          "name": "NavGroupItem",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "title",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "icon",
+              "type": "React.ReactNode",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "isActive",
+              "type": "boolean | undefined",
+              "optional": true,
+              "description": "Starts expanded."
+            },
+            {
+              "name": "items",
+              "type": "NavSubItem[] | undefined",
+              "optional": true,
+              "description": ""
+            }
+          ]
+        }
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [
+          "collapsible",
+          "sidebar"
+        ],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/registry/components/nav-collapsible/index.ts",
+          "type": "registry:component",
+          "lines": 3
+        },
+        {
+          "path": "src/registry/components/nav-collapsible/nav-collapsible.tsx",
+          "type": "registry:component",
+          "lines": 64
+        },
+        {
+          "path": "src/registry/components/nav-collapsible/types.ts",
+          "type": "registry:component",
+          "lines": 18
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/nav-collapsible",
+        "url": "http://localhost:5173/r/nav-collapsible.json"
+      }
+    },
+    {
+      "id": "nav-documents",
+      "title": "Document list",
+      "category": "navigation",
+      "kind": "component",
+      "level": "composite",
+      "purpose": "List recent or pinned items in the sidebar.",
+      "scenarios": [
+        "recent files",
+        "pinned items"
+      ],
+      "states": [
+        "default",
+        "empty"
+      ],
+      "summary": "Sidebar group listing documents or items with per-row action menu.",
+      "tags": [
+        "nav",
+        "documents",
+        "sidebar"
+      ],
+      "keywords": [
+        "recent",
+        "files list",
+        "item actions"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "original",
+      "license": "private project terms",
+      "example": "import { Sidebar, SidebarContent, SidebarProvider } from \"@/components/ui/sidebar\"\nimport { NavDocuments } from \"@/registry/components/nav-documents/nav-documents\"\n\n/** Recent or pinned items with a per-row menu. */\nexport function Example() {\n  return (\n    <SidebarProvider>\n      <Sidebar>\n        <SidebarContent>\n          <NavDocuments label=\"Recent\" items={[{ id: \"1\", name: \"Quarterly report\", actions: [{ label: \"Rename\" }, { label: \"Delete\", variant: \"destructive\" }] }]} />\n        </SidebarContent>\n      </Sidebar>\n    </SidebarProvider>\n  )\n}\n",
+      "added": null,
+      "previews": [
+        {
+          "label": "In dashboard-01",
+          "route": "dashboard-01"
+        }
+      ],
+      "exports": [
+        "NavDocuments"
+      ],
+      "api": {
+        "NavDocuments": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "items",
+            "type": "NavDocumentItem[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "onMore",
+            "type": "(() => void) | undefined",
+            "required": false,
+            "description": "Renders a trailing \"More\" entry when provided."
+          },
+          {
+            "name": "moreLabel",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      "types": [
+        {
+          "name": "NavDocumentItem",
           "kind": "alias",
           "text": null,
           "members": [
@@ -2337,33 +3800,125 @@
               "description": ""
             },
             {
-              "name": "size",
-              "type": "number",
-              "optional": false,
-              "description": "Bytes."
-            },
-            {
-              "name": "status",
-              "type": "\"error\" | \"pending\" | \"uploading\" | \"done\" | undefined",
+              "name": "icon",
+              "type": "React.ReactNode",
               "optional": true,
               "description": ""
             },
             {
-              "name": "progress",
-              "type": "number | undefined",
-              "optional": true,
-              "description": "0-100, shown while `status` is \"uploading\"."
-            },
-            {
-              "name": "error",
+              "name": "url",
               "type": "string | undefined",
               "optional": true,
               "description": ""
+            },
+            {
+              "name": "onSelect",
+              "type": "(() => void) | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "actions",
+              "type": "MenuAction[] | undefined",
+              "optional": true,
+              "description": "Per-item overflow menu. Omit to hide the menu button."
             }
           ]
+        }
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [
+          "dropdown-menu",
+          "sidebar"
+        ],
+        "requires": [
+          "menu-actions"
+        ],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/registry/components/nav-documents/index.ts",
+          "type": "registry:component",
+          "lines": 2
         },
         {
-          "name": "FileRejection",
+          "path": "src/registry/components/nav-documents/nav-documents.tsx",
+          "type": "registry:component",
+          "lines": 85
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/nav-documents",
+        "url": "http://localhost:5173/r/nav-documents.json"
+      }
+    },
+    {
+      "id": "nav-user",
+      "title": "User menu",
+      "category": "navigation",
+      "kind": "component",
+      "level": "composite",
+      "purpose": "Account switcher and sign-out entry in the sidebar.",
+      "scenarios": [
+        "account menu",
+        "sign out"
+      ],
+      "states": [
+        "default",
+        "open"
+      ],
+      "summary": "Sidebar footer showing the current user with an account dropdown.",
+      "tags": [
+        "user",
+        "account",
+        "sidebar"
+      ],
+      "keywords": [
+        "profile",
+        "avatar menu",
+        "sign out",
+        "account"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "original",
+      "license": "private project terms",
+      "example": "import { Sidebar, SidebarFooter, SidebarProvider } from \"@/components/ui/sidebar\"\nimport { NavUser } from \"@/registry/components/nav-user/nav-user\"\n\n/** Current user with an account menu; use in a sidebar footer. */\nexport function Example() {\n  return (\n    <SidebarProvider>\n      <Sidebar>\n        <SidebarFooter>\n          <NavUser user={{ name: \"Ada Lovelace\", email: \"ada@example.com\" }} menuActions={[{ label: \"Account\" }, { label: \"Sign out\", separatorBefore: true }]} />\n        </SidebarFooter>\n      </Sidebar>\n    </SidebarProvider>\n  )\n}\n",
+      "added": null,
+      "previews": [
+        {
+          "label": "In dashboard-01",
+          "route": "dashboard-01"
+        }
+      ],
+      "exports": [
+        "NavUser"
+      ],
+      "api": {
+        "NavUser": [
+          {
+            "name": "user",
+            "type": "NavUserData",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "menuActions",
+            "type": "MenuAction[] | undefined",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      "types": [
+        {
+          "name": "NavUserData",
           "kind": "alias",
           "text": null,
           "members": [
@@ -2374,19 +3929,139 @@
               "description": ""
             },
             {
-              "name": "reason",
-              "type": "\"type\" | \"size\" | \"count\"",
-              "optional": false,
+              "name": "email",
+              "type": "string | undefined",
+              "optional": true,
               "description": ""
             },
             {
-              "name": "message",
-              "type": "string",
-              "optional": false,
+              "name": "avatarUrl",
+              "type": "string | undefined",
+              "optional": true,
               "description": ""
             }
           ]
+        }
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [
+          "avatar",
+          "dropdown-menu",
+          "sidebar"
+        ],
+        "requires": [
+          "menu-actions"
+        ],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/registry/components/nav-user/index.ts",
+          "type": "registry:component",
+          "lines": 2
         },
+        {
+          "path": "src/registry/components/nav-user/nav-user.tsx",
+          "type": "registry:component",
+          "lines": 89
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/nav-user",
+        "url": "http://localhost:5173/r/nav-user.json"
+      }
+    },
+    {
+      "id": "parameter-panel",
+      "title": "Parameter panel",
+      "category": "forms",
+      "kind": "component",
+      "level": "composite",
+      "purpose": "Edit a set of named parameters without hand-building each control.",
+      "scenarios": [
+        "model parameters",
+        "job options",
+        "tool settings"
+      ],
+      "states": [
+        "default",
+        "disabled",
+        "invalid"
+      ],
+      "summary": "Typed panel of number, choice, toggle and text parameters generated from a schema.",
+      "tags": [
+        "parameters",
+        "forms",
+        "sliders"
+      ],
+      "keywords": [
+        "options",
+        "configuration",
+        "knobs",
+        "controls",
+        "schema form"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "original",
+      "license": "private project terms",
+      "example": "import { useState } from \"react\"\n\nimport { ParameterPanel, type Parameter, type ParameterValue } from \"@/registry/components/parameter-panel/parameter-panel\"\n\nconst PARAMETERS: Parameter[] = [\n  { id: \"temperature\", type: \"number\", label: \"Temperature\", min: 0, max: 2, step: 0.1 },\n  { id: \"stream\", type: \"boolean\", label: \"Stream output\" },\n]\n\n/** Parameters described as data; the panel renders the right control for each. */\nexport function Example() {\n  const [values, setValues] = useState<Record<string, ParameterValue>>({ temperature: 0.7, stream: true })\n  return <ParameterPanel parameters={PARAMETERS} values={values} onChange={(id, value) => setValues((v) => ({ ...v, [id]: value }))} />\n}\n",
+      "added": null,
+      "previews": [
+        {
+          "label": "In forms-01",
+          "route": "forms-01"
+        }
+      ],
+      "exports": [
+        "ParameterPanel"
+      ],
+      "api": {
+        "ParameterPanel": [
+          {
+            "name": "parameters",
+            "type": "Parameter[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "values",
+            "type": "Record<string, ParameterValue>",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "onChange",
+            "type": "(id: string, value: ParameterValue) => void",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "onReset",
+            "type": "(() => void) | undefined",
+            "required": false,
+            "description": "Adds a \"Reset\" button in the panel header when provided."
+          },
+          {
+            "name": "errors",
+            "type": "Record<string, string | undefined> | undefined",
+            "required": false,
+            "description": "Validation messages keyed by parameter id."
+          },
+          {
+            "name": "title",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      "types": [
         {
           "name": "ParameterValue",
           "kind": "alias",
@@ -2596,7 +4271,6 @@
           "button",
           "field",
           "input",
-          "progress",
           "select",
           "switch"
         ],
@@ -2607,29 +4281,14 @@
       },
       "files": [
         {
-          "path": "src/registry/blocks/forms-01/file-upload.tsx",
+          "path": "src/registry/components/parameter-panel/index.ts",
           "type": "registry:component",
-          "lines": 223
+          "lines": 2
         },
         {
-          "path": "src/registry/blocks/forms-01/format-bytes.ts",
-          "type": "registry:component",
-          "lines": 12
-        },
-        {
-          "path": "src/registry/blocks/forms-01/index.ts",
-          "type": "registry:component",
-          "lines": 5
-        },
-        {
-          "path": "src/registry/blocks/forms-01/parameter-panel.tsx",
+          "path": "src/registry/components/parameter-panel/parameter-panel.tsx",
           "type": "registry:component",
           "lines": 213
-        },
-        {
-          "path": "src/registry/blocks/forms-01/settings-section.tsx",
-          "type": "registry:component",
-          "lines": 51
         },
         {
           "path": "src/components/ui/slider.tsx",
@@ -2638,8 +4297,268 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/forms-01",
-        "url": "http://localhost:5173/r/forms-01.json"
+        "command": "npx shadcn@latest add @personal-ui/parameter-panel",
+        "url": "http://localhost:5173/r/parameter-panel.json"
+      }
+    },
+    {
+      "id": "section-cards",
+      "title": "Section cards",
+      "category": "data",
+      "kind": "component",
+      "level": "composite",
+      "purpose": "Show headline KPIs on an overview page.",
+      "scenarios": [
+        "overview kpis",
+        "dashboard header"
+      ],
+      "states": [
+        "default",
+        "loading"
+      ],
+      "summary": "Grid of metric cards with value, trend badge and footer.",
+      "tags": [
+        "cards",
+        "metrics",
+        "kpi"
+      ],
+      "keywords": [
+        "stat cards",
+        "tiles",
+        "trend"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "original",
+      "license": "private project terms",
+      "example": "import { SectionCards } from \"@/registry/components/section-cards/section-cards\"\n\n/** Headline KPIs with trend. */\nexport function Example() {\n  return <SectionCards metrics={[{ id: \"revenue\", label: \"Revenue\", value: \"$12,400\", delta: \"+8%\", trend: \"up\" }, { id: \"users\", label: \"Users\", value: \"1,284\", delta: \"-2%\", trend: \"down\" }]} />\n}\n",
+      "added": null,
+      "previews": [
+        {
+          "label": "In dashboard-01",
+          "route": "dashboard-01"
+        }
+      ],
+      "exports": [
+        "SectionCards"
+      ],
+      "api": {
+        "SectionCards": [
+          {
+            "name": "metrics",
+            "type": "Metric[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "skeletonCount",
+            "type": "number | undefined",
+            "required": false,
+            "description": "Number of placeholder cards while loading."
+          },
+          {
+            "name": "emptyMessage",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      "types": [
+        {
+          "name": "Metric",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "value",
+              "type": "string",
+              "optional": false,
+              "description": "Pre-formatted display value."
+            },
+            {
+              "name": "delta",
+              "type": "string | undefined",
+              "optional": true,
+              "description": "Pre-formatted change badge, e.g. \"+12.5%\"."
+            },
+            {
+              "name": "trend",
+              "type": "\"up\" | \"down\" | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "headline",
+              "type": "string | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "detail",
+              "type": "string | undefined",
+              "optional": true,
+              "description": ""
+            }
+          ]
+        }
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [
+          "badge",
+          "card",
+          "skeleton"
+        ],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/registry/components/section-cards/index.ts",
+          "type": "registry:component",
+          "lines": 2
+        },
+        {
+          "path": "src/registry/components/section-cards/section-cards.tsx",
+          "type": "registry:component",
+          "lines": 99
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/section-cards",
+        "url": "http://localhost:5173/r/section-cards.json"
+      }
+    },
+    {
+      "id": "settings-section",
+      "title": "Settings section",
+      "category": "forms",
+      "kind": "component",
+      "level": "composite",
+      "purpose": "Give settings pages a consistent grouped layout.",
+      "scenarios": [
+        "preferences page",
+        "settings group"
+      ],
+      "states": [
+        "default"
+      ],
+      "summary": "Titled section with description that groups related setting rows.",
+      "tags": [
+        "settings",
+        "layout",
+        "forms"
+      ],
+      "keywords": [
+        "preferences",
+        "group",
+        "fieldset",
+        "form section"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "original",
+      "license": "private project terms",
+      "example": "import { Switch } from \"@/components/ui/switch\"\nimport { SettingsSection } from \"@/registry/components/settings-section/settings-section\"\n\n/** A titled group of settings rows. */\nexport function Example() {\n  return (\n    <SettingsSection title=\"Notifications\" description=\"Choose what you hear about.\">\n      <label className=\"flex items-center justify-between gap-2 text-sm\">\n        Email digest\n        <Switch />\n      </label>\n    </SettingsSection>\n  )\n}\n",
+      "added": null,
+      "previews": [
+        {
+          "label": "In forms-01",
+          "route": "forms-01"
+        }
+      ],
+      "exports": [
+        "SettingsSection"
+      ],
+      "api": {
+        "SettingsSection": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "description",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "icon",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Small icon shown in a tinted tile beside the title."
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": "The fields. Compose with `FieldGroup` and `Field` from the field primitive."
+          },
+          {
+            "name": "footer",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Footer row, usually Save / Cancel buttons."
+          },
+          {
+            "name": "className",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      "types": [],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/registry/components/settings-section/index.ts",
+          "type": "registry:component",
+          "lines": 2
+        },
+        {
+          "path": "src/registry/components/settings-section/settings-section.tsx",
+          "type": "registry:component",
+          "lines": 51
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/settings-section",
+        "url": "http://localhost:5173/r/settings-section.json"
       }
     },
     {
@@ -2807,7 +4726,184 @@
       },
       "types": [
         {
-          "name": "NavSubItem",
+          "name": "Breadcrumb",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "href",
+              "type": "string | undefined",
+              "optional": true,
+              "description": ""
+            }
+          ]
+        }
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [
+          "breadcrumb",
+          "separator",
+          "sidebar"
+        ],
+        "requires": [
+          "nav-collapsible",
+          "nav-documents",
+          "nav-user",
+          "team-switcher"
+        ],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/registry/blocks/sidebar-07/app-sidebar.tsx",
+          "type": "registry:component",
+          "lines": 45
+        },
+        {
+          "path": "src/registry/blocks/sidebar-07/index.ts",
+          "type": "registry:component",
+          "lines": 6
+        },
+        {
+          "path": "src/registry/blocks/sidebar-07/sidebar-layout.tsx",
+          "type": "registry:component",
+          "lines": 64
+        },
+        {
+          "path": "src/registry/blocks/sidebar-07/types.ts",
+          "type": "registry:component",
+          "lines": 8
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/sidebar-07",
+        "url": "http://localhost:5173/r/sidebar-07.json"
+      }
+    },
+    {
+      "id": "sidebar-nav",
+      "title": "Sidebar nav",
+      "category": "navigation",
+      "kind": "component",
+      "level": "composite",
+      "purpose": "Render nav entries inside a sidebar with consistent active styling.",
+      "scenarios": [
+        "app navigation",
+        "footer links"
+      ],
+      "states": [
+        "default",
+        "selected"
+      ],
+      "summary": "Primary and secondary navigation lists for the sidebar, with active state.",
+      "tags": [
+        "nav",
+        "sidebar",
+        "navigation"
+      ],
+      "keywords": [
+        "menu",
+        "links",
+        "primary nav",
+        "secondary nav"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "original",
+      "license": "private project terms",
+      "example": "import { HomeIcon, SettingsIcon } from \"lucide-react\"\n\nimport { Sidebar, SidebarContent, SidebarProvider } from \"@/components/ui/sidebar\"\nimport { NavMain } from \"@/registry/components/sidebar-nav/nav-main\"\n\n/** Navigation entries with an active state; use inside a Sidebar. */\nexport function Example() {\n  return (\n    <SidebarProvider>\n      <Sidebar>\n        <SidebarContent>\n          <NavMain items={[{ title: \"Home\", icon: <HomeIcon />, isActive: true }, { title: \"Settings\", icon: <SettingsIcon /> }]} />\n        </SidebarContent>\n      </Sidebar>\n    </SidebarProvider>\n  )\n}\n",
+      "added": null,
+      "previews": [
+        {
+          "label": "In dashboard-01",
+          "route": "dashboard-01"
+        }
+      ],
+      "exports": [
+        "NavMain",
+        "NavSecondary"
+      ],
+      "api": {
+        "NavMain": [
+          {
+            "name": "items",
+            "type": "NavItem[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "primaryAction",
+            "type": "NavMainAction | undefined",
+            "required": false,
+            "description": "Prominent button above the navigation list (for example \"Create\")."
+          },
+          {
+            "name": "secondaryAction",
+            "type": "NavMainAction | undefined",
+            "required": false,
+            "description": "Compact icon button next to the primary action. Hidden when the sidebar collapses."
+          },
+          {
+            "name": "spacious",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Taller, more widely spaced rows."
+          }
+        ],
+        "NavSecondary": [
+          {
+            "name": "items",
+            "type": "NavItem[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "spacious",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      "types": [
+        {
+          "name": "NavMainAction",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "icon",
+              "type": "React.ReactNode",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "onSelect",
+              "type": "(() => void) | undefined",
+              "optional": true,
+              "description": ""
+            }
+          ]
+        },
+        {
+          "name": "NavItem",
           "kind": "alias",
           "text": null,
           "members": [
@@ -2815,6 +4911,12 @@
               "name": "title",
               "type": "string",
               "optional": false,
+              "description": ""
+            },
+            {
+              "name": "icon",
+              "type": "React.ReactNode",
+              "optional": true,
               "description": ""
             },
             {
@@ -2836,14 +4938,213 @@
               "description": ""
             }
           ]
+        }
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [
+          "button",
+          "sidebar"
+        ],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/registry/components/sidebar-nav/index.ts",
+          "type": "registry:component",
+          "lines": 5
         },
         {
-          "name": "NavGroupItem",
+          "path": "src/registry/components/sidebar-nav/nav-main.tsx",
+          "type": "registry:component",
+          "lines": 80
+        },
+        {
+          "path": "src/registry/components/sidebar-nav/nav-secondary.tsx",
+          "type": "registry:component",
+          "lines": 43
+        },
+        {
+          "path": "src/registry/components/sidebar-nav/nav-styles.ts",
+          "type": "registry:component",
+          "lines": 8
+        },
+        {
+          "path": "src/registry/components/sidebar-nav/types.ts",
+          "type": "registry:component",
+          "lines": 11
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/sidebar-nav",
+        "url": "http://localhost:5173/r/sidebar-nav.json"
+      }
+    },
+    {
+      "id": "site-header",
+      "title": "Site header",
+      "category": "navigation",
+      "kind": "component",
+      "level": "composite",
+      "purpose": "Top bar for an app shell with sidebar.",
+      "scenarios": [
+        "page header",
+        "app bar"
+      ],
+      "states": [
+        "default"
+      ],
+      "summary": "Header bar with sidebar trigger, title and optional actions.",
+      "tags": [
+        "header",
+        "navigation"
+      ],
+      "keywords": [
+        "app bar",
+        "top bar",
+        "title bar"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "original",
+      "license": "private project terms",
+      "example": "import { SidebarProvider } from \"@/components/ui/sidebar\"\nimport { SiteHeader } from \"@/registry/components/site-header/site-header\"\n\n/** Header bar with the sidebar trigger; must sit inside a SidebarProvider. */\nexport function Example() {\n  return (\n    <SidebarProvider>\n      <SiteHeader title=\"Overview\" />\n    </SidebarProvider>\n  )\n}\n",
+      "added": null,
+      "previews": [
+        {
+          "label": "In dashboard-01",
+          "route": "dashboard-01"
+        }
+      ],
+      "exports": [
+        "SiteHeader"
+      ],
+      "api": {
+        "SiteHeader": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Right-aligned actions (search, theme toggle, buttons)."
+          }
+        ]
+      },
+      "types": [],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [
+          "separator",
+          "sidebar"
+        ],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/registry/components/site-header/index.ts",
+          "type": "registry:component",
+          "lines": 2
+        },
+        {
+          "path": "src/registry/components/site-header/site-header.tsx",
+          "type": "registry:component",
+          "lines": 24
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/site-header",
+        "url": "http://localhost:5173/r/site-header.json"
+      }
+    },
+    {
+      "id": "status-bar",
+      "title": "Status bar",
+      "category": "desktop",
+      "kind": "component",
+      "level": "composite",
+      "purpose": "Show app state at the bottom of a desktop window.",
+      "scenarios": [
+        "editor status",
+        "sync status"
+      ],
+      "states": [
+        "default"
+      ],
+      "summary": "Bottom status line with segments for state, counts and messages.",
+      "tags": [
+        "status",
+        "desktop"
+      ],
+      "keywords": [
+        "footer",
+        "status line"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "original",
+      "license": "private project terms",
+      "example": "import { StatusBar } from \"@/registry/components/status-bar/status-bar\"\n\n/** Bottom status line: state on the left, details on the right. */\nexport function Example() {\n  return <StatusBar start={[{ id: \"state\", label: \"Ready\", tone: \"success\" }]} end={[{ id: \"rows\", label: \"1,204 rows\" }]} />\n}\n",
+      "added": null,
+      "previews": [
+        {
+          "label": "In desktop-01",
+          "route": "desktop-01"
+        }
+      ],
+      "exports": [
+        "StatusBar"
+      ],
+      "api": {
+        "StatusBar": [
+          {
+            "name": "start",
+            "type": "StatusItem[] | undefined",
+            "required": false,
+            "description": "Items on the left (state of the document or task)."
+          },
+          {
+            "name": "end",
+            "type": "StatusItem[] | undefined",
+            "required": false,
+            "description": "Items on the right (environment, theme, log count)."
+          },
+          {
+            "name": "className",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      "types": [
+        {
+          "name": "StatusItem",
           "kind": "alias",
           "text": null,
           "members": [
             {
-              "name": "title",
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "label",
               "type": "string",
               "optional": false,
               "description": ""
@@ -2855,19 +5156,129 @@
               "description": ""
             },
             {
-              "name": "isActive",
-              "type": "boolean | undefined",
-              "optional": true,
-              "description": "Starts expanded."
-            },
-            {
-              "name": "items",
-              "type": "NavSubItem[] | undefined",
+              "name": "tone",
+              "type": "\"error\" | \"default\" | \"success\" | \"warning\" | undefined",
               "optional": true,
               "description": ""
+            },
+            {
+              "name": "onSelect",
+              "type": "(() => void) | undefined",
+              "optional": true,
+              "description": "Makes the item a button."
             }
           ]
+        }
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/registry/components/status-bar/index.ts",
+          "type": "registry:component",
+          "lines": 2
         },
+        {
+          "path": "src/registry/components/status-bar/status-bar.tsx",
+          "type": "registry:component",
+          "lines": 63
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/status-bar",
+        "url": "http://localhost:5173/r/status-bar.json"
+      }
+    },
+    {
+      "id": "team-switcher",
+      "title": "Team switcher",
+      "category": "navigation",
+      "kind": "component",
+      "level": "composite",
+      "purpose": "Let a user move between workspaces.",
+      "scenarios": [
+        "workspace switcher",
+        "multi-tenant apps"
+      ],
+      "states": [
+        "default",
+        "open"
+      ],
+      "summary": "Sidebar header dropdown to switch between workspaces or teams.",
+      "tags": [
+        "team",
+        "workspace",
+        "sidebar"
+      ],
+      "keywords": [
+        "organisation switcher",
+        "account switcher",
+        "tenant"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "original",
+      "license": "private project terms",
+      "example": "import { BuildingIcon } from \"lucide-react\"\n\nimport { Sidebar, SidebarHeader, SidebarProvider } from \"@/components/ui/sidebar\"\nimport { TeamSwitcher } from \"@/registry/components/team-switcher/team-switcher\"\n\n/** Switch workspace from the sidebar header. */\nexport function Example() {\n  return (\n    <SidebarProvider>\n      <Sidebar>\n        <SidebarHeader>\n          <TeamSwitcher teams={[{ id: \"acme\", name: \"Acme\", logo: <BuildingIcon />, description: \"Team\" }, { id: \"home\", name: \"Personal\", logo: <BuildingIcon /> }]} />\n        </SidebarHeader>\n      </Sidebar>\n    </SidebarProvider>\n  )\n}\n",
+      "added": null,
+      "previews": [
+        {
+          "label": "In sidebar-07",
+          "route": "sidebar-07"
+        }
+      ],
+      "exports": [
+        "TeamSwitcher"
+      ],
+      "api": {
+        "TeamSwitcher": [
+          {
+            "name": "teams",
+            "type": "Team[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "defaultActiveId",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Initially selected team id. Defaults to the first team."
+          },
+          {
+            "name": "onChange",
+            "type": "((team: Team) => void) | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "onAdd",
+            "type": "(() => void) | undefined",
+            "required": false,
+            "description": "Shows an \"Add\" entry at the bottom of the menu when provided."
+          },
+          {
+            "name": "menuLabel",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "addLabel",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      "types": [
         {
           "name": "Team",
           "kind": "alias",
@@ -2898,76 +5309,37 @@
               "description": "Secondary line, such as a plan or role."
             }
           ]
-        },
-        {
-          "name": "Breadcrumb",
-          "kind": "alias",
-          "text": null,
-          "members": [
-            {
-              "name": "label",
-              "type": "string",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "href",
-              "type": "string | undefined",
-              "optional": true,
-              "description": ""
-            }
-          ]
         }
       ],
       "dependencies": {
         "npm": [],
         "shadcn": [
-          "breadcrumb",
-          "collapsible",
           "dropdown-menu",
-          "separator",
           "sidebar"
         ],
-        "requires": [
-          "dashboard-01"
-        ],
+        "requires": [],
         "ships": []
       },
       "files": [
         {
-          "path": "src/registry/blocks/sidebar-07/app-sidebar.tsx",
+          "path": "src/registry/components/team-switcher/index.ts",
           "type": "registry:component",
-          "lines": 45
+          "lines": 3
         },
         {
-          "path": "src/registry/blocks/sidebar-07/index.ts",
-          "type": "registry:component",
-          "lines": 6
-        },
-        {
-          "path": "src/registry/blocks/sidebar-07/nav-collapsible.tsx",
-          "type": "registry:component",
-          "lines": 64
-        },
-        {
-          "path": "src/registry/blocks/sidebar-07/sidebar-layout.tsx",
-          "type": "registry:component",
-          "lines": 64
-        },
-        {
-          "path": "src/registry/blocks/sidebar-07/team-switcher.tsx",
+          "path": "src/registry/components/team-switcher/team-switcher.tsx",
           "type": "registry:component",
           "lines": 107
         },
         {
-          "path": "src/registry/blocks/sidebar-07/types.ts",
+          "path": "src/registry/components/team-switcher/types.ts",
           "type": "registry:component",
-          "lines": 31
+          "lines": 10
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/sidebar-07",
-        "url": "http://localhost:5173/r/sidebar-07.json"
+        "command": "npx shadcn@latest add @personal-ui/team-switcher",
+        "url": "http://localhost:5173/r/team-switcher.json"
       }
     },
     {
@@ -5127,7 +7499,7 @@
     },
     {
       "level": "composite",
-      "count": 0
+      "count": 22
     },
     {
       "level": "layout",
@@ -5142,607 +7514,1685 @@
     {
       "key": 1,
       "id": "metadata-complete",
-      "item": "dashboard-01",
+      "item": "chart-area-interactive",
       "status": "pass",
       "detail": "all required fields present"
     },
     {
       "key": 2,
       "id": "preview-route",
-      "item": "dashboard-01",
+      "item": "chart-area-interactive",
       "status": "pass",
-      "detail": "3 preview route(s) registered"
+      "detail": "1 preview route(s) registered"
     },
     {
       "key": 3,
       "id": "example",
-      "item": "dashboard-01",
+      "item": "chart-area-interactive",
       "status": "pass",
       "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 4,
       "id": "exports-exist",
-      "item": "dashboard-01",
+      "item": "chart-area-interactive",
       "status": "pass",
-      "detail": "9 documented export(s) found"
+      "detail": "1 documented export(s) found"
     },
     {
       "key": 5,
       "id": "provenance",
-      "item": "dashboard-01",
+      "item": "chart-area-interactive",
       "status": "pass",
-      "detail": "provenance recorded in licenses/THIRD_PARTY.md"
+      "detail": "original work"
     },
     {
       "key": 6,
       "id": "metadata-complete",
-      "item": "data-view-01",
+      "item": "command-palette",
       "status": "pass",
       "detail": "all required fields present"
     },
     {
       "key": 7,
       "id": "preview-route",
-      "item": "data-view-01",
+      "item": "command-palette",
       "status": "pass",
       "detail": "1 preview route(s) registered"
     },
     {
       "key": 8,
       "id": "example",
-      "item": "data-view-01",
+      "item": "command-palette",
       "status": "pass",
       "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 9,
       "id": "exports-exist",
-      "item": "data-view-01",
+      "item": "command-palette",
       "status": "pass",
-      "detail": "3 documented export(s) found"
+      "detail": "1 documented export(s) found"
     },
     {
       "key": 10,
       "id": "provenance",
-      "item": "data-view-01",
+      "item": "command-palette",
       "status": "pass",
       "detail": "original work"
     },
     {
       "key": 11,
       "id": "metadata-complete",
-      "item": "desktop-01",
+      "item": "confirm-dialog",
       "status": "pass",
       "detail": "all required fields present"
     },
     {
       "key": 12,
       "id": "preview-route",
-      "item": "desktop-01",
+      "item": "confirm-dialog",
       "status": "pass",
       "detail": "1 preview route(s) registered"
     },
     {
       "key": 13,
       "id": "example",
-      "item": "desktop-01",
+      "item": "confirm-dialog",
       "status": "pass",
       "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 14,
       "id": "exports-exist",
-      "item": "desktop-01",
+      "item": "confirm-dialog",
       "status": "pass",
-      "detail": "6 documented export(s) found"
+      "detail": "1 documented export(s) found"
     },
     {
       "key": 15,
       "id": "provenance",
-      "item": "desktop-01",
+      "item": "confirm-dialog",
       "status": "pass",
       "detail": "original work"
     },
     {
       "key": 16,
       "id": "metadata-complete",
-      "item": "feedback-01",
+      "item": "dashboard-01",
       "status": "pass",
       "detail": "all required fields present"
     },
     {
       "key": 17,
       "id": "preview-route",
-      "item": "feedback-01",
+      "item": "dashboard-01",
       "status": "pass",
-      "detail": "1 preview route(s) registered"
+      "detail": "3 preview route(s) registered"
     },
     {
       "key": 18,
       "id": "example",
-      "item": "feedback-01",
+      "item": "dashboard-01",
       "status": "pass",
       "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 19,
       "id": "exports-exist",
-      "item": "feedback-01",
+      "item": "dashboard-01",
       "status": "pass",
-      "detail": "3 documented export(s) found"
+      "detail": "9 documented export(s) found"
     },
     {
       "key": 20,
       "id": "provenance",
-      "item": "feedback-01",
+      "item": "dashboard-01",
       "status": "pass",
-      "detail": "original work"
+      "detail": "provenance recorded in licenses/THIRD_PARTY.md"
     },
     {
       "key": 21,
       "id": "metadata-complete",
-      "item": "forms-01",
+      "item": "data-table",
       "status": "pass",
       "detail": "all required fields present"
     },
     {
       "key": 22,
       "id": "preview-route",
-      "item": "forms-01",
+      "item": "data-table",
       "status": "pass",
       "detail": "1 preview route(s) registered"
     },
     {
       "key": 23,
       "id": "example",
-      "item": "forms-01",
+      "item": "data-table",
       "status": "pass",
       "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 24,
       "id": "exports-exist",
-      "item": "forms-01",
+      "item": "data-table",
       "status": "pass",
-      "detail": "3 documented export(s) found"
+      "detail": "2 documented export(s) found"
     },
     {
       "key": 25,
       "id": "provenance",
-      "item": "forms-01",
+      "item": "data-table",
       "status": "pass",
       "detail": "original work"
     },
     {
       "key": 26,
       "id": "metadata-complete",
-      "item": "sidebar-07",
+      "item": "data-view-01",
       "status": "pass",
       "detail": "all required fields present"
     },
     {
       "key": 27,
       "id": "preview-route",
-      "item": "sidebar-07",
+      "item": "data-view-01",
       "status": "pass",
       "detail": "1 preview route(s) registered"
     },
     {
       "key": 28,
       "id": "example",
-      "item": "sidebar-07",
+      "item": "data-view-01",
       "status": "pass",
       "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 29,
       "id": "exports-exist",
-      "item": "sidebar-07",
+      "item": "data-view-01",
       "status": "pass",
-      "detail": "4 documented export(s) found"
+      "detail": "3 documented export(s) found"
     },
     {
       "key": 30,
       "id": "provenance",
-      "item": "sidebar-07",
+      "item": "data-view-01",
       "status": "pass",
-      "detail": "provenance recorded in licenses/THIRD_PARTY.md"
+      "detail": "original work"
     },
     {
       "key": 31,
       "id": "metadata-complete",
-      "item": "workspace-split-01",
+      "item": "desktop-01",
       "status": "pass",
       "detail": "all required fields present"
     },
     {
       "key": 32,
       "id": "preview-route",
-      "item": "workspace-split-01",
+      "item": "desktop-01",
       "status": "pass",
       "detail": "1 preview route(s) registered"
     },
     {
       "key": 33,
       "id": "example",
-      "item": "workspace-split-01",
+      "item": "desktop-01",
       "status": "pass",
       "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 34,
       "id": "exports-exist",
+      "item": "desktop-01",
+      "status": "pass",
+      "detail": "6 documented export(s) found"
+    },
+    {
+      "key": 35,
+      "id": "provenance",
+      "item": "desktop-01",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 36,
+      "id": "metadata-complete",
+      "item": "desktop-adapter",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 37,
+      "id": "preview-route",
+      "item": "desktop-adapter",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 38,
+      "id": "example",
+      "item": "desktop-adapter",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 39,
+      "id": "exports-exist",
+      "item": "desktop-adapter",
+      "status": "pass",
+      "detail": "4 documented export(s) found"
+    },
+    {
+      "key": 40,
+      "id": "provenance",
+      "item": "desktop-adapter",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 41,
+      "id": "metadata-complete",
+      "item": "empty-state",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 42,
+      "id": "preview-route",
+      "item": "empty-state",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 43,
+      "id": "example",
+      "item": "empty-state",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 44,
+      "id": "exports-exist",
+      "item": "empty-state",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 45,
+      "id": "provenance",
+      "item": "empty-state",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 46,
+      "id": "metadata-complete",
+      "item": "error-panel",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 47,
+      "id": "preview-route",
+      "item": "error-panel",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 48,
+      "id": "example",
+      "item": "error-panel",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 49,
+      "id": "exports-exist",
+      "item": "error-panel",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 50,
+      "id": "provenance",
+      "item": "error-panel",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 51,
+      "id": "metadata-complete",
+      "item": "feedback-01",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 52,
+      "id": "preview-route",
+      "item": "feedback-01",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 53,
+      "id": "example",
+      "item": "feedback-01",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 54,
+      "id": "exports-exist",
+      "item": "feedback-01",
+      "status": "pass",
+      "detail": "3 documented export(s) found"
+    },
+    {
+      "key": 55,
+      "id": "provenance",
+      "item": "feedback-01",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 56,
+      "id": "metadata-complete",
+      "item": "file-upload",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 57,
+      "id": "preview-route",
+      "item": "file-upload",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 58,
+      "id": "example",
+      "item": "file-upload",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 59,
+      "id": "exports-exist",
+      "item": "file-upload",
+      "status": "pass",
+      "detail": "2 documented export(s) found"
+    },
+    {
+      "key": 60,
+      "id": "provenance",
+      "item": "file-upload",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 61,
+      "id": "metadata-complete",
+      "item": "filter-bar",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 62,
+      "id": "preview-route",
+      "item": "filter-bar",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 63,
+      "id": "example",
+      "item": "filter-bar",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 64,
+      "id": "exports-exist",
+      "item": "filter-bar",
+      "status": "pass",
+      "detail": "2 documented export(s) found"
+    },
+    {
+      "key": 65,
+      "id": "provenance",
+      "item": "filter-bar",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 66,
+      "id": "metadata-complete",
+      "item": "forms-01",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 67,
+      "id": "preview-route",
+      "item": "forms-01",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 68,
+      "id": "example",
+      "item": "forms-01",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 69,
+      "id": "exports-exist",
+      "item": "forms-01",
+      "status": "pass",
+      "detail": "3 documented export(s) found"
+    },
+    {
+      "key": 70,
+      "id": "provenance",
+      "item": "forms-01",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 71,
+      "id": "metadata-complete",
+      "item": "log-panel",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 72,
+      "id": "preview-route",
+      "item": "log-panel",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 73,
+      "id": "example",
+      "item": "log-panel",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 74,
+      "id": "exports-exist",
+      "item": "log-panel",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 75,
+      "id": "provenance",
+      "item": "log-panel",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 76,
+      "id": "metadata-complete",
+      "item": "menu-actions",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 77,
+      "id": "preview-route",
+      "item": "menu-actions",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 78,
+      "id": "example",
+      "item": "menu-actions",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 79,
+      "id": "exports-exist",
+      "item": "menu-actions",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 80,
+      "id": "provenance",
+      "item": "menu-actions",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 81,
+      "id": "metadata-complete",
+      "item": "metric-strip",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 82,
+      "id": "preview-route",
+      "item": "metric-strip",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 83,
+      "id": "example",
+      "item": "metric-strip",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 84,
+      "id": "exports-exist",
+      "item": "metric-strip",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 85,
+      "id": "provenance",
+      "item": "metric-strip",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 86,
+      "id": "metadata-complete",
+      "item": "nav-collapsible",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 87,
+      "id": "preview-route",
+      "item": "nav-collapsible",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 88,
+      "id": "example",
+      "item": "nav-collapsible",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 89,
+      "id": "exports-exist",
+      "item": "nav-collapsible",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 90,
+      "id": "provenance",
+      "item": "nav-collapsible",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 91,
+      "id": "metadata-complete",
+      "item": "nav-documents",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 92,
+      "id": "preview-route",
+      "item": "nav-documents",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 93,
+      "id": "example",
+      "item": "nav-documents",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 94,
+      "id": "exports-exist",
+      "item": "nav-documents",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 95,
+      "id": "provenance",
+      "item": "nav-documents",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 96,
+      "id": "metadata-complete",
+      "item": "nav-user",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 97,
+      "id": "preview-route",
+      "item": "nav-user",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 98,
+      "id": "example",
+      "item": "nav-user",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 99,
+      "id": "exports-exist",
+      "item": "nav-user",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 100,
+      "id": "provenance",
+      "item": "nav-user",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 101,
+      "id": "metadata-complete",
+      "item": "parameter-panel",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 102,
+      "id": "preview-route",
+      "item": "parameter-panel",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 103,
+      "id": "example",
+      "item": "parameter-panel",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 104,
+      "id": "exports-exist",
+      "item": "parameter-panel",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 105,
+      "id": "provenance",
+      "item": "parameter-panel",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 106,
+      "id": "metadata-complete",
+      "item": "section-cards",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 107,
+      "id": "preview-route",
+      "item": "section-cards",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 108,
+      "id": "example",
+      "item": "section-cards",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 109,
+      "id": "exports-exist",
+      "item": "section-cards",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 110,
+      "id": "provenance",
+      "item": "section-cards",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 111,
+      "id": "metadata-complete",
+      "item": "settings-section",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 112,
+      "id": "preview-route",
+      "item": "settings-section",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 113,
+      "id": "example",
+      "item": "settings-section",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 114,
+      "id": "exports-exist",
+      "item": "settings-section",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 115,
+      "id": "provenance",
+      "item": "settings-section",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 116,
+      "id": "metadata-complete",
+      "item": "sidebar-07",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 117,
+      "id": "preview-route",
+      "item": "sidebar-07",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 118,
+      "id": "example",
+      "item": "sidebar-07",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 119,
+      "id": "exports-exist",
+      "item": "sidebar-07",
+      "status": "pass",
+      "detail": "4 documented export(s) found"
+    },
+    {
+      "key": 120,
+      "id": "provenance",
+      "item": "sidebar-07",
+      "status": "pass",
+      "detail": "provenance recorded in licenses/THIRD_PARTY.md"
+    },
+    {
+      "key": 121,
+      "id": "metadata-complete",
+      "item": "sidebar-nav",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 122,
+      "id": "preview-route",
+      "item": "sidebar-nav",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 123,
+      "id": "example",
+      "item": "sidebar-nav",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 124,
+      "id": "exports-exist",
+      "item": "sidebar-nav",
+      "status": "pass",
+      "detail": "2 documented export(s) found"
+    },
+    {
+      "key": 125,
+      "id": "provenance",
+      "item": "sidebar-nav",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 126,
+      "id": "metadata-complete",
+      "item": "site-header",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 127,
+      "id": "preview-route",
+      "item": "site-header",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 128,
+      "id": "example",
+      "item": "site-header",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 129,
+      "id": "exports-exist",
+      "item": "site-header",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 130,
+      "id": "provenance",
+      "item": "site-header",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 131,
+      "id": "metadata-complete",
+      "item": "status-bar",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 132,
+      "id": "preview-route",
+      "item": "status-bar",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 133,
+      "id": "example",
+      "item": "status-bar",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 134,
+      "id": "exports-exist",
+      "item": "status-bar",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 135,
+      "id": "provenance",
+      "item": "status-bar",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 136,
+      "id": "metadata-complete",
+      "item": "team-switcher",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 137,
+      "id": "preview-route",
+      "item": "team-switcher",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 138,
+      "id": "example",
+      "item": "team-switcher",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 139,
+      "id": "exports-exist",
+      "item": "team-switcher",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 140,
+      "id": "provenance",
+      "item": "team-switcher",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 141,
+      "id": "metadata-complete",
+      "item": "workspace-split-01",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 142,
+      "id": "preview-route",
+      "item": "workspace-split-01",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 143,
+      "id": "example",
+      "item": "workspace-split-01",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 144,
+      "id": "exports-exist",
       "item": "workspace-split-01",
       "status": "pass",
       "detail": "2 documented export(s) found"
     },
     {
-      "key": 35,
+      "key": 145,
       "id": "provenance",
       "item": "workspace-split-01",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 36,
+      "key": 146,
+      "id": "imports-resolve",
+      "item": "chart-area-interactive",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 147,
+      "id": "semantic-tokens",
+      "item": "chart-area-interactive",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 148,
+      "id": "imports-resolve",
+      "item": "command-palette",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 149,
+      "id": "semantic-tokens",
+      "item": "command-palette",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 150,
+      "id": "imports-resolve",
+      "item": "confirm-dialog",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 151,
+      "id": "semantic-tokens",
+      "item": "confirm-dialog",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 152,
       "id": "imports-resolve",
       "item": "dashboard-01",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
-      "key": 37,
+      "key": 153,
       "id": "semantic-tokens",
       "item": "dashboard-01",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 38,
+      "key": 154,
+      "id": "imports-resolve",
+      "item": "data-table",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 155,
+      "id": "semantic-tokens",
+      "item": "data-table",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 156,
       "id": "imports-resolve",
       "item": "data-view-01",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
-      "key": 39,
+      "key": 157,
       "id": "semantic-tokens",
       "item": "data-view-01",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 40,
+      "key": 158,
       "id": "imports-resolve",
       "item": "desktop-01",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
-      "key": 41,
+      "key": 159,
       "id": "semantic-tokens",
       "item": "desktop-01",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 42,
+      "key": 160,
+      "id": "imports-resolve",
+      "item": "desktop-adapter",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 161,
+      "id": "semantic-tokens",
+      "item": "desktop-adapter",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 162,
+      "id": "imports-resolve",
+      "item": "empty-state",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 163,
+      "id": "semantic-tokens",
+      "item": "empty-state",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 164,
+      "id": "imports-resolve",
+      "item": "error-panel",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 165,
+      "id": "semantic-tokens",
+      "item": "error-panel",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 166,
       "id": "imports-resolve",
       "item": "feedback-01",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
-      "key": 43,
+      "key": 167,
       "id": "semantic-tokens",
       "item": "feedback-01",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 44,
+      "key": 168,
+      "id": "imports-resolve",
+      "item": "file-upload",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 169,
+      "id": "semantic-tokens",
+      "item": "file-upload",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 170,
+      "id": "imports-resolve",
+      "item": "filter-bar",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 171,
+      "id": "semantic-tokens",
+      "item": "filter-bar",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 172,
       "id": "imports-resolve",
       "item": "forms-01",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
-      "key": 45,
+      "key": 173,
       "id": "semantic-tokens",
       "item": "forms-01",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 46,
+      "key": 174,
+      "id": "imports-resolve",
+      "item": "log-panel",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 175,
+      "id": "semantic-tokens",
+      "item": "log-panel",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 176,
+      "id": "imports-resolve",
+      "item": "menu-actions",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 177,
+      "id": "semantic-tokens",
+      "item": "menu-actions",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 178,
+      "id": "imports-resolve",
+      "item": "metric-strip",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 179,
+      "id": "semantic-tokens",
+      "item": "metric-strip",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 180,
+      "id": "imports-resolve",
+      "item": "nav-collapsible",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 181,
+      "id": "semantic-tokens",
+      "item": "nav-collapsible",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 182,
+      "id": "imports-resolve",
+      "item": "nav-documents",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 183,
+      "id": "semantic-tokens",
+      "item": "nav-documents",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 184,
+      "id": "imports-resolve",
+      "item": "nav-user",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 185,
+      "id": "semantic-tokens",
+      "item": "nav-user",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 186,
+      "id": "imports-resolve",
+      "item": "parameter-panel",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 187,
+      "id": "semantic-tokens",
+      "item": "parameter-panel",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 188,
+      "id": "imports-resolve",
+      "item": "section-cards",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 189,
+      "id": "semantic-tokens",
+      "item": "section-cards",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 190,
+      "id": "imports-resolve",
+      "item": "settings-section",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 191,
+      "id": "semantic-tokens",
+      "item": "settings-section",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 192,
       "id": "imports-resolve",
       "item": "sidebar-07",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
-      "key": 47,
+      "key": 193,
       "id": "semantic-tokens",
       "item": "sidebar-07",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 48,
+      "key": 194,
+      "id": "imports-resolve",
+      "item": "sidebar-nav",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 195,
+      "id": "semantic-tokens",
+      "item": "sidebar-nav",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 196,
+      "id": "imports-resolve",
+      "item": "site-header",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 197,
+      "id": "semantic-tokens",
+      "item": "site-header",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 198,
+      "id": "imports-resolve",
+      "item": "status-bar",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 199,
+      "id": "semantic-tokens",
+      "item": "status-bar",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 200,
+      "id": "imports-resolve",
+      "item": "team-switcher",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 201,
+      "id": "semantic-tokens",
+      "item": "team-switcher",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 202,
       "id": "imports-resolve",
       "item": "workspace-split-01",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
-      "key": 49,
+      "key": 203,
       "id": "semantic-tokens",
       "item": "workspace-split-01",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 50,
+      "key": 204,
       "id": "tests",
       "item": null,
       "status": "warn",
       "detail": "the registry tooling has unit tests (npm test); UI components are verified by hand in a browser, not by an automated suite (see docs/design/system.md)"
     },
     {
-      "key": 51,
+      "key": 205,
       "id": "primitive-metadata",
       "item": "alert-dialog",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 52,
+      "key": 206,
       "id": "primitive-metadata",
       "item": "avatar",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 53,
+      "key": 207,
       "id": "primitive-metadata",
       "item": "badge",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 54,
+      "key": 208,
       "id": "primitive-metadata",
       "item": "breadcrumb",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 55,
+      "key": 209,
       "id": "primitive-metadata",
       "item": "button",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 56,
+      "key": 210,
       "id": "primitive-metadata",
       "item": "card",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 57,
+      "key": 211,
       "id": "primitive-metadata",
       "item": "chart",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 58,
+      "key": 212,
       "id": "primitive-metadata",
       "item": "checkbox",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 59,
+      "key": 213,
       "id": "primitive-metadata",
       "item": "collapsible",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 60,
+      "key": 214,
       "id": "primitive-metadata",
       "item": "command",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 61,
+      "key": 215,
       "id": "primitive-metadata",
       "item": "context-menu",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 62,
+      "key": 216,
       "id": "primitive-metadata",
       "item": "dialog",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 63,
+      "key": 217,
       "id": "primitive-metadata",
       "item": "drawer",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 64,
+      "key": 218,
       "id": "primitive-metadata",
       "item": "dropdown-menu",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 65,
+      "key": 219,
       "id": "primitive-metadata",
       "item": "field",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 66,
+      "key": 220,
       "id": "primitive-metadata",
       "item": "input",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 67,
+      "key": 221,
       "id": "primitive-metadata",
       "item": "input-group",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 68,
+      "key": 222,
       "id": "primitive-metadata",
       "item": "label",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 69,
+      "key": 223,
       "id": "primitive-metadata",
       "item": "popover",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 70,
+      "key": 224,
       "id": "primitive-metadata",
       "item": "progress",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 71,
+      "key": 225,
       "id": "primitive-metadata",
       "item": "radio-group",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 72,
+      "key": 226,
       "id": "primitive-metadata",
       "item": "resizable",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 73,
+      "key": 227,
       "id": "primitive-metadata",
       "item": "scroll-area",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 74,
+      "key": 228,
       "id": "primitive-metadata",
       "item": "select",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 75,
+      "key": 229,
       "id": "primitive-metadata",
       "item": "separator",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 76,
+      "key": 230,
       "id": "primitive-metadata",
       "item": "sheet",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 77,
+      "key": 231,
       "id": "primitive-metadata",
       "item": "sidebar",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 78,
+      "key": 232,
       "id": "primitive-metadata",
       "item": "skeleton",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 79,
+      "key": 233,
       "id": "primitive-metadata",
       "item": "slider",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 80,
+      "key": 234,
       "id": "primitive-metadata",
       "item": "sonner",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 81,
+      "key": 235,
       "id": "primitive-metadata",
       "item": "switch",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 82,
+      "key": 236,
       "id": "primitive-metadata",
       "item": "table",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 83,
+      "key": 237,
       "id": "primitive-metadata",
       "item": "tabs",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 84,
+      "key": 238,
       "id": "primitive-metadata",
       "item": "textarea",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 85,
+      "key": 239,
       "id": "primitive-metadata",
       "item": "toggle",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 86,
+      "key": 240,
       "id": "primitive-metadata",
       "item": "toggle-group",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 87,
+      "key": 241,
       "id": "primitive-metadata",
       "item": "tooltip",
       "status": "pass",

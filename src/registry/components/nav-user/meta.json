@@ -1,0 +1,45 @@
+{
+  "id": "nav-user",
+  "title": "User menu",
+  "category": "navigation",
+  "level": "composite",
+  "purpose": "Account switcher and sign-out entry in the sidebar.",
+  "scenarios": [
+    "account menu",
+    "sign out"
+  ],
+  "states": [
+    "default",
+    "open"
+  ],
+  "summary": "Sidebar footer showing the current user with an account dropdown.",
+  "tags": [
+    "user",
+    "account",
+    "sidebar"
+  ],
+  "keywords": [
+    "profile",
+    "avatar menu",
+    "sign out",
+    "account"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "nav-user",
+  "source": "original",
+  "license": "private project terms",
+  "previews": [
+    {
+      "label": "In dashboard-01",
+      "route": "dashboard-01"
+    }
+  ],
+  "exports": [
+    "NavUser"
+  ]
+}

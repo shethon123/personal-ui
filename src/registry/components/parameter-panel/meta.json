@@ -1,0 +1,48 @@
+{
+  "id": "parameter-panel",
+  "title": "Parameter panel",
+  "category": "forms",
+  "level": "composite",
+  "purpose": "Edit a set of named parameters without hand-building each control.",
+  "scenarios": [
+    "model parameters",
+    "job options",
+    "tool settings"
+  ],
+  "states": [
+    "default",
+    "disabled",
+    "invalid"
+  ],
+  "summary": "Typed panel of number, choice, toggle and text parameters generated from a schema.",
+  "tags": [
+    "parameters",
+    "forms",
+    "sliders"
+  ],
+  "keywords": [
+    "options",
+    "configuration",
+    "knobs",
+    "controls",
+    "schema form"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "parameter-panel",
+  "source": "original",
+  "license": "private project terms",
+  "previews": [
+    {
+      "label": "In forms-01",
+      "route": "forms-01"
+    }
+  ],
+  "exports": [
+    "ParameterPanel"
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "team-switcher",
+  "title": "Team switcher",
+  "category": "navigation",
+  "level": "composite",
+  "purpose": "Let a user move between workspaces.",
+  "scenarios": [
+    "workspace switcher",
+    "multi-tenant apps"
+  ],
+  "states": [
+    "default",
+    "open"
+  ],
+  "summary": "Sidebar header dropdown to switch between workspaces or teams.",
+  "tags": [
+    "team",
+    "workspace",
+    "sidebar"
+  ],
+  "keywords": [
+    "organisation switcher",
+    "account switcher",
+    "tenant"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "team-switcher",
+  "source": "original",
+  "license": "private project terms",
+  "previews": [
+    {
+      "label": "In sidebar-07",
+      "route": "sidebar-07"
+    }
+  ],
+  "exports": [
+    "TeamSwitcher"
+  ]
+}

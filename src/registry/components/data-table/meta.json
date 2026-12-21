@@ -1,0 +1,48 @@
+{
+  "id": "data-table",
+  "title": "Data table",
+  "category": "data",
+  "level": "composite",
+  "purpose": "Show records in a rich table without the dashboard shell.",
+  "scenarios": [
+    "records list",
+    "admin table"
+  ],
+  "states": [
+    "default",
+    "selected",
+    "empty"
+  ],
+  "summary": "Generic typed table with sortable rows, drag reordering, selection, tabs and row actions.",
+  "tags": [
+    "table",
+    "data",
+    "sort"
+  ],
+  "keywords": [
+    "grid",
+    "datatable",
+    "rows",
+    "columns",
+    "drag reorder"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "data-table",
+  "source": "original",
+  "license": "private project terms",
+  "previews": [
+    {
+      "label": "In dashboard-01",
+      "route": "dashboard-01"
+    }
+  ],
+  "exports": [
+    "DataTable",
+    "DataTableRowDrawer"
+  ]
+}

@@ -9,10 +9,10 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
-import { NavDocuments, type NavDocumentsProps } from "./nav-documents"
-import { NavMain, type NavMainProps } from "./nav-main"
-import { NavSecondary } from "./nav-secondary"
-import { NavUser, type NavUserProps } from "./nav-user"
+import { NavDocuments, type NavDocumentsProps } from "@/registry/components/nav-documents/nav-documents"
+import { NavMain, type NavMainProps } from "@/registry/components/sidebar-nav/nav-main"
+import { NavSecondary } from "@/registry/components/sidebar-nav/nav-secondary"
+import { NavUser, type NavUserProps } from "@/registry/components/nav-user/nav-user"
 import type { NavItem } from "./types"
 
 export type AppSidebarProps = {

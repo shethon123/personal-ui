@@ -1,0 +1,44 @@
+{
+  "id": "nav-documents",
+  "title": "Document list",
+  "category": "navigation",
+  "level": "composite",
+  "purpose": "List recent or pinned items in the sidebar.",
+  "scenarios": [
+    "recent files",
+    "pinned items"
+  ],
+  "states": [
+    "default",
+    "empty"
+  ],
+  "summary": "Sidebar group listing documents or items with per-row action menu.",
+  "tags": [
+    "nav",
+    "documents",
+    "sidebar"
+  ],
+  "keywords": [
+    "recent",
+    "files list",
+    "item actions"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "nav-documents",
+  "source": "original",
+  "license": "private project terms",
+  "previews": [
+    {
+      "label": "In dashboard-01",
+      "route": "dashboard-01"
+    }
+  ],
+  "exports": [
+    "NavDocuments"
+  ]
+}

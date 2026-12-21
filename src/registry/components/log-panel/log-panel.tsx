@@ -4,8 +4,8 @@ import { ScrollTextIcon, Trash2Icon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { cn } from "@/lib/utils"
-import { EmptyState } from "@/registry/blocks/feedback-01/empty-state"
-import type { LogEntry, LogLevel } from "./types"
+import { EmptyState } from "@/registry/components/empty-state/empty-state"
+import type { LogEntry, LogLevel } from "@/registry/components/desktop-adapter/types"
 
 export type LogPanelProps = {
   entries: LogEntry[]

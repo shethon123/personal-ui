@@ -1,0 +1,45 @@
+{
+  "id": "log-panel",
+  "title": "Log panel",
+  "category": "desktop",
+  "level": "composite",
+  "purpose": "Show process or app output.",
+  "scenarios": [
+    "console output",
+    "activity log"
+  ],
+  "states": [
+    "default",
+    "empty"
+  ],
+  "summary": "Filterable, scrollable log view with level badges and empty state.",
+  "tags": [
+    "log",
+    "console",
+    "desktop"
+  ],
+  "keywords": [
+    "output",
+    "console",
+    "log viewer",
+    "filter by level"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "log-panel",
+  "source": "original",
+  "license": "private project terms",
+  "previews": [
+    {
+      "label": "In desktop-01",
+      "route": "desktop-01"
+    }
+  ],
+  "exports": [
+    "LogPanel"
+  ]
+}

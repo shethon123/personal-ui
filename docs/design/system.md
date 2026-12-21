@@ -248,3 +248,18 @@ trial and measuring tokens against a no-catalog baseline is Phase 7.
 - `npm run lint` reports a few `react-refresh` and `set-state-in-effect` errors in shadcn-generated files
   (`badge`, `button`, `sidebar`, `tabs`, `toggle`, `use-mobile`).
 - The production bundle is large (about 1.1 MB) because of recharts and dnd-kit; split it when it matters.
+
+## Component levels and ID compatibility
+
+Reusable UI is organised in four levels: **primitive** (shadcn/ui elements in `src/components/ui`, catalogued by
+`src/registry/primitives.json`, never copied into the registry), **composite** (`src/registry/components/<id>/`, one
+registry item per component), **layout** (`src/registry/layouts/`) and **template** (`src/registry/blocks/`, complete
+examples). Templates compose components; a template must not require another template (checked by
+`tests/registry/metadata.test.ts`).
+
+Compatibility: no registry ID was removed. `dashboard-01`, `data-view-01`, `forms-01`, `feedback-01`, `desktop-01`,
+`sidebar-07` and `workspace-split-01` still install and still export the same names from their barrels; their
+components now live in the component items they require (for example `data-view-01` requires `data-table`,
+`filter-bar`, `metric-strip`, `empty-state`, `error-panel`). Existing import paths of the form
+`@/registry/blocks/<block>/<file>` for moved files became `@/registry/components/<id>/<file>`; bare block barrels are
+unchanged. Prefer installing the single component you need.

@@ -2,7 +2,7 @@ import fs from "node:fs"
 import { describe, expect, it } from "vitest"
 
 const index = JSON.parse(fs.readFileSync("src/catalog/registry-index.generated.json", "utf8")) as {
-  items: { id: string; level: string; purpose: string; scenarios: string[]; states: string[] }[]
+  items: { id: string; level: string; dependencies: { requires: string[] }; purpose: string; scenarios: string[]; states: string[] }[]
   primitives: { id: string; level: string; states: string[]; install: { command: string } }[]
   levels: { level: string; count: number }[]
 }
@@ -27,5 +27,12 @@ describe("component metadata", () => {
 
   it("reports a count per level", () => {
     expect(index.levels.map((l) => l.level)).toEqual(["primitive", "composite", "layout", "template"])
+  })
+
+  it("keeps templates independent of each other: they compose components, not other templates", () => {
+    const level = new Map(index.items.map((i) => [i.id, i.level]))
+    for (const item of index.items.filter((i) => i.level === "template")) {
+      for (const dep of item.dependencies.requires) expect(level.get(dep), `${item.id} requires ${dep}`).not.toBe("template")
+    }
   })
 })

@@ -153,6 +153,126 @@
       }
     },
     {
+      "name": "chart-area-interactive",
+      "type": "registry:block",
+      "title": "Interactive area chart",
+      "description": "Area chart with time-range selector built on the themed chart primitive.",
+      "categories": [
+        "data"
+      ],
+      "dependencies": [
+        "recharts@^3.11.3"
+      ],
+      "registryDependencies": [
+        "card",
+        "chart",
+        "select",
+        "skeleton",
+        "toggle-group",
+        "use-mobile",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/chart-area-interactive/chart-area-interactive.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/chart-area-interactive/chart-area-interactive.tsx"
+        },
+        {
+          "path": "src/registry/components/chart-area-interactive/chart-ranges.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/chart-area-interactive/chart-ranges.ts"
+        },
+        {
+          "path": "src/registry/components/chart-area-interactive/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/chart-area-interactive/index.ts"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "command-palette",
+      "type": "registry:block",
+      "title": "Command palette",
+      "description": "Ctrl/Cmd+K searchable command dialog.",
+      "categories": [
+        "desktop"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "command",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/command-palette/command-palette.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/command-palette/command-palette.tsx"
+        },
+        {
+          "path": "src/registry/components/command-palette/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/command-palette/index.ts"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "confirm-dialog",
+      "type": "registry:block",
+      "title": "Confirm dialog",
+      "description": "Confirmation dialog for destructive or irreversible actions.",
+      "categories": [
+        "feedback"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "alert-dialog",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/confirm-dialog/confirm-dialog.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/confirm-dialog/confirm-dialog.tsx"
+        },
+        {
+          "path": "src/registry/components/confirm-dialog/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/confirm-dialog/index.ts"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
       "name": "dashboard-01",
       "type": "registry:block",
       "title": "Dashboard shell",
@@ -160,32 +280,18 @@
       "categories": [
         "dashboard"
       ],
-      "dependencies": [
-        "@dnd-kit/core@^6.3.1",
-        "@dnd-kit/modifiers@^9.0.0",
-        "@dnd-kit/sortable@^10.0.0",
-        "@dnd-kit/utilities@^3.2.2",
-        "@tanstack/react-table@^9.3.3",
-        "recharts@^3.11.3"
-      ],
+      "dependencies": [],
       "registryDependencies": [
-        "avatar",
-        "badge",
-        "button",
-        "card",
-        "chart",
-        "checkbox",
-        "drawer",
-        "dropdown-menu",
-        "label",
-        "select",
-        "separator",
         "sidebar",
-        "skeleton",
-        "table",
-        "toggle-group",
-        "use-mobile",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/chart-area-interactive",
+        "@personal-ui/data-table",
+        "@personal-ui/menu-actions",
+        "@personal-ui/nav-documents",
+        "@personal-ui/nav-user",
+        "@personal-ui/section-cards",
+        "@personal-ui/sidebar-nav",
+        "@personal-ui/site-header"
       ],
       "files": [
         {
@@ -194,69 +300,14 @@
           "target": "src/registry/blocks/dashboard-01/app-sidebar.tsx"
         },
         {
-          "path": "src/registry/blocks/dashboard-01/chart-area-interactive.tsx",
-          "type": "registry:component",
-          "target": "src/registry/blocks/dashboard-01/chart-area-interactive.tsx"
-        },
-        {
-          "path": "src/registry/blocks/dashboard-01/chart-ranges.ts",
-          "type": "registry:component",
-          "target": "src/registry/blocks/dashboard-01/chart-ranges.ts"
-        },
-        {
           "path": "src/registry/blocks/dashboard-01/dashboard-layout.tsx",
           "type": "registry:component",
           "target": "src/registry/blocks/dashboard-01/dashboard-layout.tsx"
         },
         {
-          "path": "src/registry/blocks/dashboard-01/data-table.tsx",
-          "type": "registry:component",
-          "target": "src/registry/blocks/dashboard-01/data-table.tsx"
-        },
-        {
           "path": "src/registry/blocks/dashboard-01/index.ts",
           "type": "registry:component",
           "target": "src/registry/blocks/dashboard-01/index.ts"
-        },
-        {
-          "path": "src/registry/blocks/dashboard-01/menu-action-items.tsx",
-          "type": "registry:component",
-          "target": "src/registry/blocks/dashboard-01/menu-action-items.tsx"
-        },
-        {
-          "path": "src/registry/blocks/dashboard-01/nav-documents.tsx",
-          "type": "registry:component",
-          "target": "src/registry/blocks/dashboard-01/nav-documents.tsx"
-        },
-        {
-          "path": "src/registry/blocks/dashboard-01/nav-main.tsx",
-          "type": "registry:component",
-          "target": "src/registry/blocks/dashboard-01/nav-main.tsx"
-        },
-        {
-          "path": "src/registry/blocks/dashboard-01/nav-secondary.tsx",
-          "type": "registry:component",
-          "target": "src/registry/blocks/dashboard-01/nav-secondary.tsx"
-        },
-        {
-          "path": "src/registry/blocks/dashboard-01/nav-styles.ts",
-          "type": "registry:component",
-          "target": "src/registry/blocks/dashboard-01/nav-styles.ts"
-        },
-        {
-          "path": "src/registry/blocks/dashboard-01/nav-user.tsx",
-          "type": "registry:component",
-          "target": "src/registry/blocks/dashboard-01/nav-user.tsx"
-        },
-        {
-          "path": "src/registry/blocks/dashboard-01/section-cards.tsx",
-          "type": "registry:component",
-          "target": "src/registry/blocks/dashboard-01/section-cards.tsx"
-        },
-        {
-          "path": "src/registry/blocks/dashboard-01/site-header.tsx",
-          "type": "registry:component",
-          "target": "src/registry/blocks/dashboard-01/site-header.tsx"
         },
         {
           "path": "src/registry/blocks/dashboard-01/types.ts",
@@ -276,6 +327,57 @@
       }
     },
     {
+      "name": "data-table",
+      "type": "registry:block",
+      "title": "Data table",
+      "description": "Generic typed table with sortable rows, drag reordering, selection, tabs and row actions.",
+      "categories": [
+        "data"
+      ],
+      "dependencies": [
+        "@dnd-kit/core@^6.3.1",
+        "@dnd-kit/modifiers@^9.0.0",
+        "@dnd-kit/sortable@^10.0.0",
+        "@dnd-kit/utilities@^3.2.2",
+        "@tanstack/react-table@^9.3.3"
+      ],
+      "registryDependencies": [
+        "button",
+        "checkbox",
+        "drawer",
+        "dropdown-menu",
+        "label",
+        "select",
+        "skeleton",
+        "table",
+        "use-mobile",
+        "@personal-ui/calm-theme",
+        "@personal-ui/menu-actions"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/data-table/data-table.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/data-table/data-table.tsx"
+        },
+        {
+          "path": "src/registry/components/data-table/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/data-table/index.ts"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
       "name": "data-view-01",
       "type": "registry:block",
       "title": "Data view",
@@ -286,13 +388,12 @@
       "dependencies": [],
       "registryDependencies": [
         "button",
-        "input-group",
-        "select",
-        "skeleton",
-        "toggle-group",
         "@personal-ui/calm-theme",
-        "@personal-ui/dashboard-01",
-        "@personal-ui/feedback-01"
+        "@personal-ui/data-table",
+        "@personal-ui/empty-state",
+        "@personal-ui/error-panel",
+        "@personal-ui/filter-bar",
+        "@personal-ui/metric-strip"
       ],
       "files": [
         {
@@ -301,19 +402,9 @@
           "target": "src/registry/blocks/data-view-01/data-view.tsx"
         },
         {
-          "path": "src/registry/blocks/data-view-01/filter-bar.tsx",
-          "type": "registry:component",
-          "target": "src/registry/blocks/data-view-01/filter-bar.tsx"
-        },
-        {
           "path": "src/registry/blocks/data-view-01/index.ts",
           "type": "registry:component",
           "target": "src/registry/blocks/data-view-01/index.ts"
-        },
-        {
-          "path": "src/registry/blocks/data-view-01/metric-strip.tsx",
-          "type": "registry:component",
-          "target": "src/registry/blocks/data-view-01/metric-strip.tsx"
         }
       ],
       "meta": {
@@ -337,57 +428,143 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "button",
-        "command",
-        "toggle-group",
         "@personal-ui/calm-theme",
-        "@personal-ui/feedback-01"
+        "@personal-ui/command-palette",
+        "@personal-ui/desktop-adapter",
+        "@personal-ui/log-panel",
+        "@personal-ui/status-bar"
       ],
       "files": [
-        {
-          "path": "src/registry/blocks/desktop-01/browser-adapter.ts",
-          "type": "registry:component",
-          "target": "src/registry/blocks/desktop-01/browser-adapter.ts"
-        },
-        {
-          "path": "src/registry/blocks/desktop-01/command-palette.tsx",
-          "type": "registry:component",
-          "target": "src/registry/blocks/desktop-01/command-palette.tsx"
-        },
-        {
-          "path": "src/registry/blocks/desktop-01/desktop-context.ts",
-          "type": "registry:component",
-          "target": "src/registry/blocks/desktop-01/desktop-context.ts"
-        },
-        {
-          "path": "src/registry/blocks/desktop-01/desktop-provider.tsx",
-          "type": "registry:component",
-          "target": "src/registry/blocks/desktop-01/desktop-provider.tsx"
-        },
         {
           "path": "src/registry/blocks/desktop-01/index.ts",
           "type": "registry:component",
           "target": "src/registry/blocks/desktop-01/index.ts"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "desktop-adapter",
+      "type": "registry:block",
+      "title": "Desktop adapter",
+      "description": "Typed host adapter, browser fallback, provider and useDesktop hook; native features arrive as callbacks.",
+      "categories": [
+        "desktop"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/desktop-adapter/browser-adapter.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/desktop-adapter/browser-adapter.ts"
         },
         {
-          "path": "src/registry/blocks/desktop-01/log-panel.tsx",
+          "path": "src/registry/components/desktop-adapter/desktop-context.ts",
           "type": "registry:component",
-          "target": "src/registry/blocks/desktop-01/log-panel.tsx"
+          "target": "src/registry/components/desktop-adapter/desktop-context.ts"
         },
         {
-          "path": "src/registry/blocks/desktop-01/status-bar.tsx",
+          "path": "src/registry/components/desktop-adapter/desktop-provider.tsx",
           "type": "registry:component",
-          "target": "src/registry/blocks/desktop-01/status-bar.tsx"
+          "target": "src/registry/components/desktop-adapter/desktop-provider.tsx"
         },
         {
-          "path": "src/registry/blocks/desktop-01/types.ts",
+          "path": "src/registry/components/desktop-adapter/index.ts",
           "type": "registry:component",
-          "target": "src/registry/blocks/desktop-01/types.ts"
+          "target": "src/registry/components/desktop-adapter/index.ts"
         },
         {
-          "path": "src/registry/blocks/desktop-01/use-desktop.ts",
+          "path": "src/registry/components/desktop-adapter/types.ts",
           "type": "registry:component",
-          "target": "src/registry/blocks/desktop-01/use-desktop.ts"
+          "target": "src/registry/components/desktop-adapter/types.ts"
+        },
+        {
+          "path": "src/registry/components/desktop-adapter/use-desktop.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/desktop-adapter/use-desktop.ts"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:block",
+      "title": "Empty state",
+      "description": "Icon, title, description and optional action shown when there is nothing to display.",
+      "categories": [
+        "feedback"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/empty-state/empty-state.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/empty-state/empty-state.tsx"
+        },
+        {
+          "path": "src/registry/components/empty-state/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/empty-state/index.ts"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "error-panel",
+      "type": "registry:block",
+      "title": "Error panel",
+      "description": "Inline error message with detail and a retry action.",
+      "categories": [
+        "feedback"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "button",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/error-panel/error-panel.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/error-panel/error-panel.tsx"
+        },
+        {
+          "path": "src/registry/components/error-panel/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/error-panel/index.ts"
         }
       ],
       "meta": {
@@ -411,30 +588,97 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "alert-dialog",
-        "button",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/confirm-dialog",
+        "@personal-ui/empty-state",
+        "@personal-ui/error-panel"
       ],
       "files": [
-        {
-          "path": "src/registry/blocks/feedback-01/confirm-dialog.tsx",
-          "type": "registry:component",
-          "target": "src/registry/blocks/feedback-01/confirm-dialog.tsx"
-        },
-        {
-          "path": "src/registry/blocks/feedback-01/empty-state.tsx",
-          "type": "registry:component",
-          "target": "src/registry/blocks/feedback-01/empty-state.tsx"
-        },
-        {
-          "path": "src/registry/blocks/feedback-01/error-panel.tsx",
-          "type": "registry:component",
-          "target": "src/registry/blocks/feedback-01/error-panel.tsx"
-        },
         {
           "path": "src/registry/blocks/feedback-01/index.ts",
           "type": "registry:component",
           "target": "src/registry/blocks/feedback-01/index.ts"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "file-upload",
+      "type": "registry:block",
+      "title": "File upload",
+      "description": "Drag-and-drop file picker with type and size validation and per-file status.",
+      "categories": [
+        "forms"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "button",
+        "progress",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/file-upload/file-upload.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/file-upload/file-upload.tsx"
+        },
+        {
+          "path": "src/registry/components/file-upload/format-bytes.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/file-upload/format-bytes.ts"
+        },
+        {
+          "path": "src/registry/components/file-upload/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/file-upload/index.ts"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "filter-bar",
+      "type": "registry:block",
+      "title": "Filter bar",
+      "description": "Search box with facet filters and a clear action.",
+      "categories": [
+        "data"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "button",
+        "input-group",
+        "select",
+        "toggle-group",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/filter-bar/filter-bar.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/filter-bar/filter-bar.tsx"
+        },
+        {
+          "path": "src/registry/components/filter-bar/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/filter-bar/index.ts"
         }
       ],
       "meta": {
@@ -458,44 +702,369 @@
       ],
       "dependencies": [],
       "registryDependencies": [
+        "@personal-ui/calm-theme",
+        "@personal-ui/file-upload",
+        "@personal-ui/parameter-panel",
+        "@personal-ui/settings-section"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/forms-01/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/blocks/forms-01/index.ts"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "log-panel",
+      "type": "registry:block",
+      "title": "Log panel",
+      "description": "Filterable, scrollable log view with level badges and empty state.",
+      "categories": [
+        "desktop"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "button",
+        "toggle-group",
+        "@personal-ui/calm-theme",
+        "@personal-ui/desktop-adapter",
+        "@personal-ui/empty-state"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/log-panel/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/log-panel/index.ts"
+        },
+        {
+          "path": "src/registry/components/log-panel/log-panel.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/log-panel/log-panel.tsx"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "menu-actions",
+      "type": "registry:block",
+      "title": "Menu actions",
+      "description": "Renders a list of typed menu actions inside a dropdown, with destructive and separator support.",
+      "categories": [
+        "navigation"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "dropdown-menu",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/menu-actions/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/menu-actions/index.ts"
+        },
+        {
+          "path": "src/registry/components/menu-actions/menu-action-items.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/menu-actions/menu-action-items.tsx"
+        },
+        {
+          "path": "src/registry/components/menu-actions/types.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/menu-actions/types.ts"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "metric-strip",
+      "type": "registry:block",
+      "title": "Metric strip",
+      "description": "Compact row of labelled metrics with loading state.",
+      "categories": [
+        "data"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "skeleton",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/metric-strip/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/metric-strip/index.ts"
+        },
+        {
+          "path": "src/registry/components/metric-strip/metric-strip.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/metric-strip/metric-strip.tsx"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "nav-collapsible",
+      "type": "registry:block",
+      "title": "Collapsible nav",
+      "description": "Nav groups that expand to show sub-items.",
+      "categories": [
+        "navigation"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "collapsible",
+        "sidebar",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/nav-collapsible/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/nav-collapsible/index.ts"
+        },
+        {
+          "path": "src/registry/components/nav-collapsible/nav-collapsible.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/nav-collapsible/nav-collapsible.tsx"
+        },
+        {
+          "path": "src/registry/components/nav-collapsible/types.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/nav-collapsible/types.ts"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "nav-documents",
+      "type": "registry:block",
+      "title": "Document list",
+      "description": "Sidebar group listing documents or items with per-row action menu.",
+      "categories": [
+        "navigation"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "dropdown-menu",
+        "sidebar",
+        "@personal-ui/calm-theme",
+        "@personal-ui/menu-actions"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/nav-documents/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/nav-documents/index.ts"
+        },
+        {
+          "path": "src/registry/components/nav-documents/nav-documents.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/nav-documents/nav-documents.tsx"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "nav-user",
+      "type": "registry:block",
+      "title": "User menu",
+      "description": "Sidebar footer showing the current user with an account dropdown.",
+      "categories": [
+        "navigation"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "avatar",
+        "dropdown-menu",
+        "sidebar",
+        "@personal-ui/calm-theme",
+        "@personal-ui/menu-actions"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/nav-user/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/nav-user/index.ts"
+        },
+        {
+          "path": "src/registry/components/nav-user/nav-user.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/nav-user/nav-user.tsx"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "parameter-panel",
+      "type": "registry:block",
+      "title": "Parameter panel",
+      "description": "Typed panel of number, choice, toggle and text parameters generated from a schema.",
+      "categories": [
+        "forms"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
         "button",
         "field",
         "input",
-        "progress",
         "select",
         "switch",
         "@personal-ui/calm-theme"
       ],
       "files": [
         {
-          "path": "src/registry/blocks/forms-01/file-upload.tsx",
+          "path": "src/registry/components/parameter-panel/index.ts",
           "type": "registry:component",
-          "target": "src/registry/blocks/forms-01/file-upload.tsx"
+          "target": "src/registry/components/parameter-panel/index.ts"
         },
         {
-          "path": "src/registry/blocks/forms-01/format-bytes.ts",
+          "path": "src/registry/components/parameter-panel/parameter-panel.tsx",
           "type": "registry:component",
-          "target": "src/registry/blocks/forms-01/format-bytes.ts"
-        },
-        {
-          "path": "src/registry/blocks/forms-01/index.ts",
-          "type": "registry:component",
-          "target": "src/registry/blocks/forms-01/index.ts"
-        },
-        {
-          "path": "src/registry/blocks/forms-01/parameter-panel.tsx",
-          "type": "registry:component",
-          "target": "src/registry/blocks/forms-01/parameter-panel.tsx"
-        },
-        {
-          "path": "src/registry/blocks/forms-01/settings-section.tsx",
-          "type": "registry:component",
-          "target": "src/registry/blocks/forms-01/settings-section.tsx"
+          "target": "src/registry/components/parameter-panel/parameter-panel.tsx"
         },
         {
           "path": "src/components/ui/slider.tsx",
           "type": "registry:ui",
           "target": "src/components/ui/slider.tsx"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "section-cards",
+      "type": "registry:block",
+      "title": "Section cards",
+      "description": "Grid of metric cards with value, trend badge and footer.",
+      "categories": [
+        "data"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "badge",
+        "card",
+        "skeleton",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/section-cards/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/section-cards/index.ts"
+        },
+        {
+          "path": "src/registry/components/section-cards/section-cards.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/section-cards/section-cards.tsx"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "settings-section",
+      "type": "registry:block",
+      "title": "Settings section",
+      "description": "Titled section with description that groups related setting rows.",
+      "categories": [
+        "forms"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/settings-section/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/settings-section/index.ts"
+        },
+        {
+          "path": "src/registry/components/settings-section/settings-section.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/settings-section/settings-section.tsx"
         }
       ],
       "meta": {
@@ -520,12 +1089,13 @@
       "dependencies": [],
       "registryDependencies": [
         "breadcrumb",
-        "collapsible",
-        "dropdown-menu",
         "separator",
         "sidebar",
         "@personal-ui/calm-theme",
-        "@personal-ui/dashboard-01"
+        "@personal-ui/nav-collapsible",
+        "@personal-ui/nav-documents",
+        "@personal-ui/nav-user",
+        "@personal-ui/team-switcher"
       ],
       "files": [
         {
@@ -539,19 +1109,9 @@
           "target": "src/registry/blocks/sidebar-07/index.ts"
         },
         {
-          "path": "src/registry/blocks/sidebar-07/nav-collapsible.tsx",
-          "type": "registry:component",
-          "target": "src/registry/blocks/sidebar-07/nav-collapsible.tsx"
-        },
-        {
           "path": "src/registry/blocks/sidebar-07/sidebar-layout.tsx",
           "type": "registry:component",
           "target": "src/registry/blocks/sidebar-07/sidebar-layout.tsx"
-        },
-        {
-          "path": "src/registry/blocks/sidebar-07/team-switcher.tsx",
-          "type": "registry:component",
-          "target": "src/registry/blocks/sidebar-07/team-switcher.tsx"
         },
         {
           "path": "src/registry/blocks/sidebar-07/types.ts",
@@ -568,6 +1128,172 @@
         ],
         "source": "shadcn/ui sidebar-07 (adapted, see licenses/THIRD_PARTY.md)",
         "license": "MIT"
+      }
+    },
+    {
+      "name": "sidebar-nav",
+      "type": "registry:block",
+      "title": "Sidebar nav",
+      "description": "Primary and secondary navigation lists for the sidebar, with active state.",
+      "categories": [
+        "navigation"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "button",
+        "sidebar",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/sidebar-nav/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/sidebar-nav/index.ts"
+        },
+        {
+          "path": "src/registry/components/sidebar-nav/nav-main.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/sidebar-nav/nav-main.tsx"
+        },
+        {
+          "path": "src/registry/components/sidebar-nav/nav-secondary.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/sidebar-nav/nav-secondary.tsx"
+        },
+        {
+          "path": "src/registry/components/sidebar-nav/nav-styles.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/sidebar-nav/nav-styles.ts"
+        },
+        {
+          "path": "src/registry/components/sidebar-nav/types.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/sidebar-nav/types.ts"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "site-header",
+      "type": "registry:block",
+      "title": "Site header",
+      "description": "Header bar with sidebar trigger, title and optional actions.",
+      "categories": [
+        "navigation"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "separator",
+        "sidebar",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/site-header/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/site-header/index.ts"
+        },
+        {
+          "path": "src/registry/components/site-header/site-header.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/site-header/site-header.tsx"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "status-bar",
+      "type": "registry:block",
+      "title": "Status bar",
+      "description": "Bottom status line with segments for state, counts and messages.",
+      "categories": [
+        "desktop"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/status-bar/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/status-bar/index.ts"
+        },
+        {
+          "path": "src/registry/components/status-bar/status-bar.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/status-bar/status-bar.tsx"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "team-switcher",
+      "type": "registry:block",
+      "title": "Team switcher",
+      "description": "Sidebar header dropdown to switch between workspaces or teams.",
+      "categories": [
+        "navigation"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "dropdown-menu",
+        "sidebar",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/team-switcher/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/team-switcher/index.ts"
+        },
+        {
+          "path": "src/registry/components/team-switcher/team-switcher.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/team-switcher/team-switcher.tsx"
+        },
+        {
+          "path": "src/registry/components/team-switcher/types.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/team-switcher/types.ts"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
       }
     },
     {

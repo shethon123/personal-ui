@@ -1,0 +1,46 @@
+{
+  "id": "sidebar-nav",
+  "title": "Sidebar nav",
+  "category": "navigation",
+  "level": "composite",
+  "purpose": "Render nav entries inside a sidebar with consistent active styling.",
+  "scenarios": [
+    "app navigation",
+    "footer links"
+  ],
+  "states": [
+    "default",
+    "selected"
+  ],
+  "summary": "Primary and secondary navigation lists for the sidebar, with active state.",
+  "tags": [
+    "nav",
+    "sidebar",
+    "navigation"
+  ],
+  "keywords": [
+    "menu",
+    "links",
+    "primary nav",
+    "secondary nav"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "sidebar-nav",
+  "source": "original",
+  "license": "private project terms",
+  "previews": [
+    {
+      "label": "In dashboard-01",
+      "route": "dashboard-01"
+    }
+  ],
+  "exports": [
+    "NavMain",
+    "NavSecondary"
+  ]
+}

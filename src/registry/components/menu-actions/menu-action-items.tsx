@@ -1,7 +1,7 @@
 import * as React from "react"
 
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
-import type { MenuAction } from "./types"
+import type { MenuAction } from "@/registry/components/menu-actions/types"
 
 export function MenuActionItems({ actions }: { actions: MenuAction[] }) {
   return (

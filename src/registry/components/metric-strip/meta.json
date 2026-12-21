@@ -1,0 +1,44 @@
+{
+  "id": "metric-strip",
+  "title": "Metric strip",
+  "category": "data",
+  "level": "composite",
+  "purpose": "Summarise a dataset above a table or chart.",
+  "scenarios": [
+    "summary above table",
+    "key numbers"
+  ],
+  "states": [
+    "default",
+    "loading"
+  ],
+  "summary": "Compact row of labelled metrics with loading state.",
+  "tags": [
+    "metrics",
+    "kpi",
+    "data"
+  ],
+  "keywords": [
+    "stats",
+    "summary",
+    "counters"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "metric-strip",
+  "source": "original",
+  "license": "private project terms",
+  "previews": [
+    {
+      "label": "In data-view-01",
+      "route": "data-view-01"
+    }
+  ],
+  "exports": [
+    "MetricStrip"
+  ]
+}
