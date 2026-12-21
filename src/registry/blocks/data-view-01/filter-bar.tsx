@@ -2,6 +2,7 @@ import * as React from "react"
 import { SearchIcon, XIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import {
   InputGroup,
   InputGroupAddon,
@@ -19,13 +20,15 @@ import {
 /** Sentinel for "no filter". Never appears as a real option value. */
 export const ALL = "__all__"
 
-export type FacetOption = { value: string; label: string }
+export type FacetOption = { value: string; label: string; /** Shown on chips, e.g. matches for this option. */ count?: number }
 
 export type Facet = {
   id: string
   /** Shown in the trigger and as "All {label}". */
   label: string
   options: FacetOption[]
+  /** `select` (default) is a dropdown; `chips` is a row of quick-filter buttons, best for 2-5 options. */
+  display?: "select" | "chips"
 }
 
 export type FilterBarProps = {
@@ -86,6 +89,27 @@ export function FilterBar({
 
       {facets.map((facet) => {
         const value = facetValues[facet.id] ?? ALL
+        if (facet.display === "chips") {
+          return (
+            <ToggleGroup
+              key={facet.id}
+              multiple={false}
+              value={[value]}
+              onValueChange={(v) => onFacetChange?.(facet.id, v[0] ?? ALL)}
+              variant="outline"
+              size="sm"
+              aria-label={`Filter by ${facet.label}`}
+            >
+              <ToggleGroupItem value={ALL}>All</ToggleGroupItem>
+              {facet.options.map((o) => (
+                <ToggleGroupItem key={o.value} value={o.value}>
+                  {o.label}
+                  {o.count !== undefined && <span className="ml-1.5 text-xs text-muted-foreground tabular-nums">{o.count}</span>}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          )
+        }
         return (
           <Select
             key={facet.id}

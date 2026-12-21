@@ -30,3 +30,12 @@ export const visitors = Array.from({ length: 91 }, (_, i) => {
     mobile: Math.round(220 + 120 * Math.cos(i / 2.7) + 30 * Math.sin(i / 1.7)),
   }
 })
+
+/** Placeholder activity feed for the reference dashboard. */
+export const activity = [
+  { id: "a1", text: "Export finished for Q4 report", time: "2m ago", tone: "success" },
+  { id: "a2", text: "Jordan commented on Import wizard", time: "18m ago", tone: "info" },
+  { id: "a3", text: "Sync paused: network unavailable", time: "1h ago", tone: "warning" },
+  { id: "a4", text: "Avery joined the workspace", time: "3h ago", tone: "info" },
+  { id: "a5", text: "Backup completed", time: "Yesterday", tone: "success" },
+] as const

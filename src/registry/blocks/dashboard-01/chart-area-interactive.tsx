@@ -149,10 +149,10 @@ export function ChartAreaInteractive({
           <ChartContainer config={config} className="aspect-auto h-[250px] w-full">
             <AreaChart data={filtered}>
               <defs>
-                {series.map((s, i) => (
+                {series.map((s) => (
                   <linearGradient key={s.key} id={`${uid}-${s.key}`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={`var(--color-${s.key})`} stopOpacity={i === 0 ? 0.8 : 1} />
-                    <stop offset="95%" stopColor={`var(--color-${s.key})`} stopOpacity={0.1} />
+                    <stop offset="5%" stopColor={`var(--color-${s.key})`} stopOpacity={0.35} />
+                    <stop offset="95%" stopColor={`var(--color-${s.key})`} stopOpacity={0.02} />
                   </linearGradient>
                 ))}
               </defs>

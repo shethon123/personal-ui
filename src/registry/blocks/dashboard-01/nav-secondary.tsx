@@ -7,20 +7,25 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
+import { SPACIOUS_BUTTON, SPACIOUS_MENU } from "./nav-styles"
 import type { NavItem } from "./types"
 
 export type NavSecondaryProps = {
   items: NavItem[]
+  spacious?: boolean
 } & Omit<React.ComponentPropsWithoutRef<typeof SidebarGroup>, "children">
 
-export function NavSecondary({ items, ...props }: NavSecondaryProps) {
+export function NavSecondary({ items, spacious = false, ...props }: NavSecondaryProps) {
   return (
     <SidebarGroup {...props}>
       <SidebarGroupContent>
-        <SidebarMenu>
+        <SidebarMenu className={spacious ? SPACIOUS_MENU : undefined}>
           {items.map((item) => (
             <SidebarMenuItem key={item.title}>
               <SidebarMenuButton
+                size={spacious ? "lg" : "default"}
+                className={spacious ? SPACIOUS_BUTTON : undefined}
+                tooltip={item.title}
                 isActive={item.isActive}
                 onClick={item.onSelect}
                 render={item.url ? <a href={item.url} /> : undefined}

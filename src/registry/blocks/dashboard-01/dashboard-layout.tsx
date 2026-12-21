@@ -8,6 +8,8 @@ export type DashboardLayoutProps = {
   /** A `SiteHeader`. */
   header: React.ReactNode
   children: React.ReactNode
+  /** Start with the sidebar open (default) or collapsed. Pair with `collapsible="icon"` on the sidebar. */
+  defaultSidebarOpen?: boolean
 }
 
 /**
@@ -15,9 +17,10 @@ export type DashboardLayoutProps = {
  * Provides the `main` container-query scope and the `--header-height` token
  * that the block's components depend on.
  */
-export function DashboardLayout({ sidebar, header, children }: DashboardLayoutProps) {
+export function DashboardLayout({ sidebar, header, children, defaultSidebarOpen = true }: DashboardLayoutProps) {
   return (
     <SidebarProvider
+      defaultOpen={defaultSidebarOpen}
       style={
         {
           "--sidebar-width": "calc(var(--spacing) * 72)",

@@ -109,6 +109,8 @@ export type DataTableColumn<T> = {
   align?: "left" | "right"
   /** Whether the column can be hidden from the column menu. Default true. */
   hideable?: boolean
+  /** Tailwind width class for the column header, for example `w-32`. Columns without one share the remaining space. */
+  width?: string
   /** Sets `aria-sort` on this column's header. Use when the host sorts the data. */
   ariaSort?: "ascending" | "descending" | "none"
 }
@@ -129,6 +131,8 @@ export type DataTableProps<T extends DataTableRow> = {
   toolbarStart?: React.ReactNode
   /** Right side of the toolbar, next to the column menu. */
   toolbarEnd?: React.ReactNode
+  /** Left side of the footer, before the selection count (for example "Showing 8 of 64"). */
+  footerStart?: React.ReactNode
   pageSizeOptions?: number[]
   initialPageSize?: number
 }
@@ -179,6 +183,7 @@ export function DataTable<T extends DataTableRow>({
   rowActions,
   toolbarStart,
   toolbarEnd,
+  footerStart,
   pageSizeOptions = [10, 20, 30, 40, 50],
   initialPageSize = 10,
 }: DataTableProps<T>) {
@@ -190,6 +195,7 @@ export function DataTable<T extends DataTableRow>({
   const dataIds = React.useMemo<UniqueIdentifier[]>(() => data.map(({ id }) => id), [data])
   const labels = React.useMemo(() => new Map(spec.map((c) => [c.id, c.label ?? c.id])), [spec])
   const ariaSorts = React.useMemo(() => new Map(spec.map((c) => [c.id, c.ariaSort])), [spec])
+  const widths = React.useMemo(() => new Map(spec.map((c) => [c.id, c.width])), [spec])
 
   const columns = React.useMemo(() => {
     const helper = createColumnHelper<typeof features, T>()
@@ -296,8 +302,8 @@ export function DataTable<T extends DataTableRow>({
 
   return (
     <div className="flex w-full flex-col gap-4 px-4 lg:px-6">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">{toolbarStart}</div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 basis-full items-center gap-2 sm:flex-1 sm:basis-0">{toolbarStart}</div>
         <div className="flex items-center gap-2">
           {hideableColumns.length > 0 && (
             <DropdownMenu>
@@ -336,7 +342,7 @@ export function DataTable<T extends DataTableRow>({
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id}>
                   {headerGroup.headers.map((header) => (
-                    <TableHead key={header.id} colSpan={header.colSpan} aria-sort={ariaSorts.get(header.column.id)}>
+                    <TableHead key={header.id} colSpan={header.colSpan} aria-sort={ariaSorts.get(header.column.id)} className={widths.get(header.column.id)}>
                       {header.isPlaceholder ? null : <FlexRender header={header} />}
                     </TableHead>
                   ))}
@@ -371,9 +377,13 @@ export function DataTable<T extends DataTableRow>({
       </div>
 
       <div className="flex items-center justify-between px-4">
-        <div className="hidden flex-1 text-sm text-muted-foreground lg:flex">
-          {selectable &&
-            `${table.getFilteredSelectedRowModel().rows.length} of ${table.getFilteredRowModel().rows.length} row(s) selected.`}
+        <div className="hidden flex-1 items-center gap-3 text-sm text-muted-foreground lg:flex">
+          {footerStart}
+          {selectable && (
+            <span>
+              {table.getFilteredSelectedRowModel().rows.length} of {table.getFilteredRowModel().rows.length} row(s) selected.
+            </span>
+          )}
         </div>
         <div className="flex w-full items-center gap-8 lg:w-fit">
           <div className="hidden items-center gap-2 lg:flex">

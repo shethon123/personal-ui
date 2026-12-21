@@ -16,7 +16,7 @@ export type WorkspacePaneProps = {
 export function WorkspacePane({ title, actions, children, className, bodyClassName }: WorkspacePaneProps) {
   const titleId = React.useId()
   return (
-    <section aria-labelledby={titleId} className={cn("flex h-full min-h-0 flex-col bg-background", className)}>
+    <section aria-labelledby={titleId} className={cn("flex h-full min-h-0 flex-col bg-card", className)}>
       <header className="flex h-10 shrink-0 items-center gap-2 border-b px-3">
         <h2 id={titleId} className="truncate text-sm font-medium">
           {title}

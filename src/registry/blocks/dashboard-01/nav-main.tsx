@@ -8,6 +8,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
+import { SPACIOUS_BUTTON, SPACIOUS_MENU } from "./nav-styles"
 import type { NavItem } from "./types"
 
 export type NavMainAction = {
@@ -22,9 +23,11 @@ export type NavMainProps = {
   primaryAction?: NavMainAction
   /** Compact icon button next to the primary action. Hidden when the sidebar collapses. */
   secondaryAction?: NavMainAction
+  /** Taller, more widely spaced rows. */
+  spacious?: boolean
 }
 
-export function NavMain({ items, primaryAction, secondaryAction }: NavMainProps) {
+export function NavMain({ items, primaryAction, secondaryAction, spacious = false }: NavMainProps) {
   return (
     <SidebarGroup>
       <SidebarGroupContent className="flex flex-col gap-2">
@@ -53,10 +56,12 @@ export function NavMain({ items, primaryAction, secondaryAction }: NavMainProps)
             </SidebarMenuItem>
           </SidebarMenu>
         )}
-        <SidebarMenu>
+        <SidebarMenu className={spacious ? SPACIOUS_MENU : undefined}>
           {items.map((item) => (
             <SidebarMenuItem key={item.title}>
               <SidebarMenuButton
+                size={spacious ? "lg" : "default"}
+                className={spacious ? SPACIOUS_BUTTON : undefined}
                 tooltip={item.title}
                 isActive={item.isActive}
                 onClick={item.onSelect}

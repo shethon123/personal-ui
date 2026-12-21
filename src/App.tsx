@@ -5,11 +5,14 @@ import { Dashboard01Preview } from "@/catalog/previews/Dashboard01Preview"
 import { DataView01Preview } from "@/catalog/previews/DataView01Preview"
 import { Forms01Preview } from "@/catalog/previews/Forms01Preview"
 import { Sidebar07Preview } from "@/catalog/previews/Sidebar07Preview"
+import { ReferenceDashboardPreview } from "@/catalog/previews/ReferenceDashboardPreview"
 import { WorkspaceSplit01Preview } from "@/catalog/previews/WorkspaceSplit01Preview"
 
 // Minimal hash-routed preview list; replaced by the catalog app in the Catalog phase.
 const PREVIEWS: Record<string, ComponentType> = {
   checkpoint: CheckpointDemo,
+  "reference-dashboard": ReferenceDashboardPreview,
+  "reference-dashboard-collapsed": () => <ReferenceDashboardPreview collapsed />,
   "dashboard-01": Dashboard01Preview,
   "data-view-01": DataView01Preview,
   "forms-01": Forms01Preview,

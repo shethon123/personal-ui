@@ -1,5 +1,5 @@
 import * as React from "react"
-import { FileIcon, UploadCloudIcon, XIcon } from "lucide-react"
+import { CircleCheckIcon, FileIcon, UploadCloudIcon, XIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -143,7 +143,9 @@ export function FileUpload({
           disabled && "opacity-50"
         )}
       >
-        <UploadCloudIcon className="size-6 text-muted-foreground" aria-hidden />
+        <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary" aria-hidden>
+          <UploadCloudIcon className="size-5" />
+        </span>
         <p className="text-sm">
           <span className="font-medium">Drag and drop</span> files here, or
         </p>
@@ -183,7 +185,9 @@ export function FileUpload({
         <ul className="flex flex-col divide-y rounded-lg border">
           {items.map((item) => (
             <li key={item.id} className="flex items-center gap-3 px-3 py-2">
-              <FileIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground" aria-hidden>
+                <FileIcon className="size-4" />
+              </span>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <div className="flex items-baseline gap-2">
                   <span className="truncate text-sm">{item.name}</span>
@@ -193,7 +197,11 @@ export function FileUpload({
                   <Progress value={item.progress ?? 0} aria-label={`Uploading ${item.name}`} />
                 )}
                 {item.status === "error" && <span className="text-xs text-destructive">{item.error ?? "Upload failed"}</span>}
-                {item.status === "done" && <span className="text-xs text-muted-foreground">Uploaded</span>}
+                {item.status === "done" && (
+                  <span className="inline-flex items-center gap-1 text-xs text-success">
+                    <CircleCheckIcon className="size-3" aria-hidden /> Uploaded
+                  </span>
+                )}
               </div>
               <Button
                 type="button"

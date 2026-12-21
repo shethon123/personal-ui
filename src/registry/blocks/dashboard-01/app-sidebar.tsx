@@ -23,6 +23,8 @@ export type AppSidebarProps = {
   documents?: Omit<NavDocumentsProps, "items"> & { items: NavDocumentsProps["items"] }
   navSecondary?: NavItem[]
   user?: NavUserProps
+  /** Taller rows and wider gaps in the navigation lists. */
+  spacious?: boolean
 } & Omit<React.ComponentProps<typeof Sidebar>, "children">
 
 export function AppSidebar({
@@ -33,6 +35,7 @@ export function AppSidebar({
   documents,
   navSecondary,
   user,
+  spacious = false,
   ...props
 }: AppSidebarProps) {
   return (
@@ -51,9 +54,9 @@ export function AppSidebar({
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={navMain} primaryAction={primaryAction} secondaryAction={secondaryAction} />
+        <NavMain items={navMain} primaryAction={primaryAction} secondaryAction={secondaryAction} spacious={spacious} />
         {documents && <NavDocuments {...documents} />}
-        {navSecondary && <NavSecondary items={navSecondary} className="mt-auto" />}
+        {navSecondary && <NavSecondary items={navSecondary} className="mt-auto" spacious={spacious} />}
       </SidebarContent>
       {user && (
         <SidebarFooter>

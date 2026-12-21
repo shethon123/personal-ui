@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
+import { BellIcon, FileSpreadsheetIcon, SlidersHorizontalIcon, UserRoundIcon } from "lucide-react"
 
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
@@ -65,14 +67,18 @@ export function Forms01Preview() {
   }, [])
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-6">
-      <header className="flex items-center gap-2 border-b pb-4">
-        <h1 className="text-lg font-semibold">Settings</h1>
+    <div className="mx-auto my-6 max-w-4xl rounded-xl border bg-card px-6 py-2">
+      <header className="flex items-start gap-2 border-b pb-4">
+        <div className="flex flex-col gap-0.5">
+          <h1 className="text-lg font-semibold">Settings</h1>
+          <p className="text-sm text-muted-foreground">Manage your profile, preferences and defaults.</p>
+        </div>
         <div className="ml-auto"><ThemeToggle /></div>
       </header>
 
       <SettingsSection
         title="Profile"
+        icon={<UserRoundIcon />}
         description="How you appear to others."
         footer={
           <Button
@@ -85,6 +91,19 @@ export function Forms01Preview() {
           </Button>
         }
       >
+        <div className="flex items-center gap-4">
+          <Avatar className="size-14">
+            <AvatarFallback className="bg-primary/10 text-base font-semibold text-primary">
+              {name.trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase() || "?"}
+            </AvatarFallback>
+          </Avatar>
+          <div className="flex flex-col items-start gap-1">
+            <Button variant="outline" size="sm" onClick={() => toast("Change photo")}>
+              Change photo
+            </Button>
+            <span className="text-xs text-muted-foreground">PNG or JPG, up to 2 MB.</span>
+          </div>
+        </div>
         <FieldGroup>
           <Field>
             <FieldLabel htmlFor="name">Name</FieldLabel>
@@ -99,7 +118,7 @@ export function Forms01Preview() {
         </FieldGroup>
       </SettingsSection>
 
-      <SettingsSection title="Appearance" description="Display preferences for this device.">
+      <SettingsSection title="Appearance" icon={<BellIcon />} description="Display preferences for this device.">
         <FieldGroup>
           <Field>
             <FieldLabel>Density</FieldLabel>
@@ -122,7 +141,7 @@ export function Forms01Preview() {
         </FieldGroup>
       </SettingsSection>
 
-      <SettingsSection title="Run parameters" description="Defaults applied to new runs.">
+      <SettingsSection title="Run parameters" icon={<SlidersHorizontalIcon />} description="Defaults applied to new runs.">
         <ParameterPanel
           parameters={PARAMETERS}
           values={values}
@@ -132,7 +151,7 @@ export function Forms01Preview() {
         />
       </SettingsSection>
 
-      <SettingsSection title="Data files" description="CSV files up to 1 MB, at most 3.">
+      <SettingsSection title="Data files" icon={<FileSpreadsheetIcon />} description="CSV files up to 1 MB, at most 3.">
         <FileUpload
           items={items}
           accept=".csv,text/csv"

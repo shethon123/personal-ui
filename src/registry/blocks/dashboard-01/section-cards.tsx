@@ -46,7 +46,7 @@ export function SectionCards({
   return (
     <div
       aria-busy={loading}
-      className="grid grid-cols-1 gap-4 px-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs lg:px-6 @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:bg-card"
+      className="grid grid-cols-1 gap-4 px-4 lg:px-6 @xl/main:grid-cols-2 @5xl/main:grid-cols-4"
     >
       {loading
         ? Array.from({ length: skeletonCount }, (_, i) => (
@@ -55,7 +55,7 @@ export function SectionCards({
                 <Skeleton className="h-4 w-24" />
                 <Skeleton className="mt-2 h-8 w-32" />
               </CardHeader>
-              <CardFooter className="flex-col items-start gap-1.5">
+              <CardFooter className="flex-col items-start gap-1.5 border-t-0 bg-transparent pt-0">
                 <Skeleton className="h-4 w-40" />
                 <Skeleton className="h-4 w-48" />
               </CardFooter>
@@ -80,7 +80,7 @@ export function SectionCards({
                   )}
                 </CardHeader>
                 {(metric.headline || metric.detail) && (
-                  <CardFooter className="flex-col items-start gap-1.5 text-sm">
+                  <CardFooter className="flex-col items-start gap-1.5 border-t-0 bg-transparent pt-0 text-sm">
                     {metric.headline && (
                       <div className="line-clamp-1 flex gap-2 font-medium">
                         {metric.headline}

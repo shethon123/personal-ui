@@ -97,6 +97,27 @@ export function DataView<T extends DataTableRow>({
     )
   }, [data, deferredSearch, facetValues, facets, getSearchText])
 
+  // Chip facets show how many rows each option would match given the search and the other facets.
+  const facetsWithCounts = React.useMemo<Facet[]>(() => {
+    const q = deferredSearch.trim().toLowerCase()
+    return facets.map((facet) => {
+      if (facet.display !== "chips") return facet
+      const base = data.filter(
+        (row) =>
+          (!q || getSearchText(row).toLowerCase().includes(q)) &&
+          facets.every((f) => {
+            if (f.id === facet.id) return true
+            const selected = facetValues[f.id] ?? ALL
+            return selected === ALL || f.getValue(row) === selected
+          })
+      )
+      return {
+        ...facet,
+        options: facet.options.map((o) => ({ ...o, count: base.filter((row) => facet.getValue(row) === o.value).length })),
+      }
+    })
+  }, [data, deferredSearch, facetValues, facets, getSearchText])
+
   const rows = React.useMemo(() => {
     const column = sort && columns.find((c) => c.id === sort.columnId)
     if (!sort || !column?.sortValue) return filtered
@@ -158,6 +179,18 @@ export function DataView<T extends DataTableRow>({
     )
   }
 
+  const filterBar = (
+    <FilterBar
+      search={search}
+      onSearchChange={setSearch}
+      searchPlaceholder={searchPlaceholder}
+      facets={facetsWithCounts}
+      facetValues={facetValues}
+      onFacetChange={(id, value) => setFacetValues((v) => ({ ...v, [id]: value }))}
+      onClear={clearFilters}
+    />
+  )
+
   return (
     <div className="flex flex-col gap-4">
       {metrics && (
@@ -165,21 +198,9 @@ export function DataView<T extends DataTableRow>({
           <MetricStrip items={loading ? [] : metrics(filtered)} loading={loading} />
         </div>
       )}
-      <div className="px-4 lg:px-6">
-        <FilterBar
-          search={search}
-          onSearchChange={setSearch}
-          searchPlaceholder={searchPlaceholder}
-          facets={facets}
-          facetValues={facetValues}
-          onFacetChange={(id, value) => setFacetValues((v) => ({ ...v, [id]: value }))}
-          onClear={clearFilters}
-          shownCount={loading ? undefined : rows.length}
-          totalCount={loading ? undefined : data.length}
-        />
-      </div>
       {!loading && rows.length === 0 ? (
-        <div className="px-4 lg:px-6">
+        <div className="flex flex-col gap-4 px-4 lg:px-6">
+          {filterBar}
           <div className="rounded-lg border border-dashed">
             <EmptyState
               title="No matches"
@@ -199,6 +220,14 @@ export function DataView<T extends DataTableRow>({
           loading={loading}
           initialPageSize={initialPageSize}
           pageSizeOptions={pageSizeOptions}
+          toolbarStart={filterBar}
+          footerStart={
+            loading ? undefined : (
+              <span role="status">
+                Showing {rows.length} of {data.length}
+              </span>
+            )
+          }
           {...tableProps}
         />
       )}
