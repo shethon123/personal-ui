@@ -163,7 +163,14 @@ function analyse(item: Item): Analysis {
           else if (CUSTOMIZED_PRIMITIVES[m[1]]) a.ships.add(CUSTOMIZED_PRIMITIVES[m[1]])
           else a.shadcn.add(m[1])
         } else if (reg) {
-          if (reg[1] !== id) a.requires.add(reg[1])
+          if (reg[1] !== id) {
+            a.requires.add(reg[1])
+            // The shadcn CLI rewrites `@/registry/blocks/<item>` (a bare folder) to a path that does not exist,
+            // but leaves `@/registry/blocks/<item>/<file>` alone. So items must import each other by file.
+            if (/^@\/registry\/(?:blocks|layouts)\/[a-z0-9-]+\/?$/.test(spec)) {
+              record("cross-item-imports", id, "fail", `${file}: import "${spec}" must name a file (for example "${spec}/<file>"); the shadcn CLI rewrites bare item folders`)
+            }
+          }
         } else if (hook) {
           a.shadcn.add(hook[1])
         } else if (spec !== "@/lib/utils") {

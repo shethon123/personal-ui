@@ -24,8 +24,10 @@ License texts live next to this file:
 
 Modifications applied to every generated file:
 
-- `cn` imported from `@/lib/utils` (clsx + tailwind-merge). The CLI emitted
-  `import { cn } from "cn"`, which resolves to an unrelated npm package.
+- `cn` imported from `@/lib/utils` (implemented with clsx + tailwind-merge). The CLI now emits
+  `import { cn } from "cn"`, shadcn's own package (github.com/shadcn-ui/cn, MIT), which is a drop-in
+  replacement for that pair. We keep one import point (`@/lib/utils`) so the implementation can change in
+  one file; the two are interchangeable. (An earlier version of this note wrongly called `cn` unrelated.)
 - `sonner.tsx` reads the theme from `@/components/theme-provider` instead of
   `next-themes` (React 19 logs a console error for next-themes' inline script).
 - `scroll-area.tsx`: removed an unused `React` import.

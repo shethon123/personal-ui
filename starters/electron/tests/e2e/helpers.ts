@@ -1,0 +1,41 @@
+import { _electron as electron, type ElectronApplication, type Page } from "playwright-core"
+import { mkdtempSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join, resolve } from "node:path"
+
+export const projectRoot = resolve(import.meta.dirname, "../..")
+
+export type Launched = { app: ElectronApplication; page: Page; userData: string }
+
+/**
+ * Starts the built app with its own empty profile and a hidden window, so nothing appears on screen and
+ * no real user data is touched. `executablePath` launches a packaged build instead of `electron .`.
+ */
+export async function launchApp(options: { userData?: string; executablePath?: string } = {}): Promise<Launched> {
+  const userData = options.userData ?? mkdtempSync(join(tmpdir(), "desktop-e2e-"))
+  const app = await electron.launch({
+    ...(options.executablePath ? { executablePath: options.executablePath } : { args: ["."], cwd: projectRoot }),
+    env: { ...process.env, E2E_HIDE_WINDOW: "1", E2E_USER_DATA: userData } as Record<string, string>,
+  })
+  const page = await app.firstWindow()
+  await page.waitForSelector("#root > *")
+  return { app, page, userData }
+}
+
+/** Replace the native open dialog in the main process with one that returns `filePath` (or cancels). */
+export async function stubOpenDialog(app: ElectronApplication, filePath: string | null) {
+  await app.evaluate(({ dialog }, p) => {
+    dialog.showOpenDialog = (async () => ({ canceled: p === null, filePaths: p === null ? [] : [p] })) as typeof dialog.showOpenDialog
+  }, filePath)
+}
+
+/** Run a desktop API call in the page and return either its value or the error message it rejected with. */
+export async function call(page: Page, expression: string): Promise<{ ok: true; value: unknown } | { ok: false; message: string }> {
+  return page.evaluate(async (code) => {
+    try {
+      return { ok: true as const, value: await new Function("desktop", `return (${code})`)((window as unknown as { desktop: unknown }).desktop) }
+    } catch (e) {
+      return { ok: false as const, message: e instanceof Error ? e.message : String(e) }
+    }
+  }, expression)
+}

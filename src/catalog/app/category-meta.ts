@@ -1,5 +1,6 @@
 import {
   Columns2Icon,
+  MonitorIcon,
   LayoutDashboardIcon,
   MessageSquareWarningIcon,
   PanelLeftIcon,
@@ -16,6 +17,7 @@ const CATEGORY: Record<string, { icon: LucideIcon; tint: string }> = {
   layout: { icon: Columns2Icon, tint: "bg-chart-2/15 text-chart-2" },
   data: { icon: TableIcon, tint: "bg-chart-4/20 text-foreground" },
   forms: { icon: TextCursorInputIcon, tint: "bg-chart-5/10 text-chart-5" },
+  desktop: { icon: MonitorIcon, tint: "bg-chart-3/10 text-chart-3" },
   feedback: { icon: MessageSquareWarningIcon, tint: "bg-warning/15 text-warning-foreground dark:text-warning" },
 }
 

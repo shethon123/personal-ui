@@ -114,9 +114,10 @@ All items are `experimental`. Only the owner promotes an item to `approved`.
 | feedback-01 (original) | `src/registry/blocks/feedback-01` | `#feedback-01` |
 | data-view-01 (original) | `src/registry/blocks/data-view-01` | `#data-view-01` |
 | forms-01 (original) | `src/registry/blocks/forms-01` | `#forms-01` |
+| desktop-01 (original) | `src/registry/blocks/desktop-01` | `#desktop-01` |
 
 Dependencies between items: `sidebar-07` uses `dashboard-01` (`NavUser`, `NavDocuments`); `data-view-01` uses
-`dashboard-01` (`DataTable`) and `feedback-01`. Provenance for imported items is in `licenses/THIRD_PARTY.md`.
+`dashboard-01` (`DataTable`) and `feedback-01`; `desktop-01` uses `feedback-01`. Provenance for imported items is in `licenses/THIRD_PARTY.md`.
 
 ## 8. Registry and catalog
 
@@ -138,7 +139,8 @@ Files install to the same `src/registry/...` paths, so imports between items nee
 
 **Health checks** (a failure stops `npm run dev` and `npm run build`): metadata complete and valid, unique ids,
 id matches folder, preview routes registered, exports exist, imports resolve, items only import primitives,
-hooks, utils and other items, no Electron or Node imports, no import cycles, provenance recorded for imported
+hooks, utils and other items (and other items by file, never by bare folder: the shadcn CLI rewrites
+`@/registry/blocks/<item>` into a path that does not exist), no Electron or Node imports, no import cycles, provenance recorded for imported
 items. Hardcoded colours and the missing test suite are warnings.
 
 **Installing into another project** (verified in a clean `shadcn init -t vite -b base -p nova` app):
@@ -155,7 +157,25 @@ items. Hardcoded colours and the missing test suite are warnings.
 Heads-up: `forms-01` replaces `src/components/ui/slider.tsx` with our accessible version; wrap the app in
 `TooltipProvider` when installing anything that uses the sidebar.
 
-## 9. Adding or changing an item
+## 9. Desktop starter (`starters/electron`)
+
+A standalone Electron + React project that new desktop apps start from. Its renderer is a normal shadcn/Vite app
+whose design system was installed from this registry (`theme`, `app-providers`, `desktop-01`, `workspace-split-01`,
+and what they depend on); its Electron side is built once and tested. Read `starters/electron/README.md` for
+commands, the security model table, and how to add a native capability.
+
+- **Layers:** `electron/shared` (zod-validated IPC contracts), `electron/main` (windows, menu, dialogs, settings,
+  logging, handlers), `electron/preload` (the fixed `window.desktop` API), `src/` (renderer).
+- **The boundary:** renderer code never imports Electron or Node. It uses the `DesktopAdapter` from `desktop-01`;
+  `src/desktop/electron-adapter.ts` is the one file that touches `window.desktop`. In a plain browser the item's
+  browser adapter is used, so every desktop screen also runs on the web.
+- **Hardening:** context isolation, sandbox, no Node integration, strict CSP, renderer served from `app://` (not
+  `file://`), validated and sender-checked IPC, opaque file ids instead of paths, denied permissions and new windows,
+  https-only external links, and Electron fuses (no run-as-node, no inspector, asar only, no file-protocol privileges).
+- **Verified by:** 58 unit tests (main-process logic, including a fuzzed path guard), 26 integration tests that drive
+  the real app, and 8 smoke tests against the packaged binary. See the README for what each rule is tested by.
+
+## 10. Adding or changing an item
 
 1. Search the inventory first. Extend an existing item if the need is small.
 2. Put it under `src/registry/blocks|layouts/<id>/` with an `index.ts` and a `meta.json` (`status: experimental`).
@@ -167,10 +187,11 @@ Heads-up: `forms-01` replaces `src/components/ui/slider.tsx` with our accessible
 5. Acceptance: renders alone and in a reference layout; light and dark; keyboard and focus; both densities;
    narrow width; no hardcoded data, missing dependencies or console errors; source, license, version and API recorded.
 
-## 10. Known gaps
+## 11. Known gaps
 
-- Not built yet: the Electron starter, the agent search CLI or MCP server, pilot apps and token measurements
-  (Phases 5 to 7 of the playbook). Catalog cards use icons, not screenshot thumbnails.
+- Not built yet: the agent search CLI or MCP server, pilot apps and token measurements (Phases 6 and 7 of the
+  playbook). Catalog cards use icons, not screenshot thumbnails.
+- The desktop starter is verified on Linux only. No code signing, notarization, installers or auto-update yet.
 - The registry is served from the dev server on localhost. Hosting it elsewhere, with access control, is untested.
 - The install flow is verified by hand in a clean project; it is not part of an automated test.
 - There is no automated test suite in the repo; UI is verified by hand in a browser.

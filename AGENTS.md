@@ -26,7 +26,8 @@ Run `npx tsc -b`, `npm run lint` and `npm run build` before finishing, and try U
   `meta.json` (status `experimental` until the owner approves). `src/catalog/` previews, mock data and the
   catalog app (opens at `/`). Dependencies, props and health are derived from source; do not write them in meta.json.
 - A new item needs: `index.ts` barrel, `meta.json` with `previews` routes registered in `src/App.tsx`, and it
-  must pass `registry:check` (no app-level imports, no Electron or Node, no hardcoded colours).
+  must pass `registry:check` (no app-level imports, no Electron or Node, no hardcoded colours). Items import
+  each other by file (`@/registry/blocks/x/file`), never by bare folder; the shadcn CLI mangles bare folders.
 - Registry components take typed props, never hardcode app names or data, never import Electron or Node, and
   expose loading, empty, error and disabled states where relevant. Native features arrive as callbacks.
 
@@ -45,10 +46,22 @@ Run `npx tsc -b`, `npm run lint` and `npm run build` before finishing, and try U
 - Use the shared patterns: `EmptyState`, `ErrorPanel`, skeletons with `aria-busy` for loading, `ConfirmDialog`
   for destructive actions, a toast for brief confirmation. No spinner-only loading, no silent failures.
 
+## Desktop (`starters/electron`)
+
+- Commands run from that folder: `npm run dev`, `npm test`, `npm run test:e2e`, `npm run package`, `npm run test:packaged`.
+- Renderer code never imports Electron or Node; it uses the `DesktopAdapter` from `desktop-01`. A new native capability
+  is a new channel in `electron/shared/contracts.ts` (zod request and response), a handler with injected dependencies,
+  a preload method, an adapter method, and tests including invalid and hostile input. See its README.
+- Never expose `ipcRenderer` or a generic invoke, accept a file path from the renderer, relax the CSP, or turn on
+  Node integration. The security tests must keep passing; do not weaken them to make a change fit.
+- Refresh installed design-system files with `npx shadcn@latest add @personal-ui/<item> --overwrite`; do not hand-edit
+  `src/registry` or `src/components/ui` in the starter.
+
 ## Working with shadcn
 
-- After every `npx shadcn@latest add`: change `from "cn"` to `from "@/lib/utils"` in `src/components/ui/*`,
-  run `npm uninstall cn next-themes`, and discard `"use client"` noise. Pass `--overwrite` only when the file
+- After every `npx shadcn@latest add`: the CLI emits `from "cn"` (shadcn's own helper package). Change it to
+  `from "@/lib/utils"` in `src/components/ui/*` so there is one import point, then run
+  `npm uninstall cn next-themes` (the CLI re-adds both) and discard `"use client"` noise. Pass `--overwrite` only when the file
   has no local changes. `slider.tsx` (thumb aria-label) and `sonner.tsx` (local theme provider) are customized.
 - Base UI uses a `render` prop, not `asChild`. Theme comes from `src/components/theme-provider.tsx`, not
   next-themes.

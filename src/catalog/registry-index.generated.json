@@ -6,6 +6,7 @@
   "categories": [
     "dashboard",
     "data",
+    "desktop",
     "feedback",
     "forms",
     "layout",
@@ -736,6 +737,195 @@
       "install": {
         "command": "npx shadcn@latest add @personal-ui/data-view-01",
         "url": "http://localhost:5173/r/data-view-01.json"
+      }
+    },
+    {
+      "id": "desktop-01",
+      "title": "Desktop essentials",
+      "category": "desktop",
+      "kind": "block",
+      "summary": "Renderer-only desktop UI: typed host adapter with a browser fallback, status bar, filterable log panel and command palette",
+      "tags": [
+        "desktop",
+        "electron",
+        "adapter",
+        "status-bar",
+        "log",
+        "command-palette"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "original",
+      "license": "private project terms",
+      "added": null,
+      "previews": [
+        {
+          "label": "Default",
+          "route": "desktop-01"
+        }
+      ],
+      "exports": [
+        "DesktopProvider",
+        "useDesktop",
+        "createBrowserAdapter",
+        "StatusBar",
+        "LogPanel",
+        "CommandPalette"
+      ],
+      "api": {
+        "DesktopProvider": [
+          {
+            "name": "adapter",
+            "type": "DesktopAdapter | undefined",
+            "required": false,
+            "description": "The host's adapter. Defaults to a browser adapter so the UI also runs on the web."
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": ""
+          }
+        ],
+        "StatusBar": [
+          {
+            "name": "start",
+            "type": "StatusItem[] | undefined",
+            "required": false,
+            "description": "Items on the left (state of the document or task)."
+          },
+          {
+            "name": "end",
+            "type": "StatusItem[] | undefined",
+            "required": false,
+            "description": "Items on the right (environment, theme, log count)."
+          },
+          {
+            "name": "className",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          }
+        ],
+        "LogPanel": [
+          {
+            "name": "entries",
+            "type": "LogEntry[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "onClear",
+            "type": "(() => void) | undefined",
+            "required": false,
+            "description": "Shows a clear button when provided."
+          },
+          {
+            "name": "className",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          }
+        ],
+        "CommandPalette": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "commands",
+            "type": "PaletteCommand[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "placeholder",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "hotkey",
+            "type": "string | null | undefined",
+            "required": false,
+            "description": "Key that opens the palette with Ctrl or Cmd held. Set to `null` to bind no shortcut. Default \"k\"."
+          }
+        ]
+      },
+      "dependencies": {
+        "npm": [],
+        "shadcn": [
+          "button",
+          "command",
+          "toggle-group"
+        ],
+        "requires": [
+          "feedback-01"
+        ],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/registry/blocks/desktop-01/browser-adapter.ts",
+          "type": "registry:component",
+          "lines": 72
+        },
+        {
+          "path": "src/registry/blocks/desktop-01/command-palette.tsx",
+          "type": "registry:component",
+          "lines": 72
+        },
+        {
+          "path": "src/registry/blocks/desktop-01/desktop-context.ts",
+          "type": "registry:component",
+          "lines": 6
+        },
+        {
+          "path": "src/registry/blocks/desktop-01/desktop-provider.tsx",
+          "type": "registry:component",
+          "lines": 17
+        },
+        {
+          "path": "src/registry/blocks/desktop-01/index.ts",
+          "type": "registry:component",
+          "lines": 8
+        },
+        {
+          "path": "src/registry/blocks/desktop-01/log-panel.tsx",
+          "type": "registry:component",
+          "lines": 87
+        },
+        {
+          "path": "src/registry/blocks/desktop-01/status-bar.tsx",
+          "type": "registry:component",
+          "lines": 63
+        },
+        {
+          "path": "src/registry/blocks/desktop-01/types.ts",
+          "type": "registry:component",
+          "lines": 52
+        },
+        {
+          "path": "src/registry/blocks/desktop-01/use-desktop.ts",
+          "type": "registry:component",
+          "lines": 12
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/desktop-01",
+        "url": "http://localhost:5173/r/desktop-01.json"
       }
     },
     {
@@ -1622,201 +1812,243 @@
     {
       "key": 9,
       "id": "metadata-complete",
-      "item": "feedback-01",
+      "item": "desktop-01",
       "status": "pass",
       "detail": "all required fields present"
     },
     {
       "key": 10,
       "id": "preview-route",
-      "item": "feedback-01",
+      "item": "desktop-01",
       "status": "pass",
       "detail": "1 preview route(s) registered"
     },
     {
       "key": 11,
       "id": "exports-exist",
-      "item": "feedback-01",
+      "item": "desktop-01",
       "status": "pass",
-      "detail": "3 documented export(s) found"
+      "detail": "6 documented export(s) found"
     },
     {
       "key": 12,
       "id": "provenance",
-      "item": "feedback-01",
+      "item": "desktop-01",
       "status": "pass",
       "detail": "original work"
     },
     {
       "key": 13,
       "id": "metadata-complete",
-      "item": "forms-01",
+      "item": "feedback-01",
       "status": "pass",
       "detail": "all required fields present"
     },
     {
       "key": 14,
       "id": "preview-route",
-      "item": "forms-01",
+      "item": "feedback-01",
       "status": "pass",
       "detail": "1 preview route(s) registered"
     },
     {
       "key": 15,
       "id": "exports-exist",
-      "item": "forms-01",
+      "item": "feedback-01",
       "status": "pass",
       "detail": "3 documented export(s) found"
     },
     {
       "key": 16,
       "id": "provenance",
-      "item": "forms-01",
+      "item": "feedback-01",
       "status": "pass",
       "detail": "original work"
     },
     {
       "key": 17,
       "id": "metadata-complete",
-      "item": "sidebar-07",
+      "item": "forms-01",
       "status": "pass",
       "detail": "all required fields present"
     },
     {
       "key": 18,
       "id": "preview-route",
-      "item": "sidebar-07",
+      "item": "forms-01",
       "status": "pass",
       "detail": "1 preview route(s) registered"
     },
     {
       "key": 19,
       "id": "exports-exist",
-      "item": "sidebar-07",
+      "item": "forms-01",
       "status": "pass",
-      "detail": "4 documented export(s) found"
+      "detail": "3 documented export(s) found"
     },
     {
       "key": 20,
       "id": "provenance",
-      "item": "sidebar-07",
+      "item": "forms-01",
       "status": "pass",
-      "detail": "provenance recorded in licenses/THIRD_PARTY.md"
+      "detail": "original work"
     },
     {
       "key": 21,
       "id": "metadata-complete",
-      "item": "workspace-split-01",
+      "item": "sidebar-07",
       "status": "pass",
       "detail": "all required fields present"
     },
     {
       "key": 22,
       "id": "preview-route",
-      "item": "workspace-split-01",
+      "item": "sidebar-07",
       "status": "pass",
       "detail": "1 preview route(s) registered"
     },
     {
       "key": 23,
       "id": "exports-exist",
+      "item": "sidebar-07",
+      "status": "pass",
+      "detail": "4 documented export(s) found"
+    },
+    {
+      "key": 24,
+      "id": "provenance",
+      "item": "sidebar-07",
+      "status": "pass",
+      "detail": "provenance recorded in licenses/THIRD_PARTY.md"
+    },
+    {
+      "key": 25,
+      "id": "metadata-complete",
+      "item": "workspace-split-01",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 26,
+      "id": "preview-route",
+      "item": "workspace-split-01",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 27,
+      "id": "exports-exist",
       "item": "workspace-split-01",
       "status": "pass",
       "detail": "2 documented export(s) found"
     },
     {
-      "key": 24,
+      "key": 28,
       "id": "provenance",
       "item": "workspace-split-01",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 25,
-      "id": "imports-resolve",
-      "item": "dashboard-01",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 26,
-      "id": "semantic-tokens",
-      "item": "dashboard-01",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 27,
-      "id": "imports-resolve",
-      "item": "data-view-01",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 28,
-      "id": "semantic-tokens",
-      "item": "data-view-01",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
       "key": 29,
       "id": "imports-resolve",
-      "item": "feedback-01",
+      "item": "dashboard-01",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
       "key": 30,
       "id": "semantic-tokens",
-      "item": "feedback-01",
+      "item": "dashboard-01",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
       "key": 31,
       "id": "imports-resolve",
-      "item": "forms-01",
+      "item": "data-view-01",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
       "key": 32,
       "id": "semantic-tokens",
-      "item": "forms-01",
+      "item": "data-view-01",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
       "key": 33,
       "id": "imports-resolve",
-      "item": "sidebar-07",
+      "item": "desktop-01",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
       "key": 34,
       "id": "semantic-tokens",
-      "item": "sidebar-07",
+      "item": "desktop-01",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
       "key": 35,
       "id": "imports-resolve",
-      "item": "workspace-split-01",
+      "item": "feedback-01",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
       "key": 36,
       "id": "semantic-tokens",
-      "item": "workspace-split-01",
+      "item": "feedback-01",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
       "key": 37,
+      "id": "imports-resolve",
+      "item": "forms-01",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 38,
+      "id": "semantic-tokens",
+      "item": "forms-01",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 39,
+      "id": "imports-resolve",
+      "item": "sidebar-07",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 40,
+      "id": "semantic-tokens",
+      "item": "sidebar-07",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 41,
+      "id": "imports-resolve",
+      "item": "workspace-split-01",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 42,
+      "id": "semantic-tokens",
+      "item": "workspace-split-01",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 43,
       "id": "tests",
       "item": null,
       "status": "warn",

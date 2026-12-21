@@ -5,6 +5,7 @@ import { parseHash } from "@/catalog/app/router"
 import { CheckpointDemo } from "@/catalog/CheckpointDemo"
 import { Dashboard01Preview } from "@/catalog/previews/Dashboard01Preview"
 import { DataView01Preview } from "@/catalog/previews/DataView01Preview"
+import { Desktop01Preview } from "@/catalog/previews/Desktop01Preview"
 import { Feedback01Preview } from "@/catalog/previews/Feedback01Preview"
 import { Forms01Preview } from "@/catalog/previews/Forms01Preview"
 import { Sidebar07Preview } from "@/catalog/previews/Sidebar07Preview"
@@ -18,6 +19,7 @@ const PREVIEWS: Record<string, ComponentType> = {
   "reference-dashboard-collapsed": () => <ReferenceDashboardPreview collapsed />,
   "dashboard-01": Dashboard01Preview,
   "data-view-01": DataView01Preview,
+  "desktop-01": Desktop01Preview,
   "feedback-01": Feedback01Preview,
   "forms-01": Forms01Preview,
   "sidebar-07": Sidebar07Preview,
