@@ -3,7 +3,6 @@ import { ChevronRightIcon, XIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import { cn } from "@/lib/utils"
 
 export type InspectorPanelProps = {
@@ -41,9 +40,9 @@ export function InspectorPanel({ title, subtitle, onClose, actions, empty, empty
       {empty ? (
         <p className="p-4 text-center text-sm text-muted-foreground">{emptyMessage}</p>
       ) : (
-        <ScrollArea className="min-h-0 flex-1">
+        <div className="min-h-0 flex-1 overflow-auto">
           <div className="flex flex-col divide-y">{children}</div>
-        </ScrollArea>
+        </div>
       )}
       {footer && <footer className="flex shrink-0 items-center justify-end gap-2 border-t px-3 py-2">{footer}</footer>}
     </aside>

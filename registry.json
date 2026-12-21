@@ -995,7 +995,6 @@
       "registryDependencies": [
         "button",
         "collapsible",
-        "scroll-area",
         "@personal-ui/calm-theme"
       ],
       "files": [

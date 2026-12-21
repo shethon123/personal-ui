@@ -175,6 +175,15 @@ warnings.
    `theme-provider.tsx` and adds density. Copy the pre-paint script from this project's `index.html`.
 4. Install items: `npx shadcn@latest add @personal-ui/<id>`. Dependencies resolve automatically.
 
+Verified on 2026-12-20: the 22 components and layout added in Phases 2 and 3 (`app-toolbar` through `master-detail-01`)
+installed with `ui install` into a clean `shadcn init -t vite -b base -p nova` app, passed its `npm run build`, and
+rendered together in a browser with no console errors. The check is manual; it needs network access and a local server
+for `public/r`.
+
+Heads-up: shadcn's own `scroll-area.tsx` has an unused `React` import that fails a fresh Vite project's strict build
+(this repo patches its copy; see `licenses/THIRD_PARTY.md`). Registry items therefore avoid `ScrollArea`; use a div with
+`overflow-auto`. Other known upstream-file issues are listed under "Working with shadcn" in `AGENTS.md`.
+
 Heads-up: `forms-01` replaces `src/components/ui/slider.tsx` with our accessible version; wrap the app in
 `TooltipProvider` when installing anything that uses the sidebar.
 

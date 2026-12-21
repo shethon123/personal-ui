@@ -4249,8 +4249,7 @@
         "npm": [],
         "shadcn": [
           "button",
-          "collapsible",
-          "scroll-area"
+          "collapsible"
         ],
         "requires": [],
         "ships": []
@@ -4264,7 +4263,7 @@
         {
           "path": "src/registry/components/inspector-panel/inspector-panel.tsx",
           "type": "registry:component",
-          "lines": 67
+          "lines": 66
         }
       ],
       "install": {
@@ -4710,7 +4709,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import * as React from \"react\"\n\nimport { MasterDetail } from \"@/registry/layouts/master-detail-01/master-detail\"\n\n/** A list of items with the chosen one shown beside it. */\nexport function Example() {\n  const [selected, setSelected] = React.useState<string | null>(null)\n  return (\n    <MasterDetail\n      hasSelection={selected !== null}\n      onBack={() => setSelected(null)}\n      list={\n        <ul>\n          {[\"Alpha\", \"Beta\", \"Gamma\"].map((n) => (\n            <li key={n}>\n              <button type=\"button\" className=\"w-full px-3 py-2 text-left text-sm hover:bg-muted\" onClick={() => setSelected(n)}>\n                {n}\n              </button>\n            </li>\n          ))}\n        </ul>\n      }\n      detail={<div className=\"p-4 text-sm\">Details of {selected}</div>}\n    />\n  )\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "Default",
@@ -5662,7 +5661,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import { Button } from \"@/components/ui/button\"\nimport { PageHeader } from \"@/registry/components/page-header/page-header\"\n\n/** A screen title with a primary action; use variant=\"section\" for groups inside it. */\nexport function Example() {\n  return <PageHeader title=\"Datasets\" description=\"Files available to your experiments.\" actions={<Button size=\"sm\">Import</Button>} />\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "Default",
@@ -7189,7 +7188,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import * as React from \"react\"\n\nimport { SortSelector, type SortState } from \"@/registry/components/sort-selector/sort-selector\"\n\n/** Sort a list by name, date or size. */\nexport function Example() {\n  const [sort, setSort] = React.useState<SortState>({ key: \"updated\", direction: \"desc\" })\n  return (\n    <SortSelector\n      value={sort}\n      onValueChange={setSort}\n      options={[{ value: \"name\", label: \"Name\" }, { value: \"updated\", label: \"Last updated\" }, { value: \"size\", label: \"Size\" }]}\n      directionLabels={{ asc: \"Oldest first\", desc: \"Newest first\" }}\n    />\n  )\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "Default",
