@@ -136,6 +136,23 @@
       }
     },
     {
+      "name": "ui-cli",
+      "type": "registry:file",
+      "title": "ui CLI",
+      "description": "Search the registry, read an item's props and example, install items and report reuse. For agents and people.",
+      "files": [
+        {
+          "path": "scripts/ui.mjs",
+          "type": "registry:file",
+          "target": "~/scripts/ui.mjs"
+        }
+      ],
+      "docs": "Run: node scripts/ui.mjs search \"your words\"   (optionally add \"ui\": \"node scripts/ui.mjs\" to package.json scripts). Needs Node 20+.",
+      "meta": {
+        "kind": "tool"
+      }
+    },
+    {
       "name": "dashboard-01",
       "type": "registry:block",
       "title": "Dashboard shell",
@@ -496,7 +513,7 @@
       "name": "sidebar-07",
       "type": "registry:block",
       "title": "Icon sidebar",
-      "description": "Sidebar that collapses to an icon rail, with team switcher, collapsible nav groups and breadcrumb layout",
+      "description": "Sidebar that collapses to an icon rail, with team switcher, collapsible nav groups and a breadcrumb header layout",
       "categories": [
         "navigation"
       ],

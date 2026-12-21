@@ -175,7 +175,51 @@ commands, the security model table, and how to add a native capability.
 - **Verified by:** 58 unit tests (main-process logic, including a fuzzed path guard), 26 integration tests that drive
   the real app, and 8 smoke tests against the packaged binary. See the README for what each rule is tested by.
 
-## 10. Adding or changing an item
+## 10. Agent workflow (`scripts/ui.mjs`)
+
+Agents get UI from the registry instead of generating it. One dependency-free CLI does the retrieval and install, and
+ships through the registry itself (`shadcn add @personal-ui/ui-cli`), so any project, including the starter, has it.
+
+| Command | What it does | Measured output (estimate: chars / 4) |
+|---|---|---|
+| `categories` | categories with item ids | about 45 tokens |
+| `search "<words>"` | top matches; approved only unless `--include-experimental`; says what it holds back | 70 to 110 tokens |
+| `info <id>` | import path, typed props, exported types, dependencies, type-checked example | 580 to 1,150 tokens |
+| `install <id...>` | theme once, registry in `components.json`, preview, install, verify, manifest | about 60 tokens |
+| `report [--only <dir>]` | registry items installed; lines reused vs written; items a feature imports | about 270 tokens |
+
+For scale, reading one item's source costs about 4,200 tokens (`data-view-01`) to 11,000 (`dashboard-01`).
+
+**Install is safe by construction.** It previews with `shadcn add --dry-run` and refuses before writing anything if
+existing files would be overwritten (the shadcn CLI otherwise writes new files, then stops at a prompt and still exits 0,
+leaving a half install). After installing it checks that every file the item declares exists, and only then writes the
+manifest. Unapproved items, and approved items that depend on unapproved ones, are refused.
+
+**Data it reads** (built by `npm run registry:build`, served next to the items): `r/index.json` (the search index, about
+5 KB for the whole catalog) and `r/docs/<id>.json` (props, types, example, files). Props and types come from the
+TypeScript types; the example is each item's `example.tsx`.
+
+**Search quality** is measured, not assumed (`tests/cli/search-quality.test.ts`, run by `npm test`): keyword ranking
+with a synonym table, rarer-word weighting, and a rule that most of the query's words must match.
+
+| Query set | Result |
+|---|---|
+| Tuning (written while building; 28 queries) | 28 / 28 |
+| Held-out v1 / v2 / v3 (seen during tuning or used to find a bug) | 11 / 11, 13 / 14, 13 / 13 |
+| Held-out v4 (written before the last fixes; the current clean estimate) | 9 / 12 (75%) |
+| Things the catalog does not have (video player, kanban, ...) | return nothing |
+
+The clean number is small-sample and the misses are real: paraphrases with no shared words ("adjust the width"),
+"try again" not linked to "retry". When search misses, add the everyday word to `SYNONYMS` in `scripts/ui.mjs` or a
+`keyword` to the item, then write a new held-out set to measure the change. The scores are a ratchet in the tests.
+
+**Demonstrated.** A CSV explorer page was built in a copy of the starter using only `AGENTS.md` and the CLI: 213 lines
+of feature code (including a parser with 18 tests) composing `data-view-01`, `desktop-01` and `feedback-01`; 76 unit
+and 30 real-Electron tests pass, including every starter security test. This was run by the same agent that wrote the
+tooling, so it validates the mechanics and the information supplied, not how a fresh agent behaves. Running a blind
+trial and measuring tokens against a no-catalog baseline is Phase 7.
+
+## 11. Adding or changing an item
 
 1. Search the inventory first. Extend an existing item if the need is small.
 2. Put it under `src/registry/blocks|layouts/<id>/` with an `index.ts` and a `meta.json` (`status: experimental`).
@@ -187,10 +231,16 @@ commands, the security model table, and how to add a native capability.
 5. Acceptance: renders alone and in a reference layout; light and dark; keyboard and focus; both densities;
    narrow width; no hardcoded data, missing dependencies or console errors; source, license, version and API recorded.
 
-## 11. Known gaps
+## 12. Known gaps
 
-- Not built yet: the agent search CLI or MCP server, pilot apps and token measurements (Phases 6 and 7 of the
-  playbook). Catalog cards use icons, not screenshot thumbnails.
+- Not built yet: pilot apps and token measurements (Phase 7), and an MCP server (the playbook says to add one only if
+  the CLI proves insufficient). Catalog cards use icons, not screenshot thumbnails.
+- No item is `approved`, so search shows nothing by default. Approving items is the owner's decision.
+- Search is keyword-based. Held-out accuracy is 75% on a 12-query set, so agents must be ready to try other words.
+- `data-view-01` depends on `dashboard-01` only for `DataTable`; installing it pulls in the dashboard shell, `recharts`
+  and `dnd-kit`. In the CSV demo the renderer bundle grew from 1,063 KB to 1,667 KB. Extracting the table into its own
+  item would remove the unused shell and `recharts` from the install.
+- The CLI needs Node 20+ and network access to run the shadcn CLI.
 - The desktop starter is verified on Linux only. No code signing, notarization, installers or auto-update yet.
 - The registry is served from the dev server on localhost. Hosting it elsewhere, with access control, is untested.
 - The install flow is verified by hand in a clean project; it is not part of an automated test.

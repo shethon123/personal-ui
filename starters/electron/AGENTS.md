@@ -1,0 +1,52 @@
+# Agent rules: desktop app built on personal-ui
+
+Electron + React + TypeScript. The UI comes from the personal-ui registry; Electron plumbing (window, menu, dialogs,
+settings, logging, IPC, packaging) already exists and is tested. Build features from existing items; do not rebuild UI.
+Full workflow and examples: `docs/agent-workflow.md`.
+
+## Catalog-first workflow
+
+1. **Understand** the requirement. List the UI pieces it needs (a table, a file picker, an empty state...).
+2. **Search** for each piece. Output is a few lines per match:
+   `node scripts/ui.mjs search "searchable table with filters"`
+   If nothing matches, run `node scripts/ui.mjs categories`, try other words, then decide whether a small wrapper
+   in your feature is enough. Never invent an item id.
+3. **Read only what you chose:** `node scripts/ui.mjs info <id>` prints the import path, typed props, dependencies
+   and a working example. Do not read the item's source files to learn its API.
+4. **Install** with the CLI, not by copying code: `node scripts/ui.mjs install <id> [<id>...]`
+   (add `--dry-run` first if unsure). It applies the theme once and records items in `personal-ui.manifest.json`.
+5. **Implement** your logic in `src/features/<feature>/`, composing the items through their typed props and callbacks.
+   Keep data and rules out of UI items; pass them in.
+6. **Verify:** `npm run typecheck`, `npm test`, and for anything touching Electron `npm run test:e2e`.
+   Look at the screen in light and dark (`npm run web` shows the renderer in a browser).
+7. **Report** in this shape (see the template in `docs/agent-workflow.md`): plan with registry ids and why, what was
+   installed, new code (from `node scripts/ui.mjs report --only src/features/<feature>`), deviations, test results.
+
+## Approval policy
+
+Items are `experimental` until the owner approves them; search shows only `approved` items by default and says what
+it is holding back. Use `--include-experimental` only if the task allows unreviewed items, and say so in the plan.
+
+## Rules
+
+- Do not hand-edit `src/registry/`, `src/components/ui/`, `src/hooks/` or `src/lib/utils.ts`. Refresh them with
+  `npx shadcn@latest add @personal-ui/<id> --overwrite`. If an item lacks something, wrap it in your feature; if the
+  gap is general, report it for the personal-ui repo instead of forking here.
+- Style only with semantic tokens (`bg-card`, `text-muted-foreground`, `text-primary`...). No hex or oklch values,
+  no new UI libraries. Use spacing utilities, never fixed pixel sizes (density depends on it).
+- Handle loading, empty and error states with `feedback-01` (`EmptyState`, `ErrorPanel`) and confirm destructive actions
+  with `ConfirmDialog`. Everything must work by keyboard.
+
+## Electron boundary (do not weaken)
+
+- Renderer code never imports `electron` or Node modules. It uses the `DesktopAdapter` (`useDesktop()`).
+- A new native capability is a new IPC channel: zod contract in `electron/shared/contracts.ts`, handler in
+  `electron/main/handlers.ts` with a unit test, a preload method, an adapter method, an e2e test that includes invalid
+  and hostile input. Steps are in `README.md`.
+- Never expose `ipcRenderer` or a generic invoke, accept a file path from the renderer, relax the CSP, or enable Node
+  integration. The security tests must keep passing; do not edit them to make a change fit.
+
+## Commands
+
+`npm run dev` (Electron with reload) | `npm run web` (browser only) | `npm run typecheck` | `npm test` |
+`npm run test:e2e` | `npm run package` | `npm run test:packaged` | `node scripts/ui.mjs help`

@@ -11,6 +11,16 @@
     "metrics",
     "desktop"
   ],
+  "keywords": [
+    "admin",
+    "analytics",
+    "kpi",
+    "charts",
+    "overview",
+    "stats",
+    "metrics cards",
+    "area chart"
+  ],
   "platforms": [
     "web",
     "electron"

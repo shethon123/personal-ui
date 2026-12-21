@@ -1,0 +1,446 @@
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
+import {
+  buildReport,
+  discoverRegistry,
+  formatInfo,
+  formatReport,
+  loadJson,
+  normalizeRegistry,
+  parseArgs,
+  findConflicts,
+  parseDryRun,
+  parseShadcnOutput,
+  planInstall,
+  run,
+  search,
+  themeApplied,
+  tokenize,
+  withRegistry,
+} from "../../scripts/ui.mjs"
+
+// ---------------------------------------------------------------- a tiny fake registry on disk
+const doc = (id: string, over: Record<string, unknown> = {}) => ({
+  id,
+  title: id.toUpperCase(),
+  status: "approved",
+  version: "1.2.0",
+  summary: `${id} summary`,
+  platforms: ["web"],
+  exports: ["Thing"],
+  api: { Thing: [{ name: "label", type: "string", required: true, description: "Shown text" }, { name: "dense", type: "boolean | undefined", required: false, description: "" }] },
+  example: `export function Example() { return null }`,
+  dependencies: { npm: [], shadcn: ["button"], requires: [] as string[], ships: [] },
+  previews: [{ label: "Default", route: id }],
+  files: [{ path: `src/registry/blocks/${id}/index.ts`, lines: 3 }, { path: `src/registry/blocks/${id}/thing.tsx`, lines: 40 }],
+  install: { command: `npx shadcn@latest add @personal-ui/${id}` },
+  ...over,
+})
+const indexItem = (id: string, status = "approved", over: Record<string, unknown> = {}) => ({
+  id,
+  title: id,
+  category: "data",
+  status,
+  version: "1.2.0",
+  summary: `${id} summary`,
+  tags: ["table"],
+  keywords: [],
+  platforms: ["web"],
+  exports: ["Thing"],
+  ...over,
+})
+
+let root: string
+let registryDir: string
+let project: string
+
+function writeRegistry(items: { id: string; status?: string; requires?: string[] }[]) {
+  mkdirSync(join(registryDir, "docs"), { recursive: true })
+  writeFileSync(
+    join(registryDir, "index.json"),
+    JSON.stringify({ version: 1, namespace: "@personal-ui", themeItem: "calm-theme", categories: [{ category: "data", count: items.length }], items: items.map((i) => indexItem(i.id, i.status ?? "approved")) }),
+  )
+  for (const i of items) writeFileSync(join(registryDir, "docs", `${i.id}.json`), JSON.stringify(doc(i.id, { status: i.status ?? "approved", dependencies: { npm: [], shadcn: ["button"], requires: i.requires ?? [], ships: [] } })))
+}
+
+beforeEach(() => {
+  root = mkdtempSync(join(tmpdir(), "ui-cli-"))
+  registryDir = join(root, "registry")
+  project = join(root, "project")
+  mkdirSync(join(project, "src"), { recursive: true })
+})
+afterEach(() => rmSync(root, { recursive: true, force: true }))
+
+/** Run the CLI with captured output. */
+async function ui(argv: string[], over: Parameters<typeof run>[1] = {}) {
+  const out: string[] = []
+  const err: string[] = []
+  const code = await run(argv, { out: (s) => out.push(s), err: (s) => err.push(s), cwd: project, env: {}, today: () => "2026-12-20", ...over })
+  return { code, out: out.join("\n"), err: err.join("\n") }
+}
+
+// ---------------------------------------------------------------- pure helpers
+describe("parseArgs", () => {
+  it("handles positionals, --flag, --flag=value and --flag value", () => {
+    expect(parseArgs(["search", "a", "b", "--limit", "3", "--category=data", "--json"])).toEqual({ _: ["search", "a", "b"], flags: { limit: "3", category: "data", json: true } })
+  })
+  it("never lets a boolean flag swallow the next word", () => {
+    expect(parseArgs(["install", "--dry-run", "data-view-01"])).toEqual({ _: ["install", "data-view-01"], flags: { "dry-run": true } })
+  })
+  it("treats a value flag with nothing after it as true", () => {
+    expect(parseArgs(["x", "--registry"]).flags.registry).toBe(true)
+  })
+})
+
+describe("tokenize", () => {
+  it("splits camelCase and punctuation, and treats plurals and -ing forms as the same word", () => {
+    expect(tokenize("ConfirmDialog")).toHaveLength(2)
+    expect(tokenize("ConfirmDialog")).toEqual(tokenize("confirm dialog"))
+    expect(tokenize("Tables, filters & sorting")).toEqual(tokenize("table filter sort"))
+    expect(tokenize("tables")).toEqual(tokenize("table"))
+  })
+  it("makes minimize, minimized and minimizing meet", () => {
+    expect(new Set(["minimize", "minimized", "minimizing"].map((w) => tokenize(w)[0])).size).toBe(1)
+  })
+})
+
+describe("search", () => {
+  const items = [
+    indexItem("approved-table", "approved", { title: "Data table", tags: ["table", "sort"] }),
+    indexItem("draft-table", "experimental", { title: "Draft table", tags: ["table"] }),
+    indexItem("old-table", "deprecated", { title: "Old table", tags: ["table"] }),
+    indexItem("web-chart", "approved", { title: "Chart", category: "dashboard", tags: ["chart"], platforms: ["web"] }),
+    indexItem("desk-chart", "approved", { title: "Desktop chart", category: "dashboard", tags: ["chart"], platforms: ["electron"] }),
+  ] as unknown as Parameters<typeof search>[0]
+
+  it("only returns approved items unless told otherwise, and never deprecated ones", () => {
+    expect(search(items, "table").map((h) => h.item.id)).toEqual(["approved-table"])
+    expect(search(items, "table", { statuses: ["approved", "experimental"] }).map((h) => h.item.id)).toEqual(["approved-table", "draft-table"])
+    expect(search(items, "table", { statuses: ["approved", "experimental"] }).some((h) => h.item.id === "old-table")).toBe(false)
+  })
+  it("filters by category and platform, and honours the limit", () => {
+    expect(search(items, "chart", { category: "dashboard" }).length).toBe(2)
+    expect(search(items, "chart", { platform: "electron" }).map((h) => h.item.id)).toEqual(["desk-chart"])
+    expect(search(items, "chart", { limit: 1 }).length).toBe(1)
+  })
+  it("returns nothing for empty, stopword-only and unrelated queries", () => {
+    for (const q of ["", "the and of", "zzzz"]) expect(search(items, q)).toEqual([])
+  })
+  it("is deterministic: equal scores order by id", () => {
+    const a = search(items, "chart").map((h) => h.item.id)
+    expect(a).toEqual([...a].sort())
+  })
+})
+
+describe("registry discovery", () => {
+  const cwd = () => project
+  it("accepts a URL template, a base URL or a folder", () => {
+    expect(normalizeRegistry("http://h/r/{name}.json")).toEqual({ kind: "url", template: "http://h/r/{name}.json" })
+    expect(normalizeRegistry("http://h/r/")).toEqual({ kind: "url", template: "http://h/r/{name}.json" })
+    expect(normalizeRegistry(registryDir)).toEqual({ kind: "dir", dir: registryDir })
+  })
+  it("prefers --registry, then the environment, then components.json, then ./public/r", () => {
+    writeFileSync(join(project, "components.json"), JSON.stringify({ registries: { "@personal-ui": "http://cfg/{name}.json" } }))
+    mkdirSync(join(project, "public", "r"), { recursive: true })
+    writeFileSync(join(project, "public", "r", "index.json"), "{}")
+    const pick = (flags: Record<string, string | boolean>, env: NodeJS.ProcessEnv) => discoverRegistry({ flags, cwd: cwd(), env })
+    expect(pick({ registry: "http://flag/" }, { PERSONAL_UI_REGISTRY: "http://env/" })).toMatchObject({ template: "http://flag/{name}.json" })
+    expect(pick({}, { PERSONAL_UI_REGISTRY: "http://env/" })).toMatchObject({ template: "http://env/{name}.json" })
+    expect(pick({}, {})).toMatchObject({ template: "http://cfg/{name}.json" })
+    rmSync(join(project, "components.json"))
+    expect(pick({}, {})).toMatchObject({ kind: "dir" })
+    rmSync(join(project, "public"), { recursive: true })
+    expect(pick({}, {})).toBeNull()
+  })
+  it("reads json from a folder and reports a missing file clearly", async () => {
+    writeRegistry([{ id: "a" }])
+    expect((await loadJson({ kind: "dir", dir: registryDir }, "index")).items).toHaveLength(1)
+    await expect(loadJson({ kind: "dir", dir: registryDir }, "docs/nope")).rejects.toThrow(/Not found/)
+  })
+  it("explains an unreachable server", async () => {
+    vi.stubGlobal("fetch", async () => {
+      throw new Error("ECONNREFUSED")
+    })
+    await expect(loadJson({ kind: "url", template: "http://127.0.0.1:1/{name}.json" }, "index")).rejects.toThrow(/Is it running/)
+    vi.unstubAllGlobals()
+  })
+})
+
+describe("formatInfo", () => {
+  const text = formatInfo(doc("data-view-01") as never)
+  it("marks required props and trims `| undefined` from optional ones", () => {
+    expect(text).toContain("label*: string")
+    expect(text).toContain("dense: boolean")
+    expect(text).not.toContain("| undefined")
+  })
+  it("derives the import path, includes the example and the install command", () => {
+    expect(text).toContain('from "@/registry/blocks/data-view-01"')
+    expect(text).toContain("Example:")
+    expect(text).toContain("npx shadcn@latest add @personal-ui/data-view-01")
+  })
+  it("can leave out the example", () => {
+    expect(formatInfo(doc("x") as never, { example: false })).not.toContain("Example:")
+  })
+})
+
+describe("planInstall", () => {
+  const docs: Record<string, ReturnType<typeof doc>> = {
+    app: doc("app", { dependencies: { npm: [], shadcn: [], requires: ["lib", "ui"], ships: [] } }),
+    lib: doc("lib", { dependencies: { npm: [], shadcn: [], requires: ["base"], ships: [] } }),
+    ui: doc("ui", { dependencies: { npm: [], shadcn: [], requires: ["base"], ships: [] } }),
+    base: doc("base"),
+  }
+  const get = async (id: string) => docs[id] as never
+  it("lists dependencies first, once each, and marks what was asked for", async () => {
+    expect(await planInstall(["app"], get)).toEqual([{ id: "base", requested: false }, { id: "lib", requested: false }, { id: "ui", requested: false }, { id: "app", requested: true }])
+  })
+  it("does not repeat an item asked for twice or already pulled in", async () => {
+    const plan = await planInstall(["base", "app"], get)
+    expect(plan.filter((p) => p.id === "base")).toEqual([{ id: "base", requested: true }])
+  })
+  it("survives a dependency cycle", async () => {
+    docs.a = doc("a", { dependencies: { npm: [], shadcn: [], requires: ["b"], ships: [] } })
+    docs.b = doc("b", { dependencies: { npm: [], shadcn: [], requires: ["a"], ships: [] } })
+    expect((await planInstall(["a"], get)).map((p) => p.id).sort()).toEqual(["a", "b"])
+  })
+})
+
+describe("shadcn output and project checks", () => {
+  it("extracts created, updated and skipped files", () => {
+    const sample = ["- Checking registry.", "✔ Created 2 files:", "  - src/a.tsx", "  - src/b.ts", "ℹ Updated 1 file:", "  - src/index.css", "ℹ Skipped 1 file: (files might be identical)", "  - src/components/ui/button.tsx", "Some trailing note"].join("\n")
+    expect(parseShadcnOutput(sample)).toEqual({ created: ["src/a.tsx", "src/b.ts"], updated: ["src/index.css"], skipped: ["src/components/ui/button.tsx"] })
+  })
+  it("adds the registry only when it is missing", () => {
+    expect(withRegistry({ registries: {} }, "http://h/{name}.json")).toEqual({ config: { registries: { "@personal-ui": "http://h/{name}.json" } }, changed: true })
+    expect(withRegistry({ registries: { "@personal-ui": "x" } }, "y").changed).toBe(false)
+    expect(withRegistry({}, "y").config.registries).toEqual({ "@personal-ui": "y" })
+  })
+  it("detects an applied theme by its status tokens", () => {
+    writeFileSync(join(project, "src", "index.css"), ":root { --primary: red; }")
+    expect(themeApplied(project, {})).toBe(false)
+    writeFileSync(join(project, "src", "index.css"), ":root { --success: green; }")
+    expect(themeApplied(project, {})).toBe(true)
+    expect(themeApplied(project, { tailwind: { css: "missing.css" } })).toBe(false)
+  })
+})
+
+// ---------------------------------------------------------------- commands
+describe("commands", () => {
+  beforeEach(() => writeRegistry([{ id: "alpha-table" }, { id: "beta-form", status: "experimental" }, { id: "gamma-layout", requires: ["beta-form"] }]))
+  const reg = () => ({ env: { PERSONAL_UI_REGISTRY: registryDir } })
+
+  it("prints help and fails on an unknown command", async () => {
+    expect((await ui([])).code).toBe(1)
+    expect((await ui(["--help"])).out).toContain("find and install")
+    const r = await ui(["frobnicate"], reg())
+    expect(r.code).toBe(1)
+    expect(r.err).toContain('Unknown command "frobnicate"')
+  })
+  it("explains how to point at a registry when none is found", async () => {
+    const r = await ui(["categories"])
+    expect(r.code).toBe(1)
+    expect(r.err).toContain("No registry found")
+  })
+  it("search finds approved items and says what it is holding back", async () => {
+    const r = await ui(["search", "table"], reg())
+    expect(r.out).toContain("alpha-table")
+    const held = await ui(["search", "summary beta"], reg())
+    expect(held.out).toContain("--include-experimental")
+    expect(held.out).toContain("beta-form")
+  })
+  it("search --json is machine readable", async () => {
+    const r = await ui(["search", "table", "--json"], reg())
+    expect(JSON.parse(r.out).hits[0]).toMatchObject({ id: "alpha-table", status: "approved" })
+  })
+  it("info suggests a close name for a typo", async () => {
+    const r = await ui(["info", "alpha"], reg())
+    expect(r.code).toBe(1)
+    expect(r.err).toContain("alpha-table")
+  })
+  it("--stats prints a labelled token estimate", async () => {
+    expect((await ui(["info", "alpha-table", "--stats"], reg())).err).toMatch(/\(~\d+ tokens, \d+ characters; an estimate\)/)
+  })
+
+  describe("install", () => {
+    const setupProject = () => {
+      writeFileSync(join(project, "components.json"), JSON.stringify({ tailwind: { css: "src/index.css" }, registries: {} }))
+      writeFileSync(join(project, "src", "index.css"), ":root { --primary: red; }")
+    }
+    const url = () => ({ env: { PERSONAL_UI_REGISTRY: "http://registry.test/r/" } })
+    // Serve the fixture registry over a stubbed fetch, so these tests never touch the network or a dev server.
+    beforeEach(() => {
+      vi.stubGlobal("fetch", async (input: string) => {
+        const name = String(input).replace("http://registry.test/r/", "").replace(/\.json$/, "")
+        const file = join(registryDir, `${name}.json`)
+        return existsSync(file) ? { ok: true, status: 200, json: async () => JSON.parse(readFileSync(file, "utf8")) } : { ok: false, status: 404, json: async () => ({}) }
+      })
+    })
+    afterEach(() => vi.unstubAllGlobals())
+    // Stands in for the shadcn CLI: records its arguments and, like the real theme item, adds the status tokens.
+    const fakeShadcn = (status = 0, dryRunOverwrites: string[] = []) => {
+      const calls: string[][] = []
+      const runShadcn = (args: string[], cwd: string) => {
+        calls.push(args)
+        if (args.includes("--dry-run")) return { status: 0, output: dryRunOverwrites.map((f) => `│ ~ ${f}   overwrite`).join("\n") }
+        if (args.some((a) => a.endsWith("/calm-theme"))) writeFileSync(join(cwd, "src", "index.css"), ":root { --success: green; }")
+        // Like the real CLI, put each requested item's files on disk.
+        if (!status) {
+          for (const a of args.filter((x) => x.startsWith("@personal-ui/") && !x.endsWith("/calm-theme"))) {
+            const d = JSON.parse(readFileSync(join(registryDir, "docs", `${a.replace("@personal-ui/", "")}.json`), "utf8"))
+            for (const f of d.files) {
+              mkdirSync(join(cwd, f.path, ".."), { recursive: true })
+              writeFileSync(join(cwd, f.path), "export {}\n")
+            }
+          }
+        }
+        return { status, output: status ? "boom\nsomething failed" : "✔ Created 2 files:\n  - src/a.tsx\n  - src/b.tsx\nℹ Updated 1 file:\n  - src/index.css\n" }
+      }
+      return { calls, runShadcn }
+    }
+
+    it("refuses an unapproved item, and an approved one that would pull in an unapproved dependency", async () => {
+      setupProject()
+      const f = fakeShadcn()
+      const direct = await ui(["install", "beta-form"], { ...url(), runShadcn: f.runShadcn })
+      expect(direct.code).toBe(1)
+      expect(direct.err).toContain("not approved")
+      const indirect = await ui(["install", "gamma-layout"], { ...url(), runShadcn: f.runShadcn })
+      expect(indirect.code).toBe(1)
+      expect(indirect.err).toContain("unapproved items (beta-form)")
+      expect(f.calls).toEqual([])
+    })
+    it("--dry-run shows the plan and changes nothing", async () => {
+      setupProject()
+      const f = fakeShadcn()
+      const r = await ui(["install", "gamma-layout", "--include-experimental", "--dry-run"], { ...url(), runShadcn: f.runShadcn })
+      expect(r.out).toContain("beta-form (dependency), gamma-layout")
+      expect(r.out).toContain("apply the theme")
+      expect(f.calls).toEqual([])
+      expect(JSON.parse(readFileSync(join(project, "components.json"), "utf8")).registries).toEqual({})
+      expect(existsSync(join(project, "personal-ui.manifest.json"))).toBe(false)
+    })
+    it("applies the theme first, installs dependencies in order, configures the registry and writes the manifest", async () => {
+      setupProject()
+      const f = fakeShadcn()
+      const r = await ui(["install", "gamma-layout", "--include-experimental"], { ...url(), runShadcn: f.runShadcn })
+      expect(r.code).toBe(0)
+      expect(f.calls[0]).toEqual(["add", "@personal-ui/calm-theme", "--overwrite", "-y"])
+      expect(f.calls[1]).toEqual(["add", "@personal-ui/beta-form", "@personal-ui/gamma-layout", "--dry-run"])
+      expect(f.calls[2]).toEqual(["add", "@personal-ui/beta-form", "@personal-ui/gamma-layout", "-y"])
+      expect(JSON.parse(readFileSync(join(project, "components.json"), "utf8")).registries["@personal-ui"]).toBe("http://registry.test/r/{name}.json")
+      const manifest = JSON.parse(readFileSync(join(project, "personal-ui.manifest.json"), "utf8"))
+      expect(Object.keys(manifest.items)).toEqual(["beta-form", "gamma-layout"])
+      expect(manifest.items["gamma-layout"]).toMatchObject({ version: "1.2.0", status: "approved", installedAt: "2026-12-20" })
+      expect(manifest.items["gamma-layout"].files).toContain("src/registry/blocks/gamma-layout/thing.tsx")
+      expect(r.out).toContain("Applied the Calm theme")
+    })
+    it("does not re-apply the theme, and --overwrite is passed only when asked", async () => {
+      setupProject()
+      writeFileSync(join(project, "src", "index.css"), ":root { --success: green; }")
+      const f = fakeShadcn()
+      await ui(["install", "alpha-table"], { ...url(), runShadcn: f.runShadcn })
+      expect(f.calls).toEqual([["add", "@personal-ui/alpha-table", "--dry-run"], ["add", "@personal-ui/alpha-table", "-y"]])
+      await ui(["install", "alpha-table", "--overwrite"], { ...url(), runShadcn: f.runShadcn })
+      expect(f.calls[2]).toEqual(["add", "@personal-ui/alpha-table", "--overwrite", "-y"])
+    })
+    it("parses a shadcn dry run into files to create and files to overwrite", () => {
+      const sample = "┌ shadcn add x (dry run)\n├ Files (3)\n│ = src/a.tsx                skip (identical)\n│ ~ src/components/ui/select.tsx    overwrite\n│ + src/registry/x/index.ts         create\n"
+      expect(parseDryRun(sample)).toEqual({ overwrite: ["src/components/ui/select.tsx"], create: ["src/registry/x/index.ts"] })
+    })
+    it("--dry-run reports which existing files would be overwritten", async () => {
+      setupProject()
+      writeFileSync(join(project, "components.json"), JSON.stringify({ tailwind: { css: "src/index.css" }, registries: { "@personal-ui": "http://registry.test/r/{name}.json" } }))
+      writeFileSync(join(project, "src", "index.css"), ":root { --success: green; }")
+      const runShadcn = (args: string[]) => ({ status: 0, output: args.includes("--dry-run") ? "│ ~ src/components/ui/select.tsx   overwrite\n│ + src/registry/blocks/alpha-table/index.ts   create\n" : "" })
+      const r = await ui(["install", "alpha-table", "--dry-run"], { ...url(), runShadcn })
+      expect(r.out).toContain("1 new, 1 would be overwritten")
+      expect(r.out).toContain("overwritten: src/components/ui/select.tsx")
+    })
+    it("recognises the overwrite prompts the shadcn CLI prints", () => {
+      expect(findConflicts("\u001b[1mThe file toggle.tsx already exists. Would you like to overwrite?\u001b[22m\nThe file label.tsx already exists. Would you like to overwrite?")).toEqual(["toggle.tsx", "label.tsx"])
+      expect(findConflicts("✔ Created 2 files")).toEqual([])
+    })
+    it("refuses before writing anything when the preview shows conflicts, so a refusal never leaves a half install", async () => {
+      setupProject()
+      const f = fakeShadcn(0, ["src/components/ui/toggle.tsx"])
+      const r = await ui(["install", "alpha-table"], { ...url(), runShadcn: f.runShadcn })
+      expect(r.code).toBe(1)
+      expect(r.err).toContain("Nothing was installed")
+      expect(r.err).toContain("src/components/ui/toggle.tsx")
+      expect(f.calls.some((c) => !c.includes("--dry-run") && c.some((a) => a.includes("alpha-table")))).toBe(false)
+      expect(existsSync(join(project, "src", "registry", "blocks", "alpha-table"))).toBe(false)
+      // With --overwrite the same install goes through.
+      const again = await ui(["install", "alpha-table", "--overwrite"], { ...url(), runShadcn: f.runShadcn })
+      expect(again.code).toBe(0)
+    })
+    it("does not claim success when shadcn stopped at an overwrite prompt (it exits 0), and says how to resolve it", async () => {
+      setupProject()
+      const runShadcn = () => ({ status: 0, output: "? The file toggle.tsx already exists. Would you like to overwrite? (y/N)- Updating files.\n" })
+      const r = await ui(["install", "alpha-table"], { ...url(), runShadcn })
+      expect(r.code).toBe(1)
+      expect(r.err).toContain("overwrite prompt")
+      expect(r.err).toContain("may be partial")
+      expect(r.err).toContain("toggle.tsx")
+      expect(r.err).toContain("--overwrite")
+      expect(existsSync(join(project, "personal-ui.manifest.json"))).toBe(false)
+    })
+    it("fails when the files an item declares are not on disk afterwards, even if shadcn said nothing", async () => {
+      setupProject()
+      const runShadcn = () => ({ status: 0, output: "✔ Done\n" })
+      const r = await ui(["install", "alpha-table"], { ...url(), runShadcn })
+      expect(r.code).toBe(1)
+      expect(r.err).toContain("Install incomplete")
+      expect(r.err).toContain("src/registry/blocks/alpha-table/index.ts (alpha-table)")
+      expect(existsSync(join(project, "personal-ui.manifest.json"))).toBe(false)
+    })
+    it("reports a failed shadcn run and does not record the install", async () => {
+      setupProject()
+      const f = fakeShadcn(1)
+      const r = await ui(["install", "alpha-table"], { ...url(), runShadcn: f.runShadcn })
+      expect(r.code).toBe(1)
+      expect(r.err).toContain("The shadcn CLI failed")
+      expect(r.err).toContain("something failed")
+      expect(existsSync(join(project, "personal-ui.manifest.json"))).toBe(false)
+    })
+    it("needs a shadcn project, and a served (not folder) registry when the namespace is missing", async () => {
+      expect((await ui(["install", "alpha-table"], reg())).err).toContain("No components.json")
+      setupProject()
+      const r = await ui(["install", "alpha-table"], { ...reg(), runShadcn: fakeShadcn().runShadcn })
+      expect(r.code).toBe(1)
+      expect(r.err).toContain("registry here is a folder")
+    })
+  })
+
+  describe("report", () => {
+    it("separates registry code from the app's own code using the manifest", async () => {
+      mkdirSync(join(project, "src", "registry", "blocks", "x"), { recursive: true })
+      mkdirSync(join(project, "src", "components", "ui"), { recursive: true })
+      mkdirSync(join(project, "src", "features"), { recursive: true })
+      writeFileSync(join(project, "src", "registry", "blocks", "x", "a.tsx"), "1\n2\n3\n4\n5\n6\n7\n8\n9")
+      writeFileSync(join(project, "src", "components", "ui", "button.tsx"), "1\n2\n3\n4\n5")
+      writeFileSync(join(project, "src", "features", "page.tsx"), "1\n2\n3\n4\n5")
+      writeFileSync(join(project, "src", "env.d.ts"), "ignored")
+      writeFileSync(join(project, "personal-ui.manifest.json"), JSON.stringify({ registry: "", items: { x: { version: "1.0.0", status: "approved", installedAt: "2026-12-20", files: ["src/registry/blocks/x/a.tsx"] } } }))
+      const r = buildReport(project)
+      expect(r).toMatchObject({ reusedLines: 14, ownLines: 5, reusePercent: 74 })
+      expect(r.ownFiles).toEqual([{ file: "src/features/page.tsx", lines: 5 }])
+      expect(formatReport(r)).toContain("x  v1.0.0  approved")
+    })
+    it("with --only, reports one feature's lines and exactly which registry items and primitives it imports", () => {
+      mkdirSync(join(project, "src", "features", "csv"), { recursive: true })
+      mkdirSync(join(project, "src", "features", "other"), { recursive: true })
+      writeFileSync(join(project, "src", "features", "csv", "page.tsx"), 'import { DataView } from "@/registry/blocks/data-view-01"\nimport { Button } from "@/components/ui/button"\nimport { EmptyState } from "@/registry/blocks/feedback-01/empty-state"\nexport const x = 1')
+      writeFileSync(join(project, "src", "features", "other", "o.tsx"), 'import { Card } from "@/components/ui/card"')
+      const r = buildReport(project, { only: "src/features/csv/" })
+      expect(r.feature).toEqual({ path: "src/features/csv", files: 1, lines: 4, items: ["data-view-01", "feedback-01"], primitives: ["button"] })
+      expect(formatReport(r)).toContain("registry items it imports: data-view-01, feedback-01")
+      expect(buildReport(project).feature).toBeNull()
+    })
+    it("handles a project with no manifest", () => {
+      expect(formatReport(buildReport(project))).toContain("none recorded")
+    })
+  })
+})

@@ -40,6 +40,7 @@ type Meta = {
   category: string
   summary: string
   tags: string[]
+  keywords?: string[]
   platforms: string[]
   status: string
   version: string
@@ -81,7 +82,7 @@ for (const root of ITEM_ROOTS) {
       continue
     }
     const meta = JSON.parse(read(metaPath)) as Meta
-    const sources = walk(dir).filter((f) => /\.(ts|tsx)$/.test(f)).sort()
+    const sources = walk(dir).filter((f) => /\.(ts|tsx)$/.test(f) && !f.endsWith("/example.tsx")).sort()
     items.push({ dir, kind: root.endsWith("layouts") ? "layout" : "block", meta, sources })
   }
 }
@@ -123,6 +124,38 @@ function propsFor(item: Item, name: string): PropInfo[] {
       required: !(prop.flags & ts.SymbolFlags.Optional),
       description: ts.displayPartsToString(prop.getDocumentationComment(checker)).replace(/\s+/g, " ").trim(),
     })
+  }
+  return out
+}
+
+/** Exported non-Props types (OpenedFile, DesktopAdapter...): what an agent needs to use the props correctly. */
+type TypeInfo = { name: string; kind: "alias" | "interface"; text: string | null; members: { name: string; type: string; optional: boolean; description: string }[] }
+function typesFor(item: Item): TypeInfo[] {
+  const itemDir = path.join(ROOT, item.dir) + path.sep
+  const out: TypeInfo[] = []
+  for (const symbol of exportsOf(`${item.dir}/index.ts`)) {
+    if (symbol.name.endsWith("Props")) continue
+    const resolved = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol
+    const isInterface = Boolean(resolved.flags & ts.SymbolFlags.Interface)
+    const isAlias = Boolean(resolved.flags & ts.SymbolFlags.TypeAlias)
+    if (!isInterface && !isAlias) continue
+    const decl = resolved.declarations?.[0]
+    if (!decl || !decl.getSourceFile().fileName.startsWith(itemDir)) continue
+    const type = checker.getDeclaredTypeOfSymbol(resolved)
+    const flags = ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope
+    // Unions and primitives ("light" | "dark") would otherwise report the members of String or Number.
+    const objectLike = Boolean(type.flags & ts.TypeFlags.Object) || type.isIntersection()
+    const members = (objectLike ? checker.getPropertiesOfType(type) : []).map((prop) => {
+      const d = prop.declarations?.[0] ?? decl
+      return {
+        name: prop.name,
+        type: checker.typeToString(checker.getTypeOfSymbolAtLocation(prop, d), d, flags),
+        optional: Boolean(prop.flags & ts.SymbolFlags.Optional),
+        description: ts.displayPartsToString(prop.getDocumentationComment(checker)).replace(/\s+/g, " ").trim(),
+      }
+    })
+    // A union such as "light" | "dark" has no members; show it as text. Object types and interfaces list their members.
+    out.push({ name: symbol.name, kind: isInterface ? "interface" : "alias", text: members.length ? null : checker.typeToString(type, decl, flags | ts.TypeFormatFlags.InTypeAlias), members })
   }
   return out
 }
@@ -213,6 +246,9 @@ for (const item of items) {
   if (!/^\d+\.\d+\.\d+$/.test(meta.version ?? "")) record("metadata-valid", id, "fail", `version "${meta.version}" is not semver`)
   for (const p of meta.previews ?? []) if (!previewRoutes.has(p.route)) record("preview-route", id, "fail", `preview route "${p.route}" is not registered in src/App.tsx`)
   if (meta.previews?.length && meta.previews.every((p) => previewRoutes.has(p.route))) record("preview-route", id, "pass", `${meta.previews.length} preview route(s) registered`)
+  if (meta.keywords !== undefined && !(Array.isArray(meta.keywords) && meta.keywords.every((k) => typeof k === "string" && k.trim()))) record("metadata-valid", id, "fail", "keywords must be a list of non-empty strings")
+  if (exists(`${item.dir}/example.tsx`)) record("example", id, "pass", "example.tsx present (type-checked with the app)")
+  else record("example", id, "warn", "no example.tsx: agents get API tables but no usage snippet")
   if (!exists(`${item.dir}/index.ts`)) record("exports-exist", id, "fail", "index.ts barrel is missing")
   else {
     const names = new Set(exportsOf(`${item.dir}/index.ts`).map((s) => s.name))
@@ -236,7 +272,7 @@ for (const [id, a] of analyses) {
 for (const [id, a] of analyses) {
   for (const r of a.requires) if (analyses.get(r)?.requires.has(id)) record("no-cycles", id, "fail", `circular dependency with "${r}"`)
 }
-record("tests", null, "warn", "no automated test suite in the repo yet; UI is verified manually (see docs/design/system.md)")
+record("tests", null, "warn", "the registry tooling has unit tests (npm test); UI components are verified by hand in a browser, not by an automated suite (see docs/design/system.md)")
 
 // ---------------------------------------------------------------- build registry.json
 function cssBlock(css: string, selector: string) {
@@ -278,6 +314,20 @@ const registryItems: Record<string, unknown>[] = [
   },
 ]
 
+// The agent CLI ships as a registry file, so any project can `shadcn add @personal-ui/ui-cli` and get the same search,
+// info, install and report commands (it reads the registry URL from that project's components.json).
+if (exists("scripts/ui.mjs")) {
+  registryItems.push({
+    name: "ui-cli",
+    type: "registry:file",
+    title: "ui CLI",
+    description: "Search the registry, read an item's props and example, install items and report reuse. For agents and people.",
+    files: [{ path: "scripts/ui.mjs", type: "registry:file", target: "~/scripts/ui.mjs" }], // "~/" = project root; a bare path would land in src/
+    docs: 'Run: node scripts/ui.mjs search "your words"   (optionally add "ui": "node scripts/ui.mjs" to package.json scripts). Needs Node 20+.',
+    meta: { kind: "tool" },
+  })
+}
+
 const indexItems: Record<string, unknown>[] = []
 for (const item of items) {
   const { meta } = item
@@ -312,15 +362,18 @@ for (const item of items) {
     kind: item.kind,
     summary: meta.summary,
     tags: meta.tags,
+    keywords: meta.keywords ?? [],
     platforms: meta.platforms,
     status: meta.status,
     version: meta.version,
     source: meta.source,
     license: meta.license,
+    example: exists(`${item.dir}/example.tsx`) ? read(`${item.dir}/example.tsx`) : null,
     added,
     previews: meta.previews,
     exports: meta.exports,
     api,
+    types: typesFor(item),
     dependencies: { npm, shadcn, requires, ships: [...a.ships].sort() },
     files: files.map((f) => ({ path: f.path, type: f.type, lines: read(f.path).split("\n").length })),
     install: {
@@ -350,6 +403,45 @@ const index = {
   health: checks.map((c, i) => ({ key: i + 1, ...c })),
 }
 fs.writeFileSync(path.join(ROOT, "src/catalog/registry-index.generated.json"), `${JSON.stringify(index, null, 2)}\n`)
+
+// ---------------------------------------------------------------- agent files (served next to the registry items)
+// `index.json` is what search reads: small, one line of text per item. `docs/<id>.json` is fetched only for the
+// item an agent has chosen, so it can carry the full props and a usage example.
+const agentDir = path.join(ROOT, "public/r")
+fs.mkdirSync(path.join(agentDir, "docs"), { recursive: true })
+type IndexItem = (typeof indexItems)[number]
+const field = (item: IndexItem, key: string) => (item as Record<string, unknown>)[key]
+fs.writeFileSync(
+  path.join(agentDir, "index.json"),
+  `${JSON.stringify(
+    {
+      version: 1,
+      namespace: NAMESPACE,
+      themeItem: THEME_ITEM,
+      categories: index.categories.map((category) => ({ category, count: items.filter((i) => i.meta.category === category).length })),
+      items: indexItems.map((i) => ({
+        id: i.id,
+        title: i.title,
+        category: i.category,
+        status: i.status,
+        version: i.version,
+        summary: i.summary,
+        tags: i.tags,
+        keywords: field(i, "keywords"),
+        platforms: i.platforms,
+        exports: i.exports,
+      })),
+    },
+    null,
+    1,
+  )}\n`,
+)
+for (const i of indexItems) {
+  fs.writeFileSync(
+    path.join(agentDir, "docs", `${i.id}.json`),
+    `${JSON.stringify({ id: i.id, title: i.title, category: i.category, status: i.status, version: i.version, summary: i.summary, platforms: i.platforms, exports: i.exports, api: i.api, types: field(i, "types"), example: field(i, "example"), dependencies: i.dependencies, previews: i.previews, files: (i.files as { path: string; lines: number }[]).map((f) => ({ path: f.path, lines: f.lines })), install: i.install }, null, 1)}\n`,
+  )
+}
 
 const warn = checks.filter((c) => c.status === "warn").length
 console.log(`registry: ${items.length} items, ${checks.length} checks (${failing.length} failed, ${warn} warnings)`)

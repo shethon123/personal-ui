@@ -9,6 +9,8 @@ export type CatalogItem = {
   kind: "block" | "layout"
   summary: string
   tags: string[]
+  keywords: string[]
+  example: string | null
   platforms: string[]
   status: "experimental" | "approved" | "deprecated"
   version: string

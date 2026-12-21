@@ -144,6 +144,19 @@ function OverviewTab({ item }: { item: CatalogItem }) {
   )
 }
 
+function UsageTab({ item }: { item: CatalogItem }) {
+  if (!item.example) return <EmptyState title="No example yet" description="Add an example.tsx to this item's folder; it is type-checked with the app." />
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-sm text-muted-foreground">
+        A minimal, working example. It is type-checked with the app, so it cannot drift from the API. Agents get the same snippet from{" "}
+        <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">node scripts/ui.mjs info {item.id}</code>.
+      </p>
+      <CodeBlock code={item.example.trimEnd()} />
+    </div>
+  )
+}
+
 function ApiTab({ item }: { item: CatalogItem }) {
   const entries = Object.entries(item.api)
   if (entries.length === 0) {
@@ -275,12 +288,16 @@ export function ItemPage({ id }: { id: string }) {
       <Tabs defaultValue="overview" className="gap-4">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="usage">Usage</TabsTrigger>
           <TabsTrigger value="api">API</TabsTrigger>
           <TabsTrigger value="files">Files ({item.files.length})</TabsTrigger>
           <TabsTrigger value="install">Install</TabsTrigger>
         </TabsList>
         <TabsContent value="overview">
           <OverviewTab item={item} />
+        </TabsContent>
+        <TabsContent value="usage">
+          <UsageTab item={item} />
         </TabsContent>
         <TabsContent value="api">
           <ApiTab item={item} />

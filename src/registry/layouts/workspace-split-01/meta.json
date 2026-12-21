@@ -10,6 +10,16 @@
     "split",
     "inspector"
   ],
+  "keywords": [
+    "split pane",
+    "master detail",
+    "inspector",
+    "resizable",
+    "two panel",
+    "editor layout",
+    "panes",
+    "sidebar panel"
+  ],
   "platforms": [
     "web",
     "electron"

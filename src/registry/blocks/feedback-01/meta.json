@@ -10,6 +10,17 @@
     "confirm",
     "feedback"
   ],
+  "keywords": [
+    "modal",
+    "dialog",
+    "alert",
+    "error state",
+    "empty state",
+    "confirmation",
+    "delete",
+    "blank slate",
+    "no results"
+  ],
   "platforms": [
     "web",
     "electron"

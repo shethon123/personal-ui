@@ -27,6 +27,16 @@
         "metrics",
         "desktop"
       ],
+      "keywords": [
+        "admin",
+        "analytics",
+        "kpi",
+        "charts",
+        "overview",
+        "stats",
+        "metrics cards",
+        "area chart"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -35,6 +45,7 @@
       "version": "1.0.0",
       "source": "shadcn/ui dashboard-01 (adapted, see licenses/THIRD_PARTY.md)",
       "license": "MIT",
+      "example": "import { LayoutDashboardIcon, SettingsIcon } from \"lucide-react\"\n\nimport { AppSidebar, DashboardLayout, SectionCards, SiteHeader } from \"@/registry/blocks/dashboard-01\"\n\n/** Dashboard shell: sidebar, header and a row of metric cards. Replace the arrays with your data. */\nexport function Example() {\n  return (\n    <DashboardLayout\n      sidebar={\n        <AppSidebar\n          brand={{ name: \"My app\" }}\n          navMain={[\n            { title: \"Overview\", icon: <LayoutDashboardIcon />, isActive: true, url: \"#overview\" },\n            { title: \"Settings\", icon: <SettingsIcon />, url: \"#settings\" },\n          ]}\n        />\n      }\n      header={<SiteHeader title=\"Overview\" />}\n    >\n      <SectionCards\n        metrics={[\n          { id: \"users\", label: \"Users\", value: \"1,204\", delta: \"+4%\", trend: \"up\", headline: \"Growing\", detail: \"Last 30 days\" },\n          { id: \"errors\", label: \"Errors\", value: \"12\", delta: \"-8%\", trend: \"down\", headline: \"Fewer errors\", detail: \"Last 30 days\" },\n        ]}\n      />\n    </DashboardLayout>\n  )\n}\n",
       "added": "2026-12-20",
       "previews": [
         {
@@ -393,6 +404,342 @@
           }
         ]
       },
+      "types": [
+        {
+          "name": "ChartSeries",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "key",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "color",
+              "type": "string | undefined",
+              "optional": true,
+              "description": "Any CSS color. Defaults to the theme primary."
+            }
+          ]
+        },
+        {
+          "name": "ChartRange",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "value",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "days",
+              "type": "number",
+              "optional": false,
+              "description": "Number of days back from the newest data point."
+            }
+          ]
+        },
+        {
+          "name": "DataTableRow",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "id",
+              "type": "string | number",
+              "optional": false,
+              "description": ""
+            }
+          ]
+        },
+        {
+          "name": "DataTableColumn",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "header",
+              "type": "React.ReactNode",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "cell",
+              "type": "(row: T) => React.ReactNode",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string | undefined",
+              "optional": true,
+              "description": "Label in the column-visibility menu. Defaults to `id`."
+            },
+            {
+              "name": "align",
+              "type": "\"left\" | \"right\" | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "hideable",
+              "type": "boolean | undefined",
+              "optional": true,
+              "description": "Whether the column can be hidden from the column menu. Default true."
+            },
+            {
+              "name": "width",
+              "type": "string | undefined",
+              "optional": true,
+              "description": "Tailwind width class for the column header, for example `w-32`. Columns without one share the remaining space."
+            },
+            {
+              "name": "ariaSort",
+              "type": "\"ascending\" | \"descending\" | \"none\" | undefined",
+              "optional": true,
+              "description": "Sets `aria-sort` on this column's header. Use when the host sorts the data."
+            }
+          ]
+        },
+        {
+          "name": "NavDocumentItem",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "icon",
+              "type": "React.ReactNode",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "url",
+              "type": "string | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "onSelect",
+              "type": "(() => void) | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "actions",
+              "type": "MenuAction[] | undefined",
+              "optional": true,
+              "description": "Per-item overflow menu. Omit to hide the menu button."
+            }
+          ]
+        },
+        {
+          "name": "NavMainAction",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "icon",
+              "type": "React.ReactNode",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "onSelect",
+              "type": "(() => void) | undefined",
+              "optional": true,
+              "description": ""
+            }
+          ]
+        },
+        {
+          "name": "NavUserData",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "email",
+              "type": "string | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "avatarUrl",
+              "type": "string | undefined",
+              "optional": true,
+              "description": ""
+            }
+          ]
+        },
+        {
+          "name": "Metric",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "value",
+              "type": "string",
+              "optional": false,
+              "description": "Pre-formatted display value."
+            },
+            {
+              "name": "delta",
+              "type": "string | undefined",
+              "optional": true,
+              "description": "Pre-formatted change badge, e.g. \"+12.5%\"."
+            },
+            {
+              "name": "trend",
+              "type": "\"up\" | \"down\" | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "headline",
+              "type": "string | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "detail",
+              "type": "string | undefined",
+              "optional": true,
+              "description": ""
+            }
+          ]
+        },
+        {
+          "name": "MenuAction",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "icon",
+              "type": "React.ReactNode",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "onSelect",
+              "type": "(() => void) | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "variant",
+              "type": "\"default\" | \"destructive\" | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "separatorBefore",
+              "type": "boolean | undefined",
+              "optional": true,
+              "description": "Render a separator above this item."
+            }
+          ]
+        },
+        {
+          "name": "NavItem",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "title",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "icon",
+              "type": "React.ReactNode",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "url",
+              "type": "string | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "isActive",
+              "type": "boolean | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "onSelect",
+              "type": "(() => void) | undefined",
+              "optional": true,
+              "description": ""
+            }
+          ]
+        }
+      ],
       "dependencies": {
         "npm": [
           "@dnd-kit/core@^6.3.1",
@@ -519,6 +866,19 @@
         "metrics",
         "data"
       ],
+      "keywords": [
+        "grid",
+        "list",
+        "datatable",
+        "data table",
+        "filter bar",
+        "search box",
+        "sortable",
+        "pagination",
+        "records",
+        "csv",
+        "spreadsheet"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -527,6 +887,7 @@
       "version": "1.0.0",
       "source": "original",
       "license": "private project terms",
+      "example": "import { DataView, type DataViewColumn } from \"@/registry/blocks/data-view-01\"\n\ntype Row = { id: number; name: string; status: \"Open\" | \"Done\"; hours: number }\nconst rows: Row[] = [\n  { id: 1, name: \"Write report\", status: \"Open\", hours: 3 },\n  { id: 2, name: \"Review design\", status: \"Done\", hours: 1 },\n]\n\nconst columns: DataViewColumn<Row>[] = [\n  { id: \"name\", header: \"Name\", sortValue: (r) => r.name, cell: (r) => r.name },\n  { id: \"status\", header: \"Status\", sortValue: (r) => r.status, cell: (r) => r.status },\n  { id: \"hours\", header: \"Hours\", align: \"right\", sortValue: (r) => r.hours, cell: (r) => r.hours },\n]\n\n/** Search box, filters, sortable columns, pagination and loading/error/empty states, all from `data` and `columns`. */\nexport function Example({ loading = false }) {\n  return (\n    <DataView\n      data={rows}\n      columns={columns}\n      loading={loading}\n      getSearchText={(r) => r.name}\n      searchPlaceholder=\"Search tasks\"\n      facets={[{ id: \"status\", label: \"statuses\", display: \"chips\", options: [{ value: \"Open\", label: \"Open\" }, { value: \"Done\", label: \"Done\" }], getValue: (r) => r.status }]}\n      metrics={(shown) => [{ id: \"total\", label: \"Tasks\", value: String(shown.length) }]}\n      emptyState={{ title: \"No tasks yet\" }}\n    />\n  )\n}\n",
       "added": "2026-12-20",
       "previews": [
         {
@@ -697,6 +1058,224 @@
           }
         ]
       },
+      "types": [
+        {
+          "name": "DataViewColumn",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "header",
+              "type": "React.ReactNode",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string | undefined",
+              "optional": true,
+              "description": "Label in the column-visibility menu. Defaults to `id`."
+            },
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "cell",
+              "type": "(row: T) => React.ReactNode",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "align",
+              "type": "\"left\" | \"right\" | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "hideable",
+              "type": "boolean | undefined",
+              "optional": true,
+              "description": "Whether the column can be hidden from the column menu. Default true."
+            },
+            {
+              "name": "width",
+              "type": "string | undefined",
+              "optional": true,
+              "description": "Tailwind width class for the column header, for example `w-32`. Columns without one share the remaining space."
+            },
+            {
+              "name": "sortValue",
+              "type": "((row: T) => string | number) | undefined",
+              "optional": true,
+              "description": "Makes the column sortable by this value. Numbers sort numerically, strings naturally."
+            }
+          ]
+        },
+        {
+          "name": "DataViewFacet",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "description": "Shown in the trigger and as \"All {label}\"."
+            },
+            {
+              "name": "options",
+              "type": "FacetOption[]",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "display",
+              "type": "\"select\" | \"chips\" | undefined",
+              "optional": true,
+              "description": "`select` (default) is a dropdown; `chips` is a row of quick-filter buttons, best for 2-5 options."
+            },
+            {
+              "name": "getValue",
+              "type": "(row: T) => string",
+              "optional": false,
+              "description": "Value of this facet for a row; rows match when it equals the selected option."
+            }
+          ]
+        },
+        {
+          "name": "SortState",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "columnId",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "direction",
+              "type": "\"desc\" | \"asc\"",
+              "optional": false,
+              "description": ""
+            }
+          ]
+        },
+        {
+          "name": "FacetOption",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "value",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "count",
+              "type": "number | undefined",
+              "optional": true,
+              "description": ""
+            }
+          ]
+        },
+        {
+          "name": "Facet",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "description": "Shown in the trigger and as \"All {label}\"."
+            },
+            {
+              "name": "options",
+              "type": "FacetOption[]",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "display",
+              "type": "\"select\" | \"chips\" | undefined",
+              "optional": true,
+              "description": "`select` (default) is a dropdown; `chips` is a row of quick-filter buttons, best for 2-5 options."
+            }
+          ]
+        },
+        {
+          "name": "MetricTone",
+          "kind": "alias",
+          "text": "\"primary\" | \"success\" | \"warning\" | \"info\"",
+          "members": []
+        },
+        {
+          "name": "MetricStripItem",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "value",
+              "type": "string",
+              "optional": false,
+              "description": "Pre-formatted display value."
+            },
+            {
+              "name": "hint",
+              "type": "string | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "icon",
+              "type": "React.ReactNode",
+              "optional": true,
+              "description": "Shown in a tinted tile beside the value."
+            },
+            {
+              "name": "tone",
+              "type": "MetricTone | undefined",
+              "optional": true,
+              "description": ""
+            }
+          ]
+        }
+      ],
       "dependencies": {
         "npm": [],
         "shadcn": [
@@ -753,6 +1332,19 @@
         "log",
         "command-palette"
       ],
+      "keywords": [
+        "electron",
+        "native",
+        "menu",
+        "log viewer",
+        "console",
+        "output",
+        "command bar",
+        "status line",
+        "host adapter",
+        "ipc",
+        "open file"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -761,7 +1353,8 @@
       "version": "1.0.0",
       "source": "original",
       "license": "private project terms",
-      "added": null,
+      "example": "import { useEffect, useState } from \"react\"\n\nimport { CommandPalette, DesktopProvider, LogPanel, StatusBar, useDesktop, type LogEntry } from \"@/registry/blocks/desktop-01\"\n\nfunction Screen() {\n  const desktop = useDesktop() // a browser adapter by default; in Electron, pass the adapter to DesktopProvider\n  const [logs, setLogs] = useState<LogEntry[]>([])\n  const [paletteOpen, setPaletteOpen] = useState(false)\n  const [fileName, setFileName] = useState(\"No file open\")\n\n  useEffect(() => desktop.onLog((entry) => setLogs((l) => [...l, entry])), [desktop])\n\n  const open = async () => {\n    const file = await desktop.openFile({ extensions: [\"txt\"] }) // null if the user cancels\n    if (file) {\n      setFileName(file.name)\n      desktop.log(\"info\", `Opened ${file.name} (${file.size} bytes)`)\n    }\n  }\n\n  return (\n    <div className=\"flex h-96 flex-col\">\n      <div className=\"min-h-0 flex-1\">\n        <LogPanel entries={logs} onClear={() => setLogs([])} />\n      </div>\n      <StatusBar start={[{ id: \"file\", label: fileName }]} end={[{ id: \"runtime\", label: desktop.runtime }]} />\n      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} commands={[{ id: \"open\", label: \"Open file...\", onSelect: () => void open() }]} />\n    </div>\n  )\n}\n\n/** Desktop shell pieces that work in the browser and in Electron through one adapter. */\nexport function Example() {\n  return (\n    <DesktopProvider>\n      <Screen />\n    </DesktopProvider>\n  )\n}\n",
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "Default",
@@ -864,6 +1457,266 @@
           }
         ]
       },
+      "types": [
+        {
+          "name": "PaletteCommand",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "group",
+              "type": "string | undefined",
+              "optional": true,
+              "description": "Section heading. Commands without one appear first, ungrouped."
+            },
+            {
+              "name": "shortcut",
+              "type": "string | undefined",
+              "optional": true,
+              "description": "Display only, for example \"Ctrl O\". The host binds the real shortcut."
+            },
+            {
+              "name": "keywords",
+              "type": "string[] | undefined",
+              "optional": true,
+              "description": "Extra words that should match the search."
+            },
+            {
+              "name": "onSelect",
+              "type": "() => void",
+              "optional": false,
+              "description": ""
+            }
+          ]
+        },
+        {
+          "name": "StatusItem",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "icon",
+              "type": "React.ReactNode",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "tone",
+              "type": "\"default\" | \"success\" | \"warning\" | \"error\" | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "onSelect",
+              "type": "(() => void) | undefined",
+              "optional": true,
+              "description": "Makes the item a button."
+            }
+          ]
+        },
+        {
+          "name": "ThemeSetting",
+          "kind": "alias",
+          "text": "\"light\" | \"dark\" | \"system\"",
+          "members": []
+        },
+        {
+          "name": "LogLevel",
+          "kind": "alias",
+          "text": "\"info\" | \"error\" | \"debug\" | \"warn\"",
+          "members": []
+        },
+        {
+          "name": "LogEntry",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "time",
+              "type": "string",
+              "optional": false,
+              "description": "ISO timestamp."
+            },
+            {
+              "name": "level",
+              "type": "LogLevel",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "source",
+              "type": "\"main\" | \"renderer\"",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            }
+          ]
+        },
+        {
+          "name": "OpenedFile",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "size",
+              "type": "number",
+              "optional": false,
+              "description": "Bytes."
+            },
+            {
+              "name": "read",
+              "type": "() => Promise<string>",
+              "optional": false,
+              "description": ""
+            }
+          ]
+        },
+        {
+          "name": "DesktopCommand",
+          "kind": "alias",
+          "text": "\"open-file\" | \"command-palette\"",
+          "members": []
+        },
+        {
+          "name": "DesktopInfo",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "version",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "platform",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "runtime",
+              "type": "\"web\" | \"electron\"",
+              "optional": false,
+              "description": ""
+            }
+          ]
+        },
+        {
+          "name": "DesktopAdapter",
+          "kind": "interface",
+          "text": null,
+          "members": [
+            {
+              "name": "runtime",
+              "type": "\"web\" | \"electron\"",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "getInfo",
+              "type": "() => Promise<DesktopInfo>",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "openFile",
+              "type": "(options?: { extensions?: string[]; }) => Promise<OpenedFile | null>",
+              "optional": false,
+              "description": "Resolves to `null` when the user cancels."
+            },
+            {
+              "name": "getTheme",
+              "type": "() => Promise<ThemeSetting>",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "setTheme",
+              "type": "(theme: ThemeSetting) => Promise<void>",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "onThemeChange",
+              "type": "(listener: (theme: ThemeSetting) => void) => () => void",
+              "optional": false,
+              "description": "Fires when the host changes the theme (for example from a menu). Returns an unsubscribe function."
+            },
+            {
+              "name": "log",
+              "type": "(level: LogLevel, message: string) => void",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "getLogs",
+              "type": "() => Promise<LogEntry[]>",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "onLog",
+              "type": "(listener: (entry: LogEntry) => void) => () => void",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "onCommand",
+              "type": "(listener: (command: DesktopCommand) => void) => () => void",
+              "optional": false,
+              "description": ""
+            }
+          ]
+        }
+      ],
       "dependencies": {
         "npm": [],
         "shadcn": [
@@ -941,6 +1794,17 @@
         "confirm",
         "feedback"
       ],
+      "keywords": [
+        "modal",
+        "dialog",
+        "alert",
+        "error state",
+        "empty state",
+        "confirmation",
+        "delete",
+        "blank slate",
+        "no results"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -949,6 +1813,7 @@
       "version": "1.0.0",
       "source": "original",
       "license": "private project terms",
+      "example": "import { useState } from \"react\"\nimport { InboxIcon } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { ConfirmDialog, EmptyState, ErrorPanel } from \"@/registry/blocks/feedback-01\"\n\n/** The three feedback patterns: nothing here yet, something failed, are you sure. */\nexport function Example({ failed = false, items = [] as string[] }) {\n  const [confirming, setConfirming] = useState(false)\n\n  if (failed) return <ErrorPanel message=\"The list could not be loaded.\" onRetry={() => location.reload()} />\n  if (items.length === 0) {\n    return (\n      <EmptyState title=\"No items yet\" description=\"Create one to get started.\" icon={<InboxIcon />}>\n        <Button size=\"sm\">New item</Button>\n      </EmptyState>\n    )\n  }\n  return (\n    <>\n      <Button variant=\"destructive\" onClick={() => setConfirming(true)}>\n        Delete all\n      </Button>\n      <ConfirmDialog\n        open={confirming}\n        onOpenChange={setConfirming}\n        title=\"Delete all items?\"\n        description=\"This cannot be undone.\"\n        confirmLabel=\"Delete\"\n        destructive\n        onConfirm={() => console.log(\"deleted\")}\n      />\n    </>\n  )\n}\n",
       "added": "2026-12-20",
       "previews": [
         {
@@ -1083,6 +1948,7 @@
           }
         ]
       },
+      "types": [],
       "dependencies": {
         "npm": [],
         "shadcn": [
@@ -1132,6 +1998,19 @@
         "upload",
         "validation"
       ],
+      "keywords": [
+        "settings page",
+        "preferences",
+        "form",
+        "input",
+        "upload",
+        "drag and drop",
+        "file picker",
+        "slider",
+        "validation",
+        "parameters",
+        "options"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -1140,6 +2019,7 @@
       "version": "1.0.0",
       "source": "original",
       "license": "private project terms",
+      "example": "import { useState } from \"react\"\n\nimport { FileUpload, ParameterPanel, SettingsSection, type ParameterValue, type UploadItem } from \"@/registry/blocks/forms-01\"\n\n/** A settings page section with typed controls, and a validated file drop zone. */\nexport function Example() {\n  const [values, setValues] = useState<Record<string, ParameterValue>>({ volume: 40, mode: \"fast\", notify: true })\n  const [files, setFiles] = useState<UploadItem[]>([])\n\n  return (\n    <>\n      <SettingsSection title=\"Preferences\" description=\"Applied to new sessions.\">\n        <ParameterPanel\n          parameters={[\n            { id: \"volume\", type: \"number\", label: \"Volume\", min: 0, max: 100, unit: \"%\" },\n            { id: \"mode\", type: \"select\", label: \"Mode\", options: [{ value: \"fast\", label: \"Fast\" }, { value: \"careful\", label: \"Careful\" }] },\n            { id: \"notify\", type: \"boolean\", label: \"Notifications\" },\n          ]}\n          values={values}\n          onChange={(id, value) => setValues((v) => ({ ...v, [id]: value }))}\n        />\n      </SettingsSection>\n      <SettingsSection title=\"Data files\">\n        <FileUpload\n          items={files}\n          accept=\".csv\"\n          maxSizeBytes={1_000_000}\n          onAddFiles={(added) => setFiles((f) => [...f, ...added.map((file, i) => ({ id: `${Date.now()}-${i}`, name: file.name, size: file.size, status: \"done\" as const }))])}\n          onRemove={(id) => setFiles((f) => f.filter((x) => x.id !== id))}\n        />\n      </SettingsSection>\n    </>\n  )\n}\n",
       "added": "2026-12-20",
       "previews": [
         {
@@ -1310,6 +2190,278 @@
           }
         ]
       },
+      "types": [
+        {
+          "name": "UploadItem",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "size",
+              "type": "number",
+              "optional": false,
+              "description": "Bytes."
+            },
+            {
+              "name": "status",
+              "type": "\"error\" | \"pending\" | \"uploading\" | \"done\" | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "progress",
+              "type": "number | undefined",
+              "optional": true,
+              "description": "0-100, shown while `status` is \"uploading\"."
+            },
+            {
+              "name": "error",
+              "type": "string | undefined",
+              "optional": true,
+              "description": ""
+            }
+          ]
+        },
+        {
+          "name": "FileRejection",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "reason",
+              "type": "\"type\" | \"size\" | \"count\"",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            }
+          ]
+        },
+        {
+          "name": "ParameterValue",
+          "kind": "alias",
+          "text": "string | number | boolean",
+          "members": []
+        },
+        {
+          "name": "NumberParameter",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "description",
+              "type": "string | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "disabled",
+              "type": "boolean | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "type",
+              "type": "\"number\"",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "min",
+              "type": "number",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "max",
+              "type": "number",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "step",
+              "type": "number | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "unit",
+              "type": "string | undefined",
+              "optional": true,
+              "description": ""
+            }
+          ]
+        },
+        {
+          "name": "SelectParameter",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "description",
+              "type": "string | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "disabled",
+              "type": "boolean | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "type",
+              "type": "\"select\"",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "options",
+              "type": "{ value: string; label: string; }[]",
+              "optional": false,
+              "description": ""
+            }
+          ]
+        },
+        {
+          "name": "BooleanParameter",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "description",
+              "type": "string | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "disabled",
+              "type": "boolean | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "type",
+              "type": "\"boolean\"",
+              "optional": false,
+              "description": ""
+            }
+          ]
+        },
+        {
+          "name": "TextParameter",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "description",
+              "type": "string | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "disabled",
+              "type": "boolean | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "type",
+              "type": "\"text\"",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "placeholder",
+              "type": "string | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "maxLength",
+              "type": "number | undefined",
+              "optional": true,
+              "description": ""
+            }
+          ]
+        },
+        {
+          "name": "Parameter",
+          "kind": "alias",
+          "text": "NumberParameter | SelectParameter | BooleanParameter | TextParameter",
+          "members": []
+        }
+      ],
       "dependencies": {
         "npm": [],
         "shadcn": [
@@ -1367,13 +2519,24 @@
       "title": "Icon sidebar",
       "category": "navigation",
       "kind": "block",
-      "summary": "Sidebar that collapses to an icon rail, with team switcher, collapsible nav groups and breadcrumb layout",
+      "summary": "Sidebar that collapses to an icon rail, with team switcher, collapsible nav groups and a breadcrumb header layout",
       "tags": [
         "sidebar",
         "navigation",
         "icon-rail",
         "breadcrumb",
         "desktop"
+      ],
+      "keywords": [
+        "menu",
+        "nav",
+        "navigation",
+        "collapsible",
+        "rail",
+        "workspace switcher",
+        "team switcher",
+        "breadcrumb",
+        "breadcrumb header"
       ],
       "platforms": [
         "web",
@@ -1383,6 +2546,7 @@
       "version": "1.0.0",
       "source": "shadcn/ui sidebar-07 (adapted, see licenses/THIRD_PARTY.md)",
       "license": "MIT",
+      "example": "import { FolderIcon, HomeIcon } from \"lucide-react\"\n\nimport { IconSidebar, SidebarLayout } from \"@/registry/blocks/sidebar-07\"\n\n/** Icon-collapsible sidebar with expandable sections, plus a breadcrumb header. */\nexport function Example() {\n  return (\n    <SidebarLayout\n      breadcrumbs={[{ label: \"Home\", href: \"#\" }, { label: \"Projects\" }]}\n      sidebar={\n        <IconSidebar\n          nav={{\n            label: \"Navigate\",\n            items: [\n              { title: \"Home\", icon: <HomeIcon />, isActive: true, items: [{ title: \"Overview\", url: \"#overview\" }] },\n              { title: \"Files\", icon: <FolderIcon />, items: [{ title: \"Recent\", url: \"#recent\" }, { title: \"Shared\", url: \"#shared\" }] },\n            ],\n          }}\n        />\n      }\n    >\n      <p className=\"text-sm text-muted-foreground\">Page content goes here.</p>\n    </SidebarLayout>\n  )\n}\n",
       "added": "2026-12-20",
       "previews": [
         {
@@ -1502,6 +2666,120 @@
           }
         ]
       },
+      "types": [
+        {
+          "name": "NavSubItem",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "title",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "url",
+              "type": "string | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "isActive",
+              "type": "boolean | undefined",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "onSelect",
+              "type": "(() => void) | undefined",
+              "optional": true,
+              "description": ""
+            }
+          ]
+        },
+        {
+          "name": "NavGroupItem",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "title",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "icon",
+              "type": "React.ReactNode",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "isActive",
+              "type": "boolean | undefined",
+              "optional": true,
+              "description": "Starts expanded."
+            },
+            {
+              "name": "items",
+              "type": "NavSubItem[] | undefined",
+              "optional": true,
+              "description": ""
+            }
+          ]
+        },
+        {
+          "name": "Team",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "logo",
+              "type": "React.ReactNode",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "description",
+              "type": "string | undefined",
+              "optional": true,
+              "description": "Secondary line, such as a plan or role."
+            }
+          ]
+        },
+        {
+          "name": "Breadcrumb",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "href",
+              "type": "string | undefined",
+              "optional": true,
+              "description": ""
+            }
+          ]
+        }
+      ],
       "dependencies": {
         "npm": [],
         "shadcn": [
@@ -1566,6 +2844,16 @@
         "split",
         "inspector"
       ],
+      "keywords": [
+        "split pane",
+        "master detail",
+        "inspector",
+        "resizable",
+        "two panel",
+        "editor layout",
+        "panes",
+        "sidebar panel"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -1574,6 +2862,7 @@
       "version": "1.0.0",
       "source": "original",
       "license": "private project terms",
+      "example": "import { WorkspacePane, WorkspaceSplit } from \"@/registry/layouts/workspace-split-01\"\n\n/** Two resizable panes. The secondary pane collapses from the toolbar. Give the parent a height. */\nexport function Example() {\n  return (\n    <div className=\"h-96 overflow-hidden rounded-xl border\">\n      <WorkspaceSplit\n        id=\"example\"\n        primary={<WorkspacePane title=\"Items\">A list or editor.</WorkspacePane>}\n        secondary={<WorkspacePane title=\"Details\">The selected item.</WorkspacePane>}\n        secondaryLabel=\"details\"\n        defaultSecondarySize={40}\n        // Persist sizes yourself: pass `defaultLayout` and save what `onLayoutChanged` reports.\n        onLayoutChanged={(layout) => console.log(layout)}\n      />\n    </div>\n  )\n}\n",
       "added": "2026-12-20",
       "previews": [
         {
@@ -1717,6 +3006,7 @@
           }
         ]
       },
+      "types": [],
       "dependencies": {
         "npm": [
           "react-resizable-panels@^4.27.6"
@@ -1769,290 +3059,339 @@
     },
     {
       "key": 3,
+      "id": "example",
+      "item": "dashboard-01",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 4,
       "id": "exports-exist",
       "item": "dashboard-01",
       "status": "pass",
       "detail": "9 documented export(s) found"
     },
     {
-      "key": 4,
+      "key": 5,
       "id": "provenance",
       "item": "dashboard-01",
       "status": "pass",
       "detail": "provenance recorded in licenses/THIRD_PARTY.md"
     },
     {
-      "key": 5,
+      "key": 6,
       "id": "metadata-complete",
       "item": "data-view-01",
       "status": "pass",
       "detail": "all required fields present"
     },
     {
-      "key": 6,
+      "key": 7,
       "id": "preview-route",
       "item": "data-view-01",
       "status": "pass",
       "detail": "1 preview route(s) registered"
     },
     {
-      "key": 7,
+      "key": 8,
+      "id": "example",
+      "item": "data-view-01",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 9,
       "id": "exports-exist",
       "item": "data-view-01",
       "status": "pass",
       "detail": "3 documented export(s) found"
     },
     {
-      "key": 8,
+      "key": 10,
       "id": "provenance",
       "item": "data-view-01",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 9,
+      "key": 11,
       "id": "metadata-complete",
       "item": "desktop-01",
       "status": "pass",
       "detail": "all required fields present"
     },
     {
-      "key": 10,
+      "key": 12,
       "id": "preview-route",
       "item": "desktop-01",
       "status": "pass",
       "detail": "1 preview route(s) registered"
     },
     {
-      "key": 11,
+      "key": 13,
+      "id": "example",
+      "item": "desktop-01",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 14,
       "id": "exports-exist",
       "item": "desktop-01",
       "status": "pass",
       "detail": "6 documented export(s) found"
     },
     {
-      "key": 12,
+      "key": 15,
       "id": "provenance",
       "item": "desktop-01",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 13,
+      "key": 16,
       "id": "metadata-complete",
       "item": "feedback-01",
       "status": "pass",
       "detail": "all required fields present"
-    },
-    {
-      "key": 14,
-      "id": "preview-route",
-      "item": "feedback-01",
-      "status": "pass",
-      "detail": "1 preview route(s) registered"
-    },
-    {
-      "key": 15,
-      "id": "exports-exist",
-      "item": "feedback-01",
-      "status": "pass",
-      "detail": "3 documented export(s) found"
-    },
-    {
-      "key": 16,
-      "id": "provenance",
-      "item": "feedback-01",
-      "status": "pass",
-      "detail": "original work"
     },
     {
       "key": 17,
-      "id": "metadata-complete",
-      "item": "forms-01",
+      "id": "preview-route",
+      "item": "feedback-01",
       "status": "pass",
-      "detail": "all required fields present"
+      "detail": "1 preview route(s) registered"
     },
     {
       "key": 18,
-      "id": "preview-route",
-      "item": "forms-01",
+      "id": "example",
+      "item": "feedback-01",
       "status": "pass",
-      "detail": "1 preview route(s) registered"
+      "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 19,
       "id": "exports-exist",
-      "item": "forms-01",
+      "item": "feedback-01",
       "status": "pass",
       "detail": "3 documented export(s) found"
     },
     {
       "key": 20,
       "id": "provenance",
-      "item": "forms-01",
+      "item": "feedback-01",
       "status": "pass",
       "detail": "original work"
     },
     {
       "key": 21,
       "id": "metadata-complete",
-      "item": "sidebar-07",
+      "item": "forms-01",
       "status": "pass",
       "detail": "all required fields present"
     },
     {
       "key": 22,
       "id": "preview-route",
-      "item": "sidebar-07",
+      "item": "forms-01",
       "status": "pass",
       "detail": "1 preview route(s) registered"
     },
     {
       "key": 23,
+      "id": "example",
+      "item": "forms-01",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 24,
+      "id": "exports-exist",
+      "item": "forms-01",
+      "status": "pass",
+      "detail": "3 documented export(s) found"
+    },
+    {
+      "key": 25,
+      "id": "provenance",
+      "item": "forms-01",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 26,
+      "id": "metadata-complete",
+      "item": "sidebar-07",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 27,
+      "id": "preview-route",
+      "item": "sidebar-07",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 28,
+      "id": "example",
+      "item": "sidebar-07",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 29,
       "id": "exports-exist",
       "item": "sidebar-07",
       "status": "pass",
       "detail": "4 documented export(s) found"
     },
     {
-      "key": 24,
+      "key": 30,
       "id": "provenance",
       "item": "sidebar-07",
       "status": "pass",
       "detail": "provenance recorded in licenses/THIRD_PARTY.md"
     },
     {
-      "key": 25,
+      "key": 31,
       "id": "metadata-complete",
       "item": "workspace-split-01",
       "status": "pass",
       "detail": "all required fields present"
     },
     {
-      "key": 26,
+      "key": 32,
       "id": "preview-route",
       "item": "workspace-split-01",
       "status": "pass",
       "detail": "1 preview route(s) registered"
     },
     {
-      "key": 27,
+      "key": 33,
+      "id": "example",
+      "item": "workspace-split-01",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 34,
       "id": "exports-exist",
       "item": "workspace-split-01",
       "status": "pass",
       "detail": "2 documented export(s) found"
     },
     {
-      "key": 28,
+      "key": 35,
       "id": "provenance",
       "item": "workspace-split-01",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 29,
-      "id": "imports-resolve",
-      "item": "dashboard-01",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 30,
-      "id": "semantic-tokens",
-      "item": "dashboard-01",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 31,
-      "id": "imports-resolve",
-      "item": "data-view-01",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 32,
-      "id": "semantic-tokens",
-      "item": "data-view-01",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 33,
-      "id": "imports-resolve",
-      "item": "desktop-01",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 34,
-      "id": "semantic-tokens",
-      "item": "desktop-01",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 35,
-      "id": "imports-resolve",
-      "item": "feedback-01",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
       "key": 36,
-      "id": "semantic-tokens",
-      "item": "feedback-01",
+      "id": "imports-resolve",
+      "item": "dashboard-01",
       "status": "pass",
-      "detail": "no hardcoded colours"
+      "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
       "key": 37,
-      "id": "imports-resolve",
-      "item": "forms-01",
+      "id": "semantic-tokens",
+      "item": "dashboard-01",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 38,
+      "id": "imports-resolve",
+      "item": "data-view-01",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 39,
+      "id": "semantic-tokens",
+      "item": "data-view-01",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 40,
+      "id": "imports-resolve",
+      "item": "desktop-01",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 41,
+      "id": "semantic-tokens",
+      "item": "desktop-01",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 42,
+      "id": "imports-resolve",
+      "item": "feedback-01",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 43,
+      "id": "semantic-tokens",
+      "item": "feedback-01",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 44,
+      "id": "imports-resolve",
+      "item": "forms-01",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 45,
       "id": "semantic-tokens",
       "item": "forms-01",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 39,
+      "key": 46,
       "id": "imports-resolve",
       "item": "sidebar-07",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
-      "key": 40,
+      "key": 47,
       "id": "semantic-tokens",
       "item": "sidebar-07",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 41,
+      "key": 48,
       "id": "imports-resolve",
       "item": "workspace-split-01",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
-      "key": 42,
+      "key": 49,
       "id": "semantic-tokens",
       "item": "workspace-split-01",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 43,
+      "key": 50,
       "id": "tests",
       "item": null,
       "status": "warn",
-      "detail": "no automated test suite in the repo yet; UI is verified manually (see docs/design/system.md)"
+      "detail": "the registry tooling has unit tests (npm test); UI components are verified by hand in a browser, not by an automated suite (see docs/design/system.md)"
     }
   ]
 }

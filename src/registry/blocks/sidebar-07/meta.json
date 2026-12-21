@@ -2,13 +2,24 @@
   "id": "sidebar-07",
   "title": "Icon sidebar",
   "category": "navigation",
-  "summary": "Sidebar that collapses to an icon rail, with team switcher, collapsible nav groups and breadcrumb layout",
+  "summary": "Sidebar that collapses to an icon rail, with team switcher, collapsible nav groups and a breadcrumb header layout",
   "tags": [
     "sidebar",
     "navigation",
     "icon-rail",
     "breadcrumb",
     "desktop"
+  ],
+  "keywords": [
+    "menu",
+    "nav",
+    "navigation",
+    "collapsible",
+    "rail",
+    "workspace switcher",
+    "team switcher",
+    "breadcrumb",
+    "breadcrumb header"
   ],
   "platforms": [
     "web",

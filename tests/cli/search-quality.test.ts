@@ -1,0 +1,178 @@
+/**
+ * Retrieval quality for `ui search`, measured against the real catalog index.
+ *
+ * Two sets of natural-language queries, as an agent would phrase them:
+ *  - TUNING: written while building the ranking and keywords; failures here are fixed by improving the
+ *    metadata or the ranking.
+ *  - HELD_OUT: written before the first run and never tuned against. This is the honest number.
+ * "top1" means the expected item must be first; "top2" means it must be in the first two (for queries that
+ * genuinely fit two items).
+ */
+import { describe, expect, it } from "vitest"
+
+import index from "../../src/catalog/registry-index.generated.json"
+import { search } from "../../scripts/ui.mjs"
+
+type Case = { query: string; expect: string; within: 1 | 2 }
+const items = index.items as unknown as Parameters<typeof search>[0]
+const rank = (query: string) => search(items, query, { statuses: ["approved", "experimental"], limit: 5 }).map((h) => h.item.id)
+
+const TUNING: Case[] = [
+  { query: "searchable table with filters", expect: "data-view-01", within: 1 },
+  { query: "sortable data grid with pagination", expect: "data-view-01", within: 1 },
+  { query: "csv explorer table", expect: "data-view-01", within: 1 },
+  { query: "filter bar with search box", expect: "data-view-01", within: 1 },
+  { query: "metric strip summary numbers", expect: "data-view-01", within: 1 },
+  { query: "split pane master detail", expect: "workspace-split-01", within: 1 },
+  { query: "resizable two panel layout", expect: "workspace-split-01", within: 1 },
+  { query: "inspector panel next to a list", expect: "workspace-split-01", within: 1 },
+  { query: "settings page form", expect: "forms-01", within: 1 },
+  { query: "file upload with drag and drop", expect: "forms-01", within: 1 },
+  { query: "slider and number parameters", expect: "forms-01", within: 1 },
+  { query: "validated form fields", expect: "forms-01", within: 1 },
+  { query: "empty state when there is no data", expect: "feedback-01", within: 1 },
+  { query: "error message with retry", expect: "feedback-01", within: 1 },
+  { query: "confirm before deleting", expect: "feedback-01", within: 1 },
+  { query: "modal confirmation dialog", expect: "feedback-01", within: 1 },
+  { query: "collapsible sidebar to icons", expect: "sidebar-07", within: 1 },
+  { query: "workspace switcher team dropdown", expect: "sidebar-07", within: 1 },
+  { query: "breadcrumb header", expect: "sidebar-07", within: 1 },
+  { query: "sidebar navigation", expect: "sidebar-07", within: 2 },
+  { query: "dashboard with charts and metric cards", expect: "dashboard-01", within: 1 },
+  { query: "kpi cards", expect: "dashboard-01", within: 1 },
+  { query: "area chart", expect: "dashboard-01", within: 1 },
+  { query: "command palette", expect: "desktop-01", within: 1 },
+  { query: "status bar", expect: "desktop-01", within: 1 },
+  { query: "log viewer", expect: "desktop-01", within: 1 },
+  { query: "open a native file dialog", expect: "desktop-01", within: 1 },
+  // Ambiguous on purpose: "shell" is also dashboard-01's title, so either is a fair first answer.
+  { query: "electron app shell", expect: "desktop-01", within: 2 },
+]
+
+// HELD-OUT v1: written before the first run (baseline 5/11). After tuning it is no longer a fair test because its
+// failures were seen, so it is kept as a regression set. Do not read its score as generalisation.
+const HELD_OUT_V1: Case[] = [
+  { query: "table with search and column sorting", expect: "data-view-01", within: 1 },
+  { query: "side by side layout with draggable divider", expect: "workspace-split-01", within: 1 },
+  { query: "preferences screen with toggles", expect: "forms-01", within: 1 },
+  { query: "nothing to show placeholder", expect: "feedback-01", within: 1 },
+  { query: "are you sure prompt", expect: "feedback-01", within: 1 },
+  { query: "left menu that shrinks to icons", expect: "sidebar-07", within: 1 },
+  { query: "analytics overview with graphs", expect: "dashboard-01", within: 1 },
+  { query: "keyboard shortcut launcher", expect: "desktop-01", within: 1 },
+  { query: "upload csv files", expect: "forms-01", within: 1 },
+  { query: "show app logs", expect: "desktop-01", within: 1 },
+  { query: "numbers summary row", expect: "data-view-01", within: 2 },
+]
+
+// HELD-OUT v2: written after the v1 baseline and before tuning, but its baseline failures were printed before the
+// tuning started, so it is also a regression set now, not a clean measurement.
+const HELD_OUT_V2: Case[] = [
+  { query: "grid of records I can sort and search", expect: "data-view-01", within: 1 },
+  { query: "pane that can be resized by dragging", expect: "workspace-split-01", within: 1 },
+  { query: "options screen with input fields and a save button", expect: "forms-01", within: 1 },
+  { query: "message shown when a list has no entries", expect: "feedback-01", within: 1 },
+  { query: "warn the user before a destructive action", expect: "feedback-01", within: 1 },
+  { query: "app menu on the left that can be minimized", expect: "sidebar-07", within: 1 },
+  { query: "business metrics page with trends", expect: "dashboard-01", within: 1 },
+  { query: "ctrl k quick actions", expect: "desktop-01", within: 1 },
+  { query: "pick a file from disk and read it", expect: "desktop-01", within: 2 },
+  { query: "diagnostic output panel", expect: "desktop-01", within: 1 },
+  { query: "total counts at the top of a table", expect: "data-view-01", within: 2 },
+  { query: "something went wrong banner", expect: "feedback-01", within: 1 },
+  { query: "choose a team or organization", expect: "sidebar-07", within: 1 },
+  { query: "drop files here", expect: "forms-01", within: 1 },
+]
+
+// HELD-OUT v3: written before any tuning and not run until after it. The clean generalisation measurement.
+// Never tune against it. To measure a later change, write v4.
+const HELD_OUT_V3: Case[] = [
+  { query: "browse rows with a text box to narrow them down", expect: "data-view-01", within: 2 },
+  { query: "left and right areas with a movable handle", expect: "workspace-split-01", within: 1 },
+  { query: "page where users change their account preferences", expect: "forms-01", within: 1 },
+  { query: "friendly screen when there is nothing yet", expect: "feedback-01", within: 1 },
+  { query: "block an accidental click on delete", expect: "feedback-01", within: 1 },
+  { query: "vertical nav that folds away", expect: "sidebar-07", within: 2 },
+  { query: "executive summary of kpis with a chart", expect: "dashboard-01", within: 1 },
+  { query: "search every command in the app", expect: "desktop-01", within: 1 },
+  { query: "rolling text output from the program", expect: "desktop-01", within: 1 },
+  { query: "bytes uploaded progress", expect: "forms-01", within: 1 },
+  { query: "retry failed request message", expect: "feedback-01", within: 1 },
+  { query: "switch between workspaces", expect: "sidebar-07", within: 1 },
+  { query: "footer strip showing app state", expect: "desktop-01", within: 1 },
+]
+
+// HELD-OUT v4: written before the fixes that followed v3's failure; run only after them. The current clean set.
+const HELD_OUT_V4: Case[] = [
+  { query: "browse and sort a list of records", expect: "data-view-01", within: 2 },
+  { query: "two columns where I can adjust the width", expect: "workspace-split-01", within: 1 },
+  { query: "form for changing settings with a slider", expect: "forms-01", within: 1 },
+  { query: "show an empty list nicely", expect: "feedback-01", within: 1 },
+  { query: "confirm destructive action dialog", expect: "feedback-01", within: 1 },
+  { query: "icon rail navigation", expect: "sidebar-07", within: 1 },
+  { query: "admin dashboard with kpi cards", expect: "dashboard-01", within: 1 },
+  { query: "open the command menu with ctrl k", expect: "desktop-01", within: 1 },
+  { query: "tail the application log", expect: "desktop-01", within: 1 },
+  { query: "drag and drop a csv", expect: "forms-01", within: 1 },
+  { query: "show errors inline with a try again button", expect: "feedback-01", within: 1 },
+  { query: "company switcher in the sidebar", expect: "sidebar-07", within: 1 },
+]
+
+/**
+ * Minimum passes per set. These can only go up: a drop means search got worse. Known misses are listed so they are
+ * not forgotten:
+ *  - tuning "breadcrumb header": fixed by rarer-word weighting; kept as a guard.
+ *  - v2 "message shown when a list has no entries": a paraphrase that shares no words with the catalog.
+ *  - v4 (the current clean estimate, 9/12): "two columns where I can adjust the width" shares no words with
+ *    the catalog; "try again" is not linked to "retry"; "empty list" is split between feedback-01 and data-view-01.
+ */
+const MIN = { tuning: 28, v1: 11, v2: 13, v3: 13, v4: 9 }
+
+const score = (cases: Case[]) =>
+  cases.map((c) => {
+    const ids = rank(c.query)
+    return { ...c, got: ids.slice(0, 3), ok: ids.slice(0, c.within).includes(c.expect) }
+  })
+
+describe("search quality", () => {
+  it("tuning set", () => {
+    const results = score(TUNING)
+    const failed = results.filter((r) => !r.ok)
+    console.log(`tuning: ${results.length - failed.length}/${results.length}`, failed.map((f) => `\n  "${f.query}" wanted ${f.expect}, got ${f.got.join(", ")}`).join(""))
+    expect(results.length - failed.length).toBeGreaterThanOrEqual(MIN.tuning)
+  })
+
+  it("held-out set v1 (regression: seen during tuning)", () => {
+    const results = score(HELD_OUT_V1)
+    const failed = results.filter((r) => !r.ok)
+    console.log(`held-out v1: ${results.length - failed.length}/${results.length}`, failed.map((f) => `\n  "${f.query}" wanted ${f.expect}, got ${f.got.join(", ")}`).join(""))
+    expect(results.length - failed.length).toBeGreaterThanOrEqual(MIN.v1)
+  })
+
+  it("held-out set v2 (regression: failures were seen)", () => {
+    const results = score(HELD_OUT_V2)
+    const failed = results.filter((r) => !r.ok)
+    console.log(`held-out v2: ${results.length - failed.length}/${results.length}`, failed.map((f) => `\n  "${f.query}" wanted ${f.expect}, got ${f.got.join(", ")}`).join(""))
+    expect(results.length - failed.length).toBeGreaterThanOrEqual(MIN.v2)
+  })
+
+  it("held-out set v3 (regression: used to find a ranking bug)", () => {
+    const results = score(HELD_OUT_V3)
+    const failed = results.filter((r) => !r.ok)
+    console.log(`held-out v3: ${results.length - failed.length}/${results.length}`, failed.map((f) => `\n  "${f.query}" wanted ${f.expect}, got ${f.got.join(", ")}`).join(""))
+    expect(results.length - failed.length).toBeGreaterThanOrEqual(MIN.v3)
+  })
+
+  it("held-out set v4 (clean)", () => {
+    const results = score(HELD_OUT_V4)
+    const failed = results.filter((r) => !r.ok)
+    console.log(`held-out v4: ${results.length - failed.length}/${results.length}`, failed.map((f) => `\n  "${f.query}" wanted ${f.expect}, got ${f.got.join(", ")}`).join(""))
+    expect(results.length - failed.length).toBeGreaterThanOrEqual(MIN.v4)
+  })
+
+  it("returns nothing for things the catalog does not have", () => {
+    for (const query of ["video player", "3d globe visualization", "payment card checkout", "calendar date picker", "rich text editor", "kanban board", "map with markers", "audio waveform", "zzzz qqqq", "", "the and of"]) {
+      expect(rank(query), query).toEqual([])
+    }
+  })
+})

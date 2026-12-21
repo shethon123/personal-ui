@@ -3,13 +3,48 @@
   "title": "Desktop essentials",
   "category": "desktop",
   "summary": "Renderer-only desktop UI: typed host adapter with a browser fallback, status bar, filterable log panel and command palette",
-  "tags": ["desktop", "electron", "adapter", "status-bar", "log", "command-palette"],
-  "platforms": ["web", "electron"],
+  "tags": [
+    "desktop",
+    "electron",
+    "adapter",
+    "status-bar",
+    "log",
+    "command-palette"
+  ],
+  "keywords": [
+    "electron",
+    "native",
+    "menu",
+    "log viewer",
+    "console",
+    "output",
+    "command bar",
+    "status line",
+    "host adapter",
+    "ipc",
+    "open file"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
   "status": "experimental",
   "version": "1.0.0",
   "registryItem": "desktop-01",
   "source": "original",
   "license": "private project terms",
-  "previews": [{ "label": "Default", "route": "desktop-01" }],
-  "exports": ["DesktopProvider", "useDesktop", "createBrowserAdapter", "StatusBar", "LogPanel", "CommandPalette"]
+  "previews": [
+    {
+      "label": "Default",
+      "route": "desktop-01"
+    }
+  ],
+  "exports": [
+    "DesktopProvider",
+    "useDesktop",
+    "createBrowserAdapter",
+    "StatusBar",
+    "LogPanel",
+    "CommandPalette"
+  ]
 }

@@ -11,6 +11,19 @@
     "metrics",
     "data"
   ],
+  "keywords": [
+    "grid",
+    "list",
+    "datatable",
+    "data table",
+    "filter bar",
+    "search box",
+    "sortable",
+    "pagination",
+    "records",
+    "csv",
+    "spreadsheet"
+  ],
   "platforms": [
     "web",
     "electron"

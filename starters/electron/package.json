@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:e2e": "npm run build && vitest run --config vitest.e2e.config.ts tests/e2e/app.test.ts",
     "package": "npm run build && electron-forge package",
-    "test:packaged": "vitest run --config vitest.e2e.config.ts tests/e2e/packaged.test.ts"
+    "test:packaged": "vitest run --config vitest.e2e.config.ts tests/e2e/packaged.test.ts",
+    "ui": "node scripts/ui.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

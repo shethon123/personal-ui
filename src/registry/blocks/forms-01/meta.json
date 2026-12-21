@@ -10,6 +10,19 @@
     "upload",
     "validation"
   ],
+  "keywords": [
+    "settings page",
+    "preferences",
+    "form",
+    "input",
+    "upload",
+    "drag and drop",
+    "file picker",
+    "slider",
+    "validation",
+    "parameters",
+    "options"
+  ],
   "platforms": [
     "web",
     "electron"
