@@ -125,7 +125,7 @@ The catalog app is the default screen (`/`, or `#/catalog`). It is organised aro
 
 - **Overview** and **Health** (every check the build runs).
 - **Components** (primitives, composites, layouts): a searchable gallery with filters for level, category, state,
-  status and platform, and a sidebar of collapsible category groups with counts (defined once in `src/registry/categories.json`: Foundations, Components, Application Components, Composition) plus the level links. Category (what it is for) is separate from level (how it is built). Foundations entries are placeholders until the Design System pages exist.
+  status and platform, and a sidebar of collapsible category groups with counts (defined once in `src/registry/categories.json`: Foundations, Components, Application Components, Composition) plus the level links. Category (what it is for) is separate from level (how it is built). The Foundations pages (`#/catalog/foundations/<id>`: colors, typography, spacing and density, borders and shadows, iconography, interaction states) read live values from the CSS, so they cannot drift from the tokens.
 - **Templates**: the complete example apps, kept apart, each with a live full-page preview.
 - **Component page**: a live preview in a frame, with a state switcher (the states from the component's metadata),
   light, dark or both side by side, comfortable, compact or both, full or narrow width, and a Properties panel that

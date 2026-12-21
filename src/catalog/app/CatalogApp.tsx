@@ -11,6 +11,7 @@ import { CollectionSheet } from "./CollectionSheet"
 import { CollectionsPage } from "./CollectionsPage"
 import { useCollections } from "@/catalog/collections/store"
 import { GalleryPage } from "./GalleryPage"
+import { FoundationsPage } from "./FoundationsPage"
 import { HealthPage } from "./HealthPage"
 import { ItemPage } from "./ItemPage"
 import { OverviewPage } from "./OverviewPage"
@@ -50,7 +51,7 @@ function Palette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: b
   )
 }
 
-const TITLES: Record<Route["name"], string> = { overview: "Overview", gallery: "Components", item: "Item", collections: "Collections", health: "Registry health" }
+const TITLES: Record<Route["name"], string> = { overview: "Overview", gallery: "Components", item: "Item", collections: "Collections", foundation: "Foundations", health: "Registry health" }
 
 export function CatalogApp() {
   const hash = useHash()
@@ -78,7 +79,7 @@ export function CatalogApp() {
   const viewing = route.name === "item" ? findItem(route.id) : undefined
   const inTemplates = gallery?.scope === "templates" || viewing?.level === "template"
   const inComponents = (gallery?.scope === "components" && !activeCategory && !activeLevel)
-  const title = gallery?.scope === "templates" ? "Templates" : route.name === "item" ? (viewing?.title ?? "Item") : TITLES[route.name]
+  const title = gallery?.scope === "templates" ? "Templates" : route.name === "item" ? (viewing?.title ?? "Item") : route.name === "foundation" ? "Design system" : TITLES[route.name]
   const levelLink = (level: "primitive" | "composite" | "layout", label: string, icon: React.ReactNode) => ({
     title: `${label} (${components.filter((c) => c.level === level).length})`,
     icon,
@@ -106,7 +107,7 @@ export function CatalogApp() {
               { title: `Collections (${saved.length})`, icon: <ShoppingBasketIcon />, isActive: route.name === "collections", url: href.collections() },
               { title: failing ? `Health (${failing} failing)` : "Health", icon: <HeartPulseIcon />, isActive: route.name === "health", url: href.health() },
             ]}
-            activeCategory={inTemplates ? "templates" : (activeCategory ?? (viewing && route.name === "item" ? viewing.category : null))}
+            activeCategory={route.name === "foundation" ? route.id : inTemplates ? "templates" : (activeCategory ?? (viewing && route.name === "item" ? viewing.category : null))}
             levels={[levelLink("primitive", "Primitives", <LayersIcon />), levelLink("composite", "Composites", <LayersIcon />), levelLink("layout", "Layouts", <LayersIcon />)]}
           />
         }
@@ -131,6 +132,7 @@ export function CatalogApp() {
         {route.name === "overview" && <OverviewPage />}
         {route.name === "gallery" && <GalleryPage key={`${route.scope}?${route.query.toString()}`} scope={route.scope} query={route.query} />}
         {route.name === "item" && <ItemPage key={route.id} id={route.id} />}
+        {route.name === "foundation" && <FoundationsPage key={route.id} id={route.id} />}
         {route.name === "collections" && <CollectionsPage />}
         {route.name === "health" && <HealthPage />}
       </DashboardLayout>

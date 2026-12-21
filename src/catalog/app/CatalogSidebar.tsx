@@ -99,15 +99,15 @@ export function CatalogSidebar({ brand, navMain, activeCategory, levels }: Catal
                   <SidebarMenu>
                     {group.categories.map((c) => {
                       const count = counts.get(c.id) ?? 0
-                      // Foundations are documentation pages that the catalog does not have yet.
-                      const unavailable = group.pages || count === 0
+                      // Foundations are documentation pages, not item lists.
+                      const unavailable = !group.pages && count === 0
                       return (
                         <SidebarMenuItem key={c.id}>
                           <SidebarMenuButton
                             isActive={activeCategory === c.id}
                             disabled={unavailable}
-                            title={group.pages ? `${c.label}: not documented in the catalog yet` : count === 0 ? `${c.label}: no items yet` : c.description}
-                            render={unavailable ? undefined : <a href={c.id === "templates" ? href.templates() : href.gallery({ category: c.id })} />}
+                            title={group.pages ? c.description : count === 0 ? `${c.label}: no items yet` : c.description}
+                            render={unavailable ? undefined : <a href={group.pages ? href.foundation(c.id) : c.id === "templates" ? href.templates() : href.gallery({ category: c.id })} />}
                           >
                             <span>{c.label}</span>
                           </SidebarMenuButton>
