@@ -33,6 +33,7 @@ import { StatusIndicator } from "@/registry/components/status-indicator/status-i
 import { InspectorPanel, InspectorSection } from "@/registry/components/inspector-panel/inspector-panel"
 import { CodeViewer } from "@/registry/components/code-viewer/code-viewer"
 import { HighlightedText } from "@/registry/components/highlighted-text/highlighted-text"
+import { ComparisonDemo } from "./control-demos"
 import { PageHeader } from "@/registry/components/page-header/page-header"
 import { MasterDetailDemo, SortDemo, ChartDemo, ChipsDemo, TasksDemo, ColumnsDemo, PathDemo, TreeDemo, KeyValueDemo, NumberDemo, PaginationDemo, SegmentedDemo, TagDemo, ToolbarDemo } from "./control-demos"
 import { story } from "./types"
@@ -428,5 +429,10 @@ export const composites = [
     controls: [{ name: "listWidth", kind: "select", options: ["sm", "md", "lg"] }],
     states: { empty: { empty: true } },
     render: (p) => <MasterDetailDemo empty={p.empty} listWidth={p.listWidth} />,
+  }),
+  story("metric-comparison", {
+    controls: [{ name: "third", kind: "boolean", label: "Third column" }, { name: "noDifference", kind: "boolean", label: "Hide differences" }],
+    states: { empty: { empty: true } },
+    render: (p) => <ComparisonDemo third={p.third} noDifference={p.noDifference} empty={p.empty} />,
   }),
 ]

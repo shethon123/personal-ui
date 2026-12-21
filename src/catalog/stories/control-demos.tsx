@@ -6,6 +6,7 @@ import { FilterChips, type FilterChip } from "@/registry/components/filter-chips
 import { TaskProgress, type TaskItem } from "@/registry/components/task-progress/task-progress"
 import { MasterDetail } from "@/registry/layouts/master-detail-01/master-detail"
 import { SortSelector, type SortState } from "@/registry/components/sort-selector/sort-selector"
+import { MetricComparison } from "@/registry/components/metric-comparison/metric-comparison"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { FileIcon, FolderIcon, FolderOpenIcon } from "lucide-react"
 import { ColumnVisibility } from "@/registry/components/column-visibility/column-visibility"
@@ -247,5 +248,23 @@ export function SortDemo({ disabled, size }: { disabled?: boolean; size?: "defau
       options={[{ value: "name", label: "Name" }, { value: "updated", label: "Last updated" }, { value: "size", label: "Size" }]}
       directionLabels={sort.key === "name" ? { asc: "A to Z", desc: "Z to A" } : { asc: "Oldest first", desc: "Newest first" }}
     />
+  )
+}
+
+export function ComparisonDemo({ third, noDifference, empty }: { third?: boolean; noDifference?: boolean; empty?: boolean }) {
+  const columns = [{ id: "a", label: "Run A" }, { id: "b", label: "Run B" }, ...(third ? [{ id: "c", label: "Run C" }] : [])]
+  return (
+    <div className="w-[34rem] max-w-full">
+      <MetricComparison
+        columns={empty ? [columns[0]] : columns}
+        showDifference={!noDifference}
+        rows={[
+          { id: "acc", label: "Accuracy", better: "higher", format: (v) => `${(v * 100).toFixed(1)}%`, values: { a: 0.912, b: 0.934, c: 0.9 } },
+          { id: "loss", label: "Loss", better: "lower", values: { a: 0.31, b: 0.28, c: 0.35 } },
+          { id: "dur", label: "Duration (min)", better: "lower", values: { a: 42, b: 42, c: null } },
+          { id: "params", label: "Parameters", better: "none", format: (v) => `${(v / 1e6).toFixed(1)}M`, values: { a: 12_000_000, b: 24_000_000, c: 12_000_000 } },
+        ]}
+      />
+    </div>
   )
 }

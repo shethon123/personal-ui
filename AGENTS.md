@@ -12,7 +12,7 @@ Never regenerate UI the catalog already has, and never install a template when y
 1. List the UI pieces the requirement needs (a table, a filter bar, an empty state, a confirm dialog...).
 2. Search for each piece, one at a time, using the CLI instead of reading source or index files:
    `npm run ui -- search "filter bar with search box"` (a few lines per match; approved items only unless
-   `--include-experimental`). Narrow with `--level composite|primitive|layout|template`, `--category`, `--state loading`.
+   `--include-experimental`, which you usually want: many newer components are experimental. Short noun phrases work best). Narrow with `--level composite|primitive|layout|template`, `--category`, `--state loading`.
    `npm run ui -- categories` lists items by purpose (category ids are in `src/registry/categories.json`).
    Components and primitives rank above templates on purpose. Do not open a template to find a component.
 3. `npm run ui -- info <id>` prints typed props, types, example, states and dependencies for ONE item.

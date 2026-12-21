@@ -258,6 +258,17 @@ and 30 real-Electron tests pass, including every starter security test. This was
 tooling, so it validates the mechanics and the information supplied, not how a fresh agent behaves. Running a blind
 trial and measuring tokens against a no-catalog baseline is Phase 7.
 
+**Fresh-agent trial (2026-12-20).** A separate agent, given only `docs/ai-integration.md`, built a run-browser app
+(searchable, sortable list with filters, detail pane, chart, logs, two-run comparison, delete confirmation) in a new
+Vite project. It reused 13 catalog components and 8 primitives, wrote its own list rows, a compare table and the app
+shell, and the build, type-check and browser checks passed. It found real problems, now fixed: long descriptive queries
+returned nothing (search now ignores words found nowhere in the catalog); `app-providers` and `calm-theme` were
+unknown to the CLI and `sonner` could not be installed (both are now installable setup items, and `app-providers`
+ships the themed Toaster); overwrite errors did not say what to re-run; the guide did not say to search with
+`--include-experimental`. Its one component gap became `metric-comparison`. A "list row with checkbox, title and meta"
+is a candidate but has been needed once; add it when a second app needs it. This is one small trial, not a measurement
+of token savings.
+
 ## 11. Adding or changing an item
 
 The full workflow (ten steps, from finding the gap to owner approval) is `docs/contributing.md`. In short: search first,

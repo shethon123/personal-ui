@@ -188,6 +188,21 @@ const HELD_OUT_V9: Case[] = [
   { query: "list on the left and selected item details on the right", expect: "master-detail-01", within: 2 },
 ]
 
+// v10: queries from a fresh agent's trial of the integration guide (a run browser app); the agent wrote them, not the
+// maintainer. Two of them ("key value read only parameters", "line chart loss accuracy per epoch") returned nothing
+// before search stopped counting words found nowhere in the catalog against long queries. The comparison query was
+// added together with metric-comparison, so treat that case as a regression check.
+const HELD_OUT_V10: Case[] = [
+  { query: "master detail list with detail pane", expect: "master-detail-01", within: 2 },
+  { query: "active filter chips removable", expect: "filter-chips", within: 1 },
+  { query: "key value read only parameters", expect: "key-value-list", within: 2 },
+  { query: "line chart loss accuracy per epoch", expect: "data-chart", within: 2 },
+  { query: "output folder path open", expect: "path-input", within: 1 },
+  { query: "application toolbar actions", expect: "app-toolbar", within: 1 },
+  { query: "status badge indicator", expect: "status-indicator", within: 2 },
+  { query: "compare two items side by side metrics", expect: "metric-comparison", within: 1 },
+]
+
 /**
  * Minimum passes per set. These can only go up: a drop means search got worse. Known misses are listed so they are
  * not forgotten:
@@ -196,7 +211,7 @@ const HELD_OUT_V9: Case[] = [
  *  - v4 (the current clean estimate, 9/12): "two columns where I can adjust the width" shares no words with
  *    the catalog; "try again" is not linked to "retry"; "empty list" is split between feedback-01 and data-view-01.
  */
-const MIN = { tuning: 28, v1: 11, v2: 13, v3: 13, v4: 11, v5: 23, v6: 6, v7: 3, v8: 8, v9: 3 }
+const MIN = { tuning: 28, v1: 11, v2: 13, v3: 13, v4: 11, v5: 23, v6: 6, v7: 3, v8: 8, v9: 3, v10: 8 }
 
 // A query written for a template is also answered correctly by any component that template is built from
 // ("empty state when there is no data" -> empty-state is a better answer than feedback-01). The MIN values below
@@ -279,6 +294,13 @@ describe("search quality", () => {
     const failed = results.filter((r) => !r.ok)
     console.log(`held-out v9: ${results.length - failed.length}/${results.length}`, failed.map((f) => `\n  "${f.query}" wanted ${f.expect}, got ${f.got.join(", ")}`).join(""))
     expect(results.length - failed.length).toBeGreaterThanOrEqual(MIN.v9)
+  })
+
+  it("held-out set v10 (queries from a fresh agent's trial)", () => {
+    const results = score(HELD_OUT_V10)
+    const failed = results.filter((r) => !r.ok)
+    console.log(`held-out v10: ${results.length - failed.length}/${results.length}`, failed.map((f) => `\n  "${f.query}" wanted ${f.expect}, got ${f.got.join(", ")}`).join(""))
+    expect(results.length - failed.length).toBeGreaterThanOrEqual(MIN.v10)
   })
 
   it("returns nothing for things the catalog does not have", () => {

@@ -311,7 +311,8 @@ describe("commands", () => {
         if (args.some((a) => a.endsWith("/calm-theme"))) writeFileSync(join(cwd, "src", "index.css"), ":root { --success: green; }")
         // Like the real CLI, put each requested item's files on disk.
         if (!status) {
-          for (const a of args.filter((x) => x.startsWith("@personal-ui/") && !x.endsWith("/calm-theme"))) {
+          // Setup items (calm-theme, app-providers) have no docs file in the fixture; only components do.
+          for (const a of args.filter((x) => x.startsWith("@personal-ui/") && !x.endsWith("/calm-theme") && existsSync(join(registryDir, "docs", `${x.replace("@personal-ui/", "")}.json`)))) {
             const d = JSON.parse(readFileSync(join(registryDir, "docs", `${a.replace("@personal-ui/", "")}.json`), "utf8"))
             for (const f of d.files) {
               mkdirSync(join(cwd, f.path, ".."), { recursive: true })
@@ -344,6 +345,30 @@ describe("commands", () => {
       expect(f.calls).toEqual([])
       expect(JSON.parse(readFileSync(join(project, "components.json"), "utf8")).registries).toEqual({})
       expect(existsSync(join(project, "personal-ui.manifest.json"))).toBe(false)
+    })
+    it("describes and installs the setup items (calm-theme, app-providers) without them being searchable components", async () => {
+      setupProject()
+      const f = fakeShadcn()
+      const info = await ui(["info", "app-providers"], url())
+      expect(info.code).toBe(0)
+      expect(info.out).toContain("ThemeProvider")
+      expect(info.out).toContain("Toaster")
+      const dry = await ui(["install", "app-providers", "--dry-run"], { ...url(), runShadcn: f.runShadcn })
+      expect(dry.out).toContain("@personal-ui/app-providers --overwrite")
+      expect(f.calls).toEqual([])
+      const r = await ui(["install", "app-providers"], { ...url(), runShadcn: f.runShadcn })
+      expect(r.code).toBe(0)
+      expect(f.calls).toEqual([["add", "@personal-ui/app-providers", "--overwrite", "-y"]])
+      expect(JSON.parse(readFileSync(join(project, "components.json"), "utf8")).registries["@personal-ui"]).toBe("http://registry.test/r/{name}.json")
+      expect((await ui(["search", "app providers"], url())).out).not.toContain("app-providers  ")
+    })
+    it("tells the agent exactly what to re-run when existing files differ from the registry's", async () => {
+      setupProject()
+      const f = fakeShadcn(0, ["src/components/ui/tooltip.tsx"])
+      const r = await ui(["install", "gamma-layout", "--include-experimental"], { ...url(), runShadcn: f.runShadcn })
+      expect(r.code).toBe(1)
+      expect(r.err).toContain("tooltip.tsx")
+      expect(r.err).toMatch(/re-run: .*install gamma-layout --overwrite --include-experimental/)
     })
     it("applies the theme first, installs dependencies in order, configures the registry and writes the manifest", async () => {
       setupProject()

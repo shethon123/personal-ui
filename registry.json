@@ -114,7 +114,7 @@
       "name": "app-providers",
       "type": "registry:block",
       "title": "App providers",
-      "description": "ThemeProvider (light, dark, system) and DensityProvider (comfortable, compact), with matching pre-paint script.",
+      "description": "ThemeProvider (light, dark, system), DensityProvider (comfortable, compact) and the app-themed Toaster, with matching pre-paint script.",
       "files": [
         {
           "path": "src/components/theme-provider.tsx",
@@ -125,12 +125,20 @@
           "path": "src/components/density-provider.tsx",
           "type": "registry:component",
           "target": "src/components/density-provider.tsx"
+        },
+        {
+          "path": "src/components/ui/sonner.tsx",
+          "type": "registry:ui",
+          "target": "src/components/ui/sonner.tsx"
         }
+      ],
+      "dependencies": [
+        "sonner"
       ],
       "registryDependencies": [
         "@personal-ui/calm-theme"
       ],
-      "docs": "Wrap your app: <ThemeProvider><DensityProvider>...</DensityProvider></ThemeProvider>. Copy the inline script from this project's index.html into yours so the saved theme and density apply before first paint.",
+      "docs": "Wrap your app: <ThemeProvider><DensityProvider>...</DensityProvider></ThemeProvider> and render <Toaster /> (from @/components/ui/sonner) once; call toast() from sonner anywhere. Copy the inline script from this project's index.html into yours so the saved theme and density apply before first paint.",
       "meta": {
         "kind": "providers"
       }
@@ -1200,6 +1208,42 @@
       ],
       "meta": {
         "status": "approved",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "metric-comparison",
+      "type": "registry:block",
+      "title": "Metric comparison",
+      "description": "Side-by-side metric table with a baseline, signed differences and better or worse colouring.",
+      "categories": [
+        "data-display"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "table",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/metric-comparison/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/metric-comparison/index.ts"
+        },
+        {
+          "path": "src/registry/components/metric-comparison/metric-comparison.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/metric-comparison/metric-comparison.tsx"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
         "version": "1.0.0",
         "platforms": [
           "web",

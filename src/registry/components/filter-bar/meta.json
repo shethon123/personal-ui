@@ -21,7 +21,9 @@
   "keywords": [
     "facets",
     "search box",
-    "toolbar"
+    "toolbar",
+    "results count",
+    "shown count"
   ],
   "platforms": [
     "web",

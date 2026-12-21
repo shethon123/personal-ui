@@ -9,8 +9,8 @@ catalog's UI instead of generating it, so every app shares the Calm look while k
 ## UI: personal-ui (component-first)
 UI comes from the personal-ui registry (`@personal-ui`). Full rules: <path or URL to personal-ui>/docs/ai-integration.md.
 1. List the UI pieces the requirement needs (table, filter bar, empty state, confirm dialog...).
-2. Search before writing: `node <personal-ui>/scripts/ui.mjs search "<2-5 words>" --level composite` (one piece at a time).
-   `info <id>` for props and an example, `install <id>` to add it. Add `--include-experimental` when nothing approved fits.
+2. Search before writing: `node <personal-ui>/scripts/ui.mjs search "<2-4 words>" --include-experimental` (one piece at a
+   time; results show each item's status). `info <id>` for props and an example, `install <id>` to add it.
 3. Install only what you need. Never install a template for one of its parts.
 4. Compose installed components in feature code. Do not copy, fork or restyle them; do not edit `src/registry/*` or
    `src/components/ui/*`; do not override design tokens.
@@ -22,16 +22,25 @@ UI comes from the personal-ui registry (`@personal-ui`). Full rules: <path or UR
 
 1. Project: `npx shadcn@latest init -t vite -b base -p nova` (style must be `base-nova`).
 2. `components.json`: `"registries": { "@personal-ui": "<registry-url>/r/{name}.json" }`.
-3. Theme once: `npx shadcn@latest add @personal-ui/calm-theme --overwrite`. Optional: `app-providers` (theme and density).
-4. Use the CLI with `--registry <url|folder>` or `$PERSONAL_UI_REGISTRY`. `ui install` does steps 3 and the item install.
-5. Wrap the app in `TooltipProvider` if you install anything that uses tooltips or the sidebar.
+3. Use the CLI with `--registry <url|folder>` or `$PERSONAL_UI_REGISTRY`. The first `ui install` adds the registry to
+   `components.json` and applies the Calm theme.
+4. Providers: `ui install app-providers` adds ThemeProvider, DensityProvider and the themed `Toaster`
+   (`@/components/ui/sonner`; render it once, then call `toast()` from `sonner`). Wrap the app in them, and in
+   `TooltipProvider` if you install anything that uses tooltips or the sidebar. Copy the pre-paint script from
+   personal-ui's `index.html`.
+5. In a project you just created, the first install may stop with "existing files differ" (shadcn's starter files, for
+   example `tooltip.tsx`). Nothing is hand-edited yet, so re-run the command it prints with `--overwrite`.
+6. Leave the scaffolded `src/lib/utils.ts` and its `cn` import as they are; personal-ui's own rule about that is for
+   personal-ui.
 
 ## Workflow
 
 1. **Analyze** the requirement; **list** the UI elements.
-2. **Search** each element: `search "<words>"` (about 100 tokens). Narrow with `--level`, `--category`, `--state`,
-   `--platform`. `categories` shows what exists, grouped by purpose. A miss is information, not a reason to build.
-3. **Prefer approved** items. Experimental items are allowed when nothing approved fits; say so in the report.
+2. **Search** each element: `search "<words>" --include-experimental` (about 100 tokens). Short noun phrases work best
+   ("status indicator", "sort selector", "path input"); words about your own domain ("loss", "epoch") are ignored, so
+   describe the UI, not the app. Narrow with `--level`, `--category`, `--state`, `--platform`. If a query finds nothing,
+   try one or two nouns, then `categories`, which lists every item by purpose. A miss is information, not a reason to build.
+3. **Prefer approved** items when two fit equally. Many newer components are still experimental; using one is fine, say so in the report.
 4. **Install** the smallest piece (`install <id>`); dependencies resolve themselves. Collections: `install --manifest`.
 5. **Compose** in feature modules (`src/features/<name>`): app logic and layout live here; components take typed props
    and callbacks. Layouts differ per app; do not force the dashboard shell on everything.

@@ -3393,7 +3393,9 @@
       "keywords": [
         "facets",
         "search box",
-        "toolbar"
+        "toolbar",
+        "results count",
+        "shown count"
       ],
       "platforms": [
         "web",
@@ -4908,6 +4910,177 @@
       "install": {
         "command": "npx shadcn@latest add @personal-ui/menu-actions",
         "url": "http://localhost:5173/r/menu-actions.json"
+      }
+    },
+    {
+      "id": "metric-comparison",
+      "title": "Metric comparison",
+      "category": "data-display",
+      "kind": "component",
+      "level": "composite",
+      "purpose": "Compare the same metrics across two or more items and show the difference to a baseline.",
+      "scenarios": [
+        "compare two runs",
+        "before and after",
+        "version comparison"
+      ],
+      "states": [
+        "default",
+        "empty"
+      ],
+      "summary": "Side-by-side metric table with a baseline, signed differences and better or worse colouring.",
+      "tags": [
+        "compare",
+        "metrics",
+        "difference"
+      ],
+      "keywords": [
+        "side by side",
+        "baseline",
+        "delta",
+        "versus",
+        "diff"
+      ],
+      "platforms": [
+        "web",
+        "electron"
+      ],
+      "status": "experimental",
+      "version": "1.0.0",
+      "source": "original",
+      "license": "private project terms",
+      "example": "import { MetricComparison } from \"@/registry/components/metric-comparison/metric-comparison\"\n\n/** Two runs compared on accuracy (higher is better) and loss (lower is better). */\nexport function Example() {\n  return (\n    <MetricComparison\n      columns={[{ id: \"a\", label: \"Run A\" }, { id: \"b\", label: \"Run B\" }]}\n      rows={[\n        { id: \"acc\", label: \"Accuracy\", better: \"higher\", format: (v) => `${(v * 100).toFixed(1)}%`, values: { a: 0.912, b: 0.934 } },\n        { id: \"loss\", label: \"Loss\", better: \"lower\", values: { a: 0.31, b: 0.28 } },\n      ]}\n    />\n  )\n}\n",
+      "added": null,
+      "previews": [
+        {
+          "label": "Default",
+          "route": "preview/metric-comparison"
+        }
+      ],
+      "exports": [
+        "MetricComparison"
+      ],
+      "api": {
+        "MetricComparison": [
+          {
+            "name": "columns",
+            "type": "ComparisonColumn[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "rows",
+            "type": "ComparisonRow[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "baselineId",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Column the others are compared against. Default: the first."
+          },
+          {
+            "name": "showDifference",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Show the difference to the baseline under each value. Default true."
+          },
+          {
+            "name": "emptyMessage",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Shown when there are no rows or fewer than two columns."
+          },
+          {
+            "name": "className",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      "types": [
+        {
+          "name": "ComparisonColumn",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "description": "What is compared: a run, a version, a dataset."
+            }
+          ]
+        },
+        {
+          "name": "ComparisonRow",
+          "kind": "alias",
+          "text": null,
+          "members": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "values",
+              "type": "Record<string, number | null | undefined>",
+              "optional": false,
+              "description": "Value per column id. `null` or a missing id shows an em dash and no difference."
+            },
+            {
+              "name": "better",
+              "type": "\"none\" | \"higher\" | \"lower\" | undefined",
+              "optional": true,
+              "description": "Which direction is an improvement; decides the colour of the difference. `none` leaves it neutral."
+            },
+            {
+              "name": "format",
+              "type": "((value: number) => string) | undefined",
+              "optional": true,
+              "description": "Formats a value, for example `(v) => `${(v * 100).toFixed(1)}%``. Default: locale number."
+            }
+          ]
+        }
+      ],
+      "dependencies": {
+        "npm": [],
+        "shadcn": [
+          "table"
+        ],
+        "requires": [],
+        "ships": []
+      },
+      "files": [
+        {
+          "path": "src/registry/components/metric-comparison/index.ts",
+          "type": "registry:component",
+          "lines": 2
+        },
+        {
+          "path": "src/registry/components/metric-comparison/metric-comparison.tsx",
+          "type": "registry:component",
+          "lines": 107
+        }
+      ],
+      "install": {
+        "command": "npx shadcn@latest add @personal-ui/metric-comparison",
+        "url": "http://localhost:5173/r/metric-comparison.json"
       }
     },
     {
@@ -11072,7 +11245,7 @@
     },
     {
       "level": "composite",
-      "count": 43
+      "count": 44
     },
     {
       "level": "layout",
@@ -11234,3806 +11407,3869 @@
     {
       "key": 22,
       "id": "category-valid",
-      "item": "metric-strip",
+      "item": "metric-comparison",
       "status": "pass",
       "detail": "category \"data-display\""
     },
     {
       "key": 23,
       "id": "category-valid",
-      "item": "nav-collapsible",
+      "item": "metric-strip",
       "status": "pass",
-      "detail": "category \"navigation\""
+      "detail": "category \"data-display\""
     },
     {
       "key": 24,
       "id": "category-valid",
-      "item": "nav-documents",
+      "item": "nav-collapsible",
       "status": "pass",
       "detail": "category \"navigation\""
     },
     {
       "key": 25,
       "id": "category-valid",
-      "item": "nav-user",
+      "item": "nav-documents",
       "status": "pass",
       "detail": "category \"navigation\""
     },
     {
       "key": 26,
       "id": "category-valid",
+      "item": "nav-user",
+      "status": "pass",
+      "detail": "category \"navigation\""
+    },
+    {
+      "key": 27,
+      "id": "category-valid",
       "item": "number-input",
       "status": "pass",
       "detail": "category \"inputs\""
     },
     {
-      "key": 27,
+      "key": 28,
       "id": "category-valid",
       "item": "page-header",
       "status": "pass",
       "detail": "category \"panels-containers\""
     },
     {
-      "key": 28,
+      "key": 29,
       "id": "category-valid",
       "item": "parameter-panel",
       "status": "pass",
       "detail": "category \"forms-settings\""
     },
     {
-      "key": 29,
+      "key": 30,
       "id": "category-valid",
       "item": "path-input",
       "status": "pass",
       "detail": "category \"file-management\""
     },
     {
-      "key": 30,
+      "key": 31,
       "id": "category-valid",
       "item": "section-cards",
       "status": "pass",
       "detail": "category \"data-display\""
     },
     {
-      "key": 31,
+      "key": 32,
       "id": "category-valid",
       "item": "segmented-control",
       "status": "pass",
       "detail": "category \"selection\""
     },
     {
-      "key": 32,
+      "key": 33,
       "id": "category-valid",
       "item": "settings-section",
       "status": "pass",
       "detail": "category \"forms-settings\""
     },
     {
-      "key": 33,
-      "id": "category-valid",
-      "item": "sidebar-nav",
-      "status": "pass",
-      "detail": "category \"navigation\""
-    },
-    {
       "key": 34,
       "id": "category-valid",
-      "item": "site-header",
+      "item": "sidebar-nav",
       "status": "pass",
       "detail": "category \"navigation\""
     },
     {
       "key": 35,
       "id": "category-valid",
+      "item": "site-header",
+      "status": "pass",
+      "detail": "category \"navigation\""
+    },
+    {
+      "key": 36,
+      "id": "category-valid",
       "item": "sort-selector",
       "status": "pass",
       "detail": "category \"search-filtering\""
     },
     {
-      "key": 36,
+      "key": 37,
       "id": "category-valid",
       "item": "sparkline",
       "status": "pass",
       "detail": "category \"charts\""
     },
     {
-      "key": 37,
+      "key": 38,
       "id": "category-valid",
       "item": "status-bar",
       "status": "pass",
       "detail": "category \"application-controls\""
     },
     {
-      "key": 38,
+      "key": 39,
       "id": "category-valid",
       "item": "status-indicator",
       "status": "pass",
       "detail": "category \"feedback-status\""
     },
     {
-      "key": 39,
+      "key": 40,
       "id": "category-valid",
       "item": "table-pagination",
       "status": "pass",
       "detail": "category \"data-display\""
     },
     {
-      "key": 40,
+      "key": 41,
       "id": "category-valid",
       "item": "tag-input",
       "status": "pass",
       "detail": "category \"inputs\""
     },
     {
-      "key": 41,
+      "key": 42,
       "id": "category-valid",
       "item": "task-progress",
       "status": "pass",
       "detail": "category \"feedback-status\""
     },
     {
-      "key": 42,
-      "id": "category-valid",
-      "item": "team-switcher",
-      "status": "pass",
-      "detail": "category \"navigation\""
-    },
-    {
       "key": 43,
       "id": "category-valid",
-      "item": "tree-view",
+      "item": "team-switcher",
       "status": "pass",
       "detail": "category \"navigation\""
     },
     {
       "key": 44,
       "id": "category-valid",
-      "item": "dashboard-01",
+      "item": "tree-view",
       "status": "pass",
-      "detail": "category \"templates\""
+      "detail": "category \"navigation\""
     },
     {
       "key": 45,
       "id": "category-valid",
-      "item": "data-view-01",
+      "item": "dashboard-01",
       "status": "pass",
       "detail": "category \"templates\""
     },
     {
       "key": 46,
       "id": "category-valid",
-      "item": "desktop-01",
+      "item": "data-view-01",
       "status": "pass",
       "detail": "category \"templates\""
     },
     {
       "key": 47,
       "id": "category-valid",
-      "item": "feedback-01",
+      "item": "desktop-01",
       "status": "pass",
       "detail": "category \"templates\""
     },
     {
       "key": 48,
       "id": "category-valid",
-      "item": "forms-01",
+      "item": "feedback-01",
       "status": "pass",
       "detail": "category \"templates\""
     },
     {
       "key": 49,
       "id": "category-valid",
-      "item": "sidebar-07",
+      "item": "forms-01",
       "status": "pass",
       "detail": "category \"templates\""
     },
     {
       "key": 50,
       "id": "category-valid",
+      "item": "sidebar-07",
+      "status": "pass",
+      "detail": "category \"templates\""
+    },
+    {
+      "key": 51,
+      "id": "category-valid",
       "item": "master-detail-01",
       "status": "pass",
       "detail": "category \"layouts\""
     },
     {
-      "key": 51,
+      "key": 52,
       "id": "category-valid",
       "item": "workspace-split-01",
       "status": "pass",
       "detail": "category \"layouts\""
     },
     {
-      "key": 52,
+      "key": 53,
       "id": "metadata-complete",
       "item": "app-toolbar",
       "status": "pass",
       "detail": "all required fields present"
-    },
-    {
-      "key": 53,
-      "id": "preview-route",
-      "item": "app-toolbar",
-      "status": "pass",
-      "detail": "1 preview route(s) registered"
     },
     {
       "key": 54,
-      "id": "example",
+      "id": "preview-route",
       "item": "app-toolbar",
       "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
+      "detail": "1 preview route(s) registered"
     },
     {
       "key": 55,
-      "id": "exports-exist",
+      "id": "example",
       "item": "app-toolbar",
       "status": "pass",
-      "detail": "1 documented export(s) found"
+      "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 56,
+      "id": "exports-exist",
+      "item": "app-toolbar",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 57,
       "id": "provenance",
       "item": "app-toolbar",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 57,
+      "key": 58,
       "id": "metadata-complete",
       "item": "chart-area-interactive",
       "status": "pass",
       "detail": "all required fields present"
-    },
-    {
-      "key": 58,
-      "id": "preview-route",
-      "item": "chart-area-interactive",
-      "status": "pass",
-      "detail": "1 preview route(s) registered"
     },
     {
       "key": 59,
-      "id": "example",
+      "id": "preview-route",
       "item": "chart-area-interactive",
       "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
+      "detail": "1 preview route(s) registered"
     },
     {
       "key": 60,
-      "id": "exports-exist",
+      "id": "example",
       "item": "chart-area-interactive",
       "status": "pass",
-      "detail": "1 documented export(s) found"
+      "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 61,
+      "id": "exports-exist",
+      "item": "chart-area-interactive",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 62,
       "id": "provenance",
       "item": "chart-area-interactive",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 62,
+      "key": 63,
       "id": "metadata-complete",
       "item": "code-viewer",
       "status": "pass",
       "detail": "all required fields present"
-    },
-    {
-      "key": 63,
-      "id": "preview-route",
-      "item": "code-viewer",
-      "status": "pass",
-      "detail": "1 preview route(s) registered"
     },
     {
       "key": 64,
-      "id": "example",
+      "id": "preview-route",
       "item": "code-viewer",
       "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
+      "detail": "1 preview route(s) registered"
     },
     {
       "key": 65,
-      "id": "exports-exist",
+      "id": "example",
       "item": "code-viewer",
       "status": "pass",
-      "detail": "1 documented export(s) found"
+      "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 66,
+      "id": "exports-exist",
+      "item": "code-viewer",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 67,
       "id": "provenance",
       "item": "code-viewer",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 67,
+      "key": 68,
       "id": "metadata-complete",
       "item": "column-visibility",
       "status": "pass",
       "detail": "all required fields present"
-    },
-    {
-      "key": 68,
-      "id": "preview-route",
-      "item": "column-visibility",
-      "status": "pass",
-      "detail": "1 preview route(s) registered"
     },
     {
       "key": 69,
-      "id": "example",
+      "id": "preview-route",
       "item": "column-visibility",
       "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
+      "detail": "1 preview route(s) registered"
     },
     {
       "key": 70,
-      "id": "exports-exist",
+      "id": "example",
       "item": "column-visibility",
       "status": "pass",
-      "detail": "1 documented export(s) found"
+      "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 71,
+      "id": "exports-exist",
+      "item": "column-visibility",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 72,
       "id": "provenance",
       "item": "column-visibility",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 72,
+      "key": 73,
       "id": "metadata-complete",
       "item": "command-palette",
       "status": "pass",
       "detail": "all required fields present"
-    },
-    {
-      "key": 73,
-      "id": "preview-route",
-      "item": "command-palette",
-      "status": "pass",
-      "detail": "1 preview route(s) registered"
     },
     {
       "key": 74,
+      "id": "preview-route",
+      "item": "command-palette",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 75,
       "id": "example",
       "item": "command-palette",
       "status": "pass",
       "detail": "example.tsx present (type-checked with the app)"
     },
     {
-      "key": 75,
+      "key": 76,
       "id": "exports-exist",
       "item": "command-palette",
       "status": "pass",
       "detail": "1 documented export(s) found"
     },
     {
-      "key": 76,
+      "key": 77,
       "id": "provenance",
       "item": "command-palette",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 77,
+      "key": 78,
       "id": "metadata-complete",
       "item": "confirm-dialog",
       "status": "pass",
       "detail": "all required fields present"
     },
     {
-      "key": 78,
+      "key": 79,
       "id": "preview-route",
       "item": "confirm-dialog",
       "status": "pass",
       "detail": "1 preview route(s) registered"
     },
     {
-      "key": 79,
+      "key": 80,
       "id": "example",
       "item": "confirm-dialog",
       "status": "pass",
       "detail": "example.tsx present (type-checked with the app)"
     },
     {
-      "key": 80,
+      "key": 81,
       "id": "exports-exist",
       "item": "confirm-dialog",
       "status": "pass",
       "detail": "1 documented export(s) found"
     },
     {
-      "key": 81,
+      "key": 82,
       "id": "provenance",
       "item": "confirm-dialog",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 82,
+      "key": 83,
       "id": "metadata-complete",
       "item": "dashboard-01",
       "status": "pass",
       "detail": "all required fields present"
     },
     {
-      "key": 83,
+      "key": 84,
       "id": "preview-route",
       "item": "dashboard-01",
       "status": "pass",
       "detail": "3 preview route(s) registered"
     },
     {
-      "key": 84,
+      "key": 85,
       "id": "example",
       "item": "dashboard-01",
       "status": "pass",
       "detail": "example.tsx present (type-checked with the app)"
     },
     {
-      "key": 85,
+      "key": 86,
       "id": "exports-exist",
       "item": "dashboard-01",
       "status": "pass",
       "detail": "9 documented export(s) found"
     },
     {
-      "key": 86,
+      "key": 87,
       "id": "provenance",
       "item": "dashboard-01",
       "status": "pass",
       "detail": "provenance recorded in licenses/THIRD_PARTY.md"
     },
     {
-      "key": 87,
+      "key": 88,
       "id": "metadata-complete",
       "item": "data-chart",
       "status": "pass",
       "detail": "all required fields present"
     },
     {
-      "key": 88,
+      "key": 89,
       "id": "preview-route",
       "item": "data-chart",
       "status": "pass",
       "detail": "1 preview route(s) registered"
     },
     {
-      "key": 89,
+      "key": 90,
       "id": "example",
       "item": "data-chart",
       "status": "pass",
       "detail": "example.tsx present (type-checked with the app)"
     },
     {
-      "key": 90,
+      "key": 91,
       "id": "exports-exist",
       "item": "data-chart",
       "status": "pass",
       "detail": "1 documented export(s) found"
     },
     {
-      "key": 91,
+      "key": 92,
       "id": "provenance",
       "item": "data-chart",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 92,
+      "key": 93,
       "id": "metadata-complete",
       "item": "data-table",
       "status": "pass",
       "detail": "all required fields present"
     },
     {
-      "key": 93,
+      "key": 94,
       "id": "preview-route",
       "item": "data-table",
       "status": "pass",
       "detail": "1 preview route(s) registered"
     },
     {
-      "key": 94,
+      "key": 95,
       "id": "example",
       "item": "data-table",
       "status": "pass",
       "detail": "example.tsx present (type-checked with the app)"
     },
     {
-      "key": 95,
+      "key": 96,
       "id": "exports-exist",
       "item": "data-table",
       "status": "pass",
       "detail": "2 documented export(s) found"
     },
     {
-      "key": 96,
+      "key": 97,
       "id": "provenance",
       "item": "data-table",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 97,
+      "key": 98,
       "id": "metadata-complete",
       "item": "data-view-01",
       "status": "pass",
       "detail": "all required fields present"
     },
     {
-      "key": 98,
+      "key": 99,
       "id": "preview-route",
       "item": "data-view-01",
       "status": "pass",
       "detail": "1 preview route(s) registered"
     },
     {
-      "key": 99,
+      "key": 100,
       "id": "example",
       "item": "data-view-01",
       "status": "pass",
       "detail": "example.tsx present (type-checked with the app)"
     },
     {
-      "key": 100,
+      "key": 101,
       "id": "exports-exist",
       "item": "data-view-01",
       "status": "pass",
       "detail": "3 documented export(s) found"
     },
     {
-      "key": 101,
+      "key": 102,
       "id": "provenance",
       "item": "data-view-01",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 102,
+      "key": 103,
       "id": "metadata-complete",
       "item": "desktop-01",
       "status": "pass",
       "detail": "all required fields present"
     },
     {
-      "key": 103,
+      "key": 104,
       "id": "preview-route",
       "item": "desktop-01",
       "status": "pass",
       "detail": "1 preview route(s) registered"
     },
     {
-      "key": 104,
+      "key": 105,
       "id": "example",
       "item": "desktop-01",
       "status": "pass",
       "detail": "example.tsx present (type-checked with the app)"
     },
     {
-      "key": 105,
+      "key": 106,
       "id": "exports-exist",
       "item": "desktop-01",
       "status": "pass",
       "detail": "6 documented export(s) found"
     },
     {
-      "key": 106,
+      "key": 107,
       "id": "provenance",
       "item": "desktop-01",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 107,
+      "key": 108,
       "id": "metadata-complete",
       "item": "desktop-adapter",
       "status": "pass",
       "detail": "all required fields present"
-    },
-    {
-      "key": 108,
-      "id": "preview-route",
-      "item": "desktop-adapter",
-      "status": "pass",
-      "detail": "1 preview route(s) registered"
     },
     {
       "key": 109,
-      "id": "example",
+      "id": "preview-route",
       "item": "desktop-adapter",
       "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
+      "detail": "1 preview route(s) registered"
     },
     {
       "key": 110,
-      "id": "exports-exist",
+      "id": "example",
       "item": "desktop-adapter",
       "status": "pass",
-      "detail": "4 documented export(s) found"
+      "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 111,
+      "id": "exports-exist",
+      "item": "desktop-adapter",
+      "status": "pass",
+      "detail": "4 documented export(s) found"
+    },
+    {
+      "key": 112,
       "id": "provenance",
       "item": "desktop-adapter",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 112,
+      "key": 113,
       "id": "metadata-complete",
       "item": "empty-state",
       "status": "pass",
       "detail": "all required fields present"
-    },
-    {
-      "key": 113,
-      "id": "preview-route",
-      "item": "empty-state",
-      "status": "pass",
-      "detail": "1 preview route(s) registered"
     },
     {
       "key": 114,
-      "id": "example",
+      "id": "preview-route",
       "item": "empty-state",
       "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
+      "detail": "1 preview route(s) registered"
     },
     {
       "key": 115,
-      "id": "exports-exist",
+      "id": "example",
       "item": "empty-state",
       "status": "pass",
-      "detail": "1 documented export(s) found"
+      "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 116,
+      "id": "exports-exist",
+      "item": "empty-state",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 117,
       "id": "provenance",
       "item": "empty-state",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 117,
+      "key": 118,
       "id": "metadata-complete",
       "item": "error-panel",
       "status": "pass",
       "detail": "all required fields present"
-    },
-    {
-      "key": 118,
-      "id": "preview-route",
-      "item": "error-panel",
-      "status": "pass",
-      "detail": "1 preview route(s) registered"
     },
     {
       "key": 119,
-      "id": "example",
+      "id": "preview-route",
       "item": "error-panel",
       "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
+      "detail": "1 preview route(s) registered"
     },
     {
       "key": 120,
-      "id": "exports-exist",
+      "id": "example",
       "item": "error-panel",
       "status": "pass",
-      "detail": "1 documented export(s) found"
+      "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 121,
+      "id": "exports-exist",
+      "item": "error-panel",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 122,
       "id": "provenance",
       "item": "error-panel",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 122,
+      "key": 123,
       "id": "metadata-complete",
       "item": "feedback-01",
       "status": "pass",
       "detail": "all required fields present"
-    },
-    {
-      "key": 123,
-      "id": "preview-route",
-      "item": "feedback-01",
-      "status": "pass",
-      "detail": "1 preview route(s) registered"
     },
     {
       "key": 124,
-      "id": "example",
+      "id": "preview-route",
       "item": "feedback-01",
       "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
+      "detail": "1 preview route(s) registered"
     },
     {
       "key": 125,
-      "id": "exports-exist",
+      "id": "example",
       "item": "feedback-01",
       "status": "pass",
-      "detail": "3 documented export(s) found"
+      "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 126,
+      "id": "exports-exist",
+      "item": "feedback-01",
+      "status": "pass",
+      "detail": "3 documented export(s) found"
+    },
+    {
+      "key": 127,
       "id": "provenance",
       "item": "feedback-01",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 127,
+      "key": 128,
       "id": "metadata-complete",
       "item": "file-upload",
       "status": "pass",
       "detail": "all required fields present"
-    },
-    {
-      "key": 128,
-      "id": "preview-route",
-      "item": "file-upload",
-      "status": "pass",
-      "detail": "1 preview route(s) registered"
     },
     {
       "key": 129,
-      "id": "example",
+      "id": "preview-route",
       "item": "file-upload",
       "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
+      "detail": "1 preview route(s) registered"
     },
     {
       "key": 130,
-      "id": "exports-exist",
+      "id": "example",
       "item": "file-upload",
       "status": "pass",
-      "detail": "2 documented export(s) found"
+      "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 131,
+      "id": "exports-exist",
+      "item": "file-upload",
+      "status": "pass",
+      "detail": "2 documented export(s) found"
+    },
+    {
+      "key": 132,
       "id": "provenance",
       "item": "file-upload",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 132,
+      "key": 133,
       "id": "metadata-complete",
       "item": "filter-bar",
       "status": "pass",
       "detail": "all required fields present"
     },
     {
-      "key": 133,
+      "key": 134,
       "id": "preview-route",
       "item": "filter-bar",
       "status": "pass",
       "detail": "1 preview route(s) registered"
     },
     {
-      "key": 134,
+      "key": 135,
       "id": "example",
       "item": "filter-bar",
       "status": "pass",
       "detail": "example.tsx present (type-checked with the app)"
     },
     {
-      "key": 135,
+      "key": 136,
       "id": "exports-exist",
       "item": "filter-bar",
       "status": "pass",
       "detail": "2 documented export(s) found"
     },
     {
-      "key": 136,
+      "key": 137,
       "id": "provenance",
       "item": "filter-bar",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 137,
+      "key": 138,
       "id": "metadata-complete",
       "item": "filter-chips",
       "status": "pass",
       "detail": "all required fields present"
     },
     {
-      "key": 138,
+      "key": 139,
       "id": "preview-route",
       "item": "filter-chips",
       "status": "pass",
       "detail": "1 preview route(s) registered"
     },
     {
-      "key": 139,
+      "key": 140,
       "id": "example",
       "item": "filter-chips",
       "status": "pass",
       "detail": "example.tsx present (type-checked with the app)"
     },
     {
-      "key": 140,
+      "key": 141,
       "id": "exports-exist",
       "item": "filter-chips",
       "status": "pass",
       "detail": "1 documented export(s) found"
     },
     {
-      "key": 141,
+      "key": 142,
       "id": "provenance",
       "item": "filter-chips",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 142,
+      "key": 143,
       "id": "metadata-complete",
       "item": "forms-01",
       "status": "pass",
       "detail": "all required fields present"
     },
     {
-      "key": 143,
+      "key": 144,
       "id": "preview-route",
       "item": "forms-01",
       "status": "pass",
       "detail": "1 preview route(s) registered"
     },
     {
-      "key": 144,
+      "key": 145,
       "id": "example",
       "item": "forms-01",
       "status": "pass",
       "detail": "example.tsx present (type-checked with the app)"
     },
     {
-      "key": 145,
+      "key": 146,
       "id": "exports-exist",
       "item": "forms-01",
       "status": "pass",
       "detail": "3 documented export(s) found"
     },
     {
-      "key": 146,
+      "key": 147,
       "id": "provenance",
       "item": "forms-01",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 147,
+      "key": 148,
       "id": "metadata-complete",
       "item": "highlighted-text",
       "status": "pass",
       "detail": "all required fields present"
-    },
-    {
-      "key": 148,
-      "id": "preview-route",
-      "item": "highlighted-text",
-      "status": "pass",
-      "detail": "1 preview route(s) registered"
     },
     {
       "key": 149,
-      "id": "example",
+      "id": "preview-route",
       "item": "highlighted-text",
       "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
+      "detail": "1 preview route(s) registered"
     },
     {
       "key": 150,
-      "id": "exports-exist",
+      "id": "example",
       "item": "highlighted-text",
       "status": "pass",
-      "detail": "1 documented export(s) found"
+      "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 151,
+      "id": "exports-exist",
+      "item": "highlighted-text",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 152,
       "id": "provenance",
       "item": "highlighted-text",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 152,
+      "key": 153,
       "id": "metadata-complete",
       "item": "inline-message",
       "status": "pass",
       "detail": "all required fields present"
     },
     {
-      "key": 153,
+      "key": 154,
       "id": "preview-route",
       "item": "inline-message",
       "status": "pass",
       "detail": "1 preview route(s) registered"
     },
     {
-      "key": 154,
+      "key": 155,
       "id": "example",
       "item": "inline-message",
       "status": "pass",
       "detail": "example.tsx present (type-checked with the app)"
     },
     {
-      "key": 155,
+      "key": 156,
       "id": "exports-exist",
       "item": "inline-message",
       "status": "pass",
       "detail": "1 documented export(s) found"
     },
     {
-      "key": 156,
+      "key": 157,
       "id": "provenance",
       "item": "inline-message",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 157,
+      "key": 158,
       "id": "metadata-complete",
       "item": "inspector-panel",
       "status": "pass",
       "detail": "all required fields present"
     },
     {
-      "key": 158,
+      "key": 159,
       "id": "preview-route",
       "item": "inspector-panel",
       "status": "pass",
       "detail": "1 preview route(s) registered"
     },
     {
-      "key": 159,
+      "key": 160,
       "id": "example",
       "item": "inspector-panel",
       "status": "pass",
       "detail": "example.tsx present (type-checked with the app)"
     },
     {
-      "key": 160,
+      "key": 161,
       "id": "exports-exist",
       "item": "inspector-panel",
       "status": "pass",
       "detail": "2 documented export(s) found"
     },
     {
-      "key": 161,
+      "key": 162,
       "id": "provenance",
       "item": "inspector-panel",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 162,
+      "key": 163,
       "id": "metadata-complete",
       "item": "key-value-editor",
       "status": "pass",
       "detail": "all required fields present"
-    },
-    {
-      "key": 163,
-      "id": "preview-route",
-      "item": "key-value-editor",
-      "status": "pass",
-      "detail": "1 preview route(s) registered"
     },
     {
       "key": 164,
-      "id": "example",
+      "id": "preview-route",
       "item": "key-value-editor",
       "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
+      "detail": "1 preview route(s) registered"
     },
     {
       "key": 165,
-      "id": "exports-exist",
+      "id": "example",
       "item": "key-value-editor",
       "status": "pass",
-      "detail": "1 documented export(s) found"
+      "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 166,
+      "id": "exports-exist",
+      "item": "key-value-editor",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 167,
       "id": "provenance",
       "item": "key-value-editor",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 167,
+      "key": 168,
       "id": "metadata-complete",
       "item": "key-value-list",
       "status": "pass",
       "detail": "all required fields present"
-    },
-    {
-      "key": 168,
-      "id": "preview-route",
-      "item": "key-value-list",
-      "status": "pass",
-      "detail": "1 preview route(s) registered"
     },
     {
       "key": 169,
-      "id": "example",
+      "id": "preview-route",
       "item": "key-value-list",
       "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
+      "detail": "1 preview route(s) registered"
     },
     {
       "key": 170,
-      "id": "exports-exist",
+      "id": "example",
       "item": "key-value-list",
       "status": "pass",
-      "detail": "1 documented export(s) found"
+      "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 171,
+      "id": "exports-exist",
+      "item": "key-value-list",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 172,
       "id": "provenance",
       "item": "key-value-list",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 172,
+      "key": 173,
       "id": "metadata-complete",
       "item": "log-panel",
       "status": "pass",
       "detail": "all required fields present"
-    },
-    {
-      "key": 173,
-      "id": "preview-route",
-      "item": "log-panel",
-      "status": "pass",
-      "detail": "1 preview route(s) registered"
     },
     {
       "key": 174,
-      "id": "example",
+      "id": "preview-route",
       "item": "log-panel",
       "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
+      "detail": "1 preview route(s) registered"
     },
     {
       "key": 175,
-      "id": "exports-exist",
+      "id": "example",
       "item": "log-panel",
       "status": "pass",
-      "detail": "1 documented export(s) found"
+      "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 176,
+      "id": "exports-exist",
+      "item": "log-panel",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 177,
       "id": "provenance",
       "item": "log-panel",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 177,
+      "key": 178,
       "id": "metadata-complete",
       "item": "master-detail-01",
       "status": "pass",
       "detail": "all required fields present"
-    },
-    {
-      "key": 178,
-      "id": "preview-route",
-      "item": "master-detail-01",
-      "status": "pass",
-      "detail": "1 preview route(s) registered"
     },
     {
       "key": 179,
-      "id": "example",
+      "id": "preview-route",
       "item": "master-detail-01",
       "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
+      "detail": "1 preview route(s) registered"
     },
     {
       "key": 180,
-      "id": "exports-exist",
+      "id": "example",
       "item": "master-detail-01",
       "status": "pass",
-      "detail": "1 documented export(s) found"
+      "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 181,
+      "id": "exports-exist",
+      "item": "master-detail-01",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 182,
       "id": "provenance",
       "item": "master-detail-01",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 182,
+      "key": 183,
       "id": "metadata-complete",
       "item": "menu-actions",
       "status": "pass",
       "detail": "all required fields present"
-    },
-    {
-      "key": 183,
-      "id": "preview-route",
-      "item": "menu-actions",
-      "status": "pass",
-      "detail": "1 preview route(s) registered"
     },
     {
       "key": 184,
-      "id": "example",
+      "id": "preview-route",
       "item": "menu-actions",
       "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
+      "detail": "1 preview route(s) registered"
     },
     {
       "key": 185,
-      "id": "exports-exist",
+      "id": "example",
       "item": "menu-actions",
       "status": "pass",
-      "detail": "1 documented export(s) found"
+      "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 186,
+      "id": "exports-exist",
+      "item": "menu-actions",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 187,
       "id": "provenance",
       "item": "menu-actions",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 187,
+      "key": 188,
       "id": "metadata-complete",
-      "item": "metric-strip",
+      "item": "metric-comparison",
       "status": "pass",
       "detail": "all required fields present"
-    },
-    {
-      "key": 188,
-      "id": "preview-route",
-      "item": "metric-strip",
-      "status": "pass",
-      "detail": "1 preview route(s) registered"
     },
     {
       "key": 189,
-      "id": "example",
-      "item": "metric-strip",
+      "id": "preview-route",
+      "item": "metric-comparison",
       "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
+      "detail": "1 preview route(s) registered"
     },
     {
       "key": 190,
-      "id": "exports-exist",
-      "item": "metric-strip",
+      "id": "example",
+      "item": "metric-comparison",
       "status": "pass",
-      "detail": "1 documented export(s) found"
+      "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 191,
+      "id": "exports-exist",
+      "item": "metric-comparison",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 192,
+      "id": "provenance",
+      "item": "metric-comparison",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 193,
+      "id": "metadata-complete",
+      "item": "metric-strip",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 194,
+      "id": "preview-route",
+      "item": "metric-strip",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 195,
+      "id": "example",
+      "item": "metric-strip",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 196,
+      "id": "exports-exist",
+      "item": "metric-strip",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 197,
       "id": "provenance",
       "item": "metric-strip",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 192,
-      "id": "metadata-complete",
-      "item": "nav-collapsible",
-      "status": "pass",
-      "detail": "all required fields present"
-    },
-    {
-      "key": 193,
-      "id": "preview-route",
-      "item": "nav-collapsible",
-      "status": "pass",
-      "detail": "1 preview route(s) registered"
-    },
-    {
-      "key": 194,
-      "id": "example",
-      "item": "nav-collapsible",
-      "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
-    },
-    {
-      "key": 195,
-      "id": "exports-exist",
-      "item": "nav-collapsible",
-      "status": "pass",
-      "detail": "1 documented export(s) found"
-    },
-    {
-      "key": 196,
-      "id": "provenance",
-      "item": "nav-collapsible",
-      "status": "pass",
-      "detail": "original work"
-    },
-    {
-      "key": 197,
-      "id": "metadata-complete",
-      "item": "nav-documents",
-      "status": "pass",
-      "detail": "all required fields present"
-    },
-    {
       "key": 198,
-      "id": "preview-route",
-      "item": "nav-documents",
+      "id": "metadata-complete",
+      "item": "nav-collapsible",
       "status": "pass",
-      "detail": "1 preview route(s) registered"
+      "detail": "all required fields present"
     },
     {
       "key": 199,
-      "id": "example",
-      "item": "nav-documents",
+      "id": "preview-route",
+      "item": "nav-collapsible",
       "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
+      "detail": "1 preview route(s) registered"
     },
     {
       "key": 200,
-      "id": "exports-exist",
-      "item": "nav-documents",
+      "id": "example",
+      "item": "nav-collapsible",
       "status": "pass",
-      "detail": "1 documented export(s) found"
+      "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 201,
+      "id": "exports-exist",
+      "item": "nav-collapsible",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 202,
+      "id": "provenance",
+      "item": "nav-collapsible",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 203,
+      "id": "metadata-complete",
+      "item": "nav-documents",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 204,
+      "id": "preview-route",
+      "item": "nav-documents",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 205,
+      "id": "example",
+      "item": "nav-documents",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 206,
+      "id": "exports-exist",
+      "item": "nav-documents",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 207,
       "id": "provenance",
       "item": "nav-documents",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 202,
-      "id": "metadata-complete",
-      "item": "nav-user",
-      "status": "pass",
-      "detail": "all required fields present"
-    },
-    {
-      "key": 203,
-      "id": "preview-route",
-      "item": "nav-user",
-      "status": "pass",
-      "detail": "1 preview route(s) registered"
-    },
-    {
-      "key": 204,
-      "id": "example",
-      "item": "nav-user",
-      "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
-    },
-    {
-      "key": 205,
-      "id": "exports-exist",
-      "item": "nav-user",
-      "status": "pass",
-      "detail": "1 documented export(s) found"
-    },
-    {
-      "key": 206,
-      "id": "provenance",
-      "item": "nav-user",
-      "status": "pass",
-      "detail": "original work"
-    },
-    {
-      "key": 207,
-      "id": "metadata-complete",
-      "item": "number-input",
-      "status": "pass",
-      "detail": "all required fields present"
-    },
-    {
       "key": 208,
-      "id": "preview-route",
-      "item": "number-input",
+      "id": "metadata-complete",
+      "item": "nav-user",
       "status": "pass",
-      "detail": "1 preview route(s) registered"
+      "detail": "all required fields present"
     },
     {
       "key": 209,
-      "id": "example",
-      "item": "number-input",
+      "id": "preview-route",
+      "item": "nav-user",
       "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
+      "detail": "1 preview route(s) registered"
     },
     {
       "key": 210,
-      "id": "exports-exist",
-      "item": "number-input",
+      "id": "example",
+      "item": "nav-user",
       "status": "pass",
-      "detail": "1 documented export(s) found"
+      "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 211,
+      "id": "exports-exist",
+      "item": "nav-user",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 212,
+      "id": "provenance",
+      "item": "nav-user",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 213,
+      "id": "metadata-complete",
+      "item": "number-input",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 214,
+      "id": "preview-route",
+      "item": "number-input",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 215,
+      "id": "example",
+      "item": "number-input",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 216,
+      "id": "exports-exist",
+      "item": "number-input",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 217,
       "id": "provenance",
       "item": "number-input",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 212,
-      "id": "metadata-complete",
-      "item": "page-header",
-      "status": "pass",
-      "detail": "all required fields present"
-    },
-    {
-      "key": 213,
-      "id": "preview-route",
-      "item": "page-header",
-      "status": "pass",
-      "detail": "1 preview route(s) registered"
-    },
-    {
-      "key": 214,
-      "id": "example",
-      "item": "page-header",
-      "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
-    },
-    {
-      "key": 215,
-      "id": "exports-exist",
-      "item": "page-header",
-      "status": "pass",
-      "detail": "1 documented export(s) found"
-    },
-    {
-      "key": 216,
-      "id": "provenance",
-      "item": "page-header",
-      "status": "pass",
-      "detail": "original work"
-    },
-    {
-      "key": 217,
-      "id": "metadata-complete",
-      "item": "parameter-panel",
-      "status": "pass",
-      "detail": "all required fields present"
-    },
-    {
       "key": 218,
-      "id": "preview-route",
-      "item": "parameter-panel",
+      "id": "metadata-complete",
+      "item": "page-header",
       "status": "pass",
-      "detail": "1 preview route(s) registered"
+      "detail": "all required fields present"
     },
     {
       "key": 219,
-      "id": "example",
-      "item": "parameter-panel",
+      "id": "preview-route",
+      "item": "page-header",
       "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
+      "detail": "1 preview route(s) registered"
     },
     {
       "key": 220,
-      "id": "exports-exist",
-      "item": "parameter-panel",
+      "id": "example",
+      "item": "page-header",
       "status": "pass",
-      "detail": "1 documented export(s) found"
+      "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 221,
+      "id": "exports-exist",
+      "item": "page-header",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 222,
+      "id": "provenance",
+      "item": "page-header",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 223,
+      "id": "metadata-complete",
+      "item": "parameter-panel",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 224,
+      "id": "preview-route",
+      "item": "parameter-panel",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 225,
+      "id": "example",
+      "item": "parameter-panel",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 226,
+      "id": "exports-exist",
+      "item": "parameter-panel",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 227,
       "id": "provenance",
       "item": "parameter-panel",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 222,
-      "id": "metadata-complete",
-      "item": "path-input",
-      "status": "pass",
-      "detail": "all required fields present"
-    },
-    {
-      "key": 223,
-      "id": "preview-route",
-      "item": "path-input",
-      "status": "pass",
-      "detail": "1 preview route(s) registered"
-    },
-    {
-      "key": 224,
-      "id": "example",
-      "item": "path-input",
-      "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
-    },
-    {
-      "key": 225,
-      "id": "exports-exist",
-      "item": "path-input",
-      "status": "pass",
-      "detail": "1 documented export(s) found"
-    },
-    {
-      "key": 226,
-      "id": "provenance",
-      "item": "path-input",
-      "status": "pass",
-      "detail": "original work"
-    },
-    {
-      "key": 227,
-      "id": "metadata-complete",
-      "item": "section-cards",
-      "status": "pass",
-      "detail": "all required fields present"
-    },
-    {
       "key": 228,
-      "id": "preview-route",
-      "item": "section-cards",
+      "id": "metadata-complete",
+      "item": "path-input",
       "status": "pass",
-      "detail": "1 preview route(s) registered"
+      "detail": "all required fields present"
     },
     {
       "key": 229,
-      "id": "example",
-      "item": "section-cards",
+      "id": "preview-route",
+      "item": "path-input",
       "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
+      "detail": "1 preview route(s) registered"
     },
     {
       "key": 230,
-      "id": "exports-exist",
-      "item": "section-cards",
+      "id": "example",
+      "item": "path-input",
       "status": "pass",
-      "detail": "1 documented export(s) found"
+      "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 231,
+      "id": "exports-exist",
+      "item": "path-input",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 232,
+      "id": "provenance",
+      "item": "path-input",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 233,
+      "id": "metadata-complete",
+      "item": "section-cards",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 234,
+      "id": "preview-route",
+      "item": "section-cards",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 235,
+      "id": "example",
+      "item": "section-cards",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 236,
+      "id": "exports-exist",
+      "item": "section-cards",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 237,
       "id": "provenance",
       "item": "section-cards",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 232,
-      "id": "metadata-complete",
-      "item": "segmented-control",
-      "status": "pass",
-      "detail": "all required fields present"
-    },
-    {
-      "key": 233,
-      "id": "preview-route",
-      "item": "segmented-control",
-      "status": "pass",
-      "detail": "1 preview route(s) registered"
-    },
-    {
-      "key": 234,
-      "id": "example",
-      "item": "segmented-control",
-      "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
-    },
-    {
-      "key": 235,
-      "id": "exports-exist",
-      "item": "segmented-control",
-      "status": "pass",
-      "detail": "1 documented export(s) found"
-    },
-    {
-      "key": 236,
-      "id": "provenance",
-      "item": "segmented-control",
-      "status": "pass",
-      "detail": "original work"
-    },
-    {
-      "key": 237,
-      "id": "metadata-complete",
-      "item": "settings-section",
-      "status": "pass",
-      "detail": "all required fields present"
-    },
-    {
       "key": 238,
-      "id": "preview-route",
-      "item": "settings-section",
+      "id": "metadata-complete",
+      "item": "segmented-control",
       "status": "pass",
-      "detail": "1 preview route(s) registered"
+      "detail": "all required fields present"
     },
     {
       "key": 239,
+      "id": "preview-route",
+      "item": "segmented-control",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 240,
+      "id": "example",
+      "item": "segmented-control",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 241,
+      "id": "exports-exist",
+      "item": "segmented-control",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 242,
+      "id": "provenance",
+      "item": "segmented-control",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 243,
+      "id": "metadata-complete",
+      "item": "settings-section",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 244,
+      "id": "preview-route",
+      "item": "settings-section",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 245,
       "id": "example",
       "item": "settings-section",
       "status": "pass",
       "detail": "example.tsx present (type-checked with the app)"
     },
     {
-      "key": 240,
+      "key": 246,
       "id": "exports-exist",
       "item": "settings-section",
       "status": "pass",
       "detail": "1 documented export(s) found"
     },
     {
-      "key": 241,
+      "key": 247,
       "id": "provenance",
       "item": "settings-section",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 242,
+      "key": 248,
       "id": "metadata-complete",
       "item": "sidebar-07",
       "status": "pass",
       "detail": "all required fields present"
     },
     {
-      "key": 243,
+      "key": 249,
       "id": "preview-route",
       "item": "sidebar-07",
       "status": "pass",
       "detail": "1 preview route(s) registered"
     },
     {
-      "key": 244,
+      "key": 250,
       "id": "example",
       "item": "sidebar-07",
       "status": "pass",
       "detail": "example.tsx present (type-checked with the app)"
     },
     {
-      "key": 245,
+      "key": 251,
       "id": "exports-exist",
       "item": "sidebar-07",
       "status": "pass",
       "detail": "4 documented export(s) found"
     },
     {
-      "key": 246,
+      "key": 252,
       "id": "provenance",
       "item": "sidebar-07",
       "status": "pass",
       "detail": "provenance recorded in licenses/THIRD_PARTY.md"
     },
     {
-      "key": 247,
-      "id": "metadata-complete",
-      "item": "sidebar-nav",
-      "status": "pass",
-      "detail": "all required fields present"
-    },
-    {
-      "key": 248,
-      "id": "preview-route",
-      "item": "sidebar-nav",
-      "status": "pass",
-      "detail": "1 preview route(s) registered"
-    },
-    {
-      "key": 249,
-      "id": "example",
-      "item": "sidebar-nav",
-      "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
-    },
-    {
-      "key": 250,
-      "id": "exports-exist",
-      "item": "sidebar-nav",
-      "status": "pass",
-      "detail": "2 documented export(s) found"
-    },
-    {
-      "key": 251,
-      "id": "provenance",
-      "item": "sidebar-nav",
-      "status": "pass",
-      "detail": "original work"
-    },
-    {
-      "key": 252,
-      "id": "metadata-complete",
-      "item": "site-header",
-      "status": "pass",
-      "detail": "all required fields present"
-    },
-    {
       "key": 253,
-      "id": "preview-route",
-      "item": "site-header",
+      "id": "metadata-complete",
+      "item": "sidebar-nav",
       "status": "pass",
-      "detail": "1 preview route(s) registered"
+      "detail": "all required fields present"
     },
     {
       "key": 254,
-      "id": "example",
-      "item": "site-header",
+      "id": "preview-route",
+      "item": "sidebar-nav",
       "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
+      "detail": "1 preview route(s) registered"
     },
     {
       "key": 255,
-      "id": "exports-exist",
-      "item": "site-header",
+      "id": "example",
+      "item": "sidebar-nav",
       "status": "pass",
-      "detail": "1 documented export(s) found"
+      "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 256,
+      "id": "exports-exist",
+      "item": "sidebar-nav",
+      "status": "pass",
+      "detail": "2 documented export(s) found"
+    },
+    {
+      "key": 257,
+      "id": "provenance",
+      "item": "sidebar-nav",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 258,
+      "id": "metadata-complete",
+      "item": "site-header",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 259,
+      "id": "preview-route",
+      "item": "site-header",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 260,
+      "id": "example",
+      "item": "site-header",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 261,
+      "id": "exports-exist",
+      "item": "site-header",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 262,
       "id": "provenance",
       "item": "site-header",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 257,
-      "id": "metadata-complete",
-      "item": "sort-selector",
-      "status": "pass",
-      "detail": "all required fields present"
-    },
-    {
-      "key": 258,
-      "id": "preview-route",
-      "item": "sort-selector",
-      "status": "pass",
-      "detail": "1 preview route(s) registered"
-    },
-    {
-      "key": 259,
-      "id": "example",
-      "item": "sort-selector",
-      "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
-    },
-    {
-      "key": 260,
-      "id": "exports-exist",
-      "item": "sort-selector",
-      "status": "pass",
-      "detail": "1 documented export(s) found"
-    },
-    {
-      "key": 261,
-      "id": "provenance",
-      "item": "sort-selector",
-      "status": "pass",
-      "detail": "original work"
-    },
-    {
-      "key": 262,
-      "id": "metadata-complete",
-      "item": "sparkline",
-      "status": "pass",
-      "detail": "all required fields present"
-    },
-    {
       "key": 263,
-      "id": "preview-route",
-      "item": "sparkline",
+      "id": "metadata-complete",
+      "item": "sort-selector",
       "status": "pass",
-      "detail": "1 preview route(s) registered"
+      "detail": "all required fields present"
     },
     {
       "key": 264,
-      "id": "example",
-      "item": "sparkline",
+      "id": "preview-route",
+      "item": "sort-selector",
       "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
+      "detail": "1 preview route(s) registered"
     },
     {
       "key": 265,
-      "id": "exports-exist",
-      "item": "sparkline",
+      "id": "example",
+      "item": "sort-selector",
       "status": "pass",
-      "detail": "1 documented export(s) found"
+      "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 266,
+      "id": "exports-exist",
+      "item": "sort-selector",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 267,
+      "id": "provenance",
+      "item": "sort-selector",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 268,
+      "id": "metadata-complete",
+      "item": "sparkline",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 269,
+      "id": "preview-route",
+      "item": "sparkline",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 270,
+      "id": "example",
+      "item": "sparkline",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 271,
+      "id": "exports-exist",
+      "item": "sparkline",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 272,
       "id": "provenance",
       "item": "sparkline",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 267,
-      "id": "metadata-complete",
-      "item": "status-bar",
-      "status": "pass",
-      "detail": "all required fields present"
-    },
-    {
-      "key": 268,
-      "id": "preview-route",
-      "item": "status-bar",
-      "status": "pass",
-      "detail": "1 preview route(s) registered"
-    },
-    {
-      "key": 269,
-      "id": "example",
-      "item": "status-bar",
-      "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
-    },
-    {
-      "key": 270,
-      "id": "exports-exist",
-      "item": "status-bar",
-      "status": "pass",
-      "detail": "1 documented export(s) found"
-    },
-    {
-      "key": 271,
-      "id": "provenance",
-      "item": "status-bar",
-      "status": "pass",
-      "detail": "original work"
-    },
-    {
-      "key": 272,
-      "id": "metadata-complete",
-      "item": "status-indicator",
-      "status": "pass",
-      "detail": "all required fields present"
-    },
-    {
       "key": 273,
-      "id": "preview-route",
-      "item": "status-indicator",
+      "id": "metadata-complete",
+      "item": "status-bar",
       "status": "pass",
-      "detail": "1 preview route(s) registered"
+      "detail": "all required fields present"
     },
     {
       "key": 274,
-      "id": "example",
-      "item": "status-indicator",
+      "id": "preview-route",
+      "item": "status-bar",
       "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
+      "detail": "1 preview route(s) registered"
     },
     {
       "key": 275,
-      "id": "exports-exist",
-      "item": "status-indicator",
+      "id": "example",
+      "item": "status-bar",
       "status": "pass",
-      "detail": "1 documented export(s) found"
+      "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 276,
+      "id": "exports-exist",
+      "item": "status-bar",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 277,
+      "id": "provenance",
+      "item": "status-bar",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 278,
+      "id": "metadata-complete",
+      "item": "status-indicator",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 279,
+      "id": "preview-route",
+      "item": "status-indicator",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 280,
+      "id": "example",
+      "item": "status-indicator",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 281,
+      "id": "exports-exist",
+      "item": "status-indicator",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 282,
       "id": "provenance",
       "item": "status-indicator",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 277,
-      "id": "metadata-complete",
-      "item": "table-pagination",
-      "status": "pass",
-      "detail": "all required fields present"
-    },
-    {
-      "key": 278,
-      "id": "preview-route",
-      "item": "table-pagination",
-      "status": "pass",
-      "detail": "1 preview route(s) registered"
-    },
-    {
-      "key": 279,
-      "id": "example",
-      "item": "table-pagination",
-      "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
-    },
-    {
-      "key": 280,
-      "id": "exports-exist",
-      "item": "table-pagination",
-      "status": "pass",
-      "detail": "1 documented export(s) found"
-    },
-    {
-      "key": 281,
-      "id": "provenance",
-      "item": "table-pagination",
-      "status": "pass",
-      "detail": "original work"
-    },
-    {
-      "key": 282,
-      "id": "metadata-complete",
-      "item": "tag-input",
-      "status": "pass",
-      "detail": "all required fields present"
-    },
-    {
       "key": 283,
-      "id": "preview-route",
-      "item": "tag-input",
+      "id": "metadata-complete",
+      "item": "table-pagination",
       "status": "pass",
-      "detail": "1 preview route(s) registered"
+      "detail": "all required fields present"
     },
     {
       "key": 284,
-      "id": "example",
-      "item": "tag-input",
+      "id": "preview-route",
+      "item": "table-pagination",
       "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
+      "detail": "1 preview route(s) registered"
     },
     {
       "key": 285,
-      "id": "exports-exist",
-      "item": "tag-input",
+      "id": "example",
+      "item": "table-pagination",
       "status": "pass",
-      "detail": "1 documented export(s) found"
+      "detail": "example.tsx present (type-checked with the app)"
     },
     {
       "key": 286,
+      "id": "exports-exist",
+      "item": "table-pagination",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 287,
+      "id": "provenance",
+      "item": "table-pagination",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 288,
+      "id": "metadata-complete",
+      "item": "tag-input",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 289,
+      "id": "preview-route",
+      "item": "tag-input",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 290,
+      "id": "example",
+      "item": "tag-input",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 291,
+      "id": "exports-exist",
+      "item": "tag-input",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 292,
       "id": "provenance",
       "item": "tag-input",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 287,
-      "id": "metadata-complete",
-      "item": "task-progress",
-      "status": "pass",
-      "detail": "all required fields present"
-    },
-    {
-      "key": 288,
-      "id": "preview-route",
-      "item": "task-progress",
-      "status": "pass",
-      "detail": "1 preview route(s) registered"
-    },
-    {
-      "key": 289,
-      "id": "example",
-      "item": "task-progress",
-      "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
-    },
-    {
-      "key": 290,
-      "id": "exports-exist",
-      "item": "task-progress",
-      "status": "pass",
-      "detail": "1 documented export(s) found"
-    },
-    {
-      "key": 291,
-      "id": "provenance",
-      "item": "task-progress",
-      "status": "pass",
-      "detail": "original work"
-    },
-    {
-      "key": 292,
-      "id": "metadata-complete",
-      "item": "team-switcher",
-      "status": "pass",
-      "detail": "all required fields present"
-    },
-    {
       "key": 293,
-      "id": "preview-route",
-      "item": "team-switcher",
+      "id": "metadata-complete",
+      "item": "task-progress",
       "status": "pass",
-      "detail": "1 preview route(s) registered"
+      "detail": "all required fields present"
     },
     {
       "key": 294,
+      "id": "preview-route",
+      "item": "task-progress",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 295,
+      "id": "example",
+      "item": "task-progress",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 296,
+      "id": "exports-exist",
+      "item": "task-progress",
+      "status": "pass",
+      "detail": "1 documented export(s) found"
+    },
+    {
+      "key": 297,
+      "id": "provenance",
+      "item": "task-progress",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 298,
+      "id": "metadata-complete",
+      "item": "team-switcher",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 299,
+      "id": "preview-route",
+      "item": "team-switcher",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 300,
       "id": "example",
       "item": "team-switcher",
       "status": "pass",
       "detail": "example.tsx present (type-checked with the app)"
     },
     {
-      "key": 295,
+      "key": 301,
       "id": "exports-exist",
       "item": "team-switcher",
       "status": "pass",
       "detail": "1 documented export(s) found"
     },
     {
-      "key": 296,
+      "key": 302,
       "id": "provenance",
       "item": "team-switcher",
       "status": "pass",
       "detail": "original work"
     },
     {
-      "key": 297,
-      "id": "metadata-complete",
-      "item": "tree-view",
-      "status": "pass",
-      "detail": "all required fields present"
-    },
-    {
-      "key": 298,
-      "id": "preview-route",
-      "item": "tree-view",
-      "status": "pass",
-      "detail": "1 preview route(s) registered"
-    },
-    {
-      "key": 299,
-      "id": "example",
-      "item": "tree-view",
-      "status": "pass",
-      "detail": "example.tsx present (type-checked with the app)"
-    },
-    {
-      "key": 300,
-      "id": "exports-exist",
-      "item": "tree-view",
-      "status": "pass",
-      "detail": "2 documented export(s) found"
-    },
-    {
-      "key": 301,
-      "id": "provenance",
-      "item": "tree-view",
-      "status": "pass",
-      "detail": "original work"
-    },
-    {
-      "key": 302,
-      "id": "metadata-complete",
-      "item": "workspace-split-01",
-      "status": "pass",
-      "detail": "all required fields present"
-    },
-    {
       "key": 303,
-      "id": "preview-route",
-      "item": "workspace-split-01",
+      "id": "metadata-complete",
+      "item": "tree-view",
       "status": "pass",
-      "detail": "1 preview route(s) registered"
+      "detail": "all required fields present"
     },
     {
       "key": 304,
+      "id": "preview-route",
+      "item": "tree-view",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 305,
+      "id": "example",
+      "item": "tree-view",
+      "status": "pass",
+      "detail": "example.tsx present (type-checked with the app)"
+    },
+    {
+      "key": 306,
+      "id": "exports-exist",
+      "item": "tree-view",
+      "status": "pass",
+      "detail": "2 documented export(s) found"
+    },
+    {
+      "key": 307,
+      "id": "provenance",
+      "item": "tree-view",
+      "status": "pass",
+      "detail": "original work"
+    },
+    {
+      "key": 308,
+      "id": "metadata-complete",
+      "item": "workspace-split-01",
+      "status": "pass",
+      "detail": "all required fields present"
+    },
+    {
+      "key": 309,
+      "id": "preview-route",
+      "item": "workspace-split-01",
+      "status": "pass",
+      "detail": "1 preview route(s) registered"
+    },
+    {
+      "key": 310,
       "id": "example",
       "item": "workspace-split-01",
       "status": "pass",
       "detail": "example.tsx present (type-checked with the app)"
     },
     {
-      "key": 305,
+      "key": 311,
       "id": "exports-exist",
       "item": "workspace-split-01",
       "status": "pass",
       "detail": "2 documented export(s) found"
     },
     {
-      "key": 306,
+      "key": 312,
       "id": "provenance",
       "item": "workspace-split-01",
       "status": "pass",
       "detail": "original work"
-    },
-    {
-      "key": 307,
-      "id": "story-coverage",
-      "item": "app-toolbar",
-      "status": "pass",
-      "detail": "has a preview story"
-    },
-    {
-      "key": 308,
-      "id": "story-coverage",
-      "item": "chart-area-interactive",
-      "status": "pass",
-      "detail": "has a preview story"
-    },
-    {
-      "key": 309,
-      "id": "story-coverage",
-      "item": "code-viewer",
-      "status": "pass",
-      "detail": "has a preview story"
-    },
-    {
-      "key": 310,
-      "id": "story-coverage",
-      "item": "column-visibility",
-      "status": "pass",
-      "detail": "has a preview story"
-    },
-    {
-      "key": 311,
-      "id": "story-coverage",
-      "item": "command-palette",
-      "status": "pass",
-      "detail": "has a preview story"
-    },
-    {
-      "key": 312,
-      "id": "story-coverage",
-      "item": "confirm-dialog",
-      "status": "pass",
-      "detail": "has a preview story"
     },
     {
       "key": 313,
       "id": "story-coverage",
-      "item": "data-chart",
+      "item": "app-toolbar",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 314,
       "id": "story-coverage",
-      "item": "data-table",
+      "item": "chart-area-interactive",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 315,
       "id": "story-coverage",
-      "item": "desktop-adapter",
+      "item": "code-viewer",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 316,
       "id": "story-coverage",
-      "item": "empty-state",
+      "item": "column-visibility",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 317,
       "id": "story-coverage",
-      "item": "error-panel",
+      "item": "command-palette",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 318,
       "id": "story-coverage",
-      "item": "file-upload",
+      "item": "confirm-dialog",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 319,
       "id": "story-coverage",
-      "item": "filter-bar",
+      "item": "data-chart",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 320,
       "id": "story-coverage",
-      "item": "filter-chips",
+      "item": "data-table",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 321,
       "id": "story-coverage",
-      "item": "highlighted-text",
+      "item": "desktop-adapter",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 322,
       "id": "story-coverage",
-      "item": "inline-message",
+      "item": "empty-state",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 323,
       "id": "story-coverage",
-      "item": "inspector-panel",
+      "item": "error-panel",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 324,
       "id": "story-coverage",
-      "item": "key-value-editor",
+      "item": "file-upload",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 325,
       "id": "story-coverage",
-      "item": "key-value-list",
+      "item": "filter-bar",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 326,
       "id": "story-coverage",
-      "item": "log-panel",
+      "item": "filter-chips",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 327,
       "id": "story-coverage",
-      "item": "master-detail-01",
+      "item": "highlighted-text",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 328,
       "id": "story-coverage",
-      "item": "menu-actions",
+      "item": "inline-message",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 329,
       "id": "story-coverage",
-      "item": "metric-strip",
+      "item": "inspector-panel",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 330,
       "id": "story-coverage",
-      "item": "nav-collapsible",
+      "item": "key-value-editor",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 331,
       "id": "story-coverage",
-      "item": "nav-documents",
+      "item": "key-value-list",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 332,
       "id": "story-coverage",
-      "item": "nav-user",
+      "item": "log-panel",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 333,
       "id": "story-coverage",
-      "item": "number-input",
+      "item": "master-detail-01",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 334,
       "id": "story-coverage",
-      "item": "page-header",
+      "item": "menu-actions",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 335,
       "id": "story-coverage",
-      "item": "parameter-panel",
+      "item": "metric-comparison",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 336,
       "id": "story-coverage",
-      "item": "path-input",
+      "item": "metric-strip",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 337,
       "id": "story-coverage",
-      "item": "section-cards",
+      "item": "nav-collapsible",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 338,
       "id": "story-coverage",
-      "item": "segmented-control",
+      "item": "nav-documents",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 339,
       "id": "story-coverage",
-      "item": "settings-section",
+      "item": "nav-user",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 340,
       "id": "story-coverage",
-      "item": "sidebar-nav",
+      "item": "number-input",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 341,
       "id": "story-coverage",
-      "item": "site-header",
+      "item": "page-header",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 342,
       "id": "story-coverage",
-      "item": "sort-selector",
+      "item": "parameter-panel",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 343,
       "id": "story-coverage",
-      "item": "sparkline",
+      "item": "path-input",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 344,
       "id": "story-coverage",
-      "item": "status-bar",
+      "item": "section-cards",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 345,
       "id": "story-coverage",
-      "item": "status-indicator",
+      "item": "segmented-control",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 346,
       "id": "story-coverage",
-      "item": "table-pagination",
+      "item": "settings-section",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 347,
       "id": "story-coverage",
-      "item": "tag-input",
+      "item": "sidebar-nav",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 348,
       "id": "story-coverage",
-      "item": "task-progress",
+      "item": "site-header",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 349,
       "id": "story-coverage",
-      "item": "team-switcher",
+      "item": "sort-selector",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 350,
       "id": "story-coverage",
-      "item": "tree-view",
+      "item": "sparkline",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 351,
       "id": "story-coverage",
-      "item": "workspace-split-01",
+      "item": "status-bar",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 352,
-      "id": "imports-resolve",
-      "item": "app-toolbar",
+      "id": "story-coverage",
+      "item": "status-indicator",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "has a preview story"
     },
     {
       "key": 353,
+      "id": "story-coverage",
+      "item": "table-pagination",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 354,
+      "id": "story-coverage",
+      "item": "tag-input",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 355,
+      "id": "story-coverage",
+      "item": "task-progress",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 356,
+      "id": "story-coverage",
+      "item": "team-switcher",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 357,
+      "id": "story-coverage",
+      "item": "tree-view",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 358,
+      "id": "story-coverage",
+      "item": "workspace-split-01",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 359,
+      "id": "imports-resolve",
+      "item": "app-toolbar",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 360,
       "id": "semantic-tokens",
       "item": "app-toolbar",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 354,
-      "id": "imports-resolve",
-      "item": "chart-area-interactive",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 355,
-      "id": "semantic-tokens",
-      "item": "chart-area-interactive",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 356,
-      "id": "imports-resolve",
-      "item": "code-viewer",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 357,
-      "id": "semantic-tokens",
-      "item": "code-viewer",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 358,
-      "id": "imports-resolve",
-      "item": "column-visibility",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 359,
-      "id": "semantic-tokens",
-      "item": "column-visibility",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 360,
-      "id": "imports-resolve",
-      "item": "command-palette",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
       "key": 361,
-      "id": "semantic-tokens",
-      "item": "command-palette",
+      "id": "imports-resolve",
+      "item": "chart-area-interactive",
       "status": "pass",
-      "detail": "no hardcoded colours"
+      "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
       "key": 362,
-      "id": "imports-resolve",
-      "item": "confirm-dialog",
+      "id": "semantic-tokens",
+      "item": "chart-area-interactive",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 363,
+      "id": "imports-resolve",
+      "item": "code-viewer",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 364,
+      "id": "semantic-tokens",
+      "item": "code-viewer",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 365,
+      "id": "imports-resolve",
+      "item": "column-visibility",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 366,
+      "id": "semantic-tokens",
+      "item": "column-visibility",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 367,
+      "id": "imports-resolve",
+      "item": "command-palette",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 368,
+      "id": "semantic-tokens",
+      "item": "command-palette",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 369,
+      "id": "imports-resolve",
+      "item": "confirm-dialog",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 370,
       "id": "semantic-tokens",
       "item": "confirm-dialog",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 364,
-      "id": "imports-resolve",
-      "item": "dashboard-01",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 365,
-      "id": "semantic-tokens",
-      "item": "dashboard-01",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 366,
-      "id": "imports-resolve",
-      "item": "data-chart",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 367,
-      "id": "semantic-tokens",
-      "item": "data-chart",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 368,
-      "id": "imports-resolve",
-      "item": "data-table",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 369,
-      "id": "semantic-tokens",
-      "item": "data-table",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 370,
-      "id": "imports-resolve",
-      "item": "data-view-01",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
       "key": 371,
-      "id": "semantic-tokens",
-      "item": "data-view-01",
+      "id": "imports-resolve",
+      "item": "dashboard-01",
       "status": "pass",
-      "detail": "no hardcoded colours"
+      "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
       "key": 372,
-      "id": "imports-resolve",
-      "item": "desktop-01",
+      "id": "semantic-tokens",
+      "item": "dashboard-01",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 373,
+      "id": "imports-resolve",
+      "item": "data-chart",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 374,
+      "id": "semantic-tokens",
+      "item": "data-chart",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 375,
+      "id": "imports-resolve",
+      "item": "data-table",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 376,
+      "id": "semantic-tokens",
+      "item": "data-table",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 377,
+      "id": "imports-resolve",
+      "item": "data-view-01",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 378,
+      "id": "semantic-tokens",
+      "item": "data-view-01",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 379,
+      "id": "imports-resolve",
+      "item": "desktop-01",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 380,
       "id": "semantic-tokens",
       "item": "desktop-01",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 374,
-      "id": "imports-resolve",
-      "item": "desktop-adapter",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 375,
-      "id": "semantic-tokens",
-      "item": "desktop-adapter",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 376,
-      "id": "imports-resolve",
-      "item": "empty-state",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 377,
-      "id": "semantic-tokens",
-      "item": "empty-state",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 378,
-      "id": "imports-resolve",
-      "item": "error-panel",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 379,
-      "id": "semantic-tokens",
-      "item": "error-panel",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 380,
-      "id": "imports-resolve",
-      "item": "feedback-01",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
       "key": 381,
-      "id": "semantic-tokens",
-      "item": "feedback-01",
+      "id": "imports-resolve",
+      "item": "desktop-adapter",
       "status": "pass",
-      "detail": "no hardcoded colours"
+      "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
       "key": 382,
-      "id": "imports-resolve",
-      "item": "file-upload",
+      "id": "semantic-tokens",
+      "item": "desktop-adapter",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 383,
+      "id": "imports-resolve",
+      "item": "empty-state",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 384,
+      "id": "semantic-tokens",
+      "item": "empty-state",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 385,
+      "id": "imports-resolve",
+      "item": "error-panel",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 386,
+      "id": "semantic-tokens",
+      "item": "error-panel",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 387,
+      "id": "imports-resolve",
+      "item": "feedback-01",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 388,
+      "id": "semantic-tokens",
+      "item": "feedback-01",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 389,
+      "id": "imports-resolve",
+      "item": "file-upload",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 390,
       "id": "semantic-tokens",
       "item": "file-upload",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 384,
-      "id": "imports-resolve",
-      "item": "filter-bar",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 385,
-      "id": "semantic-tokens",
-      "item": "filter-bar",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 386,
-      "id": "imports-resolve",
-      "item": "filter-chips",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 387,
-      "id": "semantic-tokens",
-      "item": "filter-chips",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 388,
-      "id": "imports-resolve",
-      "item": "forms-01",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 389,
-      "id": "semantic-tokens",
-      "item": "forms-01",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 390,
-      "id": "imports-resolve",
-      "item": "highlighted-text",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
       "key": 391,
-      "id": "semantic-tokens",
-      "item": "highlighted-text",
+      "id": "imports-resolve",
+      "item": "filter-bar",
       "status": "pass",
-      "detail": "no hardcoded colours"
+      "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
       "key": 392,
-      "id": "imports-resolve",
-      "item": "inline-message",
+      "id": "semantic-tokens",
+      "item": "filter-bar",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 393,
+      "id": "imports-resolve",
+      "item": "filter-chips",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 394,
+      "id": "semantic-tokens",
+      "item": "filter-chips",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 395,
+      "id": "imports-resolve",
+      "item": "forms-01",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 396,
+      "id": "semantic-tokens",
+      "item": "forms-01",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 397,
+      "id": "imports-resolve",
+      "item": "highlighted-text",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 398,
+      "id": "semantic-tokens",
+      "item": "highlighted-text",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 399,
+      "id": "imports-resolve",
+      "item": "inline-message",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 400,
       "id": "semantic-tokens",
       "item": "inline-message",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 394,
-      "id": "imports-resolve",
-      "item": "inspector-panel",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 395,
-      "id": "semantic-tokens",
-      "item": "inspector-panel",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 396,
-      "id": "imports-resolve",
-      "item": "key-value-editor",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 397,
-      "id": "semantic-tokens",
-      "item": "key-value-editor",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 398,
-      "id": "imports-resolve",
-      "item": "key-value-list",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 399,
-      "id": "semantic-tokens",
-      "item": "key-value-list",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 400,
-      "id": "imports-resolve",
-      "item": "log-panel",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
       "key": 401,
-      "id": "semantic-tokens",
-      "item": "log-panel",
+      "id": "imports-resolve",
+      "item": "inspector-panel",
       "status": "pass",
-      "detail": "no hardcoded colours"
+      "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
       "key": 402,
-      "id": "imports-resolve",
-      "item": "master-detail-01",
+      "id": "semantic-tokens",
+      "item": "inspector-panel",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 403,
+      "id": "imports-resolve",
+      "item": "key-value-editor",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 404,
+      "id": "semantic-tokens",
+      "item": "key-value-editor",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 405,
+      "id": "imports-resolve",
+      "item": "key-value-list",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 406,
+      "id": "semantic-tokens",
+      "item": "key-value-list",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 407,
+      "id": "imports-resolve",
+      "item": "log-panel",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 408,
+      "id": "semantic-tokens",
+      "item": "log-panel",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 409,
+      "id": "imports-resolve",
+      "item": "master-detail-01",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 410,
       "id": "semantic-tokens",
       "item": "master-detail-01",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 404,
-      "id": "imports-resolve",
-      "item": "menu-actions",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 405,
-      "id": "semantic-tokens",
-      "item": "menu-actions",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 406,
-      "id": "imports-resolve",
-      "item": "metric-strip",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 407,
-      "id": "semantic-tokens",
-      "item": "metric-strip",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 408,
-      "id": "imports-resolve",
-      "item": "nav-collapsible",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 409,
-      "id": "semantic-tokens",
-      "item": "nav-collapsible",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 410,
-      "id": "imports-resolve",
-      "item": "nav-documents",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
       "key": 411,
-      "id": "semantic-tokens",
-      "item": "nav-documents",
+      "id": "imports-resolve",
+      "item": "menu-actions",
       "status": "pass",
-      "detail": "no hardcoded colours"
+      "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
       "key": 412,
-      "id": "imports-resolve",
-      "item": "nav-user",
+      "id": "semantic-tokens",
+      "item": "menu-actions",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 413,
+      "id": "imports-resolve",
+      "item": "metric-comparison",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 414,
+      "id": "semantic-tokens",
+      "item": "metric-comparison",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 415,
+      "id": "imports-resolve",
+      "item": "metric-strip",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 416,
+      "id": "semantic-tokens",
+      "item": "metric-strip",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 417,
+      "id": "imports-resolve",
+      "item": "nav-collapsible",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 418,
+      "id": "semantic-tokens",
+      "item": "nav-collapsible",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 419,
+      "id": "imports-resolve",
+      "item": "nav-documents",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 420,
+      "id": "semantic-tokens",
+      "item": "nav-documents",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 421,
+      "id": "imports-resolve",
+      "item": "nav-user",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 422,
       "id": "semantic-tokens",
       "item": "nav-user",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 414,
-      "id": "imports-resolve",
-      "item": "number-input",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 415,
-      "id": "semantic-tokens",
-      "item": "number-input",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 416,
-      "id": "imports-resolve",
-      "item": "page-header",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 417,
-      "id": "semantic-tokens",
-      "item": "page-header",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 418,
-      "id": "imports-resolve",
-      "item": "parameter-panel",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 419,
-      "id": "semantic-tokens",
-      "item": "parameter-panel",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 420,
-      "id": "imports-resolve",
-      "item": "path-input",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 421,
-      "id": "semantic-tokens",
-      "item": "path-input",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 422,
-      "id": "imports-resolve",
-      "item": "section-cards",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
       "key": 423,
-      "id": "semantic-tokens",
-      "item": "section-cards",
+      "id": "imports-resolve",
+      "item": "number-input",
       "status": "pass",
-      "detail": "no hardcoded colours"
+      "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
       "key": 424,
-      "id": "imports-resolve",
-      "item": "segmented-control",
+      "id": "semantic-tokens",
+      "item": "number-input",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 425,
+      "id": "imports-resolve",
+      "item": "page-header",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 426,
+      "id": "semantic-tokens",
+      "item": "page-header",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 427,
+      "id": "imports-resolve",
+      "item": "parameter-panel",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 428,
+      "id": "semantic-tokens",
+      "item": "parameter-panel",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 429,
+      "id": "imports-resolve",
+      "item": "path-input",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 430,
+      "id": "semantic-tokens",
+      "item": "path-input",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 431,
+      "id": "imports-resolve",
+      "item": "section-cards",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 432,
+      "id": "semantic-tokens",
+      "item": "section-cards",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 433,
+      "id": "imports-resolve",
+      "item": "segmented-control",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 434,
       "id": "semantic-tokens",
       "item": "segmented-control",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 426,
-      "id": "imports-resolve",
-      "item": "settings-section",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 427,
-      "id": "semantic-tokens",
-      "item": "settings-section",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 428,
-      "id": "imports-resolve",
-      "item": "sidebar-07",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 429,
-      "id": "semantic-tokens",
-      "item": "sidebar-07",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 430,
-      "id": "imports-resolve",
-      "item": "sidebar-nav",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 431,
-      "id": "semantic-tokens",
-      "item": "sidebar-nav",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 432,
-      "id": "imports-resolve",
-      "item": "site-header",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 433,
-      "id": "semantic-tokens",
-      "item": "site-header",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 434,
-      "id": "imports-resolve",
-      "item": "sort-selector",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
       "key": 435,
-      "id": "semantic-tokens",
-      "item": "sort-selector",
+      "id": "imports-resolve",
+      "item": "settings-section",
       "status": "pass",
-      "detail": "no hardcoded colours"
+      "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
       "key": 436,
-      "id": "imports-resolve",
-      "item": "sparkline",
+      "id": "semantic-tokens",
+      "item": "settings-section",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 437,
+      "id": "imports-resolve",
+      "item": "sidebar-07",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 438,
+      "id": "semantic-tokens",
+      "item": "sidebar-07",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 439,
+      "id": "imports-resolve",
+      "item": "sidebar-nav",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 440,
+      "id": "semantic-tokens",
+      "item": "sidebar-nav",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 441,
+      "id": "imports-resolve",
+      "item": "site-header",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 442,
+      "id": "semantic-tokens",
+      "item": "site-header",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 443,
+      "id": "imports-resolve",
+      "item": "sort-selector",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 444,
+      "id": "semantic-tokens",
+      "item": "sort-selector",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 445,
+      "id": "imports-resolve",
+      "item": "sparkline",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 446,
       "id": "semantic-tokens",
       "item": "sparkline",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 438,
-      "id": "imports-resolve",
-      "item": "status-bar",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 439,
-      "id": "semantic-tokens",
-      "item": "status-bar",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 440,
-      "id": "imports-resolve",
-      "item": "status-indicator",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 441,
-      "id": "semantic-tokens",
-      "item": "status-indicator",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 442,
-      "id": "imports-resolve",
-      "item": "table-pagination",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 443,
-      "id": "semantic-tokens",
-      "item": "table-pagination",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 444,
-      "id": "imports-resolve",
-      "item": "tag-input",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 445,
-      "id": "semantic-tokens",
-      "item": "tag-input",
-      "status": "pass",
-      "detail": "no hardcoded colours"
-    },
-    {
-      "key": 446,
-      "id": "imports-resolve",
-      "item": "task-progress",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
       "key": 447,
-      "id": "semantic-tokens",
-      "item": "task-progress",
+      "id": "imports-resolve",
+      "item": "status-bar",
       "status": "pass",
-      "detail": "no hardcoded colours"
+      "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
       "key": 448,
-      "id": "imports-resolve",
-      "item": "team-switcher",
+      "id": "semantic-tokens",
+      "item": "status-bar",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 449,
+      "id": "imports-resolve",
+      "item": "status-indicator",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 450,
+      "id": "semantic-tokens",
+      "item": "status-indicator",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 451,
+      "id": "imports-resolve",
+      "item": "table-pagination",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 452,
+      "id": "semantic-tokens",
+      "item": "table-pagination",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 453,
+      "id": "imports-resolve",
+      "item": "tag-input",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 454,
+      "id": "semantic-tokens",
+      "item": "tag-input",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 455,
+      "id": "imports-resolve",
+      "item": "task-progress",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 456,
+      "id": "semantic-tokens",
+      "item": "task-progress",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 457,
+      "id": "imports-resolve",
+      "item": "team-switcher",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 458,
       "id": "semantic-tokens",
       "item": "team-switcher",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 450,
+      "key": 459,
       "id": "imports-resolve",
       "item": "tree-view",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
-      "key": 451,
+      "key": 460,
       "id": "semantic-tokens",
       "item": "tree-view",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 452,
+      "key": 461,
       "id": "imports-resolve",
       "item": "workspace-split-01",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
-      "key": 453,
+      "key": 462,
       "id": "semantic-tokens",
       "item": "workspace-split-01",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 454,
+      "key": 463,
       "id": "tests",
       "item": null,
       "status": "warn",
       "detail": "the registry tooling has unit tests (npm test); UI components are verified by hand in a browser, not by an automated suite (see docs/design/system.md)"
     },
     {
-      "key": 455,
+      "key": 464,
       "id": "category-valid",
       "item": "alert-dialog",
       "status": "pass",
       "detail": "category \"overlays\""
     },
     {
-      "key": 456,
-      "id": "primitive-metadata",
-      "item": "alert-dialog",
-      "status": "pass",
-      "detail": "catalogued"
-    },
-    {
-      "key": 457,
-      "id": "story-coverage",
-      "item": "alert-dialog",
-      "status": "pass",
-      "detail": "has a preview story"
-    },
-    {
-      "key": 458,
-      "id": "category-valid",
-      "item": "avatar",
-      "status": "pass",
-      "detail": "category \"data-display\""
-    },
-    {
-      "key": 459,
-      "id": "primitive-metadata",
-      "item": "avatar",
-      "status": "pass",
-      "detail": "catalogued"
-    },
-    {
-      "key": 460,
-      "id": "story-coverage",
-      "item": "avatar",
-      "status": "pass",
-      "detail": "has a preview story"
-    },
-    {
-      "key": 461,
-      "id": "category-valid",
-      "item": "badge",
-      "status": "pass",
-      "detail": "category \"data-display\""
-    },
-    {
-      "key": 462,
-      "id": "primitive-metadata",
-      "item": "badge",
-      "status": "pass",
-      "detail": "catalogued"
-    },
-    {
-      "key": 463,
-      "id": "story-coverage",
-      "item": "badge",
-      "status": "pass",
-      "detail": "has a preview story"
-    },
-    {
-      "key": 464,
-      "id": "category-valid",
-      "item": "breadcrumb",
-      "status": "pass",
-      "detail": "category \"navigation\""
-    },
-    {
       "key": 465,
       "id": "primitive-metadata",
-      "item": "breadcrumb",
+      "item": "alert-dialog",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 466,
       "id": "story-coverage",
-      "item": "breadcrumb",
+      "item": "alert-dialog",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 467,
       "id": "category-valid",
-      "item": "button",
+      "item": "avatar",
       "status": "pass",
-      "detail": "category \"actions\""
+      "detail": "category \"data-display\""
     },
     {
       "key": 468,
       "id": "primitive-metadata",
-      "item": "button",
+      "item": "avatar",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 469,
       "id": "story-coverage",
-      "item": "button",
+      "item": "avatar",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 470,
       "id": "category-valid",
-      "item": "card",
+      "item": "badge",
       "status": "pass",
-      "detail": "category \"panels-containers\""
+      "detail": "category \"data-display\""
     },
     {
       "key": 471,
       "id": "primitive-metadata",
-      "item": "card",
+      "item": "badge",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 472,
       "id": "story-coverage",
-      "item": "card",
+      "item": "badge",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 473,
       "id": "category-valid",
-      "item": "chart",
+      "item": "breadcrumb",
       "status": "pass",
-      "detail": "category \"charts\""
+      "detail": "category \"navigation\""
     },
     {
       "key": 474,
       "id": "primitive-metadata",
-      "item": "chart",
+      "item": "breadcrumb",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 475,
       "id": "story-coverage",
-      "item": "chart",
+      "item": "breadcrumb",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 476,
       "id": "category-valid",
-      "item": "checkbox",
+      "item": "button",
       "status": "pass",
-      "detail": "category \"selection\""
+      "detail": "category \"actions\""
     },
     {
       "key": 477,
       "id": "primitive-metadata",
-      "item": "checkbox",
+      "item": "button",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 478,
       "id": "story-coverage",
-      "item": "checkbox",
+      "item": "button",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 479,
       "id": "category-valid",
-      "item": "collapsible",
+      "item": "card",
       "status": "pass",
       "detail": "category \"panels-containers\""
     },
     {
       "key": 480,
       "id": "primitive-metadata",
-      "item": "collapsible",
+      "item": "card",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 481,
       "id": "story-coverage",
-      "item": "collapsible",
+      "item": "card",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 482,
       "id": "category-valid",
-      "item": "command",
+      "item": "chart",
       "status": "pass",
-      "detail": "category \"search-filtering\""
+      "detail": "category \"charts\""
     },
     {
       "key": 483,
       "id": "primitive-metadata",
-      "item": "command",
+      "item": "chart",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 484,
       "id": "story-coverage",
-      "item": "command",
+      "item": "chart",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 485,
       "id": "category-valid",
-      "item": "context-menu",
+      "item": "checkbox",
       "status": "pass",
-      "detail": "category \"overlays\""
+      "detail": "category \"selection\""
     },
     {
       "key": 486,
       "id": "primitive-metadata",
-      "item": "context-menu",
+      "item": "checkbox",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 487,
       "id": "story-coverage",
-      "item": "context-menu",
+      "item": "checkbox",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 488,
       "id": "category-valid",
-      "item": "dialog",
+      "item": "collapsible",
       "status": "pass",
-      "detail": "category \"overlays\""
+      "detail": "category \"panels-containers\""
     },
     {
       "key": 489,
       "id": "primitive-metadata",
-      "item": "dialog",
+      "item": "collapsible",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 490,
       "id": "story-coverage",
-      "item": "dialog",
+      "item": "collapsible",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 491,
       "id": "category-valid",
-      "item": "drawer",
+      "item": "command",
       "status": "pass",
-      "detail": "category \"overlays\""
+      "detail": "category \"search-filtering\""
     },
     {
       "key": 492,
       "id": "primitive-metadata",
-      "item": "drawer",
+      "item": "command",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 493,
       "id": "story-coverage",
-      "item": "drawer",
+      "item": "command",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 494,
       "id": "category-valid",
-      "item": "dropdown-menu",
+      "item": "context-menu",
       "status": "pass",
       "detail": "category \"overlays\""
     },
     {
       "key": 495,
       "id": "primitive-metadata",
-      "item": "dropdown-menu",
+      "item": "context-menu",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 496,
       "id": "story-coverage",
-      "item": "dropdown-menu",
+      "item": "context-menu",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 497,
       "id": "category-valid",
-      "item": "field",
+      "item": "dialog",
       "status": "pass",
-      "detail": "category \"forms-settings\""
+      "detail": "category \"overlays\""
     },
     {
       "key": 498,
       "id": "primitive-metadata",
-      "item": "field",
+      "item": "dialog",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 499,
       "id": "story-coverage",
-      "item": "field",
+      "item": "dialog",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 500,
       "id": "category-valid",
-      "item": "input",
+      "item": "drawer",
       "status": "pass",
-      "detail": "category \"inputs\""
+      "detail": "category \"overlays\""
     },
     {
       "key": 501,
       "id": "primitive-metadata",
-      "item": "input",
+      "item": "drawer",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 502,
       "id": "story-coverage",
-      "item": "input",
+      "item": "drawer",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 503,
       "id": "category-valid",
-      "item": "input-group",
+      "item": "dropdown-menu",
       "status": "pass",
-      "detail": "category \"forms-settings\""
+      "detail": "category \"overlays\""
     },
     {
       "key": 504,
       "id": "primitive-metadata",
-      "item": "input-group",
+      "item": "dropdown-menu",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 505,
       "id": "story-coverage",
-      "item": "input-group",
+      "item": "dropdown-menu",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 506,
       "id": "category-valid",
-      "item": "label",
+      "item": "field",
       "status": "pass",
-      "detail": "category \"inputs\""
+      "detail": "category \"forms-settings\""
     },
     {
       "key": 507,
       "id": "primitive-metadata",
-      "item": "label",
+      "item": "field",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 508,
       "id": "story-coverage",
-      "item": "label",
+      "item": "field",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 509,
       "id": "category-valid",
-      "item": "popover",
+      "item": "input",
       "status": "pass",
-      "detail": "category \"overlays\""
+      "detail": "category \"inputs\""
     },
     {
       "key": 510,
       "id": "primitive-metadata",
-      "item": "popover",
+      "item": "input",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 511,
       "id": "story-coverage",
-      "item": "popover",
+      "item": "input",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 512,
       "id": "category-valid",
-      "item": "progress",
+      "item": "input-group",
       "status": "pass",
-      "detail": "category \"feedback-status\""
+      "detail": "category \"forms-settings\""
     },
     {
       "key": 513,
       "id": "primitive-metadata",
-      "item": "progress",
+      "item": "input-group",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 514,
       "id": "story-coverage",
-      "item": "progress",
+      "item": "input-group",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 515,
       "id": "category-valid",
-      "item": "radio-group",
+      "item": "label",
       "status": "pass",
-      "detail": "category \"selection\""
+      "detail": "category \"inputs\""
     },
     {
       "key": 516,
       "id": "primitive-metadata",
-      "item": "radio-group",
+      "item": "label",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 517,
       "id": "story-coverage",
-      "item": "radio-group",
+      "item": "label",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 518,
       "id": "category-valid",
-      "item": "resizable",
+      "item": "popover",
       "status": "pass",
-      "detail": "category \"panels-containers\""
+      "detail": "category \"overlays\""
     },
     {
       "key": 519,
       "id": "primitive-metadata",
-      "item": "resizable",
+      "item": "popover",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 520,
       "id": "story-coverage",
-      "item": "resizable",
+      "item": "popover",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 521,
       "id": "category-valid",
-      "item": "scroll-area",
+      "item": "progress",
       "status": "pass",
-      "detail": "category \"panels-containers\""
+      "detail": "category \"feedback-status\""
     },
     {
       "key": 522,
       "id": "primitive-metadata",
-      "item": "scroll-area",
+      "item": "progress",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 523,
       "id": "story-coverage",
-      "item": "scroll-area",
+      "item": "progress",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 524,
       "id": "category-valid",
-      "item": "select",
+      "item": "radio-group",
       "status": "pass",
       "detail": "category \"selection\""
     },
     {
       "key": 525,
       "id": "primitive-metadata",
-      "item": "select",
+      "item": "radio-group",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 526,
       "id": "story-coverage",
-      "item": "select",
+      "item": "radio-group",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 527,
       "id": "category-valid",
-      "item": "separator",
+      "item": "resizable",
       "status": "pass",
       "detail": "category \"panels-containers\""
     },
     {
       "key": 528,
       "id": "primitive-metadata",
-      "item": "separator",
+      "item": "resizable",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 529,
       "id": "story-coverage",
-      "item": "separator",
+      "item": "resizable",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 530,
       "id": "category-valid",
-      "item": "sheet",
+      "item": "scroll-area",
       "status": "pass",
-      "detail": "category \"overlays\""
+      "detail": "category \"panels-containers\""
     },
     {
       "key": 531,
       "id": "primitive-metadata",
-      "item": "sheet",
+      "item": "scroll-area",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 532,
       "id": "story-coverage",
-      "item": "sheet",
+      "item": "scroll-area",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 533,
       "id": "category-valid",
-      "item": "sidebar",
+      "item": "select",
       "status": "pass",
-      "detail": "category \"navigation\""
+      "detail": "category \"selection\""
     },
     {
       "key": 534,
       "id": "primitive-metadata",
-      "item": "sidebar",
+      "item": "select",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 535,
       "id": "story-coverage",
-      "item": "sidebar",
+      "item": "select",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 536,
       "id": "category-valid",
-      "item": "skeleton",
+      "item": "separator",
       "status": "pass",
-      "detail": "category \"feedback-status\""
+      "detail": "category \"panels-containers\""
     },
     {
       "key": 537,
       "id": "primitive-metadata",
-      "item": "skeleton",
+      "item": "separator",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 538,
       "id": "story-coverage",
-      "item": "skeleton",
+      "item": "separator",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 539,
       "id": "category-valid",
-      "item": "slider",
+      "item": "sheet",
       "status": "pass",
-      "detail": "category \"inputs\""
+      "detail": "category \"overlays\""
     },
     {
       "key": 540,
       "id": "primitive-metadata",
-      "item": "slider",
+      "item": "sheet",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 541,
       "id": "story-coverage",
-      "item": "slider",
+      "item": "sheet",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 542,
       "id": "category-valid",
-      "item": "sonner",
+      "item": "sidebar",
       "status": "pass",
-      "detail": "category \"feedback-status\""
+      "detail": "category \"navigation\""
     },
     {
       "key": 543,
       "id": "primitive-metadata",
-      "item": "sonner",
+      "item": "sidebar",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 544,
       "id": "story-coverage",
-      "item": "sonner",
+      "item": "sidebar",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 545,
       "id": "category-valid",
-      "item": "switch",
+      "item": "skeleton",
       "status": "pass",
-      "detail": "category \"selection\""
+      "detail": "category \"feedback-status\""
     },
     {
       "key": 546,
       "id": "primitive-metadata",
-      "item": "switch",
+      "item": "skeleton",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 547,
       "id": "story-coverage",
-      "item": "switch",
+      "item": "skeleton",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 548,
       "id": "category-valid",
-      "item": "table",
+      "item": "slider",
       "status": "pass",
-      "detail": "category \"data-display\""
+      "detail": "category \"inputs\""
     },
     {
       "key": 549,
       "id": "primitive-metadata",
-      "item": "table",
+      "item": "slider",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 550,
       "id": "story-coverage",
-      "item": "table",
+      "item": "slider",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 551,
       "id": "category-valid",
-      "item": "tabs",
+      "item": "sonner",
       "status": "pass",
-      "detail": "category \"navigation\""
+      "detail": "category \"feedback-status\""
     },
     {
       "key": 552,
       "id": "primitive-metadata",
-      "item": "tabs",
+      "item": "sonner",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 553,
       "id": "story-coverage",
-      "item": "tabs",
+      "item": "sonner",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 554,
       "id": "category-valid",
-      "item": "textarea",
+      "item": "switch",
       "status": "pass",
-      "detail": "category \"inputs\""
+      "detail": "category \"selection\""
     },
     {
       "key": 555,
       "id": "primitive-metadata",
-      "item": "textarea",
+      "item": "switch",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 556,
       "id": "story-coverage",
-      "item": "textarea",
+      "item": "switch",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 557,
       "id": "category-valid",
-      "item": "toggle",
+      "item": "table",
       "status": "pass",
-      "detail": "category \"actions\""
+      "detail": "category \"data-display\""
     },
     {
       "key": 558,
       "id": "primitive-metadata",
-      "item": "toggle",
+      "item": "table",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 559,
       "id": "story-coverage",
-      "item": "toggle",
+      "item": "table",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 560,
       "id": "category-valid",
-      "item": "toggle-group",
+      "item": "tabs",
       "status": "pass",
-      "detail": "category \"selection\""
+      "detail": "category \"navigation\""
     },
     {
       "key": 561,
       "id": "primitive-metadata",
-      "item": "toggle-group",
+      "item": "tabs",
       "status": "pass",
       "detail": "catalogued"
     },
     {
       "key": 562,
       "id": "story-coverage",
-      "item": "toggle-group",
+      "item": "tabs",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
       "key": 563,
       "id": "category-valid",
+      "item": "textarea",
+      "status": "pass",
+      "detail": "category \"inputs\""
+    },
+    {
+      "key": 564,
+      "id": "primitive-metadata",
+      "item": "textarea",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 565,
+      "id": "story-coverage",
+      "item": "textarea",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 566,
+      "id": "category-valid",
+      "item": "toggle",
+      "status": "pass",
+      "detail": "category \"actions\""
+    },
+    {
+      "key": 567,
+      "id": "primitive-metadata",
+      "item": "toggle",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 568,
+      "id": "story-coverage",
+      "item": "toggle",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 569,
+      "id": "category-valid",
+      "item": "toggle-group",
+      "status": "pass",
+      "detail": "category \"selection\""
+    },
+    {
+      "key": 570,
+      "id": "primitive-metadata",
+      "item": "toggle-group",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 571,
+      "id": "story-coverage",
+      "item": "toggle-group",
+      "status": "pass",
+      "detail": "has a preview story"
+    },
+    {
+      "key": 572,
+      "id": "category-valid",
       "item": "tooltip",
       "status": "pass",
       "detail": "category \"overlays\""
     },
     {
-      "key": 564,
+      "key": 573,
       "id": "primitive-metadata",
       "item": "tooltip",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 565,
+      "key": 574,
       "id": "story-coverage",
       "item": "tooltip",
       "status": "pass",

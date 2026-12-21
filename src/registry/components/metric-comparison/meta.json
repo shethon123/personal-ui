@@ -1,0 +1,41 @@
+{
+  "id": "metric-comparison",
+  "title": "Metric comparison",
+  "category": "data-display",
+  "level": "composite",
+  "purpose": "Compare the same metrics across two or more items and show the difference to a baseline.",
+  "scenarios": [
+    "compare two runs",
+    "before and after",
+    "version comparison"
+  ],
+  "states": [
+    "default",
+    "empty"
+  ],
+  "summary": "Side-by-side metric table with a baseline, signed differences and better or worse colouring.",
+  "tags": [
+    "compare",
+    "metrics",
+    "difference"
+  ],
+  "keywords": [
+    "side by side",
+    "baseline",
+    "delta",
+    "versus",
+    "diff"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "metric-comparison",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "MetricComparison"
+  ]
+}
