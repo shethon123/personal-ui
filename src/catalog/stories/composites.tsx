@@ -1,6 +1,7 @@
 import { ActivityIcon, BuildingIcon, FileTextIcon, FolderIcon, HomeIcon, InboxIcon, SettingsIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
 import { SidebarProvider } from "@/components/ui/sidebar"
 import { ChartAreaInteractive } from "@/registry/components/chart-area-interactive/chart-area-interactive"
 import { DataTable, type DataTableColumn } from "@/registry/components/data-table/data-table"
@@ -32,7 +33,8 @@ import { StatusIndicator } from "@/registry/components/status-indicator/status-i
 import { InspectorPanel, InspectorSection } from "@/registry/components/inspector-panel/inspector-panel"
 import { CodeViewer } from "@/registry/components/code-viewer/code-viewer"
 import { HighlightedText } from "@/registry/components/highlighted-text/highlighted-text"
-import { ChartDemo, ChipsDemo, TasksDemo, ColumnsDemo, PathDemo, TreeDemo, KeyValueDemo, NumberDemo, PaginationDemo, SegmentedDemo, TagDemo, ToolbarDemo } from "./control-demos"
+import { PageHeader } from "@/registry/components/page-header/page-header"
+import { MasterDetailDemo, SortDemo, ChartDemo, ChipsDemo, TasksDemo, ColumnsDemo, PathDemo, TreeDemo, KeyValueDemo, NumberDemo, PaginationDemo, SegmentedDemo, TagDemo, ToolbarDemo } from "./control-demos"
 import { story } from "./types"
 
 // ---------------------------------------------------------------- sample data (catalog-only, not part of any item)
@@ -396,5 +398,35 @@ export const composites = [
   story("highlighted-text", {
     base: { text: "Quarterly report for the finance team", query: "report finance" },
     render: (p) => <p className="text-sm"><HighlightedText text={p.text} query={String(p.query).split(" ")} /></p>,
+  }),
+  story("page-header", {
+    base: { title: "Datasets", description: "Files available to your experiments.", variant: "page", meta: "" },
+    controls: [{ name: "title", kind: "text" }, { name: "description", kind: "text" }, { name: "variant", kind: "select", options: ["page", "section"] }],
+    render: (p) => (
+      <div className="w-[36rem] max-w-full">
+        <PageHeader
+          title={p.title}
+          description={p.description || undefined}
+          variant={p.variant}
+          meta={<Badge variant="secondary">24</Badge>}
+          actions={<><Button size="sm" variant="outline">Export</Button><Button size="sm">Import</Button></>}
+          breadcrumb={<span className="text-xs text-muted-foreground">Projects / Alpha</span>}
+          tabs={<span className="text-xs text-muted-foreground">(tabs go here)</span>}
+        />
+      </div>
+    ),
+  }),
+  story("sort-selector", {
+    controls: [{ name: "size", kind: "select", options: ["default", "sm"] }, { name: "disabled", kind: "boolean" }],
+    base: { size: "sm" },
+    states: { disabled: { disabled: true } },
+    render: (p) => <SortDemo disabled={p.disabled} size={p.size} />,
+  }),
+  story("master-detail-01", {
+    frame: "fill",
+    base: { listWidth: "md" },
+    controls: [{ name: "listWidth", kind: "select", options: ["sm", "md", "lg"] }],
+    states: { empty: { empty: true } },
+    render: (p) => <MasterDetailDemo empty={p.empty} listWidth={p.listWidth} />,
   }),
 ]

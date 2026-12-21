@@ -1133,6 +1133,43 @@
       }
     },
     {
+      "name": "master-detail-01",
+      "type": "registry:block",
+      "title": "Master-detail",
+      "description": "List and detail panes with a fixed list width and a Back button on narrow screens.",
+      "categories": [
+        "layouts"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "button",
+        "use-mobile",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/layouts/master-detail-01/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/layouts/master-detail-01/index.ts"
+        },
+        {
+          "path": "src/registry/layouts/master-detail-01/master-detail.tsx",
+          "type": "registry:component",
+          "target": "src/registry/layouts/master-detail-01/master-detail.tsx"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
       "name": "menu-actions",
       "type": "registry:block",
       "title": "Menu actions",
@@ -1352,6 +1389,41 @@
           "path": "src/registry/components/number-input/number-input.tsx",
           "type": "registry:component",
           "target": "src/registry/components/number-input/number-input.tsx"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "page-header",
+      "type": "registry:block",
+      "title": "Page and section header",
+      "description": "Title block with optional description, meta, actions, breadcrumb and tabs, in page or section size.",
+      "categories": [
+        "panels-containers"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/page-header/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/page-header/index.ts"
+        },
+        {
+          "path": "src/registry/components/page-header/page-header.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/page-header/page-header.tsx"
         }
       ],
       "meta": {
@@ -1684,6 +1756,43 @@
           "path": "src/registry/components/site-header/site-header.tsx",
           "type": "registry:component",
           "target": "src/registry/components/site-header/site-header.tsx"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "sort-selector",
+      "type": "registry:block",
+      "title": "Sort selector",
+      "description": "Field picker plus an ascending and descending toggle with custom direction labels.",
+      "categories": [
+        "search-filtering"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "button",
+        "select",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/sort-selector/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/sort-selector/index.ts"
+        },
+        {
+          "path": "src/registry/components/sort-selector/sort-selector.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/sort-selector/sort-selector.tsx"
         }
       ],
       "meta": {

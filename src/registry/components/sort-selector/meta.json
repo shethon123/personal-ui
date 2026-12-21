@@ -1,0 +1,39 @@
+{
+  "id": "sort-selector",
+  "title": "Sort selector",
+  "category": "search-filtering",
+  "level": "composite",
+  "purpose": "Choose what a list is sorted by and flip the direction.",
+  "scenarios": [
+    "sort a list",
+    "order table rows"
+  ],
+  "states": [
+    "default",
+    "disabled"
+  ],
+  "summary": "Field picker plus an ascending and descending toggle with custom direction labels.",
+  "tags": [
+    "sort",
+    "order",
+    "direction"
+  ],
+  "keywords": [
+    "sort by",
+    "ascending descending",
+    "order by",
+    "newest first"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "sort-selector",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "SortSelector"
+  ]
+}

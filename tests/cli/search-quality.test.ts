@@ -181,6 +181,13 @@ const HELD_OUT_V8: Case[] = [
   { query: "highlight the matching words in search results", expect: "highlighted-text", within: 1 },
 ]
 
+// v9: layouts and sort. Written with the components (regression set).
+const HELD_OUT_V9: Case[] = [
+  { query: "title with description and action buttons at the top of a screen", expect: "page-header", within: 1 },
+  { query: "choose sort field and ascending or descending", expect: "sort-selector", within: 1 },
+  { query: "list on the left and selected item details on the right", expect: "master-detail-01", within: 2 },
+]
+
 /**
  * Minimum passes per set. These can only go up: a drop means search got worse. Known misses are listed so they are
  * not forgotten:
@@ -189,7 +196,7 @@ const HELD_OUT_V8: Case[] = [
  *  - v4 (the current clean estimate, 9/12): "two columns where I can adjust the width" shares no words with
  *    the catalog; "try again" is not linked to "retry"; "empty list" is split between feedback-01 and data-view-01.
  */
-const MIN = { tuning: 28, v1: 11, v2: 13, v3: 13, v4: 11, v5: 23, v6: 6, v7: 3, v8: 8 }
+const MIN = { tuning: 28, v1: 11, v2: 13, v3: 13, v4: 11, v5: 23, v6: 6, v7: 3, v8: 8, v9: 3 }
 
 // A query written for a template is also answered correctly by any component that template is built from
 // ("empty state when there is no data" -> empty-state is a better answer than feedback-01). The MIN values below
@@ -265,6 +272,13 @@ describe("search quality", () => {
     const failed = results.filter((r) => !r.ok)
     console.log(`held-out v8: ${results.length - failed.length}/${results.length}`, failed.map((f) => `\n  "${f.query}" wanted ${f.expect}, got ${f.got.join(", ")}`).join(""))
     expect(results.length - failed.length).toBeGreaterThanOrEqual(MIN.v8)
+  })
+
+  it("held-out set v9 (layouts and sort)", () => {
+    const results = score(HELD_OUT_V9)
+    const failed = results.filter((r) => !r.ok)
+    console.log(`held-out v9: ${results.length - failed.length}/${results.length}`, failed.map((f) => `\n  "${f.query}" wanted ${f.expect}, got ${f.got.join(", ")}`).join(""))
+    expect(results.length - failed.length).toBeGreaterThanOrEqual(MIN.v9)
   })
 
   it("returns nothing for things the catalog does not have", () => {

@@ -1,0 +1,39 @@
+{
+  "id": "page-header",
+  "title": "Page and section header",
+  "category": "panels-containers",
+  "level": "composite",
+  "purpose": "Head a screen or a section with a title, description and actions.",
+  "scenarios": [
+    "screen title",
+    "section heading",
+    "title with actions"
+  ],
+  "states": [
+    "default"
+  ],
+  "summary": "Title block with optional description, meta, actions, breadcrumb and tabs, in page or section size.",
+  "tags": [
+    "header",
+    "title",
+    "heading"
+  ],
+  "keywords": [
+    "page title",
+    "section title",
+    "toolbar title",
+    "page heading"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "page-header",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "PageHeader"
+  ]
+}

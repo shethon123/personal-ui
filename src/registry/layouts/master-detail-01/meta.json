@@ -1,0 +1,46 @@
+{
+  "id": "master-detail-01",
+  "title": "Master-detail",
+  "category": "layouts",
+  "level": "layout",
+  "purpose": "Show a list beside the details of the selected item, one pane at a time on narrow screens.",
+  "scenarios": [
+    "records with details",
+    "mail style reader",
+    "settings categories"
+  ],
+  "states": [
+    "default",
+    "empty"
+  ],
+  "summary": "List and detail panes with a fixed list width and a Back button on narrow screens.",
+  "tags": [
+    "master detail",
+    "list",
+    "details"
+  ],
+  "keywords": [
+    "list and detail",
+    "selected item pane",
+    "reader layout",
+    "two pane"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "master-detail-01",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "MasterDetail"
+  ],
+  "previews": [
+    {
+      "label": "Default",
+      "route": "preview/master-detail-01"
+    }
+  ]
+}

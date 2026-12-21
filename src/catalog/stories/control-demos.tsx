@@ -4,6 +4,8 @@ import { CopyIcon, LayoutGridIcon, ListIcon, SaveIcon, TableIcon, Trash2Icon, Bo
 import { DataChart } from "@/registry/components/data-chart/data-chart"
 import { FilterChips, type FilterChip } from "@/registry/components/filter-chips/filter-chips"
 import { TaskProgress, type TaskItem } from "@/registry/components/task-progress/task-progress"
+import { MasterDetail } from "@/registry/layouts/master-detail-01/master-detail"
+import { SortSelector, type SortState } from "@/registry/components/sort-selector/sort-selector"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { FileIcon, FolderIcon, FolderOpenIcon } from "lucide-react"
 import { ColumnVisibility } from "@/registry/components/column-visibility/column-visibility"
@@ -189,5 +191,61 @@ export function ChipsDemo({ empty }: { empty?: boolean }) {
       <FilterChips chips={chips} onRemove={(id) => setChips((c) => c.filter((x) => x.id !== id))} onClearAll={() => setChips([])} />
       {chips.length === 0 && <span className="text-sm text-muted-foreground">No filters (the component renders nothing).</span>}
     </div>
+  )
+}
+
+// ---------------------------------------------------------------- layout and sort demos
+
+const FILES = [
+  { id: "report", name: "report.csv", size: "1.2 MB", rows: "20,000" },
+  { id: "users", name: "users.json", size: "340 KB", rows: "4,100" },
+  { id: "logs", name: "server.log", size: "8.4 MB", rows: "92,310" },
+  { id: "notes", name: "notes.md", size: "2 KB", rows: "48" },
+]
+export function MasterDetailDemo({ empty, listWidth, startSelected }: { empty?: boolean; listWidth?: "sm" | "md" | "lg"; startSelected?: boolean }) {
+  const [selected, setSelected] = useState<string | null>(startSelected ? "users" : null)
+  const file = FILES.find((f) => f.id === selected)
+  return (
+    <div className="h-full overflow-hidden rounded-lg border bg-card">
+      <MasterDetail
+        listWidth={listWidth}
+        hasSelection={!empty && !!file}
+        onBack={() => setSelected(null)}
+        backLabel="Back to files"
+        emptyDetail="Select a file to see its details."
+        list={
+          <ul role="listbox" aria-label="Files">
+            {FILES.map((f) => (
+              <li key={f.id} role="option" aria-selected={f.id === selected}>
+                <button type="button" onClick={() => setSelected(f.id)} className={`flex w-full flex-col items-start gap-0.5 border-b px-3 py-2.5 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset ${f.id === selected ? "bg-accent" : ""}`}>
+                  <span className="text-sm font-medium">{f.name}</span>
+                  <span className="text-xs text-muted-foreground">{f.size}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        }
+        detail={
+          <div className="flex flex-col gap-2 p-4">
+            <h3 className="text-base font-semibold">{file?.name}</h3>
+            <p className="text-sm text-muted-foreground">{file?.rows} rows · {file?.size}</p>
+          </div>
+        }
+      />
+    </div>
+  )
+}
+
+export function SortDemo({ disabled, size }: { disabled?: boolean; size?: "default" | "sm" }) {
+  const [sort, setSort] = useState<SortState>({ key: "updated", direction: "desc" })
+  return (
+    <SortSelector
+      value={sort}
+      onValueChange={setSort}
+      disabled={disabled}
+      size={size}
+      options={[{ value: "name", label: "Name" }, { value: "updated", label: "Last updated" }, { value: "size", label: "Size" }]}
+      directionLabels={sort.key === "name" ? { asc: "A to Z", desc: "Z to A" } : { asc: "Oldest first", desc: "Newest first" }}
+    />
   )
 }
