@@ -21,7 +21,9 @@ import { Button } from "@/components/ui/button"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { cn } from "@/lib/utils"
 import { DataView, type DataViewColumn, type DataViewFacet } from "@/registry/blocks/data-view-01"
+import { ConfirmDialog } from "@/registry/blocks/feedback-01"
 import { tasks, type Task } from "@/catalog/mock/data-view-01"
+import { DensityToggle } from "@/catalog/DensityToggle"
 import { ThemeToggle } from "@/catalog/ThemeToggle"
 
 const VERB_ICON: Record<string, LucideIcon> = {
@@ -142,6 +144,8 @@ type Mode = "ready" | "loading" | "error" | "empty"
 
 export function DataView01Preview() {
   const [mode, setMode] = useState<Mode>("loading")
+  const [rows, setRows] = useState(tasks)
+  const [pendingDelete, setPendingDelete] = useState<Task | null>(null)
 
   // Simulated fetch: the loading state shows briefly on first load and on retry.
   const load = () => {
@@ -175,6 +179,7 @@ export function DataView01Preview() {
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
+          <DensityToggle />
           <ThemeToggle />
           <Button onClick={() => toast("New task")}>
             <PlusIcon /> New task
@@ -182,7 +187,7 @@ export function DataView01Preview() {
         </div>
       </header>
       <DataView
-        data={mode === "empty" ? [] : tasks}
+        data={mode === "empty" ? [] : rows}
         columns={columns}
         facets={facets}
         getSearchText={(t) => `${t.title} ${t.assignee}`}
@@ -203,7 +208,7 @@ export function DataView01Preview() {
         rowActions={(t) => [
           { label: "Edit", onSelect: () => toast(`Edit "${t.title}"`) },
           { label: "Duplicate", onSelect: () => toast(`Duplicated "${t.title}"`) },
-          { label: "Delete", variant: "destructive", separatorBefore: true, onSelect: () => toast.error(`Deleted "${t.title}" (demo)`) },
+          { label: "Delete", variant: "destructive", separatorBefore: true, onSelect: () => setPendingDelete(t) },
         ]}
         metrics={(rows) => {
           const done = rows.filter((r) => r.status === "Done").length
@@ -214,6 +219,19 @@ export function DataView01Preview() {
             { id: "done", label: "Done", value: rows.length ? `${Math.round((done / rows.length) * 100)}%` : "0%", hint: `${done} of ${rows.length}`, icon: <CircleCheckIcon />, tone: "success" },
             { id: "hours", label: "Estimated hours", value: String(hours), icon: <ClockIcon />, tone: "info" },
           ]
+        }}
+      />
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        onOpenChange={(open) => !open && setPendingDelete(null)}
+        title={`Delete "${pendingDelete?.title ?? ""}"?`}
+        description="This removes the task from the list. This demo cannot undo it."
+        confirmLabel="Delete"
+        destructive
+        onConfirm={() => {
+          if (!pendingDelete) return
+          setRows((list) => list.filter((r) => r.id !== pendingDelete.id))
+          toast(`Deleted "${pendingDelete.title}"`)
         }}
       />
     </div>

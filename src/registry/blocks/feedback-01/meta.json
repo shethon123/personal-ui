@@ -1,14 +1,30 @@
 {
   "id": "feedback-01",
   "category": "feedback",
-  "summary": "Empty state and inline error panel with retry",
-  "tags": ["empty", "error", "retry", "feedback"],
-  "platforms": ["web", "electron"],
+  "summary": "Empty state, inline error panel with retry, and confirmation dialog for destructive actions",
+  "tags": [
+    "empty",
+    "error",
+    "retry",
+    "confirm",
+    "feedback"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
   "status": "experimental",
   "version": "1.0.0",
   "registryItem": "feedback-01",
   "source": "original",
   "license": "private project terms",
-  "registryDependencies": ["button"],
-  "exports": ["EmptyState", "ErrorPanel"]
+  "registryDependencies": [
+    "button",
+    "alert-dialog"
+  ],
+  "exports": [
+    "EmptyState",
+    "ErrorPanel",
+    "ConfirmDialog"
+  ]
 }

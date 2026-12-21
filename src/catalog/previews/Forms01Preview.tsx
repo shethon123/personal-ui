@@ -16,6 +16,7 @@ import {
   type ParameterValue,
   type UploadItem,
 } from "@/registry/blocks/forms-01"
+import { DensityToggle } from "@/catalog/DensityToggle"
 import { ThemeToggle } from "@/catalog/ThemeToggle"
 
 const PARAMETERS: Parameter[] = [
@@ -73,7 +74,10 @@ export function Forms01Preview() {
           <h1 className="text-lg font-semibold">Settings</h1>
           <p className="text-sm text-muted-foreground">Manage your profile, preferences and defaults.</p>
         </div>
-        <div className="ml-auto"><ThemeToggle /></div>
+        <div className="ml-auto flex items-center gap-2">
+          <DensityToggle />
+          <ThemeToggle />
+        </div>
       </header>
 
       <SettingsSection

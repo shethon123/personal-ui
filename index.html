@@ -6,11 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>personal-ui</title>
     <script>
-    // Apply the saved theme before first paint to avoid a flash.
+    // Apply the saved theme and density before first paint to avoid a flash.
     (function () {
       var t = localStorage.getItem('theme');
       var dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
       document.documentElement.classList.add(dark ? 'dark' : 'light');
+      document.documentElement.dataset.density = localStorage.getItem('density') === 'compact' ? 'compact' : 'comfortable';
     })();
   </script>
 </head>

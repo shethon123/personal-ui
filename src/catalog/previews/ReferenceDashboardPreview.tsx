@@ -36,7 +36,10 @@ import {
 import { DataView, type DataViewColumn } from "@/registry/blocks/data-view-01"
 import { activity, metrics, visitors } from "@/catalog/mock/dashboard-01"
 import { tasks, type Task } from "@/catalog/mock/data-view-01"
+import { DensityToggle } from "@/catalog/DensityToggle"
 import { ThemeToggle } from "@/catalog/ThemeToggle"
+import { useDensity } from "@/components/density-provider"
+import { useTheme } from "@/components/theme-provider"
 
 const TONE = { success: "bg-success", info: "bg-info", warning: "bg-warning" } as const
 const STATUS_TONE = { Done: "bg-success", "In progress": "bg-info", Open: "bg-muted-foreground/50" } as const
@@ -69,6 +72,8 @@ const PAGES = [
 ]
 
 function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const { resolvedTheme, setTheme } = useTheme()
+  const { density, setDensity } = useDensity()
   return (
     <CommandDialog open={open} onOpenChange={onOpenChange} title="Command palette" description="Jump to a screen">
       <Command>
@@ -87,6 +92,24 @@ function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (
                 {page.label}
               </CommandItem>
             ))}
+          </CommandGroup>
+          <CommandGroup heading="Preferences">
+            <CommandItem
+              onSelect={() => {
+                setTheme(resolvedTheme === "dark" ? "light" : "dark")
+                onOpenChange(false)
+              }}
+            >
+              Switch to {resolvedTheme === "dark" ? "light" : "dark"} theme
+            </CommandItem>
+            <CommandItem
+              onSelect={() => {
+                setDensity(density === "compact" ? "comfortable" : "compact")
+                onOpenChange(false)
+              }}
+            >
+              Switch to {density === "compact" ? "comfortable" : "compact"} density
+            </CommandItem>
           </CommandGroup>
         </CommandList>
       </Command>
@@ -158,6 +181,7 @@ export function ReferenceDashboardPreview({ collapsed = false }: { collapsed?: b
               <span>Search</span>
               <kbd className="ml-auto rounded border bg-muted px-1.5 font-mono text-[10px]">Ctrl K</kbd>
             </Button>
+            <DensityToggle />
             <ThemeToggle />
             <Button size="sm">
               <PlusIcon />

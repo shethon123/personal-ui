@@ -165,6 +165,18 @@
   --sidebar-ring: oklch(0.62 0.15 262);
 }
 
+/*
+ * Density. Tailwind derives every height, padding and gap from --spacing, so one
+ * variable retunes the whole UI. Comfortable is the 4px grid; compact is 3.5px.
+ * Text sizes and icon glyphs are not affected. Set via <html data-density="...">.
+ */
+html[data-density="comfortable"] {
+  --spacing: 0.25rem;
+}
+html[data-density="compact"] {
+  --spacing: 0.21875rem;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

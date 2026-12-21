@@ -23,7 +23,7 @@ export function DashboardLayout({ sidebar, header, children, defaultSidebarOpen 
       defaultOpen={defaultSidebarOpen}
       style={
         {
-          "--sidebar-width": "calc(var(--spacing) * 72)",
+          "--sidebar-width": "18rem", // fixed: does not scale with density
           "--header-height": "calc(var(--spacing) * 12)",
         } as React.CSSProperties
       }

@@ -1,0 +1,139 @@
+# Design system: Calm v1
+
+Status: draft, awaiting owner approval. Screenshots of every reference screen are in this folder.
+
+## 1. Direction
+
+A quiet desktop-app look: a cool-grey canvas, white rounded panels with hairline borders and almost no
+shadow, one blue accent, and flat status colours. Shapes are simple; there are no gradients, glass or
+decorative effects. Light and dark share one structure.
+
+| Area | Decision |
+|---|---|
+| Colour | Neutral surfaces, one accent (`--primary`), semantic `success`, `warning`, `info`, `destructive` |
+| Type | Geist Variable. 14px for controls and body, headings 16 to 18px. Monospace is the system stack |
+| Spacing | 4px grid (`--spacing`), two densities (section 3) |
+| Geometry | 8px control radius (`--radius: 0.5rem`); cards and panels derive larger radii; hairline borders |
+| Navigation | One active treatment per sidebar, lucide icons, fixed sidebar widths (section 4) |
+| Behavior | Section 5 |
+
+## 2. Tokens (`src/index.css`)
+
+Components use semantic Tailwind names only. Values (light, oklch):
+
+| Token | Use | Light |
+|---|---|---|
+| `background` | App canvas, sidebar | `0.952 0.01 258` |
+| `card` / `popover` | Panels, menus | white |
+| `foreground` / `muted-foreground` | Text, secondary text | `0.205 0.02 262` / `0.5 0.02 260` |
+| `primary` | The accent: primary buttons, active nav, focus | `0.55 0.2 262` |
+| `muted` / `secondary` | Neutral fills, tracks, skeletons | `0.925 0.01 258` |
+| `accent` | Hover and selected tint | `0.94 0.02 262` |
+| `border` / `input` / `ring` | Lines, field borders, focus | |
+| `success` `warning` `info` `destructive` | Status. Use at `/10` to `/15` for tinted tiles, solid for dots | |
+| `chart-1..5` | Data series, and tint tiles for categories. `chart-1` is the accent | |
+| `sidebar-*` | Sidebar surface and its active chip | |
+
+Rules: never put raw colours in components; any fill that sits directly on the canvas must stay visible
+(`muted` is deliberately darker than `background`); verify contrast in both themes. Dark values live in `.dark`.
+
+## 3. Density
+
+`html[data-density="comfortable|compact"]` sets `--spacing` (0.25rem or 0.21875rem). Every Tailwind height,
+padding and gap derives from it, so the whole UI retunes with no per-component code.
+
+| Measure | Comfortable | Compact |
+|---|---|---|
+| Control height (`h-8`) | 32px | 28px |
+| Table row | 49px | 43px |
+| Header | 48px | 42px |
+| Sidebar width | 18rem (fixed) | 18rem (fixed) |
+| Text | 14px | 14px |
+
+Rules: size with spacing utilities, not `h-[32px]`; do not scale text or the root font size; fixed-width
+things (sidebar, icon rail) use rem. `DensityProvider` stores the choice (`localStorage` key `density`);
+an inline script in `index.html` applies it before first paint. Switch with `DensityToggle` or the palette.
+Comfortable is the default.
+
+## 4. Navigation
+
+- One active-state treatment, set with `isActive` on the sidebar button. Default sidebar: white chip.
+  `spacious` sidebar: primary tint with accent-coloured text and a 20px icon.
+- Widths: icon rail 3rem; default sidebar 16rem (`SidebarLayout`); spacious 18rem (`DashboardLayout`);
+  mobile sheet 18rem. Do not invent other widths.
+- Icons: lucide only, 16px (20px in the spacious sidebar).
+- Collapsed to the icon rail, labels stay in the DOM (visually hidden) and a tooltip names each icon.
+- Breadcrumbs show the path; the last item is the current page and is not a link.
+
+## 5. Interaction rules
+
+**Keyboard**
+- Every interactive element is reachable with Tab and shows a visible focus ring
+  (`focus-visible:ring-3 ring-ring/50`). Never remove an outline without replacing it.
+- Escape closes the topmost overlay (dialog, menu, palette). Enter or Space activates. Arrow keys move
+  inside groups: toggle groups, radio groups, menus, the pane resize handle, sliders.
+- Global shortcuts: Ctrl or Cmd + K opens the command palette; Ctrl or Cmd + B toggles the sidebar. New
+  shortcuts use Ctrl/Cmd, must not clash with these or the browser, are listed here, and have a palette entry.
+  Register shortcuts once, at document level, in the capture phase.
+- The palette lists navigation and preferences (theme, density). Add new global actions to it.
+
+**States** (use the shared components; do not hand-roll)
+- Loading: skeletons shaped like the content, with `aria-busy`. Controls that trigger work keep their label.
+  Never a spinner alone for a content area.
+- Empty: `EmptyState` with a title, one line on why, and one action where there is one. Filtered-to-nothing
+  says "No matches" and offers "Clear filters".
+- Error: `ErrorPanel` inline (`role="alert"`), plain language, with Retry when retrying can help. A failure
+  that blocks content is never only a toast.
+- Field errors: `FieldError` under the field, with `aria-invalid` on the control. Validate on submit, then
+  live. Clamp numeric input on blur, not while typing.
+- Confirmation: destructive or hard-to-reverse actions go through `ConfirmDialog`: the title names the thing
+  ("Delete 'Quarterly plan'?"), the button names the action ("Delete"), destructive styling, and focus starts on
+  Cancel. Do not confirm harmless actions.
+- Brief feedback: one short sonner toast, only when the result is not already visible.
+
+**Responsive**
+- Split panes stack below the mobile breakpoint; tables scroll horizontally; toolbars wrap, with filters taking
+  the full row on narrow widths; the sidebar becomes a sheet on mobile.
+
+## 6. Component contract
+
+Typed props for data, labels, actions and state; no hardcoded app names, demo data or business logic;
+loading, error, empty and disabled states where relevant; composition and a few purposeful variants over many
+near-identical files; native functionality through callbacks or injected adapters, never by importing Electron
+or Node. Persistence (layout sizes, preferences) is injected, not done inside a component.
+
+## 7. Inventory
+
+All items are `experimental`. Only the owner promotes an item to `approved`.
+
+| Item | Where | Preview |
+|---|---|---|
+| dashboard-01 (adapted from shadcn) | `src/registry/blocks/dashboard-01` | `#dashboard-01`, `#reference-dashboard`, `#reference-dashboard-collapsed` |
+| sidebar-07 (adapted from shadcn) | `src/registry/blocks/sidebar-07` | `#sidebar-07` |
+| workspace-split-01 (original) | `src/registry/layouts/workspace-split-01` | `#workspace-split-01` |
+| feedback-01 (original) | `src/registry/blocks/feedback-01` | used by the data view |
+| data-view-01 (original) | `src/registry/blocks/data-view-01` | `#data-view-01` |
+| forms-01 (original) | `src/registry/blocks/forms-01` | `#forms-01` |
+
+Dependencies between items: `sidebar-07` uses `dashboard-01` (`NavUser`, `NavDocuments`); `data-view-01` uses
+`dashboard-01` (`DataTable`) and `feedback-01`. Provenance for imported items is in `licenses/THIRD_PARTY.md`.
+
+## 8. Adding or changing an item
+
+1. Search the inventory first. Extend an existing item if the need is small.
+2. Put it under `src/registry/blocks|layouts/<id>/` with an `index.ts` and a `meta.json` (`status: experimental`).
+3. Add a preview in `src/catalog/previews/` with deterministic mock data in `src/catalog/mock/`, and a route in
+   `src/App.tsx`.
+4. Imported code: stage it in a disposable copy, review the diff, rewrite it to the component contract, and add
+   an entry to `licenses/THIRD_PARTY.md`.
+5. Acceptance: renders alone and in a reference layout; light and dark; keyboard and focus; both densities;
+   narrow width; no hardcoded data, missing dependencies or console errors; source, license, version and API recorded.
+
+## 9. Known gaps
+
+- Not built yet: the Electron starter, the registry build and install flow (`registry.json`, `public/r/`),
+  the searchable catalog app, and the agent search CLI or MCP server (Phases 4 to 6 of the playbook).
+- There is no automated test suite in the repo; UI is verified by hand in a browser.
+- `npm run lint` reports a few `react-refresh` and `set-state-in-effect` errors in shadcn-generated files
+  (`badge`, `button`, `sidebar`, `tabs`, `toggle`, `use-mobile`).
+- The production bundle is large (about 1.1 MB) because of recharts and dnd-kit; split it when it matters.

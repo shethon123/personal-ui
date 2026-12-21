@@ -1,0 +1,45 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
+
+/**
+ * UI density. `comfortable` is the default 4px grid; `compact` tightens every
+ * height, padding and gap by 12.5% (see the density block in src/index.css).
+ * Text sizes do not change.
+ */
+export type Density = "comfortable" | "compact"
+
+const STORAGE_KEY = "density"
+
+function readStored(): Density {
+  return localStorage.getItem(STORAGE_KEY) === "compact" ? "compact" : "comfortable"
+}
+
+type DensityContextValue = {
+  density: Density
+  setDensity: (density: Density) => void
+}
+
+const DensityContext = createContext<DensityContextValue | null>(null)
+
+export function DensityProvider({ children }: { children: React.ReactNode }) {
+  const [density, setDensityState] = useState<Density>(readStored)
+
+  useEffect(() => {
+    document.documentElement.dataset.density = density
+  }, [density])
+
+  const setDensity = useCallback((d: Density) => {
+    if (d === "comfortable") localStorage.removeItem(STORAGE_KEY)
+    else localStorage.setItem(STORAGE_KEY, d)
+    setDensityState(d)
+  }, [])
+
+  const value = useMemo(() => ({ density, setDensity }), [density, setDensity])
+  return <DensityContext.Provider value={value}>{children}</DensityContext.Provider>
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function useDensity() {
+  const ctx = useContext(DensityContext)
+  if (!ctx) throw new Error("useDensity must be used within DensityProvider")
+  return ctx
+}

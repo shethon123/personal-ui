@@ -1,0 +1,15 @@
+{
+  "id": "dashboard-01",
+  "category": "dashboard",
+  "summary": "Dashboard shell: sidebar (spacious or compact, icon-collapsible), header, metric cards, area chart, generic data table",
+  "tags": ["dashboard", "sidebar", "chart", "table", "metrics", "desktop"],
+  "platforms": ["web", "electron"],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "dashboard-01",
+  "source": "shadcn/ui dashboard-01 (adapted, see licenses/THIRD_PARTY.md)",
+  "license": "MIT",
+  "dependencies": ["@dnd-kit/core", "@dnd-kit/modifiers", "@dnd-kit/sortable", "@dnd-kit/utilities", "@tanstack/react-table", "recharts"],
+  "registryDependencies": ["sidebar", "card", "badge", "button", "select", "table", "checkbox", "drawer", "dropdown-menu", "toggle-group", "avatar", "chart", "skeleton"],
+  "exports": ["DashboardLayout", "AppSidebar", "SiteHeader", "SectionCards", "ChartAreaInteractive", "DataTable", "DataTableRowDrawer", "NavUser", "NavDocuments"]
+}

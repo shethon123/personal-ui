@@ -9,6 +9,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { cn } from "@/lib/utils"
 import { WorkspacePane, WorkspaceSplit } from "@/registry/layouts/workspace-split-01"
 import { records, type RecordItem, type RecordKind, type RecordStatus } from "@/catalog/mock/workspace-split-01"
+import { DensityToggle } from "@/catalog/DensityToggle"
 import { ThemeToggle } from "@/catalog/ThemeToggle"
 
 // The layout never touches storage itself. The host injects persistence like this.
@@ -142,6 +143,7 @@ export function WorkspaceSplit01Preview() {
           <Button size="sm" variant="ghost" onClick={() => setPosition((p) => (p === "end" ? "start" : "end"))}>
             Detail pane: {position}
           </Button>
+          <DensityToggle />
           <ThemeToggle />
         </div>
       </header>
