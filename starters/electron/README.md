@@ -35,7 +35,7 @@ src/                    the renderer (a normal shadcn/Vite app)
 tests/unit, tests/e2e   see above
 ```
 
-The renderer talks to the host only through the `DesktopAdapter` interface from the `desktop-01` registry item.
+The renderer talks to the host only through the `DesktopAdapter` interface from the `desktop-adapter` registry component.
 In Electron the adapter is built on `window.desktop`; in a browser the item's own browser adapter is used, so
 every screen also runs on the web.
 
@@ -64,7 +64,7 @@ payload contents stay in the main process log.
    from the main process, an event). Add a method to `DesktopBridge`.
 2. Implement the handler in `electron/main/handlers.ts` with its dependencies injected, and add unit tests.
 3. Expose a method in `electron/preload/index.ts` that calls it. Never expose `ipcRenderer` or a generic `invoke`.
-4. Add it to the `DesktopAdapter` interface in the `desktop-01` registry item (so web and desktop stay in step), give the
+4. Add it to the `DesktopAdapter` interface in the `desktop-adapter` registry component (so web and desktop stay in step), give the
    browser adapter a fallback, and map it in `src/desktop/electron-adapter.ts`.
 5. Add an e2e test, including what happens with invalid input and with a hostile page.
 

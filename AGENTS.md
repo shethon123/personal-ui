@@ -3,22 +3,35 @@
 React 19 + TypeScript + Vite + Tailwind v4 + shadcn/ui (`base-nova`, Base UI primitives). Detail lives in
 `docs/design/system.md`; read it before changing tokens, adding a registry item, or writing UI behavior.
 
-## Catalog-first development
+## Component-first development
 
-Read the app requirements, then use the CLI instead of reading source or index files:
-`npm run ui -- search "searchable table with filters"` (a few lines per match; approved items only unless
-`--include-experimental`), `npm run ui -- info <id>` (typed props, types, example and dependencies for ONE item),
-`npm run ui -- install <id>` (installs through the shadcn CLI and records it in `personal-ui.manifest.json`),
-`npm run ui -- report --only <folder>` (what was reused). Select the smallest set of items, reuse their typed props,
-and preserve their design tokens. Implement app-specific logic in feature modules. Do not regenerate existing UI,
-introduce arbitrary styling, or modify shared code without a documented reason. Add a new reusable item only when no
-suitable one exists. Finish with the report format in `starters/electron/docs/agent-workflow.md`.
-Run `npx tsc -b`, `npm run lint`, `npm test` and `npm run build` before finishing, and try UI changes in a browser.
+The catalog has four levels: **primitive** (shadcn/ui elements), **composite** (components built from primitives),
+**layout** (shells and split panes) and **template** (complete example apps). Build from the *smallest* level that fits.
+Never regenerate UI the catalog already has, and never install a template when you need one of its parts.
+
+1. List the UI pieces the requirement needs (a table, a filter bar, an empty state, a confirm dialog...).
+2. Search for each piece, one at a time, using the CLI instead of reading source or index files:
+   `npm run ui -- search "filter bar with search box"` (a few lines per match; approved items only unless
+   `--include-experimental`). Narrow with `--level composite|primitive|layout|template`, `--category`, `--state loading`.
+   Components and primitives rank above templates on purpose. Do not open a template to find a component.
+3. `npm run ui -- info <id>` prints typed props, types, example, states and dependencies for ONE item.
+4. `npm run ui -- install <id>` installs it (primitives through shadcn, components through the registry) and records it
+   in `personal-ui.manifest.json`. To install a chosen set, export a collection from the catalog (or
+   `npm run ui -- manifest create <id...> --out file`) and run `npm run ui -- install --manifest file`.
+5. Implement app-specific logic in feature modules. Reuse typed props and preserve design tokens.
+   Do not duplicate, fork or restyle an existing component; if it lacks something general, extend it in its own item.
+6. Add a new reusable item only when search finds nothing suitable (see "Adding an item").
+7. Finish with the report format in `starters/electron/docs/agent-workflow.md`. Run `npx tsc -b`, `npm run lint`,
+   `npm test` and `npm run build`, and try UI changes in a browser.
+
+`npm run ui -- report --only <folder>` shows what a feature reused. Browse visually at http://localhost:5173
+(Components, Templates, Collections); every component has a preview with properties, states, light and dark, and both
+densities.
 
 ## Commands
 
-- `npm run dev` serves at http://localhost:5173. Previews are hash routes, listed in `src/App.tsx`
-  (for example `#reference-dashboard`, `#data-view-01`). Vite DevTools is off; `VITE_DEVTOOLS=1` turns it on.
+- `npm run dev` serves at http://localhost:5173. Template previews are hash routes, listed in `src/App.tsx`
+  (for example `#reference-dashboard`, `#data-view-01`); component previews are `#preview/<id>`, from stories. Vite DevTools is off; `VITE_DEVTOOLS=1` turns it on.
 - `npm run build` (runs the registry build, then type-checks), `npm run lint`, `npm test` (the registry tooling: CLI,
   install flow, and a search-quality ratchet).
 - `npm run registry:build` regenerates `registry.json`, the catalog index and `public/r/*.json`, and fails on any
@@ -27,15 +40,26 @@ Run `npx tsc -b`, `npm run lint`, `npm test` and `npm run build` before finishin
 
 ## Layout
 
-- `src/components/ui/` shadcn primitives. `src/registry/blocks|layouts/<item>/` our reusable items, each with
-  `meta.json` (status `experimental` until the owner approves). `src/catalog/` previews, mock data and the
-  catalog app (opens at `/`). Dependencies, props and health are derived from source; do not write them in meta.json.
-- A new item needs: `index.ts` barrel, `example.tsx` (a minimal usage, type-checked with the app and shown to agents),
-  `meta.json` with `keywords` and `previews` routes registered in `src/App.tsx`, and it
-  must pass `registry:check` (no app-level imports, no Electron or Node, no hardcoded colours). Items import
-  each other by file (`@/registry/blocks/x/file`), never by bare folder; the shadcn CLI mangles bare folders.
-- Registry components take typed props, never hardcode app names or data, never import Electron or Node, and
-  expose loading, empty, error and disabled states where relevant. Native features arrive as callbacks.
+- `src/components/ui/` shadcn primitives (catalogued in `src/registry/primitives.json`, never copied into the registry).
+- `src/registry/components/<id>/` composites, one registry item per component. `src/registry/layouts/<id>/` layouts.
+  `src/registry/blocks/<id>/` templates, which only compose components (a template must not require another template).
+- `src/catalog/` the catalog app (opens at `/`), `stories/` (one preview story per component and primitive),
+  `previews/` and `mock/` (template previews). Stories and mock data never go inside a registry item.
+- Dependencies, props, states' types and health are derived from source; do not write them in `meta.json`.
+- Existing ids are stable (`dashboard-01`, `data-view-01`, ...). They remain installable and now compose the extracted
+  components; import extracted pieces from `@/registry/components/<id>/<file>`.
+
+## Adding an item
+
+A new component needs: a folder under `src/registry/components/<id>/` with an `index.ts` barrel, `example.tsx` (a minimal
+usage, type-checked with the app and shown to agents) and `meta.json` with `level`, `purpose`, `scenarios`, `states`,
+`category`, `platforms`, `keywords` and `status: experimental`; a `story("<id>", ...)` in `src/catalog/stories/` so it can
+be previewed (the registry build fails without one); and two or three natural-language queries for it in
+`tests/cli/search-quality.test.ts` (search quality may only go up: the `MIN` ratchet). It must pass `registry:check`:
+no app-level imports, no Electron or Node, no hardcoded colours. Items import each other by file
+(`@/registry/components/x/file`), never by bare folder; the shadcn CLI mangles bare folders.
+Registry components take typed props, never hardcode app names or data, never import Electron or Node, and expose
+loading, empty, error and disabled states where relevant. Native features arrive as callbacks.
 
 ## Styling rules
 
@@ -52,13 +76,10 @@ Run `npx tsc -b`, `npm run lint`, `npm test` and `npm run build` before finishin
 - Use the shared patterns: `EmptyState`, `ErrorPanel`, skeletons with `aria-busy` for loading, `ConfirmDialog`
   for destructive actions, a toast for brief confirmation. No spinner-only loading, no silent failures.
 
-- When you add an item, add two or three natural-language queries for it to `tests/cli/search-quality.test.ts`; search
-  quality may only go up (the `MIN` ratchet).
-
 ## Desktop (`starters/electron`)
 
 - Commands run from that folder: `npm run dev`, `npm test`, `npm run test:e2e`, `npm run package`, `npm run test:packaged`.
-- Renderer code never imports Electron or Node; it uses the `DesktopAdapter` from `desktop-01`. A new native capability
+- Renderer code never imports Electron or Node; it uses the `DesktopAdapter` from the `desktop-adapter` component. A new native capability
   is a new channel in `electron/shared/contracts.ts` (zod request and response), a handler with injected dependencies,
   a preload method, an adapter method, and tests including invalid and hostile input. See its README.
 - Never expose `ipcRenderer` or a generic invoke, accept a file path from the renderer, relax the CSP, or turn on

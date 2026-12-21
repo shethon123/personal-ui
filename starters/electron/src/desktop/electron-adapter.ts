@@ -1,4 +1,4 @@
-import type { DesktopAdapter } from "@/registry/blocks/desktop-01"
+import type { DesktopAdapter } from "@/registry/components/desktop-adapter/types"
 import type { DesktopBridge } from "@shared/contracts"
 
 /**

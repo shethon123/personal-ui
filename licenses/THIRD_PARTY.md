@@ -20,7 +20,7 @@ License texts live next to this file:
 | Retrieved | 2026-12-20 |
 | License | MIT (see `shadcn-ui-LICENSE.md`) |
 | Location | `src/components/ui/` |
-| Items | badge, button, card, checkbox, command, context-menu, dialog, dropdown-menu, input, input-group, popover, progress, radio-group, resizable, scroll-area, select, separator, sheet, sidebar, skeleton, slider, sonner, switch, table, tabs, textarea, tooltip; plus (with dashboard-01) avatar, chart, drawer, label, toggle, toggle-group; plus (with sidebar-07) breadcrumb, collapsible; plus (for forms-01) field |
+| Items | All 37 files in `src/components/ui` (catalogued in `src/registry/primitives.json`): alert-dialog, avatar, badge, breadcrumb, button, card, chart, checkbox, collapsible, command, context-menu, dialog, drawer, dropdown-menu, field, input, input-group, label, popover, progress, radio-group, resizable, scroll-area, select, separator, sheet, sidebar, skeleton, slider, sonner, switch, table, tabs, textarea, toggle, toggle-group, tooltip. Originally added as follows: badge, button, card, checkbox, command, context-menu, dialog, dropdown-menu, input, input-group, popover, progress, radio-group, resizable, scroll-area, select, separator, sheet, sidebar, skeleton, slider, sonner, switch, table, tabs, textarea, tooltip; plus (with dashboard-01) avatar, chart, drawer, label, toggle, toggle-group; plus (with sidebar-07) breadcrumb, collapsible; plus (for forms-01) field |
 
 Modifications applied to every generated file:
 
@@ -46,7 +46,7 @@ Modifications applied to every generated file:
 | Retrieved | 2026-12-20 |
 | Revision | No upstream revision id is published. SHA-256 of the retrieved JSON: `e1f10e61fe3bea792cf4e980553ce9490d456f8bd410dc35a6a6afc4768498fa` |
 | License | MIT (see `shadcn-ui-LICENSE.md`) |
-| Location | `src/registry/blocks/dashboard-01/` (components), `src/catalog/mock/dashboard-01*` (sample data), `src/catalog/previews/Dashboard01Preview.tsx` |
+| Location | `src/registry/blocks/dashboard-01/` (shell and layout), the extracted components `src/registry/components/{data-table,section-cards,chart-area-interactive,site-header,sidebar-nav,nav-documents,nav-user,menu-actions}/`, `src/catalog/mock/dashboard-01*` (sample data), `src/catalog/previews/Dashboard01Preview.tsx` |
 | Review | Staged in a disposable copy, diffed, built and rendered before merging (2026-12-20) |
 
 Dependencies added (resolved versions are pinned in `package-lock.json`):
@@ -76,6 +76,10 @@ Modifications:
   is not upstream data.
 - Existing primitives were not overwritten by the import (upstream's changes to
   them were only the `cn` import, `"use client"` lines and `next-themes`).
+- Later (component extraction): the adapted components were moved, unchanged apart from imports, out of the block
+  into one registry item each under `src/registry/components/`, so a table or a stat card can be installed without the
+  dashboard shell. `dashboard-01` re-exports them and still installs the same files. The shared `MenuAction` and
+  `NavItem` types moved with them (`menu-actions/types.ts`, `sidebar-nav/types.ts`).
 
 ---
 
@@ -88,7 +92,7 @@ Modifications:
 | Retrieved | 2026-12-20 |
 | Revision | No upstream revision id is published. SHA-256 of the retrieved JSON: `2c1bfd041147775f01ef5c9ac26f74b1475a9a450af6779d3a62141ba9e50d06` |
 | License | MIT (see `shadcn-ui-LICENSE.md`) |
-| Location | `src/registry/blocks/sidebar-07/`, preview in `src/catalog/previews/Sidebar07Preview.tsx` |
+| Location | `src/registry/blocks/sidebar-07/` (layout and sidebar), the extracted components `src/registry/components/{team-switcher,nav-collapsible}/`, preview in `src/catalog/previews/Sidebar07Preview.tsx` |
 | Review | Staged in a disposable copy and diffed against the project (2026-12-20). The upstream page was read, not rendered standalone. The merged version was built and exercised in a browser. |
 
 New dependencies: none (only the `breadcrumb` and `collapsible` primitives were added).
@@ -99,10 +103,9 @@ Modifications:
   data-agnostic components: `IconSidebar`, `NavCollapsible`, `TeamSwitcher`.
   No sample teams, users, projects or links remain in them.
 - Upstream `nav-user` and `nav-projects` were **not** copied. They duplicate
-  `NavUser` and `NavDocuments` from dashboard-01, which `IconSidebar` reuses via
-  `@/registry/blocks/dashboard-01/*`. Anything installing sidebar-07 must also
-  install dashboard-01's `nav-user`, `nav-documents`, `menu-action-items` and
-  `types` files.
+  `NavUser` and `NavDocuments` (now the `nav-user` and `nav-documents` components),
+  which `IconSidebar` reuses via `@/registry/components/*`. Installing sidebar-07 installs
+  those components and `menu-actions`, not the dashboard shell.
 - `TeamSwitcher`: removed the displayed "⌘1/⌘2/⌘3" shortcut hints, which had no
   handler upstream. "Add team" only appears when `onAdd` is provided.
 - Added `SidebarLayout` from upstream's `page.tsx` (header with sidebar trigger
@@ -120,6 +123,8 @@ they depend on the primitives recorded here.
 | Item | Location | Notes |
 |---|---|---|
 | workspace-split-01 | `src/registry/layouts/workspace-split-01/` | Uses `resizable` (react-resizable-panels 4.27.6) |
-| feedback-01 | `src/registry/blocks/feedback-01/` | EmptyState, ErrorPanel |
-| data-view-01 | `src/registry/blocks/data-view-01/` | Builds on dashboard-01's `DataTable` and feedback-01. Added an optional `ariaSort` column field to `DataTable`. |
+| feedback-01 | `src/registry/blocks/feedback-01/` | Template; its EmptyState, ErrorPanel and ConfirmDialog are the components `empty-state`, `error-panel`, `confirm-dialog` |
+| data-view-01 | `src/registry/blocks/data-view-01/` | Template; builds on the `data-table`, `filter-bar`, `metric-strip`, `empty-state` and `error-panel` components. Added an optional `ariaSort` column field to `DataTable`. |
 | forms-01 | `src/registry/blocks/forms-01/` | Uses the `field` primitive |
+| desktop-01 | `src/registry/blocks/desktop-01/` | Template; its parts are the components `desktop-adapter`, `status-bar`, `log-panel`, `command-palette` |
+| Extracted components | `src/registry/components/` | Moved out of the blocks above without rewriting (see the dashboard-01 and sidebar-07 entries for the adapted ones); `file-upload`, `parameter-panel`, `settings-section` (from forms-01), `filter-bar`, `metric-strip` (from data-view-01) are original |

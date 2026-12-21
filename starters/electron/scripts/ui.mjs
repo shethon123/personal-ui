@@ -26,11 +26,11 @@ const MANIFEST = "personal-ui.manifest.json"
 /** The command as typed, so every hint can be copied and run as printed. */
 const CMD = "node scripts/ui.mjs"
 
-/** @typedef {{ id: string, title: string, category: string, status: string, version: string, summary: string, tags: string[], keywords?: string[], platforms: string[], exports: string[] }} IndexItem */
-/** @typedef {{ version: number, namespace: string, themeItem: string, categories: { category: string, count: number }[], items: IndexItem[] }} RegistryIndex */
+/** @typedef {{ id: string, title: string, category: string, level?: string, status: string, version: string, summary: string, purpose?: string, scenarios?: string[], states?: string[], tags: string[], keywords?: string[], platforms: string[], exports: string[] }} IndexItem */
+/** @typedef {{ version: number, namespace: string, themeItem: string, categories: { category: string, count: number }[], levels?: { level: string, count: number }[], items: IndexItem[] }} RegistryIndex */
 /** @typedef {{ name: string, type: string, required: boolean, description: string }} Prop */
 /** @typedef {{ name: string, kind: string, text: string | null, members: { name: string, type: string, optional: boolean, description: string }[] }} TypeDoc */
-/** @typedef {{ id: string, title: string, status: string, version: string, summary: string, platforms: string[], exports: string[], api: Record<string, Prop[]>, types?: TypeDoc[], example: string | null, dependencies: { npm: string[], shadcn: string[], requires: string[], ships: string[] }, previews: { label: string, route: string }[], files: { path: string, lines: number }[], install: { command: string } }} ItemDocs */
+/** @typedef {{ id: string, title: string, level?: string, purpose?: string, scenarios?: string[], states?: string[], customized?: boolean, status: string, version: string, summary: string, platforms: string[], exports: string[], api: Record<string, Prop[]>, types?: TypeDoc[], example: string | null, dependencies: { npm: string[], shadcn: string[], requires: string[], ships: string[] }, previews: { label: string, route: string }[], files: { path: string, lines: number }[], install: { command: string } }} ItemDocs */
 /** @typedef {{ registry: string, items: Record<string, { version: string, status: string, installedAt: string, files: string[] }> }} Manifest */
 /** @typedef {{ _: string[], flags: Record<string, string | boolean> }} Args */
 
@@ -121,13 +121,16 @@ export const SYNONYMS = Object.fromEntries(
 )
 
 /** Fields a query can match, and how much each is worth. Names and tags say more than prose does. */
-const FIELD_WEIGHT = { title: 4, id: 3, tags: 3, keywords: 3, exports: 3, category: 2, summary: 1.5 }
+const FIELD_WEIGHT = { title: 4, id: 3, tags: 3, keywords: 3, exports: 3, scenarios: 2.5, category: 2, summary: 1.5, purpose: 1.5, states: 1 }
+/** Score multiplier for items above the primitive level. */
+const PREFER_COMPOSED = 1.5
+const LEVELS = ["primitive", "composite", "layout", "template"]
 
 /**
  * @typedef {{ item: IndexItem, score: number, matched: string[] }} Hit
  * @param {IndexItem[]} items
  * @param {string} query
- * @param {{ category?: string, platform?: string, statuses?: string[], limit?: number }} [options]
+ * @param {{ category?: string, platform?: string, level?: string, state?: string, statuses?: string[], limit?: number }} [options]
  * @returns {Hit[]}
  */
 export function search(items, query, options = {}) {
@@ -140,6 +143,8 @@ export function search(items, query, options = {}) {
     if (!statuses.includes(item.status)) continue
     if (options.category && item.category !== options.category) continue
     if (options.platform && !item.platforms.includes(options.platform)) continue
+    if (options.level && item.level !== options.level) continue
+    if (options.state && !(item.states ?? []).includes(options.state)) continue
     const fields = {
       title: tokenize(item.title),
       id: tokenize(item.id),
@@ -148,6 +153,9 @@ export function search(items, query, options = {}) {
       exports: item.exports.flatMap(tokenize),
       category: tokenize(item.category),
       summary: tokenize(item.summary),
+      purpose: tokenize(item.purpose ?? ""),
+      scenarios: (item.scenarios ?? []).flatMap(tokenize),
+      states: (item.states ?? []).flatMap(tokenize),
     }
     /** @type {Set<string>} */
     const matched = new Set()
@@ -172,7 +180,7 @@ export function search(items, query, options = {}) {
     })
     // Words that appear together, in order, in a curated phrase are a much stronger signal than loose overlap.
     let phrase = 0
-    const phrases = [item.title, ...item.tags, ...(item.keywords ?? [])].map((p) => tokenize(p).join(" "))
+    const phrases = [item.title, ...item.tags, ...(item.keywords ?? []), ...(item.scenarios ?? [])].map((p) => tokenize(p).join(" "))
     for (let n = Math.min(words.length, 3); n >= 2; n--) {
       for (let i = 0; i + n <= words.length; i++) {
         if (phrases.some((p) => p.includes(words.slice(i, i + n).join(" ")))) phrase += 2 * n
@@ -193,7 +201,10 @@ export function search(items, query, options = {}) {
   for (const c of candidates) {
     // Most of what was asked for must be found: one shared word in a long query ("payment card checkout") is not a match.
     if (c.perWord.filter((v) => v > 0).length < Math.ceil(words.length / 2)) continue
-    const score = c.perWord.reduce((sum, v, w) => sum + v * idf[w], 0) + c.phrase
+    // Prefer ready-made composites, layouts and templates over the primitives they are built from: reusing a designed
+    // component beats re-assembling one. A primitive still wins when it is the more specific match.
+    const levelBoost = c.item.level && c.item.level !== "primitive" ? PREFER_COMPOSED : 1
+    const score = (c.perWord.reduce((sum, v, w) => sum + v * idf[w], 0) + c.phrase) * levelBoost
     if (score > 0) hits.push({ item: c.item, score: Math.round(score * 100) / 100, matched: [...c.matched] })
   }
   hits.sort((a, b) => b.score - a.score || a.item.id.localeCompare(b.item.id))
@@ -293,7 +304,7 @@ export function formatSearch(hits, query, policy) {
   else lines.push(`${hits.length} ${scope} match${hits.length === 1 ? "" : "es"} for "${query}":`)
   hits.forEach((h, i) => {
     const flag = h.item.status === "approved" ? "" : ` [${h.item.status}]`
-    lines.push(`${i + 1}. ${h.item.id}${flag}  ${h.item.title}  (${h.item.category}; ${h.item.platforms.join(", ")})`)
+    lines.push(`${i + 1}. ${h.item.id}${flag}  ${h.item.title}  (${[h.item.level, h.item.category, h.item.platforms.join(", ")].filter(Boolean).join("; ")})`)
     lines.push(`   ${clip(h.item.summary, 150)}`)
   })
   if (policy.heldBack.length > 0) {
@@ -313,9 +324,13 @@ export function formatSearch(hits, query, policy) {
  */
 export function formatInfo(docs, options = {}) {
   const d = docs.dependencies
-  const lines = [`${docs.id}  ${docs.title}  (v${docs.version}, ${docs.status}; ${docs.platforms.join(", ")})`, docs.summary, ""]
+  const lines = [`${docs.id}  ${docs.title}  (${docs.level ? `${docs.level}, ` : ""}v${docs.version}, ${docs.status}; ${docs.platforms.join(", ")})`, docs.summary]
+  if (docs.purpose && docs.purpose !== docs.summary) lines.push(`Purpose: ${docs.purpose}`)
+  if (docs.scenarios?.length) lines.push(`Use for: ${docs.scenarios.join("; ")}`)
+  if (docs.states?.length) lines.push(`States: ${docs.states.join(", ")}`)
+  lines.push("")
   lines.push(`Install: ${CMD} install ${docs.id}   (= ${docs.install.command})`)
-  const imp = importPath(docs)
+  const imp = docs.level === "primitive" ? `@/components/ui/${docs.id}` : importPath(docs)
   if (imp) lines.push(`Import:  import { ${docs.exports.slice(0, 4).join(", ")}${docs.exports.length > 4 ? ", ..." : ""} } from "${imp}"`)
   if (d.requires.length) lines.push(`Also installs: ${d.requires.join(", ")}`)
   if (d.shadcn.length) lines.push(`shadcn primitives: ${d.shadcn.join(", ")}`)
@@ -428,6 +443,63 @@ export function themeApplied(cwd, config) {
 /** @param {string} cwd @returns {Manifest | null} */
 const readManifest = (cwd) => readJsonIfExists(join(cwd, MANIFEST))
 
+// ------------------------------------------------------------------ collections
+
+/** A collection is a machine-readable list of chosen components, written by the catalog or by `manifest create`. */
+export const COLLECTION_SCHEMA = "personal-ui/collection@1"
+export const COLLECTION_FILE = "personal-ui.collection.json"
+
+/**
+ * @param {RegistryIndex} index
+ * @param {string[]} ids
+ * @param {{ name?: string, config?: Record<string, Record<string, unknown>> }} [options] `config`: per-item settings keyed by id
+ */
+export function buildCollection(index, ids, options = {}) {
+  const unknown = ids.filter((id) => !index.items.some((i) => i.id === id))
+  if (unknown.length) throw new Error(`No item called ${unknown.map((u) => `"${u}"`).join(", ")}. Find ids with: ${CMD} search "<words>".`)
+  return {
+    schema: COLLECTION_SCHEMA,
+    name: options.name ?? "collection",
+    items: [...new Set(ids)].map((id) => {
+      const item = /** @type {IndexItem} */ (index.items.find((i) => i.id === id))
+      return { id, version: item.version, level: item.level ?? null, status: item.status, config: options.config?.[id] ?? {} }
+    }),
+  }
+}
+
+/**
+ * @param {RegistryIndex} index
+ * @param {any} collection parsed JSON
+ * @returns {{ errors: string[], warnings: string[] }}
+ */
+export function checkCollection(index, collection) {
+  /** @type {string[]} */ const errors = []
+  /** @type {string[]} */ const warnings = []
+  if (collection?.schema !== COLLECTION_SCHEMA) errors.push(`schema must be "${COLLECTION_SCHEMA}"`)
+  if (!Array.isArray(collection?.items)) {
+    errors.push("items must be a list")
+    return { errors, warnings }
+  }
+  /** @type {Set<string>} */ const seen = new Set()
+  for (const entry of collection.items) {
+    const id = entry?.id
+    if (typeof id !== "string") {
+      errors.push("every item needs an id")
+      continue
+    }
+    if (seen.has(id)) errors.push(`${id} is listed twice`)
+    seen.add(id)
+    const item = index.items.find((i) => i.id === id)
+    if (!item) errors.push(`${id} is not in the registry`)
+    else {
+      if (entry.version && entry.version !== item.version) warnings.push(`${id}: collection has v${entry.version}, registry has v${item.version}`)
+      if (item.status !== "approved") warnings.push(`${id} is ${item.status}, not approved`)
+    }
+    if (entry.config !== undefined && (typeof entry.config !== "object" || entry.config === null || Array.isArray(entry.config))) errors.push(`${id}: config must be an object`)
+  }
+  return { errors, warnings }
+}
+
 // ------------------------------------------------------------------ report
 
 /**
@@ -455,7 +527,7 @@ export function usedByFiles(cwd, files) {
   /** @type {Set<string>} */ const primitives = new Set()
   for (const file of files) {
     const text = readFileSync(join(cwd, file), "utf8")
-    for (const m of text.matchAll(/from\s+["']@\/registry\/(?:blocks|layouts)\/([a-z0-9-]+)/g)) items.add(m[1])
+    for (const m of text.matchAll(/from\s+["']@\/registry\/(?:components|blocks|layouts)\/([a-z0-9-]+)/g)) items.add(m[1])
     for (const m of text.matchAll(/from\s+["']@\/components\/ui\/([a-z0-9-]+)/g)) primitives.add(m[1])
   }
   return { items: [...items].sort(), primitives: [...primitives].sort() }
@@ -518,12 +590,17 @@ export function formatReport(r) {
 const HELP = `ui: find and install personal-ui design-system items. Run as: ${CMD} <command>
 
   categories                      categories and item counts
-  search <words> [options]        top matches (approved items only by default)
-      --category <name>  --platform <web|electron>  --limit <n>  --include-experimental  --json
+  search <words> [options]        top matches (approved items only by default); finds primitives, composites, layouts, templates
+      --level <primitive|composite|layout|template>  --category <name>  --state <loading|empty|error|...>
+      --platform <web|electron>  --limit <n>  --include-experimental  --json
   info <id> [--full] [--no-example] [--json]
                                      props, usage example, dependencies for ONE item
-  install <id...> [--include-experimental] [--dry-run] [--overwrite] [--skip-theme]
-                                     install with the shadcn CLI and record it in ${MANIFEST}
+  install <id...> [--manifest <file>] [--include-experimental] [--dry-run] [--overwrite] [--skip-theme]
+                                     install with the shadcn CLI and record it in ${MANIFEST}; ids may be primitives
+                                     (shadcn/ui elements) or registry items; --manifest installs a saved collection
+  manifest create <id...> [--name <n>] [--out <file>]
+                                     write a collection of chosen components (default file ${COLLECTION_FILE})
+  manifest check <file>              validate a collection against the registry
   report [--only <folder>] [--json]  how much of this app's UI came from the registry; --only focuses on one feature folder
 
 Global: --registry <url|folder>  --cwd <folder>  --stats (print a rough token estimate)
@@ -590,7 +667,8 @@ export async function run(argv, overrides = {}) {
       const index = await getIndex()
       const byCategory = (/** @type {string} */ c) => index.items.filter((i) => i.category === c).map((i) => i.id).join(", ")
       const text = index.categories.map((c) => `${c.category} (${c.count}): ${byCategory(c.category)}`).join("\n")
-      print(args.flags.json ? JSON.stringify(index.categories) : text)
+      const levels = index.levels?.length ? `\nBy level: ${index.levels.map((l) => `${l.level} (${l.count})`).join(", ")}` : ""
+      print(args.flags.json ? JSON.stringify({ categories: index.categories, levels: index.levels ?? [] }) : `${text}${levels}`)
       return 0
     }
 
@@ -602,11 +680,14 @@ export async function run(argv, overrides = {}) {
       const options = {
         category: typeof args.flags.category === "string" ? args.flags.category : undefined,
         platform: typeof args.flags.platform === "string" ? args.flags.platform : undefined,
+        level: typeof args.flags.level === "string" ? args.flags.level : undefined,
+        state: typeof args.flags.state === "string" ? args.flags.state : undefined,
         limit: typeof args.flags.limit === "string" ? Math.max(1, Number.parseInt(args.flags.limit, 10) || 5) : 5,
       }
+      if (options.level && !LEVELS.includes(options.level)) throw new Error(`--level must be one of ${LEVELS.join(", ")}.`)
       const hits = search(index.items, query, { ...options, statuses })
       const heldBack = statuses.includes("experimental") ? [] : search(index.items, query, { ...options, statuses: ["experimental"] }).map((h) => h.item)
-      if (args.flags.json) print(JSON.stringify({ query, statuses, hits: hits.map((h) => ({ id: h.item.id, title: h.item.title, status: h.item.status, category: h.item.category, summary: h.item.summary, score: h.score, matched: h.matched })), heldBack: heldBack.map((i) => i.id) }, null, 1))
+      if (args.flags.json) print(JSON.stringify({ query, statuses, hits: hits.map((h) => ({ id: h.item.id, title: h.item.title, level: h.item.level, status: h.item.status, category: h.item.category, summary: h.item.summary, score: h.score, matched: h.matched })), heldBack: heldBack.map((i) => i.id) }, null, 1))
       else {
         const browse = index.categories.map((c) => `  ${c.category}: ${index.items.filter((i) => i.category === c.category && statuses.includes(i.status)).map((i) => i.id).join(", ") || "(none approved)"}`).join("\n")
         print(formatSearch(hits, query, { statuses, heldBack, browse }))
@@ -623,17 +704,54 @@ export async function run(argv, overrides = {}) {
     }
 
     if (command === "install") {
-      if (rest.length === 0) throw new Error(`Give at least one item id, e.g. ${CMD} install data-view-01.`)
+      /** @type {string[]} */
+      let requestedIds = rest
+      if (typeof args.flags.manifest === "string") {
+        const collection = readJsonIfExists(resolve(io.cwd, args.flags.manifest))
+        if (!collection) throw new Error(`Cannot read the collection ${args.flags.manifest}. Create one with: ${CMD} manifest create <id...>`)
+        const checked = checkCollection(await getIndex(), collection)
+        if (checked.errors.length) throw new Error(`The collection is not valid:\n  ${checked.errors.join("\n  ")}`)
+        for (const w of checked.warnings) io.err(`warning: ${w}`)
+        requestedIds = [...new Set([...rest, ...collection.items.map((/** @type {{ id: string }} */ i) => i.id)])]
+      }
+      if (requestedIds.length === 0) throw new Error(`Give at least one item id, e.g. ${CMD} install data-view-01.`)
       const index = await getIndex()
       const allowed = args.flags["include-experimental"] ? ["approved", "experimental"] : ["approved"]
-      for (const id of rest) {
+      for (const id of requestedIds) {
         const item = index.items.find((i) => i.id === id)
         if (!item) throw new Error(`No item called "${id}". Known items: ${index.items.map((i) => i.id).join(", ")}.`)
         if (!allowed.includes(item.status)) throw new Error(`${id} is ${item.status}, not approved. Ask the owner to approve it, or pass --include-experimental if you are allowed to use unreviewed items.`)
       }
-      const plan = await planInstall(rest, getDocs)
+      const isPrimitive = (/** @type {string} */ id) => index.items.find((i) => i.id === id)?.level === "primitive"
+      const primitiveIds = requestedIds.filter(isPrimitive)
+      const itemIds = requestedIds.filter((id) => !isPrimitive(id))
+      if (primitiveIds.length) {
+        const docsList = await Promise.all(primitiveIds.map(getDocs))
+        const custom = docsList.filter((d) => d.customized).map((d) => d.id)
+        if (custom.length) throw new Error(`${custom.join(", ")} ${custom.length === 1 ? "is a customised primitive" : "are customised primitives"}: install an item that uses ${custom.length === 1 ? "it" : "them"} (the item ships our version), do not run shadcn add for ${custom.length === 1 ? "it" : "them"}.`)
+        const configPath = join(io.cwd, "components.json")
+        if (!readJsonIfExists(configPath)) throw new Error(`No components.json in ${io.cwd}. Run this inside a shadcn project (npx shadcn@latest init).`)
+        if (args.flags["dry-run"]) {
+          print(`Would install primitives ${primitiveIds.join(", ")}: shadcn add ${primitiveIds.join(" ")}${args.flags.overwrite ? " --overwrite" : ""} (the standard shadcn/ui source, from your project's configured style)`)
+        } else {
+          const r = io.runShadcn(["add", ...primitiveIds, "-y", ...(args.flags.overwrite ? ["--overwrite"] : [])], io.cwd)
+          if (args.flags.verbose) io.err(r.output)
+          if (r.status !== 0) throw new Error(`The shadcn CLI failed:\n${r.output.trim().split("\n").slice(-12).join("\n")}`)
+          const conflicts = findConflicts(r.output)
+          if (conflicts.length) throw new Error(`The shadcn CLI stopped at an overwrite prompt for: ${conflicts.join(", ")}. If you have not edited them by hand, re-run with --overwrite.`)
+          const missing = docsList.flatMap((d) => d.files.map((f) => f.path).filter((f) => !existsSync(join(io.cwd, f))))
+          if (missing.length) throw new Error(`Install incomplete: missing ${missing.join(", ")}. Run again with --verbose to see the shadcn CLI's output.`)
+          /** @type {Manifest} */
+          const record = readManifest(io.cwd) ?? { registry: registry.kind === "url" ? registry.template : "", items: {} }
+          for (const d of docsList) record.items[d.id] = { version: d.version, status: d.status, installedAt: io.today(), files: d.files.map((f) => f.path) }
+          writeFileSync(join(io.cwd, MANIFEST), `${JSON.stringify(record, null, 2)}\n`)
+          print(`Installed primitives ${primitiveIds.join(", ")}. Recorded in ${MANIFEST}.${itemIds.length ? "" : `\n${primitiveIds.map((id) => `Next: ${CMD} info ${id}`).join("\n")}`}`)
+        }
+        if (itemIds.length === 0) return 0
+      }
+      const plan = await planInstall(itemIds, getDocs)
       const unapproved = plan.filter((p) => !p.requested && !allowed.includes(/** @type {IndexItem} */ (index.items.find((i) => i.id === p.id)).status))
-      if (unapproved.length) throw new Error(`Installing ${rest.join(", ")} would also install unapproved items (${unapproved.map((u) => u.id).join(", ")}). Pass --include-experimental to allow it.`)
+      if (unapproved.length) throw new Error(`Installing ${itemIds.join(", ")} would also install unapproved items (${unapproved.map((u) => u.id).join(", ")}). Pass --include-experimental to allow it.`)
 
       const configPath = join(io.cwd, "components.json")
       const config = readJsonIfExists(configPath)
@@ -717,6 +835,31 @@ export async function run(argv, overrides = {}) {
         ].join("\n"),
       )
       return 0
+    }
+
+    if (command === "manifest") {
+      const [action, ...ids] = rest
+      const index = await getIndex()
+      if (action === "create") {
+        if (ids.length === 0) throw new Error(`Give at least one id, e.g. ${CMD} manifest create data-table filter-bar --name csv-explorer.`)
+        const collection = buildCollection(index, ids, { name: typeof args.flags.name === "string" ? args.flags.name : undefined })
+        const text = `${JSON.stringify(collection, null, 2)}\n`
+        if (typeof args.flags.out === "string") {
+          writeFileSync(resolve(io.cwd, args.flags.out), text)
+          print(`Wrote ${collection.items.length} item${collection.items.length === 1 ? "" : "s"} to ${args.flags.out}. Install them with: ${CMD} install --manifest ${args.flags.out}`)
+        } else print(text.trimEnd())
+        return 0
+      }
+      if (action === "check") {
+        const file = ids[0]
+        if (!file) throw new Error(`Give a collection file, e.g. ${CMD} manifest check ${COLLECTION_FILE}.`)
+        const collection = readJsonIfExists(resolve(io.cwd, file))
+        if (!collection) throw new Error(`Cannot read ${file} as JSON.`)
+        const { errors, warnings } = checkCollection(index, collection)
+        print([...errors.map((e) => `error: ${e}`), ...warnings.map((w) => `warning: ${w}`), errors.length ? "Not valid." : `Valid: ${collection.items.length} item${collection.items.length === 1 ? "" : "s"}.`].join("\n"))
+        return errors.length ? 1 : 0
+      }
+      throw new Error(`Use "${CMD} manifest create <id...>" or "${CMD} manifest check <file>".`)
     }
 
     if (command === "report") {

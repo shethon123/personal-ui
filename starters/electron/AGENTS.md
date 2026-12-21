@@ -7,8 +7,10 @@ Full workflow and examples: `docs/agent-workflow.md`.
 ## Catalog-first workflow
 
 1. **Understand** the requirement. List the UI pieces it needs (a table, a file picker, an empty state...).
-2. **Search** for each piece. Output is a few lines per match:
-   `node scripts/ui.mjs search "searchable table with filters"`
+2. **Search** for each piece, one at a time. Output is a few lines per match. Prefer the smallest level that fits
+   (`--level primitive|composite|layout|template`); templates are complete example apps, so install one only when you
+   need most of it, never for a single part:
+   `node scripts/ui.mjs search "filter bar with search box" --level composite`
    If nothing matches, run `node scripts/ui.mjs categories`, try other words, then decide whether a small wrapper
    in your feature is enough. Never invent an item id.
 3. **Read only what you chose:** `node scripts/ui.mjs info <id>` prints the import path, typed props, dependencies
@@ -34,8 +36,8 @@ it is holding back. Use `--include-experimental` only if the task allows unrevie
   gap is general, report it for the personal-ui repo instead of forking here.
 - Style only with semantic tokens (`bg-card`, `text-muted-foreground`, `text-primary`...). No hex or oklch values,
   no new UI libraries. Use spacing utilities, never fixed pixel sizes (density depends on it).
-- Handle loading, empty and error states with `feedback-01` (`EmptyState`, `ErrorPanel`) and confirm destructive actions
-  with `ConfirmDialog`. Everything must work by keyboard.
+- Handle loading, empty and error states with the `empty-state` and `error-panel` components and confirm destructive actions
+  with the `confirm-dialog` component. Everything must work by keyboard.
 
 ## Electron boundary (do not weaken)
 

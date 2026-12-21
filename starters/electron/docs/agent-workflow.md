@@ -24,7 +24,9 @@ Add `--stats` to any command to print a rough token estimate (characters / 4; an
   deleting". Two to five words work best.
 - If the first search misses, try the other common name ("dialog" for "modal", "log" for "console") and then
   `categories`. Search is keyword-based with a small synonym table, so paraphrases with no shared words can miss.
-- `--category` and `--platform` narrow results. `--json` gives machine-readable output.
+- `--level` (primitive, composite, layout, template), `--category`, `--state` (loading, empty, error...) and `--platform` narrow
+  results. `--json` gives machine-readable output. Components rank above templates when they match equally; a broad
+  query can still put a template first, so add `--level composite` when you want a single component.
 - A miss is information: if no item fits, say so in the report rather than building a parallel version.
 
 ## Output contract
@@ -55,10 +57,13 @@ Request: "Create a CSV explorer page. The user picks a file; show it in a search
 count. Handle malformed files and empty data."
 
 1. Needs: file picker (host), table with search and sort, a summary number, empty state, error state.
-2. `search "searchable sortable table"` finds `data-view-01`; `search "open file dialog"` finds `desktop-01`;
-   `search "empty state error retry"` finds `feedback-01`.
-3. `info data-view-01` and `info desktop-01` for the props and examples.
-4. `install data-view-01 desktop-01` (dependencies such as `feedback-01` come with them).
+2. `search "searchable sortable table" --level composite` finds `data-table` and `filter-bar`; `search "open file
+   dialog"` finds `desktop-adapter`; `search "empty state error retry" --level composite` finds `empty-state` and
+   `error-panel`. (Without `--level`, the `data-view-01` template ranks first for this query because it contains all
+   of those parts; take it only if you want the whole screen.)
+3. `info data-table`, `info filter-bar` and `info desktop-adapter` for the props and examples.
+4. `install data-table filter-bar desktop-adapter empty-state error-panel` (dependencies such as `menu-actions`
+   come with them), or save the picks as a collection in the catalog and `install --manifest <file>`.
 5. Write `src/features/csv-explorer/`: a CSV parser (pure function with tests) and a page that calls
    `useDesktop().openFile()`, parses, and passes rows and column definitions to `DataView`, showing `ErrorPanel` for
    malformed input and `DataView`'s empty state for no rows.

@@ -3,16 +3,13 @@ import { FileTextIcon, FolderOpenIcon, MonitorIcon, SunMoonIcon } from "lucide-r
 
 import { useTheme } from "@/components/theme-provider"
 import { Button } from "@/components/ui/button"
-import {
-  CommandPalette,
-  LogPanel,
-  StatusBar,
-  useDesktop,
-  type DesktopInfo,
-  type LogEntry,
-  type PaletteCommand,
-} from "@/registry/blocks/desktop-01"
-import { EmptyState, ErrorPanel } from "@/registry/blocks/feedback-01"
+import { CommandPalette, type PaletteCommand } from "@/registry/components/command-palette/command-palette"
+import type { DesktopInfo, LogEntry } from "@/registry/components/desktop-adapter/types"
+import { useDesktop } from "@/registry/components/desktop-adapter/use-desktop"
+import { EmptyState } from "@/registry/components/empty-state/empty-state"
+import { ErrorPanel } from "@/registry/components/error-panel/error-panel"
+import { LogPanel } from "@/registry/components/log-panel/log-panel"
+import { StatusBar } from "@/registry/components/status-bar/status-bar"
 import { WorkspacePane, WorkspaceSplit } from "@/registry/layouts/workspace-split-01"
 
 type OpenFile = { name: string; size: number; preview: string }

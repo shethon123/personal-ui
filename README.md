@@ -9,28 +9,29 @@ Built with React 19, TypeScript, Vite, Tailwind v4 and shadcn/ui (`base-nova` st
 
 - **One design system ("Calm").** Semantic tokens for colour, type, radius and density, in light and dark, with
   comfortable and compact density. See [`docs/design/system.md`](docs/design/system.md).
-- **A private shadcn registry.** Reusable blocks and layouts are built into `public/r/*.json` and installed into any app
-  with `npx shadcn@latest add @personal-ui/<item>`.
-- **A catalog app.** Opens at `/` and shows every item with previews, typed props, dependencies and health checks.
-- **An agent CLI.** Coding agents search the catalog, read typed props and install items without reading source files,
-  which keeps generated apps consistent. Rules for agents are in [`AGENTS.md`](AGENTS.md).
+- **A private shadcn registry.** Components, layouts and templates are built into `public/r/*.json` and installed into
+  any app with `npx shadcn@latest add @personal-ui/<item>`. Install the single component you need, not a whole screen.
+- **A component catalog.** Opens at `/`. Browse primitives, composites and layouts with live previews (properties,
+  states, light and dark, comfortable and compact), typed props, source, install commands and approval status;
+  complete example apps are in a separate Templates section. Select components and export them as a collection
+  manifest.
+- **An agent CLI.** Coding agents search the catalog at component level, read typed props and install items without
+  reading source files, which keeps generated apps consistent. Rules for agents are in [`AGENTS.md`](AGENTS.md).
 - **A desktop starter.** An Electron + React starter with secure IPC, dialogs, settings, logging, packaging and tests, in
   [`starters/electron`](starters/electron).
 
-## Registry items
+## Levels
 
-| Item | What it is |
-|---|---|
-| `dashboard-01` | Dashboard screen with stat tiles and charts |
-| `data-view-01` | Searchable, filterable data table |
-| `forms-01` | Form patterns and validation |
-| `feedback-01` | Empty, error, loading and confirm patterns |
-| `sidebar-07` | Collapsible app sidebar and navigation |
-| `desktop-01` | `DesktopAdapter` contract with a browser implementation, so renderer code never touches Electron or Node |
-| `workspace-split-01` | Split-pane workspace layout |
+| Level | What | Count |
+|---|---|---|
+| Primitive | shadcn/ui elements (`src/components/ui`), catalogued but never copied | 37 |
+| Composite | one registry item per reusable component, e.g. `data-table`, `filter-bar`, `empty-state`, `confirm-dialog`, `team-switcher`, `log-panel`, `command-palette` | 22 |
+| Layout | structure, e.g. `workspace-split-01` | 1 |
+| Template | complete examples assembled from components: `dashboard-01`, `data-view-01`, `forms-01`, `feedback-01`, `sidebar-07`, `desktop-01` | 6 |
 
-New items start as `experimental` until approved. Each item has typed props, an `example.tsx`, a `meta.json` and must
-pass `npm run registry:check` (no app-level imports, no Electron or Node, no hardcoded colours).
+New items start as `experimental` until approved. Each item has typed props, an `example.tsx`, a `meta.json` (level,
+purpose, scenarios, states) and a catalog story, and must pass `npm run registry:check` (no app-level imports, no
+Electron or Node, no hardcoded colours). The template ids keep working and now compose the components.
 
 ## Getting started
 
@@ -42,14 +43,16 @@ npm run lint
 npm test           # registry tooling: CLI, install flow, search-quality ratchet
 ```
 
-Previews are hash routes listed in `src/App.tsx` (for example `#reference-dashboard`, `#data-view-01`).
+Template previews are hash routes listed in `src/App.tsx` (for example `#reference-dashboard`, `#data-view-01`); component previews are `#preview/<id>`, rendered from `src/catalog/stories`.
 
 ## Using the CLI
 
 ```bash
-npm run ui -- search "searchable table with filters"   # find items
-npm run ui -- info data-view-01                        # typed props and example for one item
-npm run ui -- install data-view-01                     # install and record in personal-ui.manifest.json
+npm run ui -- search "filter bar" --level composite    # find one component (or --level primitive|layout|template)
+npm run ui -- info filter-bar                          # typed props, states and example for one item
+npm run ui -- install filter-bar                       # install and record in personal-ui.manifest.json
+npm run ui -- manifest create data-table filter-bar --out my.collection.json
+npm run ui -- install --manifest my.collection.json    # install a saved collection
 npm run ui -- report --only src/features/my-app        # what was reused
 ```
 
@@ -57,9 +60,10 @@ npm run ui -- report --only src/features/my-app        # what was reused
 
 ```
 src/components/ui/        shadcn primitives
-src/registry/blocks/      reusable blocks (index.ts, example.tsx, meta.json each)
+src/registry/components/  reusable components (index.ts, example.tsx, meta.json each)
 src/registry/layouts/     reusable layouts
-src/catalog/              catalog app, previews, mock data
+src/registry/blocks/      templates (complete examples built from the components)
+src/catalog/              catalog app, component stories, template previews, mock data
 scripts/                  registry build and agent CLI
 starters/electron/        Electron desktop starter
 docs/design/              design system doc and screenshots
