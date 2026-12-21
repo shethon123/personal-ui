@@ -321,6 +321,8 @@ for (const name of uiFiles.filter((n) => primitiveMeta[n])) {
     scenarios: m.scenarios,
     states: m.states,
     summary: m.purpose,
+    tags: [m.category, name],
+    keywords: m.scenarios,
     platforms: PLATFORMS,
     status: "approved",
     version: "base-nova",
@@ -477,35 +479,44 @@ const agentDir = path.join(ROOT, "public/r")
 fs.mkdirSync(path.join(agentDir, "docs"), { recursive: true })
 type IndexItem = (typeof indexItems)[number]
 const field = (item: IndexItem, key: string) => (item as Record<string, unknown>)[key]
+const slim = (i: IndexItem) => ({
+  id: i.id,
+  title: i.title,
+  category: i.category,
+  level: field(i, "level"),
+  status: i.status,
+  version: i.version,
+  summary: i.summary,
+  purpose: field(i, "purpose"),
+  scenarios: field(i, "scenarios"),
+  states: field(i, "states"),
+  tags: field(i, "tags") ?? [],
+  keywords: field(i, "keywords") ?? [],
+  platforms: i.platforms,
+  exports: i.exports,
+})
+const agentItems = [...indexItems, ...(primitiveIndex as IndexItem[])]
+const categoryCount = (category: string) => agentItems.filter((i) => i.category === category).length
 fs.writeFileSync(
   path.join(agentDir, "index.json"),
   `${JSON.stringify(
     {
-      version: 1,
+      version: 2,
       namespace: NAMESPACE,
       themeItem: THEME_ITEM,
-      categories: index.categories.map((category) => ({ category, count: items.filter((i) => i.meta.category === category).length })),
-      items: indexItems.map((i) => ({
-        id: i.id,
-        title: i.title,
-        category: i.category,
-        status: i.status,
-        version: i.version,
-        summary: i.summary,
-        tags: i.tags,
-        keywords: field(i, "keywords"),
-        platforms: i.platforms,
-        exports: i.exports,
-      })),
+      categories: [...new Set(agentItems.map((i) => i.category as string))].sort().map((category) => ({ category, count: categoryCount(category) })),
+      levels: index.levels,
+      items: agentItems.map(slim),
     },
     null,
     1,
   )}\n`,
 )
-for (const i of indexItems) {
+for (const i of agentItems) {
+  const primitive = field(i, "level") === "primitive"
   fs.writeFileSync(
     path.join(agentDir, "docs", `${i.id}.json`),
-    `${JSON.stringify({ id: i.id, title: i.title, category: i.category, status: i.status, version: i.version, summary: i.summary, platforms: i.platforms, exports: i.exports, api: i.api, types: field(i, "types"), example: field(i, "example"), dependencies: i.dependencies, previews: i.previews, files: (i.files as { path: string; lines: number }[]).map((f) => ({ path: f.path, lines: f.lines })), install: i.install }, null, 1)}\n`,
+    `${JSON.stringify({ ...slim(i), api: primitive ? {} : i.api, types: field(i, "types") ?? [], example: field(i, "example") ?? null, dependencies: i.dependencies, previews: field(i, "previews") ?? [], files: (i.files as { path: string; lines: number }[]).map((f) => ({ path: f.path, lines: f.lines })), install: i.install, customized: field(i, "customized") ?? false }, null, 1)}\n`,
   )
 }
 

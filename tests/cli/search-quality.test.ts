@@ -14,7 +14,8 @@ import index from "../../src/catalog/registry-index.generated.json"
 import { search } from "../../scripts/ui.mjs"
 
 type Case = { query: string; expect: string; within: 1 | 2 }
-const items = index.items as unknown as Parameters<typeof search>[0]
+// What an agent searches: every item plus the shadcn primitives (the same list `public/r/index.json` serves).
+const items = [...index.items, ...index.primitives] as unknown as Parameters<typeof search>[0]
 const rank = (query: string) => search(items, query, { statuses: ["approved", "experimental"], limit: 5 }).map((h) => h.item.id)
 
 const TUNING: Case[] = [
@@ -118,6 +119,36 @@ const HELD_OUT_V4: Case[] = [
   { query: "company switcher in the sidebar", expect: "sidebar-07", within: 1 },
 ]
 
+// HELD-OUT v5: component-level queries, written before the first run against the component index. Expected ids are
+// the single component (or primitive) a person would reach for. Do not tune against it; write v6 to measure changes.
+// Result when written: 23/24 (the miss: "workspace picker in the sidebar header" returns sidebar-07 above team-switcher).
+const HELD_OUT_V5: Case[] = [
+  { query: "button that asks are you sure before deleting", expect: "confirm-dialog", within: 2 },
+  { query: "nothing here yet placeholder", expect: "empty-state", within: 1 },
+  { query: "inline error with a retry button", expect: "error-panel", within: 1 },
+  { query: "group of settings with a heading", expect: "settings-section", within: 2 },
+  { query: "edit numeric parameters with sliders", expect: "parameter-panel", within: 1 },
+  { query: "drop zone for files with size validation", expect: "file-upload", within: 1 },
+  { query: "table with row actions and drag reordering", expect: "data-table", within: 1 },
+  { query: "search box with filter dropdowns above a list", expect: "filter-bar", within: 1 },
+  { query: "row of headline numbers", expect: "metric-strip", within: 2 },
+  { query: "kpi cards with trend badges", expect: "section-cards", within: 1 },
+  { query: "area chart with date range buttons", expect: "chart-area-interactive", within: 1 },
+  { query: "account menu with sign out in the sidebar footer", expect: "nav-user", within: 1 },
+  { query: "workspace picker in the sidebar header", expect: "team-switcher", within: 1 },
+  { query: "nested sidebar links that expand", expect: "nav-collapsible", within: 1 },
+  { query: "filterable console output", expect: "log-panel", within: 1 },
+  { query: "ctrl k searchable command dialog", expect: "command-palette", within: 1 },
+  { query: "bottom bar with app state", expect: "status-bar", within: 1 },
+  { query: "call electron features without importing electron", expect: "desktop-adapter", within: 1 },
+  { query: "tooltip on hover", expect: "tooltip", within: 1 },
+  { query: "modal window for a form", expect: "dialog", within: 2 },
+  { query: "single line text field", expect: "input", within: 1 },
+  { query: "toast notification", expect: "sonner", within: 1 },
+  { query: "dropdown to pick one value", expect: "select", within: 1 },
+  { query: "placeholder shape while loading", expect: "skeleton", within: 1 },
+]
+
 /**
  * Minimum passes per set. These can only go up: a drop means search got worse. Known misses are listed so they are
  * not forgotten:
@@ -126,7 +157,7 @@ const HELD_OUT_V4: Case[] = [
  *  - v4 (the current clean estimate, 9/12): "two columns where I can adjust the width" shares no words with
  *    the catalog; "try again" is not linked to "retry"; "empty list" is split between feedback-01 and data-view-01.
  */
-const MIN = { tuning: 28, v1: 11, v2: 13, v3: 13, v4: 9 }
+const MIN = { tuning: 28, v1: 11, v2: 13, v3: 13, v4: 9, v5: 23 }
 
 // A query written for a template is also answered correctly by any component that template is built from
 // ("empty state when there is no data" -> empty-state is a better answer than feedback-01). The MIN values below
@@ -174,6 +205,13 @@ describe("search quality", () => {
     const failed = results.filter((r) => !r.ok)
     console.log(`held-out v4: ${results.length - failed.length}/${results.length}`, failed.map((f) => `\n  "${f.query}" wanted ${f.expect}, got ${f.got.join(", ")}`).join(""))
     expect(results.length - failed.length).toBeGreaterThanOrEqual(MIN.v4)
+  })
+
+  it("held-out set v5 (component level, clean)", () => {
+    const results = score(HELD_OUT_V5)
+    const failed = results.filter((r) => !r.ok)
+    console.log(`held-out v5: ${results.length - failed.length}/${results.length}`, failed.map((f) => `\n  "${f.query}" wanted ${f.expect}, got ${f.got.join(", ")}`).join(""))
+    expect(results.length - failed.length).toBeGreaterThanOrEqual(MIN.v5)
   })
 
   it("returns nothing for things the catalog does not have", () => {

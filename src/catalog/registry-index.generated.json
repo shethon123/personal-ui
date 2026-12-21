@@ -50,7 +50,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import { ChartAreaInteractive } from \"@/registry/components/chart-area-interactive/chart-area-interactive\"\n\nconst DATA = Array.from({ length: 30 }, (_, i) => ({ date: `2026-01-${String(i + 1).padStart(2, \"0\")}`, visits: 100 + ((i * 37) % 60) }))\n\n/** Time series with a range selector. */\nexport function Example() {\n  return <ChartAreaInteractive title=\"Visits\" data={DATA} series={[{ key: \"visits\", label: \"Visits\" }]} />\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "In dashboard-01",
@@ -250,7 +250,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import { useState } from \"react\"\n\nimport { CommandPalette } from \"@/registry/components/command-palette/command-palette\"\n\n/** Ctrl/Cmd+K opens it; each command is a label and a callback. */\nexport function Example() {\n  const [open, setOpen] = useState(false)\n  return <CommandPalette open={open} onOpenChange={setOpen} commands={[{ id: \"new\", label: \"New file\", group: \"File\", onSelect: () => setOpen(false) }]} />\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "In desktop-01",
@@ -401,7 +401,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import { useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { ConfirmDialog } from \"@/registry/components/confirm-dialog/confirm-dialog\"\n\n/** Ask before a destructive action. */\nexport function Example() {\n  const [open, setOpen] = useState(false)\n  return (\n    <>\n      <Button variant=\"destructive\" onClick={() => setOpen(true)}>\n        Delete all\n      </Button>\n      <ConfirmDialog open={open} onOpenChange={setOpen} title=\"Delete all items?\" description=\"This cannot be undone.\" confirmLabel=\"Delete\" destructive onConfirm={() => setOpen(false)} />\n    </>\n  )\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "In feedback-01",
@@ -950,6 +950,7 @@
       ],
       "states": [
         "default",
+        "loading",
         "selected",
         "empty"
       ],
@@ -975,7 +976,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import { DataTable, type DataTableColumn } from \"@/registry/components/data-table/data-table\"\n\ntype Row = { id: number; name: string; status: string }\nconst COLUMNS: DataTableColumn<Row>[] = [\n  { id: \"name\", header: \"Name\", cell: (r) => r.name },\n  { id: \"status\", header: \"Status\", cell: (r) => r.status },\n]\n\n/** Typed table with paging; add selectable, rowActions or onReorder as needed. */\nexport function Example() {\n  return <DataTable data={[{ id: 1, name: \"Alpha\", status: \"Active\" }, { id: 2, name: \"Beta\", status: \"Paused\" }]} columns={COLUMNS} />\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "In dashboard-01",
@@ -1820,7 +1821,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import { createBrowserAdapter } from \"@/registry/components/desktop-adapter/browser-adapter\"\nimport { DesktopProvider } from \"@/registry/components/desktop-adapter/desktop-provider\"\nimport { useDesktop } from \"@/registry/components/desktop-adapter/use-desktop\"\n\nfunction Runtime() {\n  return <span>{useDesktop().runtime}</span>\n}\n\n/** Components call useDesktop(); the host supplies an adapter (browser fallback by default). */\nexport function Example() {\n  return (\n    <DesktopProvider adapter={createBrowserAdapter()}>\n      <Runtime />\n    </DesktopProvider>\n  )\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "In desktop-01",
@@ -2140,7 +2141,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import { InboxIcon } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { EmptyState } from \"@/registry/components/empty-state/empty-state\"\n\n/** Shown when a list has no items yet. */\nexport function Example() {\n  return (\n    <EmptyState title=\"No items yet\" description=\"Create one to get started.\" icon={<InboxIcon />}>\n      <Button size=\"sm\">New item</Button>\n    </EmptyState>\n  )\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "In feedback-01",
@@ -2245,7 +2246,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import { ErrorPanel } from \"@/registry/components/error-panel/error-panel\"\n\n/** Inline, recoverable failure with a retry. */\nexport function Example() {\n  return <ErrorPanel message=\"The list could not be loaded.\" onRetry={() => location.reload()} />\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "In feedback-01",
@@ -2561,7 +2562,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import { useState } from \"react\"\n\nimport { FileUpload, type UploadItem } from \"@/registry/components/file-upload/file-upload\"\n\n/** Drag and drop with validation; the caller owns the upload itself. */\nexport function Example() {\n  const [items, setItems] = useState<UploadItem[]>([])\n  return (\n    <FileUpload\n      items={items}\n      accept=\".csv\"\n      maxSizeBytes={5_000_000}\n      onAddFiles={(files) => setItems((cur) => [...cur, ...files.map((f) => ({ id: f.name, name: f.name, size: f.size, status: \"done\" as const }))])}\n      onRemove={(id) => setItems((cur) => cur.filter((i) => i.id !== id))}\n    />\n  )\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "In forms-01",
@@ -2790,7 +2791,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import { useState } from \"react\"\n\nimport { FilterBar } from \"@/registry/components/filter-bar/filter-bar\"\n\n/** Text search plus facet filters. */\nexport function Example() {\n  const [search, setSearch] = useState(\"\")\n  const [status, setStatus] = useState(\"all\")\n  return (\n    <FilterBar\n      search={search}\n      onSearchChange={setSearch}\n      facets={[{ id: \"status\", label: \"Status\", options: [{ value: \"all\", label: \"All\" }, { value: \"active\", label: \"Active\" }] }]}\n      facetValues={{ status }}\n      onFacetChange={(_, value) => setStatus(value)}\n    />\n  )\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "In data-view-01",
@@ -3234,7 +3235,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import { LogPanel } from \"@/registry/components/log-panel/log-panel\"\n\n/** Filterable output with level badges. */\nexport function Example() {\n  return <LogPanel entries={[{ id: \"1\", time: \"12:00:00\", level: \"info\", source: \"renderer\", message: \"Loaded 1,204 rows\" }]} />\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "In desktop-01",
@@ -3328,7 +3329,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from \"@/components/ui/dropdown-menu\"\nimport { MenuActionItems } from \"@/registry/components/menu-actions/menu-action-items\"\n\n/** Turns a typed list of actions into dropdown items. */\nexport function Example() {\n  return (\n    <DropdownMenu>\n      <DropdownMenuTrigger>Actions</DropdownMenuTrigger>\n      <DropdownMenuContent>\n        <MenuActionItems actions={[{ label: \"Rename\" }, { label: \"Delete\", variant: \"destructive\", separatorBefore: true }]} />\n      </DropdownMenuContent>\n    </DropdownMenu>\n  )\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "In dashboard-01",
@@ -3443,7 +3444,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import { MetricStrip } from \"@/registry/components/metric-strip/metric-strip\"\n\n/** Key numbers above a table or chart. */\nexport function Example() {\n  return <MetricStrip items={[{ id: \"rows\", label: \"Rows\", value: \"1,204\" }, { id: \"errors\", label: \"Errors\", value: \"3\", tone: \"warning\" }]} />\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "In data-view-01",
@@ -3587,7 +3588,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import { Sidebar, SidebarContent, SidebarProvider } from \"@/components/ui/sidebar\"\nimport { NavCollapsible } from \"@/registry/components/nav-collapsible/nav-collapsible\"\n\n/** Nested navigation that expands in place. */\nexport function Example() {\n  return (\n    <SidebarProvider>\n      <Sidebar>\n        <SidebarContent>\n          <NavCollapsible label=\"Settings\" items={[{ title: \"General\", isActive: true, items: [{ title: \"Profile\" }, { title: \"Billing\" }] }]} />\n        </SidebarContent>\n      </Sidebar>\n    </SidebarProvider>\n  )\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "In sidebar-07",
@@ -3743,7 +3744,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import { Sidebar, SidebarContent, SidebarProvider } from \"@/components/ui/sidebar\"\nimport { NavDocuments } from \"@/registry/components/nav-documents/nav-documents\"\n\n/** Recent or pinned items with a per-row menu. */\nexport function Example() {\n  return (\n    <SidebarProvider>\n      <Sidebar>\n        <SidebarContent>\n          <NavDocuments label=\"Recent\" items={[{ id: \"1\", name: \"Quarterly report\", actions: [{ label: \"Rename\" }, { label: \"Delete\", variant: \"destructive\" }] }]} />\n        </SidebarContent>\n      </Sidebar>\n    </SidebarProvider>\n  )\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "In dashboard-01",
@@ -3890,7 +3891,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import { Sidebar, SidebarFooter, SidebarProvider } from \"@/components/ui/sidebar\"\nimport { NavUser } from \"@/registry/components/nav-user/nav-user\"\n\n/** Current user with an account menu; use in a sidebar footer. */\nexport function Example() {\n  return (\n    <SidebarProvider>\n      <Sidebar>\n        <SidebarFooter>\n          <NavUser user={{ name: \"Ada Lovelace\", email: \"ada@example.com\" }} menuActions={[{ label: \"Account\" }, { label: \"Sign out\", separatorBefore: true }]} />\n        </SidebarFooter>\n      </Sidebar>\n    </SidebarProvider>\n  )\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "In dashboard-01",
@@ -4011,7 +4012,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import { useState } from \"react\"\n\nimport { ParameterPanel, type Parameter, type ParameterValue } from \"@/registry/components/parameter-panel/parameter-panel\"\n\nconst PARAMETERS: Parameter[] = [\n  { id: \"temperature\", type: \"number\", label: \"Temperature\", min: 0, max: 2, step: 0.1 },\n  { id: \"stream\", type: \"boolean\", label: \"Stream output\" },\n]\n\n/** Parameters described as data; the panel renders the right control for each. */\nexport function Example() {\n  const [values, setValues] = useState<Record<string, ParameterValue>>({ temperature: 0.7, stream: true })\n  return <ParameterPanel parameters={PARAMETERS} values={values} onChange={(id, value) => setValues((v) => ({ ...v, [id]: value }))} />\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "In forms-01",
@@ -4336,7 +4337,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import { SectionCards } from \"@/registry/components/section-cards/section-cards\"\n\n/** Headline KPIs with trend. */\nexport function Example() {\n  return <SectionCards metrics={[{ id: \"revenue\", label: \"Revenue\", value: \"$12,400\", delta: \"+8%\", trend: \"up\" }, { id: \"users\", label: \"Users\", value: \"1,284\", delta: \"-2%\", trend: \"down\" }]} />\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "In dashboard-01",
@@ -4487,7 +4488,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import { Switch } from \"@/components/ui/switch\"\nimport { SettingsSection } from \"@/registry/components/settings-section/settings-section\"\n\n/** A titled group of settings rows. */\nexport function Example() {\n  return (\n    <SettingsSection title=\"Notifications\" description=\"Choose what you hear about.\">\n      <label className=\"flex items-center justify-between gap-2 text-sm\">\n        Email digest\n        <Switch />\n      </label>\n    </SettingsSection>\n  )\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "In forms-01",
@@ -4823,7 +4824,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import { HomeIcon, SettingsIcon } from \"lucide-react\"\n\nimport { Sidebar, SidebarContent, SidebarProvider } from \"@/components/ui/sidebar\"\nimport { NavMain } from \"@/registry/components/sidebar-nav/nav-main\"\n\n/** Navigation entries with an active state; use inside a Sidebar. */\nexport function Example() {\n  return (\n    <SidebarProvider>\n      <Sidebar>\n        <SidebarContent>\n          <NavMain items={[{ title: \"Home\", icon: <HomeIcon />, isActive: true }, { title: \"Settings\", icon: <SettingsIcon /> }]} />\n        </SidebarContent>\n      </Sidebar>\n    </SidebarProvider>\n  )\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "In dashboard-01",
@@ -5014,7 +5015,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import { SidebarProvider } from \"@/components/ui/sidebar\"\nimport { SiteHeader } from \"@/registry/components/site-header/site-header\"\n\n/** Header bar with the sidebar trigger; must sit inside a SidebarProvider. */\nexport function Example() {\n  return (\n    <SidebarProvider>\n      <SiteHeader title=\"Overview\" />\n    </SidebarProvider>\n  )\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "In dashboard-01",
@@ -5099,7 +5100,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import { StatusBar } from \"@/registry/components/status-bar/status-bar\"\n\n/** Bottom status line: state on the left, details on the right. */\nexport function Example() {\n  return <StatusBar start={[{ id: \"state\", label: \"Ready\", tone: \"success\" }]} end={[{ id: \"rows\", label: \"1,204 rows\" }]} />\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "In desktop-01",
@@ -5228,7 +5229,7 @@
       "source": "original",
       "license": "private project terms",
       "example": "import { BuildingIcon } from \"lucide-react\"\n\nimport { Sidebar, SidebarHeader, SidebarProvider } from \"@/components/ui/sidebar\"\nimport { TeamSwitcher } from \"@/registry/components/team-switcher/team-switcher\"\n\n/** Switch workspace from the sidebar header. */\nexport function Example() {\n  return (\n    <SidebarProvider>\n      <Sidebar>\n        <SidebarHeader>\n          <TeamSwitcher teams={[{ id: \"acme\", name: \"Acme\", logo: <BuildingIcon />, description: \"Team\" }, { id: \"home\", name: \"Personal\", logo: <BuildingIcon /> }]} />\n        </SidebarHeader>\n      </Sidebar>\n    </SidebarProvider>\n  )\n}\n",
-      "added": null,
+      "added": "2026-12-20",
       "previews": [
         {
           "label": "In sidebar-07",
@@ -5580,6 +5581,14 @@
         "open"
       ],
       "summary": "Interrupting confirmation that blocks until the user answers.",
+      "tags": [
+        "overlay",
+        "alert-dialog"
+      ],
+      "keywords": [
+        "confirm a destructive action",
+        "unsaved changes warning"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -5640,6 +5649,15 @@
         "empty"
       ],
       "summary": "User or entity image with a text fallback.",
+      "tags": [
+        "display",
+        "avatar"
+      ],
+      "keywords": [
+        "user menus",
+        "comment authors",
+        "team lists"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -5691,6 +5709,15 @@
         "default"
       ],
       "summary": "Small status or count label.",
+      "tags": [
+        "display",
+        "badge"
+      ],
+      "keywords": [
+        "status chips",
+        "counts",
+        "tags"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -5737,6 +5764,14 @@
         "default"
       ],
       "summary": "Path of ancestors to the current page.",
+      "tags": [
+        "navigation",
+        "breadcrumb"
+      ],
+      "keywords": [
+        "page header",
+        "nested settings"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -5791,6 +5826,15 @@
         "loading"
       ],
       "summary": "Triggers an action; variants and sizes cover primary to destructive.",
+      "tags": [
+        "actions",
+        "button"
+      ],
+      "keywords": [
+        "form submit",
+        "toolbar action",
+        "icon button"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -5838,6 +5882,15 @@
         "default"
       ],
       "summary": "Bordered surface that groups related content with header and footer.",
+      "tags": [
+        "layout",
+        "card"
+      ],
+      "keywords": [
+        "metric tiles",
+        "settings groups",
+        "list items"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -5891,6 +5944,14 @@
         "empty"
       ],
       "summary": "Themed chart container, tooltip and legend over Recharts.",
+      "tags": [
+        "data",
+        "chart"
+      ],
+      "keywords": [
+        "trends over time",
+        "category comparison"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -5947,6 +6008,14 @@
         "selected"
       ],
       "summary": "Boolean or indeterminate choice.",
+      "tags": [
+        "forms",
+        "checkbox"
+      ],
+      "keywords": [
+        "multi-select lists",
+        "terms and options"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -5993,6 +6062,14 @@
         "open"
       ],
       "summary": "Region that expands and collapses.",
+      "tags": [
+        "layout",
+        "collapsible"
+      ],
+      "keywords": [
+        "advanced options",
+        "nav groups"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -6042,6 +6119,14 @@
         "no-results"
       ],
       "summary": "Searchable command list; the base of the command palette and comboboxes.",
+      "tags": [
+        "overlay",
+        "command"
+      ],
+      "keywords": [
+        "command palette",
+        "searchable pickers"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -6101,6 +6186,14 @@
         "open"
       ],
       "summary": "Menu opened by right click.",
+      "tags": [
+        "overlay",
+        "context-menu"
+      ],
+      "keywords": [
+        "row actions",
+        "canvas actions"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -6161,6 +6254,14 @@
         "open"
       ],
       "summary": "Modal window for focused tasks.",
+      "tags": [
+        "overlay",
+        "dialog"
+      ],
+      "keywords": [
+        "edit forms",
+        "detail views"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -6218,6 +6319,14 @@
         "open"
       ],
       "summary": "Panel that slides in from an edge, touch friendly.",
+      "tags": [
+        "overlay",
+        "drawer"
+      ],
+      "keywords": [
+        "mobile menus",
+        "secondary tasks"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -6275,6 +6384,15 @@
         "open"
       ],
       "summary": "Menu opened from a trigger button.",
+      "tags": [
+        "overlay",
+        "dropdown-menu"
+      ],
+      "keywords": [
+        "row actions",
+        "user menu",
+        "overflow menu"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -6336,6 +6454,14 @@
         "invalid"
       ],
       "summary": "Label, control, description and error layout for form fields.",
+      "tags": [
+        "forms",
+        "field"
+      ],
+      "keywords": [
+        "any form row",
+        "validation messages"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -6396,6 +6522,15 @@
         "invalid"
       ],
       "summary": "Single-line text input.",
+      "tags": [
+        "forms",
+        "input"
+      ],
+      "keywords": [
+        "text fields",
+        "search",
+        "numbers"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -6444,6 +6579,15 @@
         "invalid"
       ],
       "summary": "Input with addons, icons or buttons attached.",
+      "tags": [
+        "forms",
+        "input-group"
+      ],
+      "keywords": [
+        "search box",
+        "unit suffix",
+        "password reveal"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -6497,6 +6641,13 @@
         "default"
       ],
       "summary": "Accessible label bound to a control.",
+      "tags": [
+        "forms",
+        "label"
+      ],
+      "keywords": [
+        "form fields"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -6544,6 +6695,15 @@
         "open"
       ],
       "summary": "Floating panel anchored to a trigger.",
+      "tags": [
+        "overlay",
+        "popover"
+      ],
+      "keywords": [
+        "filters",
+        "small forms",
+        "help"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -6595,6 +6755,14 @@
         "loading"
       ],
       "summary": "Determinate progress bar.",
+      "tags": [
+        "feedback",
+        "progress"
+      ],
+      "keywords": [
+        "uploads",
+        "multi-step tasks"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -6647,6 +6815,14 @@
         "selected"
       ],
       "summary": "Choose exactly one of a few options.",
+      "tags": [
+        "forms",
+        "radio-group"
+      ],
+      "keywords": [
+        "settings choices",
+        "density or theme pickers"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -6693,6 +6869,14 @@
         "default"
       ],
       "summary": "Draggable, keyboard-resizable split panels.",
+      "tags": [
+        "layout",
+        "resizable"
+      ],
+      "keywords": [
+        "split panes",
+        "inspector layouts"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -6742,6 +6926,14 @@
         "default"
       ],
       "summary": "Scrollable region with themed scrollbars.",
+      "tags": [
+        "layout",
+        "scroll-area"
+      ],
+      "keywords": [
+        "long lists",
+        "log panels"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -6791,6 +6983,14 @@
         "open"
       ],
       "summary": "Pick one value from a dropdown list.",
+      "tags": [
+        "forms",
+        "select"
+      ],
+      "keywords": [
+        "filters",
+        "settings"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -6845,6 +7045,14 @@
         "default"
       ],
       "summary": "Thin divider between groups.",
+      "tags": [
+        "layout",
+        "separator"
+      ],
+      "keywords": [
+        "toolbars",
+        "menus"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -6891,6 +7099,14 @@
         "open"
       ],
       "summary": "Side panel overlay.",
+      "tags": [
+        "overlay",
+        "sheet"
+      ],
+      "keywords": [
+        "inspectors",
+        "mobile navigation"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -6947,6 +7163,14 @@
         "open"
       ],
       "summary": "Collapsible application sidebar with groups, menu buttons and icon rail.",
+      "tags": [
+        "navigation",
+        "sidebar"
+      ],
+      "keywords": [
+        "app navigation",
+        "workspace switchers"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -7023,6 +7247,14 @@
         "loading"
       ],
       "summary": "Placeholder shape while content loads.",
+      "tags": [
+        "feedback",
+        "skeleton"
+      ],
+      "keywords": [
+        "loading tables",
+        "loading cards"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -7069,6 +7301,14 @@
         "disabled"
       ],
       "summary": "Range input with accessible thumb labels (customized).",
+      "tags": [
+        "forms",
+        "slider"
+      ],
+      "keywords": [
+        "numeric parameters",
+        "volume or threshold"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -7114,6 +7354,14 @@
         "default"
       ],
       "summary": "Toast notifications themed to the app (customized).",
+      "tags": [
+        "feedback",
+        "sonner"
+      ],
+      "keywords": [
+        "brief confirmation",
+        "non-blocking errors"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -7163,6 +7411,14 @@
         "selected"
       ],
       "summary": "On/off setting that applies immediately.",
+      "tags": [
+        "forms",
+        "switch"
+      ],
+      "keywords": [
+        "preferences",
+        "feature toggles"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -7209,6 +7465,14 @@
         "empty"
       ],
       "summary": "Semantic table parts with themed styling.",
+      "tags": [
+        "data",
+        "table"
+      ],
+      "keywords": [
+        "data grids",
+        "simple lists"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -7263,6 +7527,14 @@
         "selected"
       ],
       "summary": "Switch between related views in place.",
+      "tags": [
+        "navigation",
+        "tabs"
+      ],
+      "keywords": [
+        "settings sections",
+        "detail views"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -7314,6 +7586,14 @@
         "invalid"
       ],
       "summary": "Multi-line text input.",
+      "tags": [
+        "forms",
+        "textarea"
+      ],
+      "keywords": [
+        "notes",
+        "descriptions"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -7361,6 +7641,14 @@
         "selected"
       ],
       "summary": "Two-state button.",
+      "tags": [
+        "actions",
+        "toggle"
+      ],
+      "keywords": [
+        "bold/italic",
+        "filters"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -7409,6 +7697,14 @@
         "selected"
       ],
       "summary": "Set of toggle buttons, single or multiple selection.",
+      "tags": [
+        "actions",
+        "toggle-group"
+      ],
+      "keywords": [
+        "view switchers",
+        "formatting toolbars"
+      ],
       "platforms": [
         "web",
         "electron"
@@ -7458,6 +7754,14 @@
         "open"
       ],
       "summary": "Short hint on hover or focus.",
+      "tags": [
+        "overlay",
+        "tooltip"
+      ],
+      "keywords": [
+        "icon button labels",
+        "truncated text"
+      ],
       "platforms": [
         "web",
         "electron"

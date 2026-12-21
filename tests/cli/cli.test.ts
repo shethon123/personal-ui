@@ -4,7 +4,9 @@ import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import {
+  buildCollection,
   buildReport,
+  checkCollection,
   discoverRegistry,
   formatInfo,
   formatReport,
@@ -475,6 +477,145 @@ describe("commands", () => {
     })
     it("handles a project with no manifest", () => {
       expect(formatReport(buildReport(project))).toContain("none recorded")
+    })
+  })
+})
+
+// ---------------------------------------------------------------- component-level discovery
+describe("components, primitives and collections", () => {
+  const levelItem = (id: string, level: string, over: Record<string, unknown> = {}) =>
+    indexItem(id, "approved", { level, purpose: `${id} purpose`, scenarios: [`${id} scenario`], states: ["default"], tags: [id], ...over })
+  const ITEMS = [
+    levelItem("fancy-table", "composite", { states: ["default", "loading"], tags: ["table"] }),
+    levelItem("plain-table", "template", { tags: ["table"] }),
+    levelItem("button", "primitive", { tags: ["actions", "button"] }),
+    levelItem("slider", "primitive", { customized: true, tags: ["slider"] }),
+  ]
+  beforeEach(() => {
+    mkdirSync(join(registryDir, "docs"), { recursive: true })
+    writeFileSync(join(registryDir, "index.json"), JSON.stringify({ version: 2, namespace: "@personal-ui", themeItem: "calm-theme", categories: [{ category: "data", count: 4 }], levels: [{ level: "primitive", count: 2 }, { level: "composite", count: 1 }, { level: "layout", count: 0 }, { level: "template", count: 1 }], items: ITEMS }))
+    for (const i of ITEMS) {
+      const primitive = i.level === "primitive"
+      writeFileSync(join(registryDir, "docs", `${i.id}.json`), JSON.stringify(doc(i.id, { ...i, api: {}, customized: Boolean((i as Record<string, unknown>).customized), install: { command: primitive ? `npx shadcn@latest add ${i.id}` : `npx shadcn@latest add @personal-ui/${i.id}` }, files: [{ path: primitive ? `src/components/ui/${i.id}.tsx` : `src/registry/components/${i.id}/index.ts`, lines: 5 }] })))
+    }
+    writeFileSync(join(project, "components.json"), JSON.stringify({ tailwind: { css: "src/index.css" }, registries: { "@personal-ui": "http://registry.test/r/{name}.json" } }))
+    writeFileSync(join(project, "src", "index.css"), ":root { --success: green; }")
+  })
+  const reg = () => ({ env: { PERSONAL_UI_REGISTRY: registryDir } })
+
+  it("search filters by level and by state, and shows the level", async () => {
+    const all = await ui(["search", "table"], reg())
+    expect(all.out).toContain("(composite; data")
+    const composites = JSON.parse((await ui(["search", "table", "--level", "composite", "--json"], reg())).out)
+    expect(composites.hits.map((h: { id: string }) => h.id)).toEqual(["fancy-table"])
+    const loading = JSON.parse((await ui(["search", "table", "--state", "loading", "--json"], reg())).out)
+    expect(loading.hits.map((h: { id: string }) => h.id)).toEqual(["fancy-table"])
+    expect((await ui(["search", "table", "--level", "widget"], reg())).err).toContain("--level must be one of")
+  })
+
+  it("prefers a composed item over a primitive that matches equally", () => {
+    const hits = search([levelItem("a-primitive", "primitive", { tags: ["table"] }), levelItem("b-composite", "composite", { tags: ["table"] })] as never, "table")
+    expect(hits.map((h) => h.item.id)).toEqual(["b-composite", "a-primitive"])
+  })
+
+  it("info shows purpose, states and the primitive import path", async () => {
+    const r = await ui(["info", "button"], reg())
+    expect(r.out).toContain("primitive")
+    expect(r.out).toContain("Use for: button scenario")
+    expect(r.out).toContain('from "@/components/ui/button"')
+    expect(r.out).toContain("npx shadcn@latest add button")
+  })
+
+  it("categories reports counts by level", async () => {
+    expect((await ui(["categories"], reg())).out).toContain("By level: primitive (2), composite (1)")
+  })
+
+  it("builds, writes and checks a collection", async () => {
+    const out = join(project, "c.json")
+    const created = await ui(["manifest", "create", "fancy-table", "button", "--name", "demo", "--out", out], reg())
+    expect(created.code).toBe(0)
+    const saved = JSON.parse(readFileSync(out, "utf8"))
+    expect(saved).toMatchObject({ schema: "personal-ui/collection@1", name: "demo" })
+    expect(saved.items).toEqual([
+      { id: "fancy-table", version: "1.2.0", level: "composite", status: "approved", config: {} },
+      { id: "button", version: "1.2.0", level: "primitive", status: "approved", config: {} },
+    ])
+    expect((await ui(["manifest", "check", out], reg())).out).toContain("Valid: 2 items")
+    writeFileSync(out, JSON.stringify({ schema: "personal-ui/collection@1", items: [{ id: "nope" }, { id: "button", version: "0.1.0" }] }))
+    const bad = await ui(["manifest", "check", out], reg())
+    expect(bad.code).toBe(1)
+    expect(bad.out).toContain("nope is not in the registry")
+    expect(bad.out).toContain("button: collection has v0.1.0")
+    expect(() => buildCollection({ items: [] } as never, ["x"])).toThrow('No item called "x"')
+    expect(checkCollection({ items: [] } as never, { schema: "other", items: [] }).errors[0]).toContain("schema must be")
+  })
+
+  describe("install", () => {
+    beforeEach(() => {
+      vi.stubGlobal("fetch", async (input: string) => {
+        const name = String(input).replace("http://registry.test/r/", "").replace(/\.json$/, "")
+        const file = join(registryDir, `${name}.json`)
+        return existsSync(file) ? { ok: true, status: 200, json: async () => JSON.parse(readFileSync(file, "utf8")) } : { ok: false, status: 404, json: async () => ({}) }
+      })
+    })
+    afterEach(() => vi.unstubAllGlobals())
+    const url = () => ({ env: { PERSONAL_UI_REGISTRY: "http://registry.test/r/" } })
+    const shadcn = () => {
+      const calls: string[][] = []
+      const runShadcn = (args: string[], cwd: string) => {
+        calls.push(args)
+        if (args.includes("--dry-run")) return { status: 0, output: "" }
+        for (const a of args.filter((x) => !x.startsWith("-"))) {
+          if (a === "add") continue
+          const id = a.replace("@personal-ui/", "")
+          const file = join(registryDir, "docs", `${id}.json`)
+          if (!existsSync(file)) continue
+          for (const f of JSON.parse(readFileSync(file, "utf8")).files) {
+            mkdirSync(join(cwd, f.path, ".."), { recursive: true })
+            writeFileSync(join(cwd, f.path), "export {}\n")
+          }
+        }
+        return { status: 0, output: "✔ Done\n" }
+      }
+      return { calls, runShadcn }
+    }
+
+    it("installs a primitive with plain shadcn and records it", async () => {
+      const f = shadcn()
+      const r = await ui(["install", "button"], { ...url(), runShadcn: f.runShadcn })
+      expect(r.err).toBe("")
+      expect(f.calls[0]).toEqual(["add", "button", "-y"])
+      expect(r.out).toContain("Installed primitives button")
+      expect(JSON.parse(readFileSync(join(project, "personal-ui.manifest.json"), "utf8")).items.button.files).toEqual(["src/components/ui/button.tsx"])
+    })
+
+    it("refuses to run shadcn add for a customised primitive", async () => {
+      const f = shadcn()
+      const r = await ui(["install", "slider"], { ...url(), runShadcn: f.runShadcn })
+      expect(r.code).toBe(1)
+      expect(r.err).toContain("customised primitive")
+      expect(f.calls).toEqual([])
+    })
+
+    it("installs a saved collection: primitives with shadcn, components through the registry", async () => {
+      const file = join(project, "c.json")
+      writeFileSync(file, JSON.stringify(buildCollection({ items: ITEMS } as never, ["fancy-table", "button"], { name: "demo" })))
+      const f = shadcn()
+      const r = await ui(["install", "--manifest", "c.json"], { ...url(), runShadcn: f.runShadcn })
+      expect(r.err).toBe("")
+      expect(f.calls.some((c) => c[0] === "add" && c.includes("button") && !c.some((a) => a.startsWith("@personal-ui/")))).toBe(true)
+      expect(f.calls.some((c) => c.includes("@personal-ui/fancy-table") && !c.includes("--dry-run"))).toBe(true)
+      const record = JSON.parse(readFileSync(join(project, "personal-ui.manifest.json"), "utf8"))
+      expect(Object.keys(record.items).sort()).toEqual(["button", "fancy-table"])
+    })
+
+    it("rejects an invalid collection before installing anything", async () => {
+      writeFileSync(join(project, "c.json"), JSON.stringify({ schema: "personal-ui/collection@1", items: [{ id: "ghost" }] }))
+      const f = shadcn()
+      const r = await ui(["install", "--manifest", "c.json"], { ...url(), runShadcn: f.runShadcn })
+      expect(r.code).toBe(1)
+      expect(r.err).toContain("ghost is not in the registry")
+      expect(f.calls).toEqual([])
     })
   })
 })
