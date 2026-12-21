@@ -36,7 +36,7 @@
     "web",
     "electron"
   ],
-  "status": "experimental",
+  "status": "approved",
   "version": "1.0.0",
   "registryItem": "sidebar-07",
   "source": "shadcn/ui sidebar-07 (adapted, see licenses/THIRD_PARTY.md)",

@@ -979,7 +979,7 @@
         "web",
         "electron"
       ],
-      "status": "experimental",
+      "status": "approved",
       "version": "1.0.0",
       "source": "shadcn/ui dashboard-01 (adapted, see licenses/THIRD_PARTY.md)",
       "license": "MIT",
@@ -1870,7 +1870,7 @@
         "web",
         "electron"
       ],
-      "status": "experimental",
+      "status": "approved",
       "version": "1.0.0",
       "source": "original",
       "license": "private project terms",
@@ -2265,7 +2265,7 @@
         "web",
         "electron"
       ],
-      "status": "experimental",
+      "status": "approved",
       "version": "1.0.0",
       "source": "original",
       "license": "private project terms",
@@ -2976,7 +2976,7 @@
         "web",
         "electron"
       ],
-      "status": "experimental",
+      "status": "approved",
       "version": "1.0.0",
       "source": "original",
       "license": "private project terms",
@@ -3742,7 +3742,7 @@
         "web",
         "electron"
       ],
-      "status": "experimental",
+      "status": "approved",
       "version": "1.0.0",
       "source": "original",
       "license": "private project terms",
@@ -6858,7 +6858,7 @@
         "web",
         "electron"
       ],
-      "status": "experimental",
+      "status": "approved",
       "version": "1.0.0",
       "source": "shadcn/ui sidebar-07 (adapted, see licenses/THIRD_PARTY.md)",
       "license": "MIT",
@@ -8427,7 +8427,7 @@
         "web",
         "electron"
       ],
-      "status": "experimental",
+      "status": "approved",
       "version": "1.0.0",
       "source": "original",
       "license": "private project terms",

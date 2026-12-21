@@ -42,7 +42,7 @@
     "web",
     "electron"
   ],
-  "status": "experimental",
+  "status": "approved",
   "version": "1.0.0",
   "registryItem": "data-view-01",
   "source": "original",
