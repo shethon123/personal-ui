@@ -183,6 +183,11 @@ installed with `ui install` into a clean `shadcn init -t vite -b base -p nova` a
 rendered together in a browser with no console errors. The check is manual; it needs network access and a local server
 for `public/r`.
 
+Heads-up: before 2026-12-21 the theme item wrote the density rules without the `--` prefix (`spacing:` instead of
+`--spacing:`), so compact density did nothing in apps installed from the registry. If an app was installed earlier,
+run `ui install calm-theme` again and delete the two leftover `spacing: ...;` lines in its stylesheet (they are
+harmless but invalid; the shadcn CLI merges rather than replaces).
+
 Heads-up: shadcn's own `scroll-area.tsx` has an unused `React` import that fails a fresh Vite project's strict build
 (this repo patches its copy; see `licenses/THIRD_PARTY.md`). Registry items therefore avoid `ScrollArea`; use a div with
 `overflow-auto`. Other known upstream-file issues are listed under "Working with shadcn" in `AGENTS.md`.

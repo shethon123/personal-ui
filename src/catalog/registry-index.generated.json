@@ -7317,7 +7317,7 @@
         {
           "path": "src/registry/components/site-header/site-header.tsx",
           "type": "registry:component",
-          "lines": 24
+          "lines": 28
         }
       ],
       "install": {

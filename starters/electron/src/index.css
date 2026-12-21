@@ -147,8 +147,8 @@
     }
 }
   html[data-density="comfortable"] {
-    spacing: 0.25rem;
+    --spacing: 0.25rem;
 }
   html[data-density="compact"] {
-    spacing: 0.21875rem;
+    --spacing: 0.21875rem;
 }

@@ -396,7 +396,11 @@ const dark = declarations(cssBlock(indexCss, ".dark"))
 const themeBlock = declarations(cssBlock(indexCss, "@theme inline"))
 const themeExtras = Object.fromEntries(Object.entries(themeBlock).filter(([k]) => /^color-(success|warning|info)/.test(k)))
 const densityCss: Record<string, Record<string, string>> = {}
-for (const d of ["comfortable", "compact"]) densityCss[`html[data-density="${d}"]`] = declarations(cssBlock(indexCss, `html[data-density="${d}"]`))
+// `cssVars` takes names without the leading dashes, but `css` is written to the stylesheet as is, so its keys need them:
+// without the dashes the density rules came out as `spacing: ...` (not a custom property) and compact never applied.
+for (const d of ["comfortable", "compact"]) {
+  densityCss[`html[data-density="${d}"]`] = Object.fromEntries(Object.entries(declarations(cssBlock(indexCss, `html[data-density="${d}"]`))).map(([k, v]) => [`--${k}`, v]))
+}
 
 const fileEntry = (p: string, type: string) => ({ path: p, type, target: p })
 const registryItems: Record<string, unknown>[] = [
