@@ -161,6 +161,50 @@
       }
     },
     {
+      "name": "app-frame-01",
+      "type": "registry:block",
+      "title": "App frame",
+      "description": "App shell with sidebar, icon rail, top or no navigation, a fixed header, page widths and a pinned footer.",
+      "categories": [
+        "layouts"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "button",
+        "dropdown-menu",
+        "sheet",
+        "sidebar",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/layouts/app-frame-01/app-frame.tsx",
+          "type": "registry:component",
+          "target": "src/registry/layouts/app-frame-01/app-frame.tsx"
+        },
+        {
+          "path": "src/registry/layouts/app-frame-01/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/layouts/app-frame-01/index.ts"
+        },
+        {
+          "path": "src/hooks/use-element-width.ts",
+          "type": "registry:hook",
+          "target": "src/hooks/use-element-width.ts"
+        }
+      ],
+      "meta": {
+        "status": "approved",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
       "name": "app-toolbar",
       "type": "registry:block",
       "title": "App toolbar",
@@ -342,6 +386,62 @@
           "path": "src/registry/components/command-palette/index.ts",
           "type": "registry:component",
           "target": "src/registry/components/command-palette/index.ts"
+        }
+      ],
+      "meta": {
+        "status": "approved",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "command-stage-01",
+      "type": "registry:block",
+      "title": "Command stage",
+      "description": "Launcher style screen, as a window or floating panel, with a resizable preview and an actions menu.",
+      "categories": [
+        "layouts"
+      ],
+      "dependencies": [
+        "react-resizable-panels@^4.27.6"
+      ],
+      "registryDependencies": [
+        "button",
+        "command",
+        "dropdown-menu",
+        "resizable",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/layouts/command-stage-01/command-stage.tsx",
+          "type": "registry:component",
+          "target": "src/registry/layouts/command-stage-01/command-stage.tsx"
+        },
+        {
+          "path": "src/registry/layouts/command-stage-01/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/layouts/command-stage-01/index.ts"
+        },
+        {
+          "path": "src/registry/layouts/command-stage-01/stage-search.ts",
+          "type": "registry:component",
+          "target": "src/registry/layouts/command-stage-01/stage-search.ts"
+        },
+        {
+          "path": "src/registry/layouts/command-stage-01/stage-shortcuts.ts",
+          "type": "registry:component",
+          "target": "src/registry/layouts/command-stage-01/stage-shortcuts.ts"
+        },
+        {
+          "path": "src/hooks/use-element-width.ts",
+          "type": "registry:hook",
+          "target": "src/hooks/use-element-width.ts"
         }
       ],
       "meta": {
@@ -2128,6 +2228,54 @@
           "path": "src/registry/components/tree-view/tree-view.tsx",
           "type": "registry:component",
           "target": "src/registry/components/tree-view/tree-view.tsx"
+        }
+      ],
+      "meta": {
+        "status": "approved",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "workspace-frame-01",
+      "type": "registry:block",
+      "title": "Workspace frame",
+      "description": "Center with optional left, right and bottom panels, one toolbar and a status bar; side panels slide over when narrow.",
+      "categories": [
+        "layouts"
+      ],
+      "dependencies": [
+        "react-resizable-panels@^4.27.6"
+      ],
+      "registryDependencies": [
+        "button",
+        "resizable",
+        "sheet",
+        "tooltip",
+        "@personal-ui/calm-theme",
+        "@personal-ui/app-toolbar",
+        "@personal-ui/workspace-split-01"
+      ],
+      "files": [
+        {
+          "path": "src/registry/layouts/workspace-frame-01/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/layouts/workspace-frame-01/index.ts"
+        },
+        {
+          "path": "src/registry/layouts/workspace-frame-01/workspace-frame.tsx",
+          "type": "registry:component",
+          "target": "src/registry/layouts/workspace-frame-01/workspace-frame.tsx"
+        },
+        {
+          "path": "src/hooks/use-element-width.ts",
+          "type": "registry:hook",
+          "target": "src/hooks/use-element-width.ts"
         }
       ],
       "meta": {

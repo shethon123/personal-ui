@@ -104,14 +104,14 @@ or Node. Persistence (layout sizes, preferences) is injected, not done inside a 
 
 ## 7. Inventory
 
-New registry items are `experimental`. Only the owner promotes an item to `approved`. On 2026-12-20 the owner approved the 22 original composites and `workspace-split-01`; on the same date the owner also approved the eight components a fresh agent used in the run-browser trial (`app-toolbar`, `data-chart`, `filter-chips`, `key-value-list`, `master-detail-01`, `path-input`, `sort-selector`, `status-indicator`). The owner then also approved `tree-view` and all six templates. The rest of what was added since the original 60 remains experimental until it has been used in a real app. The 37 shadcn/ui primitives are
+New registry items are `experimental`. Only the owner promotes an item to `approved`. On 2026-12-22 the owner approved `app-frame-01`, `workspace-frame-01` and `command-stage-01`. On 2026-12-20 the owner approved the 22 original composites and `workspace-split-01`; on the same date the owner also approved the eight components a fresh agent used in the run-browser trial (`app-toolbar`, `data-chart`, `filter-chips`, `key-value-list`, `master-detail-01`, `path-input`, `sort-selector`, `status-indicator`). The owner then also approved `tree-view` and all six templates. The rest of what was added since the original 60 remains experimental until it has been used in a real app. The 37 shadcn/ui primitives are
 `approved` (they are upstream code) and are catalogued in `src/registry/primitives.json`.
 
 | Level | What | Where |
 |---|---|---|
 | Primitive | every file in `src/components/ui` (shadcn/ui, upstream code) | `src/components/ui`, metadata in `src/registry/primitives.json` |
 | Composite | independently reusable components built from primitives | `src/registry/components/<id>` |
-| Layout | structural shells and panes (`workspace-split-01`, `master-detail-01`) | `src/registry/layouts/<id>` |
+| Layout | structural shells and panes (`workspace-split-01`, `master-detail-01`, `app-frame-01`, `workspace-frame-01`, `command-stage-01`) | `src/registry/layouts/<id>` |
 | Template | complete example apps (`dashboard-01`, `sidebar-07` adapted from shadcn; `data-view-01`, `feedback-01`, `forms-01`, `desktop-01` original) | `src/registry/blocks/<id>`; previews are hash routes in `src/App.tsx` |
 
 Counts and lists are not repeated here, so they cannot go stale: `npm run ui -- categories` prints every item by
@@ -129,6 +129,9 @@ The catalog app is the default screen (`/`, or `#/catalog`). It is organised aro
 - **Overview** and **Health** (every check the build runs).
 - **Components** (primitives, composites, layouts): a searchable gallery with filters for level, category, state,
   status and platform, and a sidebar of collapsible category groups with counts (defined once in `src/registry/categories.json`: Foundations, Components, Application Components, Composition) plus the level links. Category (what it is for) is separate from level (how it is built). The Foundations pages (`#/catalog/foundations/<id>`: colors, typography, spacing and density, borders and shadows, iconography, interaction states) read live values from the CSS, so they cannot drift from the tokens.
+- **Layout lab** (`#/catalog/lab`): layouts under review, in `src/catalog/lab/`. Drafts are not registry items, so search and
+  install never see them. Pick a layout and preset in its toolbar; the inspector adjusts the preset. Once the owner approves a draft it moves to `src/registry/layouts/<id>` by the usual steps
+  and stays in the lab as a registered layout (`app-frame-01`, `workspace-frame-01` and `command-stage-01` so far).
 - **Templates**: the complete example apps, kept apart, each with a live full-page preview.
 - **Component page**: a live preview in a frame, with a state switcher (the states from the component's metadata),
   light, dark or both side by side, comfortable, compact or both, full or narrow width, and a Properties panel that

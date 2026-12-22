@@ -30,6 +30,10 @@ const PROVIDERS_ITEM = "app-providers"
 const CUSTOMIZED_PRIMITIVES: Record<string, string> = {
   slider: "src/components/ui/slider.tsx",
 }
+/** Our own hooks. Items ship the file; any other hook is taken to be one shadcn installs (`use-mobile`). */
+const OWN_HOOKS: Record<string, string> = {
+  "use-element-width": "src/hooks/use-element-width.ts",
+}
 /** Packages every shadcn project already has, so items need not declare them. */
 const TEMPLATE_PACKAGES = new Set(["react", "react-dom", "lucide-react", "class-variance-authority", "clsx", "tailwind-merge", "@base-ui/react"])
 const STATUSES = ["experimental", "approved", "deprecated"]
@@ -238,7 +242,8 @@ function analyse(item: Item): Analysis {
             }
           }
         } else if (hook) {
-          a.shadcn.add(hook[1])
+          if (OWN_HOOKS[hook[1]]) a.ships.add(OWN_HOOKS[hook[1]])
+          else a.shadcn.add(hook[1])
         } else if (spec !== "@/lib/utils") {
           record("self-contained", id, "fail", `${file}: imports app-level module "${spec}"; registry items may only use ui primitives, hooks, utils and other items`)
         }
@@ -448,7 +453,7 @@ for (const item of items) {
   const requires = [...a.requires].sort()
   const shadcn = [...a.shadcn].sort()
   const npm = [...a.npm].sort(([x], [y]) => x.localeCompare(y)).map(([n, v]) => `${n}@${v}`)
-  const files = [...item.sources.map((f) => fileEntry(f, "registry:component")), ...[...a.ships].sort().map((f) => fileEntry(f, "registry:ui"))]
+  const files = [...item.sources.map((f) => fileEntry(f, "registry:component")), ...[...a.ships].sort().map((f) => fileEntry(f, f.startsWith("src/hooks/") ? "registry:hook" : "registry:ui"))]
   registryItems.push({
     name: meta.id,
     type: "registry:block",

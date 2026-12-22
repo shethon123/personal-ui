@@ -188,6 +188,24 @@ const HELD_OUT_V9: Case[] = [
   { query: "list on the left and selected item details on the right", expect: "master-detail-01", within: 2 },
 ]
 
+// v11: written together with app-frame-01 and workspace-frame-01.
+const HELD_OUT_V11: Case[] = [
+  { query: "app shell with top navigation bar", expect: "app-frame-01", within: 1 },
+  { query: "icon rail navigation", expect: "app-frame-01", within: 2 },
+  { query: "focused form page with pinned footer", expect: "app-frame-01", within: 1 },
+  { query: "editor with side panels and a bottom panel", expect: "workspace-frame-01", within: 1 },
+  { query: "three pane workspace", expect: "workspace-frame-01", within: 1 },
+  { query: "file explorer layout", expect: "workspace-frame-01", within: 2 },
+]
+
+// v12: written together with command-stage-01.
+const HELD_OUT_V12: Case[] = [
+  { query: "app launcher", expect: "command-stage-01", within: 2 },
+  { query: "spotlight style search window", expect: "command-stage-01", within: 1 },
+  { query: "search results with preview and keyboard actions", expect: "command-stage-01", within: 1 },
+  { query: "global search screen", expect: "command-stage-01", within: 2 },
+]
+
 // v10: queries from a fresh agent's trial of the integration guide (a run browser app); the agent wrote them, not the
 // maintainer. Two of them ("key value read only parameters", "line chart loss accuracy per epoch") returned nothing
 // before search stopped counting words found nowhere in the catalog against long queries. The comparison query was
@@ -211,7 +229,7 @@ const HELD_OUT_V10: Case[] = [
  *  - v4 (the current clean estimate, 9/12): "two columns where I can adjust the width" shares no words with
  *    the catalog; "try again" is not linked to "retry"; "empty list" is split between feedback-01 and data-view-01.
  */
-const MIN = { tuning: 28, v1: 11, v2: 13, v3: 13, v4: 11, v5: 23, v6: 6, v7: 3, v8: 8, v9: 3, v10: 8 }
+const MIN = { tuning: 28, v1: 11, v2: 13, v3: 13, v4: 11, v5: 23, v6: 6, v7: 3, v8: 8, v9: 3, v10: 8, v11: 6, v12: 4 }
 
 // A query written for a template is also answered correctly by any component that template is built from
 // ("empty state when there is no data" -> empty-state is a better answer than feedback-01). The MIN values below
@@ -301,6 +319,20 @@ describe("search quality", () => {
     const failed = results.filter((r) => !r.ok)
     console.log(`held-out v10: ${results.length - failed.length}/${results.length}`, failed.map((f) => `\n  "${f.query}" wanted ${f.expect}, got ${f.got.join(", ")}`).join(""))
     expect(results.length - failed.length).toBeGreaterThanOrEqual(MIN.v10)
+  })
+
+  it("held-out set v11 (app and workspace frames)", () => {
+    const results = score(HELD_OUT_V11)
+    const failed = results.filter((r) => !r.ok)
+    console.log(`held-out v11: ${results.length - failed.length}/${results.length}`, failed.map((f) => `\n  "${f.query}" wanted ${f.expect}, got ${f.got.join(", ")}`).join(""))
+    expect(results.length - failed.length).toBeGreaterThanOrEqual(MIN.v11)
+  })
+
+  it("held-out set v12 (command stage)", () => {
+    const results = score(HELD_OUT_V12)
+    const failed = results.filter((r) => !r.ok)
+    console.log(`held-out v12: ${results.length - failed.length}/${results.length}`, failed.map((f) => `\n  "${f.query}" wanted ${f.expect}, got ${f.got.join(", ")}`).join(""))
+    expect(results.length - failed.length).toBeGreaterThanOrEqual(MIN.v12)
   })
 
   it("returns nothing for things the catalog does not have", () => {

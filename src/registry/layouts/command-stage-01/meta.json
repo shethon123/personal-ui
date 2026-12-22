@@ -1,0 +1,20 @@
+{
+  "id": "command-stage-01",
+  "title": "Command stage",
+  "category": "layouts",
+  "level": "layout",
+  "purpose": "Build a whole screen around typing: search, results, a preview, and actions that follow the highlighted result.",
+  "scenarios": ["app launcher", "global search", "resource explorer", "quick lookup utility"],
+  "states": ["default", "no-results", "selected"],
+  "summary": "Launcher style screen, as a window or floating panel, with a resizable preview and an actions menu.",
+  "tags": ["launcher", "search", "preview", "desktop"],
+  "keywords": ["spotlight", "quick lookup", "search results with preview", "floating launcher", "app launcher window"],
+  "platforms": ["web", "electron"],
+  "status": "approved",
+  "version": "1.0.0",
+  "registryItem": "command-stage-01",
+  "source": "original",
+  "license": "private project terms",
+  "exports": ["CommandStage"],
+  "previews": [{ "label": "Default", "route": "preview/command-stage-01" }]
+}

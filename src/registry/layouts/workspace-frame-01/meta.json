@@ -1,0 +1,20 @@
+{
+  "id": "workspace-frame-01",
+  "title": "Workspace frame",
+  "category": "layouts",
+  "level": "layout",
+  "purpose": "Surround a work area with optional left, right and bottom panels that resize and collapse, under one toolbar.",
+  "scenarios": ["code editor", "file explorer", "design tool with properties", "mail style message list"],
+  "states": ["default"],
+  "summary": "Center with optional left, right and bottom panels, one toolbar and a status bar; side panels slide over when narrow.",
+  "tags": ["workspace", "panels", "editor", "desktop"],
+  "keywords": ["three pane", "ide", "bottom panel", "dock", "file explorer layout", "side panels"],
+  "platforms": ["web", "electron"],
+  "status": "approved",
+  "version": "1.0.0",
+  "registryItem": "workspace-frame-01",
+  "source": "original",
+  "license": "private project terms",
+  "exports": ["WorkspaceFrame"],
+  "previews": [{ "label": "Default", "route": "preview/workspace-frame-01" }]
+}

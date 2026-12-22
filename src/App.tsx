@@ -4,6 +4,8 @@ import { CatalogApp } from "@/catalog/app/CatalogApp"
 import { parseHash } from "@/catalog/app/router"
 import { PreviewPage } from "@/catalog/preview/PreviewPage"
 import { parsePreviewHash } from "@/catalog/preview/params"
+import { LabFrame } from "@/catalog/lab/LabFrame"
+import { parseLabHash } from "@/catalog/lab/params"
 import { CheckpointDemo } from "@/catalog/CheckpointDemo"
 import { Dashboard01Preview } from "@/catalog/previews/Dashboard01Preview"
 import { DataView01Preview } from "@/catalog/previews/DataView01Preview"
@@ -41,6 +43,8 @@ export default function App() {
   if (parseHash(`#${key}`)) return <CatalogApp />
   const preview = parsePreviewHash(`#${key}`)
   if (preview) return <PreviewPage params={preview} />
+  const lab = parseLabHash(`#${key}`)
+  if (lab) return <LabFrame params={lab} />
   const Preview = PREVIEWS[key] ?? CheckpointDemo
   return <Preview />
 }

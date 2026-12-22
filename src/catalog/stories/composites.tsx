@@ -36,6 +36,9 @@ import { HighlightedText } from "@/registry/components/highlighted-text/highligh
 import { ComparisonDemo } from "./control-demos"
 import { PageHeader } from "@/registry/components/page-header/page-header"
 import { MasterDetailDemo, SortDemo, ChartDemo, ChipsDemo, TasksDemo, ColumnsDemo, PathDemo, TreeDemo, KeyValueDemo, NumberDemo, PaginationDemo, SegmentedDemo, TagDemo, ToolbarDemo } from "./control-demos"
+import { Launcher, type LauncherProps } from "@/catalog/lab/demos/launcher"
+import { ProjectWorkspace } from "@/catalog/lab/demos/project-workspace"
+import { SupportDesk } from "@/catalog/lab/demos/support-desk"
 import { story } from "./types"
 
 // ---------------------------------------------------------------- sample data (catalog-only, not part of any item)
@@ -422,6 +425,45 @@ export const composites = [
     base: { size: "sm" },
     states: { disabled: { disabled: true } },
     render: (p) => <SortDemo disabled={p.disabled} size={p.size} />,
+  }),
+  story("app-frame-01", {
+    frame: "fill",
+    base: { navigation: "sidebar", contentWidth: "full", sectionPanel: false },
+    controls: [
+      { name: "navigation", kind: "select", options: ["sidebar", "rail", "top", "none"] },
+      { name: "contentWidth", kind: "select", options: ["full", "medium", "reading"] },
+      { name: "sectionPanel", kind: "boolean" },
+    ],
+    render: (p) => <SupportDesk {...p} />,
+  }),
+  story("command-stage-01", {
+    frame: "fill",
+    // No autofocus: on a catalog page the preview must not take the keyboard from the page around it.
+    base: { view: "lookup", presentation: "window", previewPlacement: "right", contentWidth: "contained", activateOn: "click", search: true, grouped: true, footer: true, resizable: true, autoFocus: false, split: "50", panelWidth: "768", panelHeight: "448", position: "center", align: "center" },
+    controls: [
+      { name: "view", kind: "select", label: "example", options: ["lookup", "apps", "resources", "actions"] },
+      { name: "presentation", kind: "select", options: ["window", "panel"] },
+      { name: "previewPlacement", kind: "select", options: ["right", "bottom", "none"] },
+      { name: "activateOn", kind: "select", options: ["click", "double-click"] },
+      { name: "search", kind: "boolean" },
+      { name: "grouped", kind: "boolean" },
+      { name: "footer", kind: "boolean" },
+      { name: "resizable", kind: "boolean" },
+    ],
+    render: (p) => <Launcher key={String(p.view)} {...(p as LauncherProps)} />,
+  }),
+  story("workspace-frame-01", {
+    frame: "fill",
+    base: { view: "editor", toolbarPlacement: "full", bottomSpan: "center", left: true, right: true, bottom: false },
+    controls: [
+      { name: "view", kind: "select", label: "example", options: ["editor", "explorer", "inspector", "reader"] },
+      { name: "toolbarPlacement", kind: "select", options: ["full", "center"] },
+      { name: "bottomSpan", kind: "select", options: ["center", "full"] },
+      { name: "left", kind: "boolean" },
+      { name: "right", kind: "boolean" },
+      { name: "bottom", kind: "boolean" },
+    ],
+    render: (p) => <ProjectWorkspace key={String(p.view)} {...p} />,
   }),
   story("master-detail-01", {
     frame: "fill",

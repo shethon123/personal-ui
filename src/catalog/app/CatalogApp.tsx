@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { BoxesIcon, HeartPulseIcon, ShoppingBasketIcon, LayersIcon, LayoutGridIcon, SearchIcon } from "lucide-react"
+import { BoxesIcon, FlaskConicalIcon, HeartPulseIcon, ShoppingBasketIcon, LayersIcon, LayoutGridIcon, SearchIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
@@ -15,6 +15,7 @@ import { FoundationsPage } from "./FoundationsPage"
 import { HealthPage } from "./HealthPage"
 import { ItemPage } from "./ItemPage"
 import { OverviewPage } from "./OverviewPage"
+import { LabPage } from "@/catalog/lab/LabPage"
 import { components, everything, findItem, healthSummary } from "./registry-data"
 import { go, href, parseHash, useHash, type Route } from "./router"
 
@@ -35,6 +36,7 @@ function Palette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: b
             <CommandItem onSelect={() => pick(href.templates())}>Templates</CommandItem>
             <CommandItem onSelect={() => pick(href.collections())}>Collections</CommandItem>
             <CommandItem onSelect={() => pick(href.health())}>Registry health</CommandItem>
+            <CommandItem onSelect={() => pick(href.lab())}>Layout lab</CommandItem>
           </CommandGroup>
           <CommandGroup heading="Components and templates">
             {everything.map((i) => (
@@ -51,7 +53,7 @@ function Palette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: b
   )
 }
 
-const TITLES: Record<Route["name"], string> = { overview: "Overview", gallery: "Components", item: "Item", collections: "Collections", foundation: "Foundations", health: "Registry health" }
+const TITLES: Record<Route["name"], string> = { overview: "Overview", gallery: "Components", item: "Item", collections: "Collections", foundation: "Foundations", health: "Registry health", lab: "Layout lab" }
 
 export function CatalogApp() {
   const hash = useHash()
@@ -106,6 +108,7 @@ export function CatalogApp() {
               { title: `All components (${components.length})`, icon: <BoxesIcon />, isActive: inComponents, url: href.gallery() },
               { title: `Collections (${saved.length})`, icon: <ShoppingBasketIcon />, isActive: route.name === "collections", url: href.collections() },
               { title: failing ? `Health (${failing} failing)` : "Health", icon: <HeartPulseIcon />, isActive: route.name === "health", url: href.health() },
+              { title: "Layout lab", icon: <FlaskConicalIcon />, isActive: route.name === "lab", url: href.lab() },
             ]}
             activeCategory={route.name === "foundation" ? route.id : inTemplates ? "templates" : (activeCategory ?? (viewing && route.name === "item" ? viewing.category : null))}
             levels={[levelLink("primitive", "Primitives", <LayersIcon />), levelLink("composite", "Composites", <LayersIcon />), levelLink("layout", "Layouts", <LayersIcon />)]}
@@ -124,8 +127,13 @@ export function CatalogApp() {
                 {selection.length}
               </span>
             </Button>
-            <DensityToggle />
-            <ThemeToggle />
+            {/* The lab has these in its own preview toolbar. */}
+            {route.name !== "lab" && (
+              <>
+                <DensityToggle />
+                <ThemeToggle />
+              </>
+            )}
           </SiteHeader>
         }
       >
@@ -135,6 +143,7 @@ export function CatalogApp() {
         {route.name === "foundation" && <FoundationsPage key={route.id} id={route.id} />}
         {route.name === "collections" && <CollectionsPage />}
         {route.name === "health" && <HealthPage />}
+        {route.name === "lab" && <LabPage id={route.id} />}
       </DashboardLayout>
       <Palette open={paletteOpen} onOpenChange={setPaletteOpen} />
       <CollectionSheet open={collectionOpen} onOpenChange={setCollectionOpen} />
