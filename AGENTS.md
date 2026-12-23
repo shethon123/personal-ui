@@ -86,7 +86,8 @@ loading, empty, error and disabled states where relevant. Native features arrive
 
 ## Desktop (`starters/electron`)
 
-- Commands run from that folder: `npm run dev`, `npm test`, `npm run test:e2e`, `npm run package`, `npm run test:packaged`.
+- Commands run from that folder, with pnpm (the catalog itself uses npm): `pnpm install`, `pnpm run dev`, `pnpm test`,
+  `pnpm run test:e2e`, `pnpm run package`, `pnpm run test:packaged`.
 - Renderer code never imports Electron or Node; it uses the `DesktopAdapter` from the `desktop-adapter` component. A new native capability
   is a new channel in `electron/shared/contracts.ts` (zod request and response), a handler with injected dependencies,
   a preload method, an adapter method, and tests including invalid and hostile input. See its README.

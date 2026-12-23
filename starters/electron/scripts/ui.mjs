@@ -92,6 +92,12 @@ function stem(w) {
   return r.length > 4 && r.endsWith("e") ? r.slice(0, -1) : r
 }
 
+/** One-time project setup items. They are not components, so they are not searched, but they can be installed and described. */
+const SETUP_ITEMS = /** @type {Record<string, string>} */ ({
+  "calm-theme": "Calm design tokens: semantic colours (including success, warning, info), chart palette, light and dark, and the density scale. `install` applies it automatically on the first component install; install it alone only to refresh the tokens.",
+  "app-providers": "ThemeProvider (light, dark, system), DensityProvider (comfortable, compact) and the app-themed Toaster (@/components/ui/sonner). Wrap the app in <ThemeProvider><DensityProvider>, render <Toaster /> once, and copy the pre-paint script from personal-ui's index.html so the saved theme applies before first paint. Replaces the template's theme-provider.tsx.",
+})
+
 /**
  * Everyday UI vocabulary mapped to the words the catalog uses. A synonym counts a little less than the word itself.
  * This is a general thesaurus, not a list of known queries: when search misses because a common phrase is missing,
@@ -196,11 +202,17 @@ export function search(items, query, options = {}) {
     return Math.log(1 + (n - df + 0.5) / (df + 0.5))
   })
 
+  // Most of what was asked for must be found: one shared word in a long query ("payment card checkout") is not a match.
+  // Words that appear nowhere in the catalog are the asker's own vocabulary ("loss", "epoch"), so in a long query they
+  // do not count against a component that matches the words the catalog does know, as long as two of them match.
+  const known = words.filter((_, w) => candidates.some((c) => c.perWord[w] > 0)).length
+  const half = Math.ceil(words.length / 2)
+  const need = known < words.length ? Math.min(half, Math.max(2, Math.ceil(known / 2))) : half
+
   /** @type {Hit[]} */
   const hits = []
   for (const c of candidates) {
-    // Most of what was asked for must be found: one shared word in a long query ("payment card checkout") is not a match.
-    if (c.perWord.filter((v) => v > 0).length < Math.ceil(words.length / 2)) continue
+    if (c.perWord.filter((v) => v > 0).length < need) continue
     // Prefer ready-made composites, layouts and templates over the primitives they are built from: reusing a designed
     // component beats re-assembling one. A primitive still wins when it is the more specific match.
     const levelBoost = c.item.level && c.item.level !== "primitive" ? PREFER_COMPOSED : 1
@@ -431,13 +443,17 @@ export function withRegistry(config, template) {
 }
 
 /**
- * Has the Calm theme been applied to this project's stylesheet? (Its semantic status tokens are the marker.)
+ * Has the Calm theme been applied to this project's stylesheet? Its status tokens alone do not say so: a plain
+ * `shadcn add` of anything that depends on the theme adds those without replacing the project's own colours. The marker
+ * is therefore the status token plus Calm's accent (hue 262).
  * @param {string} cwd
  * @param {any} config
  */
 export function themeApplied(cwd, config) {
   const css = join(cwd, config?.tailwind?.css ?? "src/index.css")
-  return existsSync(css) && /--success\s*:/.test(readFileSync(css, "utf8"))
+  if (!existsSync(css)) return false
+  const text = readFileSync(css, "utf8")
+  return /--success\s*:/.test(text) && /--primary\s*:\s*oklch\([^)]*\b262\b/.test(text)
 }
 
 /** @param {string} cwd @returns {Manifest | null} */
@@ -596,6 +612,7 @@ const HELP = `ui: find and install personal-ui design-system items. Run as: ${CM
   info <id> [--full] [--no-example] [--json]
                                      props, usage example, dependencies for ONE item
   install <id...> [--manifest <file>] [--include-experimental] [--dry-run] [--overwrite] [--skip-theme]
+                                     ids may also be the setup items calm-theme and app-providers (theme tokens; theme, density and toast providers)
                                      install with the shadcn CLI and record it in ${MANIFEST}; ids may be primitives
                                      (shadcn/ui elements) or registry items; --manifest installs a saved collection
   manifest create <id...> [--name <n>] [--out <file>]
@@ -698,6 +715,10 @@ export async function run(argv, overrides = {}) {
     if (command === "info") {
       const id = rest[0]
       if (!id) throw new Error(`Give an item id, e.g. ${CMD} info data-view-01. See: ${CMD} categories.`)
+      if (SETUP_ITEMS[id]) {
+        print(`${id}  (project setup item, not a component)\n${SETUP_ITEMS[id]}\nInstall: ${CMD} install ${id}`)
+        return 0
+      }
       const docs = await getDocs(id)
       print(args.flags.json ? JSON.stringify(docs, null, 1) : formatInfo(docs, { full: Boolean(args.flags.full), example: !args.flags["no-example"] }))
       return 0
@@ -715,6 +736,29 @@ export async function run(argv, overrides = {}) {
         requestedIds = [...new Set([...rest, ...collection.items.map((/** @type {{ id: string }} */ i) => i.id)])]
       }
       if (requestedIds.length === 0) throw new Error(`Give at least one item id, e.g. ${CMD} install data-view-01.`)
+      const setupIds = requestedIds.filter((id) => SETUP_ITEMS[id])
+      if (setupIds.length) {
+        requestedIds = requestedIds.filter((id) => !SETUP_ITEMS[id])
+        const setupConfigPath = join(io.cwd, "components.json")
+        const setupConfig = readJsonIfExists(setupConfigPath)
+        if (!setupConfig) throw new Error(`No components.json in ${io.cwd}. Run this inside a shadcn project (npx shadcn@latest init).`)
+        const setupTemplate = registry.kind === "url" ? registry.template : null
+        const withReg = withRegistry(setupConfig, setupTemplate ?? "")
+        if (withReg.changed && !setupTemplate) throw new Error(`components.json has no ${NAMESPACE} registry, and the registry here is a folder. Serve it over http and pass --registry <url>.`)
+        // The providers are built on the Calm tokens, and only an overwriting add of the theme applies its colours.
+        if (setupIds.includes("app-providers") && !setupIds.includes("calm-theme")) setupIds.unshift("calm-theme")
+        // These items replace files the shadcn template created (theme-provider.tsx, the tokens), so --overwrite is implied.
+        if (args.flags["dry-run"]) {
+          print(`Would install ${setupIds.join(", ")}: shadcn add ${setupIds.map((id) => `${NAMESPACE}/${id}`).join(" ")} --overwrite${withReg.changed ? ` (and add the ${NAMESPACE} registry to components.json)` : ""}`)
+        } else {
+          if (withReg.changed) writeFileSync(setupConfigPath, `${JSON.stringify(withReg.config, null, 2)}\n`)
+          const r = io.runShadcn(["add", ...setupIds.map((id) => `${NAMESPACE}/${id}`), "--overwrite", "-y"], io.cwd)
+          if (args.flags.verbose) io.err(r.output)
+          if (r.status !== 0) throw new Error(`The shadcn CLI failed:\n${r.output.trim().split("\n").slice(-12).join("\n")}`)
+          print(`Installed ${setupIds.join(", ")}.${setupIds.includes("app-providers") ? " Render <Toaster /> from @/components/ui/sonner once, and wrap the app in ThemeProvider and DensityProvider." : ""}`)
+        }
+        if (requestedIds.length === 0) return 0
+      }
       const index = await getIndex()
       const allowed = args.flags["include-experimental"] ? ["approved", "experimental"] : ["approved"]
       for (const id of requestedIds) {
@@ -738,7 +782,7 @@ export async function run(argv, overrides = {}) {
           if (args.flags.verbose) io.err(r.output)
           if (r.status !== 0) throw new Error(`The shadcn CLI failed:\n${r.output.trim().split("\n").slice(-12).join("\n")}`)
           const conflicts = findConflicts(r.output)
-          if (conflicts.length) throw new Error(`The shadcn CLI stopped at an overwrite prompt for: ${conflicts.join(", ")}. If you have not edited them by hand, re-run with --overwrite.`)
+          if (conflicts.length) throw new Error(`The shadcn CLI stopped at an overwrite prompt for: ${conflicts.join(", ")}. The primitive install may be partial. If you have not edited them by hand, re-run: ${CMD} install ${requestedIds.join(" ")} --overwrite${args.flags["include-experimental"] ? " --include-experimental" : ""}`)
           const missing = docsList.flatMap((d) => d.files.map((f) => f.path).filter((f) => !existsSync(join(io.cwd, f))))
           if (missing.length) throw new Error(`Install incomplete: missing ${missing.join(", ")}. Run again with --verbose to see the shadcn CLI's output.`)
           /** @type {Manifest} */
@@ -803,7 +847,7 @@ export async function run(argv, overrides = {}) {
       if (preview.overwrite.length && !args.flags.overwrite) {
         throw new Error(
           `Nothing was installed. These existing files differ from the registry's version: ${preview.overwrite.join(", ")}.\n` +
-            `Compare them (git diff, or: npx shadcn@latest add ${NAMESPACE}/<id> --diff <path>). If nobody edited them by hand, re-run with --overwrite to replace them.`,
+            `Compare them (git diff, or: npx shadcn@latest add ${NAMESPACE}/<id> --diff <path>). If nobody edited them by hand (always true in a project you just created), re-run: ${CMD} install ${requestedIds.join(" ")} --overwrite${args.flags["include-experimental"] ? " --include-experimental" : ""}`,
         )
       }
       const created = preview.create

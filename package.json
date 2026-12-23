@@ -15,6 +15,7 @@
     "registry:build": "node scripts/build-registry.ts --check && shadcn build",
     "registry:validate": "shadcn registry validate",
     "ui": "node scripts/ui.mjs",
+    "new-app": "node scripts/new-app.mjs",
     "test": "vitest run",
     "qa:previews": "node scripts/qa-previews.mjs"
   },

@@ -1,4 +1,4 @@
-// Renderer only, in a normal browser: `npm run web`. The UI falls back to the browser adapter, so it still works.
+// Renderer only, in a normal browser: `pnpm run web`. The UI falls back to the browser adapter, so it still works.
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { resolve } from "node:path"

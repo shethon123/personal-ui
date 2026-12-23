@@ -1,4 +1,4 @@
-// Packaging with Electron Forge. `npm run package` builds, then writes an unpacked app to out/.
+// Packaging with Electron Forge. `pnpm run package` builds, then writes an unpacked app to out/.
 // Add makers (zip, deb, squirrel, dmg...) per target OS when you start distributing.
 const { FusesPlugin } = require("@electron-forge/plugin-fuses")
 const { FuseV1Options, FuseVersion } = require("@electron/fuses")

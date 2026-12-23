@@ -1,5 +1,5 @@
 /**
- * Smoke test of the PACKAGED app (run `npm run package` first). It starts the real binary, so it checks what
+ * Smoke test of the PACKAGED app (run `pnpm run package` first). It starts the real binary, so it checks what
  * ships: the asar contents, the Electron fuses, and that the app boots and answers over IPC from inside the asar.
  *
  * The packaged app has the Node inspector fuse turned off (on purpose), so Playwright's Electron launcher cannot

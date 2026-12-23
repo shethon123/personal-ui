@@ -4,6 +4,12 @@ Electron + React + TypeScript. The UI comes from the personal-ui registry; Elect
 settings, logging, IPC, packaging) already exists and is tested. Build features from existing items; do not rebuild UI.
 Full workflow and examples: `docs/agent-workflow.md`.
 
+## Spec, plan, approval
+
+`APP_SPEC.md` says what the app must do (the owner writes it). `PLAN.md` says what was agreed, what is done and what is
+next (you keep it). Do not write feature code until `PLAN.md` says the owner approved the plan. The skills `app-plan`,
+`app-build` and `app-review` in `.claude/skills/` hold the steps; agents without skills can read those files.
+
 ## Catalog-first workflow
 
 1. **Understand** the requirement. List the UI pieces it needs (a table, a file picker, an empty state...).
@@ -19,8 +25,8 @@ Full workflow and examples: `docs/agent-workflow.md`.
    (add `--dry-run` first if unsure). It applies the theme once and records items in `personal-ui.manifest.json`.
 5. **Implement** your logic in `src/features/<feature>/`, composing the items through their typed props and callbacks.
    Keep data and rules out of UI items; pass them in.
-6. **Verify:** `npm run typecheck`, `npm test`, and for anything touching Electron `npm run test:e2e`.
-   Look at the screen in light and dark (`npm run web` shows the renderer in a browser).
+6. **Verify:** `pnpm run typecheck`, `pnpm test`, and for anything touching Electron `pnpm run test:e2e`.
+   Look at the screen in light and dark (`pnpm run web` shows the renderer in a browser).
 7. **Report** in this shape (see the template in `docs/agent-workflow.md`): plan with registry ids and why, what was
    installed, new code (from `node scripts/ui.mjs report --only src/features/<feature>`), deviations, test results.
 
@@ -50,5 +56,8 @@ it is holding back. Use `--include-experimental` only if the task allows unrevie
 
 ## Commands
 
-`npm run dev` (Electron with reload) | `npm run web` (browser only) | `npm run typecheck` | `npm test` |
-`npm run test:e2e` | `npm run package` | `npm run test:packaged` | `node scripts/ui.mjs help`
+This app uses pnpm: add packages with `pnpm add`, never `npm install`. Never edit files inside `node_modules`: they are
+shared with other apps.
+
+`pnpm run dev` (Electron with reload) | `pnpm run web` (browser only) | `pnpm run typecheck` | `pnpm test` |
+`pnpm run test:e2e` | `pnpm run package` | `pnpm run test:packaged` | `node scripts/ui.mjs help`

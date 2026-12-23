@@ -1,6 +1,8 @@
 # Using personal-ui from an app repository
 
-For AI coding agents building a new app. Read this once; use the CLI for everything else. The point: reuse the
+For AI coding agents building a new app. **A new desktop app needs none of the setup below:** use `npm run new-app`
+(README, "Starting an app"). This page is for projects that did not start that way.
+ Read this once; use the CLI for everything else. The point: reuse the
 catalog's UI instead of generating it, so every app shares the Calm look while keeping its own layout.
 
 ## Paste into the app's `AGENTS.md`

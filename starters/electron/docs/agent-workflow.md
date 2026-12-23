@@ -71,4 +71,4 @@ count. Handle malformed files and empty data."
 5. Write `src/features/csv-explorer/`: a CSV parser (pure function with tests) and a page that calls
    `useDesktop().openFile()`, parses, and passes rows and column definitions to `DataView`, showing `ErrorPanel` for
    malformed input and `DataView`'s empty state for no rows.
-6. Typecheck, unit-test the parser, run the page in `npm run web` with a good file, a malformed file and an empty file.
+6. Typecheck, unit-test the parser, run the page in `pnpm run web` with a good file, a malformed file and an empty file.

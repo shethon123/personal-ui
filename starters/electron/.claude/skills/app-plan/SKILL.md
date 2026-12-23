@@ -1,0 +1,24 @@
+---
+name: app-plan
+description: Turn APP_SPEC.md into a plan in PLAN.md and stop for the owner's approval. Use before any feature code, or when the spec has changed.
+---
+
+Plan this app. Write only `PLAN.md` in this skill: no feature code, no installs, no edits to `APP_SPEC.md`.
+
+1. Read `APP_SPEC.md` and `PLAN.md`. If the spec is still the empty template, stop and ask the owner to fill it in or
+   to describe the app in a few sentences. If a plan exists, change it rather than starting over; keep finished steps.
+2. Ask only what the spec leaves open **and** a wrong guess would make expensive, all in one go. Decide the rest and
+   list it under Decisions as an assumption.
+3. For each screen, follow steps 1 to 3 of "Catalog-first workflow" in `AGENTS.md`. Choose the layout first:
+   `node scripts/ui.mjs search "<words>" --level layout`. If the registry cannot be reached, add
+   `--registry <Catalog>/public/r` (the path is in `PLAN.md`): searching works without the server.
+4. Fill in `PLAN.md`: screens with registry ids, what must be written, steps in an order that gives something usable
+   early, and native features (each needs the work in README, "Add a native capability"). Every "Done when" line must be
+   covered by a step. Replace the template's sample screen and its tests in the first step.
+5. Set State to `waiting for approval`, leave Approved at `no`, and Next to `owner approves the plan`.
+6. Show the owner a summary in plain words: what they will get, in what order, assumptions, anything in the spec you
+   advise against. Ask whether they approve. **Stop there.**
+
+Approval is the owner's own clear yes to this plan, not a yes to a question about it, and never your own judgment. When
+it comes, set State to `approved`, Approved to today's date with `spec <first 8 characters of git hash-object
+APP_SPEC.md>`, and Next to the first step. Then tell them `/app-build` starts it, here or in a new session.

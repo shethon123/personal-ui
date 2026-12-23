@@ -1,23 +1,26 @@
 # Desktop Starter
 
-An Electron + React + TypeScript starter for desktop apps built on the personal-ui design system. Copy this folder to
-start a new app. The UI comes from the private registry (installed with the shadcn CLI), and the Electron side
+An Electron + React + TypeScript starter for desktop apps built on the personal-ui design system. To start a new
+app, run `npm run new-app` in the personal-ui repo (see its README); it copies this folder and names it. The UI comes from the private registry (installed with the shadcn CLI), and the Electron side
 (window, menu, dialogs, settings, logging, IPC, packaging) is done once here, with tests.
 
 ## Run it
 
 ```bash
-npm install
-npm run dev            # Electron with hot reload (needs a free port; Vite picks one)
-npm run web            # the renderer alone in a browser (uses the browser adapter, no Electron)
-npm run build          # build main, preload and renderer into dist/
-npm run start          # run the built app
-npm run typecheck      # tsc -b over the app, Electron code and tests
-npm test               # unit tests for the main-process logic (no Electron needed)
-npm run test:e2e       # builds, then drives the real app (hidden window)
-npm run package        # build + Electron Forge: unpacked app in out/
-npm run test:packaged  # smoke-test the packaged binary (run `package` first)
+pnpm install
+pnpm run dev            # Electron with hot reload (needs a free port; Vite picks one)
+pnpm run web            # the renderer alone in a browser (uses the browser adapter, no Electron)
+pnpm run build          # build main, preload and renderer into dist/
+pnpm run start          # run the built app
+pnpm run typecheck      # tsc -b over the app, Electron code and tests
+pnpm test               # unit tests for the main-process logic (no Electron needed)
+pnpm run test:e2e       # builds, then drives the real app (hidden window)
+pnpm run package        # build + Electron Forge: unpacked app in out/
+pnpm run test:packaged  # smoke-test the packaged binary (run `package` first)
 ```
+
+Use pnpm, not npm (`npm install -g pnpm` once per machine). Packages are stored once and shared by every app made from
+this starter, so `node_modules` is mostly links; add packages with `pnpm add`. Settings are in `pnpm-workspace.yaml`.
 
 Tests never show a window and never touch your real profile: `E2E_HIDE_WINDOW=1` keeps the window hidden and
 `E2E_USER_DATA=<dir>` gives each run its own settings and logs.
@@ -88,7 +91,6 @@ registry is hosted elsewhere.
 - One window. Native title bar and window controls.
 - On Linux the packaged app needs either user namespaces or a setuid `chrome-sandbox` to run with the sandbox on; some
   distributions restrict both for unpacked apps.
-- `npm audit` reports nothing, but only because `package.json` overrides `tar` to a patched release for Forge's
+- `pnpm audit` reports nothing, but only because `pnpm-workspace.yaml` overrides `tar` to a patched release for Forge's
   native-module tooling (`@electron/rebuild` -> `node-gyp`). The starter has no native modules and that code is
   never shipped. Drop the override when Forge updates.
-- `src/hooks/use-mobile.ts` (installed from shadcn) triggers a React-hooks lint error. It is upstream code.

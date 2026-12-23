@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "packageManager": "pnpm@12.21.0",
   "scripts": {
     "dev": "electron-vite dev",
     "web": "vite",
@@ -11,8 +12,8 @@
     "typecheck": "tsc -b",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:e2e": "npm run build && vitest run --config vitest.e2e.config.ts tests/e2e/app.test.ts",
-    "package": "npm run build && electron-forge package",
+    "test:e2e": "pnpm run build && vitest run --config vitest.e2e.config.ts tests/e2e/app.test.ts",
+    "package": "pnpm run build && electron-forge package",
     "test:packaged": "vitest run --config vitest.e2e.config.ts tests/e2e/packaged.test.ts",
     "ui": "node scripts/ui.mjs"
   },
@@ -35,6 +36,7 @@
   "devDependencies": {
     "@electron-forge/cli": "^8.1.2",
     "@electron-forge/plugin-fuses": "^8.1.2",
+    "@electron/asar": "^4.3.4",
     "@electron/fuses": "^2.1.3",
     "@eslint/js": "^10",
     "@types/node": "^24",
@@ -54,9 +56,6 @@
     "typescript-eslint": "^8",
     "vite": "^8",
     "vitest": "^5.1.2"
-  },
-  "overrides": {
-    "tar": "^8.0.2"
   },
   "productName": "Desktop Starter",
   "description": "Electron + React starter that consumes the personal-ui registry",

@@ -45,6 +45,23 @@ npm test           # registry tooling: CLI, install flow, search-quality ratchet
 
 Template previews are hash routes listed in `src/App.tsx` (for example `#reference-dashboard`, `#data-view-01`); component previews are `#preview/<id>`, rendered from `src/catalog/stories`.
 
+## Starting an app
+
+```bash
+npm run new-app -- ../invoice-tool --name "Invoice Tool" --spec my-spec.md   # or /new-app in Claude Code
+```
+
+This copies the Electron starter, names it, installs it with pnpm (`npm install -g pnpm` once per machine) and makes a
+first local commit. Apps share one package store, so each new one adds only a few MB. Leave out `--spec` to get a
+template. Then open Claude Code in the new folder:
+
+| Type | When |
+|---|---|
+| `/app-plan` | First. Turns `APP_SPEC.md` into `PLAN.md` and waits for your approval |
+| `/app-build` | Every session after that. Continues from `PLAN.md` |
+| `/app-review` | At the end, or to check progress. Tests against the spec and lists catalog gaps |
+| `/catalog-add <app folder>` | Here in personal-ui. Adds a gap you said yes to, as experimental |
+
 ## Using the CLI
 
 ```bash
@@ -64,7 +81,8 @@ src/registry/components/  reusable components (index.ts, example.tsx, meta.json 
 src/registry/layouts/     reusable layouts
 src/registry/blocks/      templates (complete examples built from the components)
 src/catalog/              catalog app, component stories, template previews, mock data
-scripts/                  registry build and agent CLI
+scripts/                  registry build, agent CLI and new-app
+.claude/skills/           /new-app and /catalog-add (the app skills are in the starter)
 starters/electron/        Electron desktop starter
 docs/design/              design system doc and screenshots
 tests/                    CLI and registry tests

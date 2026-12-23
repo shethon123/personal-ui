@@ -1,0 +1,22 @@
+# pnpm settings. This app is not part of a workspace; pnpm reads its settings from this file.
+
+# Packages (and the unpacked Electron runtime) live once in pnpm's store and are linked into every app that uses the same
+# version. If a tool cannot cope with that, set this to false and run `pnpm install`: the app gets its own node_modules.
+enableGlobalVirtualStore: true
+
+# A patched release for Forge's native-module tooling (@electron/rebuild -> node-gyp). See "Known limits" in README.md.
+overrides:
+  tar: ^8.0.2
+
+# These look for Electron without declaring it, which only works when it happens to be in a folder above them.
+packageExtensions:
+  electron-vite:
+    peerDependencies:
+      electron: '*'
+  playwright-core:
+    peerDependencies:
+      electron: '*'
+
+# Electron Forge refuses to package with pnpm unless a hoist pattern is set. This is pnpm's own default, written out.
+hoistPattern:
+  - '*'
