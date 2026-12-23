@@ -1,4 +1,4 @@
-import type { DesktopAdapter, DesktopCommand, LogEntry, LogLevel, OpenedFile, ThemeSetting } from "./types"
+import type { DesktopAdapter, DesktopCommand, LogEntry, LogLevel, OpenedFile, ThemeSetting } from "./desktop-adapter-types"
 
 const THEME_KEY = "theme"
 

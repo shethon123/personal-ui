@@ -248,3 +248,7 @@ export function ReferenceDashboardPreview({ collapsed = false }: { collapsed?: b
     </>
   )
 }
+
+export function ReferenceDashboardCollapsedPreview() {
+  return <ReferenceDashboardPreview collapsed />
+}

@@ -11,7 +11,7 @@
   "keywords": ["spotlight", "quick lookup", "search results with preview", "floating launcher", "app launcher window"],
   "platforms": ["web", "electron"],
   "status": "approved",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "registryItem": "command-stage-01",
   "source": "original",
   "license": "private project terms",

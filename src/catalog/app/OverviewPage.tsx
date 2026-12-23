@@ -1,7 +1,7 @@
 import { ArrowRightIcon, BadgeCheckIcon, BoxesIcon, FlaskConicalIcon, LayersIcon } from "lucide-react"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { MetricStrip } from "@/registry/blocks/data-view-01"
+import { MetricStrip } from "@/registry/components/metric-strip/metric-strip"
 import { categoryCounts, components, everything, healthSummary, items, registry, registriesConfig, templates } from "./registry-data"
 import { href } from "./router"
 import { categoryLabel } from "./taxonomy"

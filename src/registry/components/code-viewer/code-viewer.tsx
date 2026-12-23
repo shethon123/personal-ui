@@ -1,5 +1,5 @@
 import * as React from "react"
-import { CheckIcon, CopyIcon } from "lucide-react"
+import { CheckIcon, CopyIcon, TriangleAlertIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -19,9 +19,21 @@ export type CodeViewerProps = {
   className?: string
 }
 
+const COPY_LABEL = { idle: "Copy code", copied: "Copied", failed: "Could not copy" }
+
 /** Read-only monospace text with line numbers and a copy button: code, JSON, config files, command output. */
 export function CodeViewer({ code, label, lineNumbers = true, wrap, highlightLines = [], emptyMessage = "Nothing to show.", className }: CodeViewerProps) {
-  const [copied, setCopied] = React.useState(false)
+  const [copy, setCopy] = React.useState<"idle" | "copied" | "failed">("idle")
+  const copyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(code)
+      setCopy("copied")
+    } catch {
+      // The clipboard can be missing (a page without HTTPS) or refused (a permission policy).
+      setCopy("failed")
+    }
+    setTimeout(() => setCopy("idle"), 1500)
+  }
   const lines = code === "" ? [] : code.replace(/\n$/, "").split("\n")
   return (
     <div className={cn("flex min-h-0 flex-col overflow-hidden rounded-lg border bg-muted/30", className)}>
@@ -32,16 +44,15 @@ export function CodeViewer({ code, label, lineNumbers = true, wrap, highlightLin
           variant="ghost"
           size="icon-xs"
           disabled={lines.length === 0}
-          aria-label={copied ? "Copied" : "Copy code"}
-          title="Copy"
-          onClick={async () => {
-            await navigator.clipboard.writeText(code)
-            setCopied(true)
-            setTimeout(() => setCopied(false), 1500)
-          }}
+          aria-label={COPY_LABEL[copy]}
+          title={copy === "failed" ? COPY_LABEL.failed : "Copy"}
+          onClick={copyCode}
         >
-          {copied ? <CheckIcon /> : <CopyIcon />}
+          {copy === "copied" ? <CheckIcon /> : copy === "failed" ? <TriangleAlertIcon className="text-destructive" /> : <CopyIcon />}
         </Button>
+        <span role="status" className="sr-only">
+          {copy === "idle" ? "" : COPY_LABEL[copy]}
+        </span>
       </div>
       {lines.length === 0 ? (
         <p className="p-4 text-center text-sm text-muted-foreground">{emptyMessage}</p>

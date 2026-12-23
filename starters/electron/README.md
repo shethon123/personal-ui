@@ -53,8 +53,8 @@ every screen also runs on the web.
 | The renderer never sends a file path | `main/files.ts` (opaque ids) | unit + e2e: paths and unknown ids rejected, 5 MB cap |
 | Renderer served from `app://renderer`, not `file://` | `main/index.ts`, `security.ts` | unit (path guard, fuzzed) + e2e: only renderer files are fetchable |
 | Strict Content-Security-Policy | `csp-plugin.ts`, `index.html` | e2e: policy present, inline script and eval blocked |
-| No new windows, no navigation away, https-only external links | `main/index.ts`, `main/window.ts` | e2e |
-| Permission requests denied | `main/index.ts` | e2e |
+| No new windows, no navigation, frame or redirect away from the app, https-only external links | `main/index.ts`, `main/window.ts` | e2e |
+| Permission requests denied, except writing text to the clipboard from the app's own main frame | `main/security.ts` (`isAllowedPermission`), `main/index.ts` | unit + e2e |
 | Dangerous Electron features switched off (fuses) | `forge.config.cjs` | packaged test reads the fuse wire |
 | Only `dist/` and `package.json` ship, in an asar | `forge.config.cjs` | packaged test lists the asar |
 

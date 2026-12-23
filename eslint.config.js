@@ -19,4 +19,6 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  // shadcn's files export their variants beside the component. It only affects hot reload, so allow it for them alone.
+  { files: ['src/components/ui/**/*.tsx'], rules: { 'react-refresh/only-export-components': 'off' } },
 ])

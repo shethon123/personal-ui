@@ -1,7 +1,6 @@
 import { useState } from "react"
 import { CopyIcon, LayoutGridIcon, ListIcon, SaveIcon, TableIcon, Trash2Icon, BoldIcon, ItalicIcon } from "lucide-react"
 
-import { DataChart } from "@/registry/components/data-chart/data-chart"
 import { FilterChips, type FilterChip } from "@/registry/components/filter-chips/filter-chips"
 import { TaskProgress, type TaskItem } from "@/registry/components/task-progress/task-progress"
 import { MasterDetail } from "@/registry/layouts/master-detail-01/master-detail"
@@ -140,30 +139,6 @@ export function TreeDemo({ empty, selected }: { empty?: boolean; selected?: bool
 
 // ---------------------------------------------------------------- Phase 3 demos
 
-const CHART_DATA = [
-  { month: "Jan", train: 0.92, valid: 1.05, runs: 4 },
-  { month: "Feb", train: 0.71, valid: 0.88, runs: 7 },
-  { month: "Mar", train: 0.55, valid: 0.74, runs: 6 },
-  { month: "Apr", train: 0.42, valid: 0.66, runs: 9 },
-  { month: "May", train: 0.35, valid: 0.64, runs: 11 },
-  { month: "Jun", train: 0.3, valid: 0.65, runs: 8 },
-]
-export function ChartDemo({ type, loading, empty, legend, percent }: { type: "line" | "bar" | "stacked-bar" | "area"; loading?: boolean; empty?: boolean; legend?: boolean; percent?: boolean }) {
-  return (
-    <div className="w-[36rem] max-w-full">
-      <DataChart
-        type={type}
-        xKey="month"
-        data={empty ? [] : CHART_DATA}
-        loading={loading}
-        legend={legend}
-        valueFormatter={percent ? (v) => `${Math.round(v * 100)}%` : undefined}
-        series={[{ key: "train", label: "Train loss" }, { key: "valid", label: "Validation loss" }]}
-      />
-    </div>
-  )
-}
-
 const TASKS: TaskItem[] = [
   { id: "1", label: "Import report.csv", status: "running", progress: 62, detail: "Row 12,400 of 20,000" },
   { id: "2", label: "Index documents", status: "running", detail: "Scanning…" },
@@ -215,10 +190,10 @@ export function MasterDetailDemo({ empty, listWidth, startSelected }: { empty?: 
         backLabel="Back to files"
         emptyDetail="Select a file to see its details."
         list={
-          <ul role="listbox" aria-label="Files">
+          <ul aria-label="Files">
             {FILES.map((f) => (
-              <li key={f.id} role="option" aria-selected={f.id === selected}>
-                <button type="button" onClick={() => setSelected(f.id)} className={`flex w-full flex-col items-start gap-0.5 border-b px-3 py-2.5 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset ${f.id === selected ? "bg-accent" : ""}`}>
+              <li key={f.id}>
+                <button type="button" aria-current={f.id === selected ? "true" : undefined} onClick={() => setSelected(f.id)} className={`flex w-full flex-col items-start gap-0.5 border-b px-3 py-2.5 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset ${f.id === selected ? "bg-accent" : ""}`}>
                   <span className="text-sm font-medium">{f.name}</span>
                   <span className="text-xs text-muted-foreground">{f.size}</span>
                 </button>

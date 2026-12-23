@@ -3,19 +3,18 @@ import { BoxesIcon, FlaskConicalIcon, HeartPulseIcon, ShoppingBasketIcon, Layers
 
 import { Button } from "@/components/ui/button"
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
-import { DashboardLayout, SiteHeader } from "@/registry/blocks/dashboard-01"
+import { DashboardLayout } from "@/registry/blocks/dashboard-01/dashboard-layout"
+import { SiteHeader } from "@/registry/components/site-header/site-header"
 import { DensityToggle } from "@/catalog/DensityToggle"
+import { LazyRoute } from "@/catalog/LazyRoute"
+import { pages } from "@/catalog/routes"
 import { ThemeToggle } from "@/catalog/ThemeToggle"
 import { CatalogSidebar } from "./CatalogSidebar"
 import { CollectionSheet } from "./CollectionSheet"
 import { CollectionsPage } from "./CollectionsPage"
 import { useCollections } from "@/catalog/collections/store"
 import { GalleryPage } from "./GalleryPage"
-import { FoundationsPage } from "./FoundationsPage"
-import { HealthPage } from "./HealthPage"
-import { ItemPage } from "./ItemPage"
 import { OverviewPage } from "./OverviewPage"
-import { LabPage } from "@/catalog/lab/LabPage"
 import { components, everything, findItem, healthSummary } from "./registry-data"
 import { go, href, parseHash, useHash, type Route } from "./router"
 
@@ -139,11 +138,11 @@ export function CatalogApp() {
       >
         {route.name === "overview" && <OverviewPage />}
         {route.name === "gallery" && <GalleryPage key={`${route.scope}?${route.query.toString()}`} scope={route.scope} query={route.query} />}
-        {route.name === "item" && <ItemPage key={route.id} id={route.id} />}
-        {route.name === "foundation" && <FoundationsPage key={route.id} id={route.id} />}
+        {route.name === "item" && <LazyRoute key="item"><pages.item key={route.id} id={route.id} /></LazyRoute>}
+        {route.name === "foundation" && <LazyRoute key="foundation"><pages.foundation key={route.id} id={route.id} /></LazyRoute>}
         {route.name === "collections" && <CollectionsPage />}
-        {route.name === "health" && <HealthPage />}
-        {route.name === "lab" && <LabPage id={route.id} />}
+        {route.name === "health" && <LazyRoute key="health"><pages.health /></LazyRoute>}
+        {route.name === "lab" && <LazyRoute key="lab"><pages.lab id={route.id} /></LazyRoute>}
       </DashboardLayout>
       <Palette open={paletteOpen} onOpenChange={setPaletteOpen} />
       <CollectionSheet open={collectionOpen} onOpenChange={setCollectionOpen} />

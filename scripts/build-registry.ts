@@ -29,6 +29,7 @@ const PROVIDERS_ITEM = "app-providers"
 /** Primitives we have modified. Items ship our file instead of depending on upstream's. */
 const CUSTOMIZED_PRIMITIVES: Record<string, string> = {
   slider: "src/components/ui/slider.tsx",
+  command: "src/components/ui/command.tsx",
 }
 /** Our own hooks. Items ship the file; any other hook is taken to be one shadcn installs (`use-mobile`). */
 const OWN_HOOKS: Record<string, string> = {
@@ -122,7 +123,7 @@ items.sort((a, b) => a.meta.id.localeCompare(b.meta.id))
 for (const item of items) if (item.kind === "component") item.meta.previews = [{ label: "Default", route: `preview/${item.meta.id}` }]
 
 // ---------------------------------------------------------------- preview routes
-const appSource = read("src/App.tsx")
+const appSource = read("src/catalog/routes.ts")
 const previewBlock = appSource.slice(appSource.indexOf("const PREVIEWS"), appSource.indexOf("}\n", appSource.indexOf("const PREVIEWS")))
 const previewRoutes = new Set([...previewBlock.matchAll(/^\s*"?([a-z0-9-]+)"?\s*:/gm)].map((m) => m[1]))
 
@@ -213,7 +214,9 @@ const COLOR_PATTERNS = [
 function analyse(item: Item): Analysis {
   const a: Analysis = { npm: new Map(), shadcn: new Set(), requires: new Set(), ships: new Set() }
   const id = item.meta.id
-  for (const file of item.sources) {
+  // A shipped primitive's own imports are the item's dependencies too, so it is analysed like the item's files.
+  const files = [...item.sources]
+  for (const file of files) {
     const text = read(file)
     const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
     const specs: string[] = []
@@ -230,7 +233,10 @@ function analyse(item: Item): Analysis {
         const hook = spec.match(/^@\/hooks\/([a-z0-9-]+)$/)
         if (m) {
           if (!exists(`src/components/ui/${m[1]}.tsx`)) record("imports-resolve", id, "fail", `${file}: ui primitive "${m[1]}" does not exist`)
-          else if (CUSTOMIZED_PRIMITIVES[m[1]]) a.ships.add(CUSTOMIZED_PRIMITIVES[m[1]])
+          else if (CUSTOMIZED_PRIMITIVES[m[1]]) {
+            a.ships.add(CUSTOMIZED_PRIMITIVES[m[1]])
+            if (!files.includes(CUSTOMIZED_PRIMITIVES[m[1]])) files.push(CUSTOMIZED_PRIMITIVES[m[1]])
+          }
           else a.shadcn.add(m[1])
         } else if (reg) {
           if (reg[1] !== id) {
@@ -293,7 +299,7 @@ for (const item of items) {
   if (!/^\d+\.\d+\.\d+$/.test(meta.version ?? "")) record("metadata-valid", id, "fail", `version "${meta.version}" is not semver`)
   const knownRoute = (route: string) => previewRoutes.has(route) || (route.startsWith("preview/") && storyIds.has(route.slice("preview/".length)))
   if (!meta.previews?.length) record("preview-route", id, "fail", "no preview: templates and layouts need a previews route in meta.json; components need a story")
-  for (const p of meta.previews ?? []) if (!knownRoute(p.route)) record("preview-route", id, "fail", `preview route "${p.route}" is not registered in src/App.tsx or has no story in src/catalog/stories`)
+  for (const p of meta.previews ?? []) if (!knownRoute(p.route)) record("preview-route", id, "fail", `preview route "${p.route}" is not registered in src/catalog/routes.ts or has no story in src/catalog/stories`)
   if (meta.previews?.length && meta.previews.every((p) => knownRoute(p.route))) record("preview-route", id, "pass", `${meta.previews.length} preview route(s) registered`)
   if (meta.keywords !== undefined && !(Array.isArray(meta.keywords) && meta.keywords.every((k) => typeof k === "string" && k.trim()))) record("metadata-valid", id, "fail", "keywords must be a list of non-empty strings")
   if (exists(`${item.dir}/example.tsx`)) record("example", id, "pass", "example.tsx present (type-checked with the app)")

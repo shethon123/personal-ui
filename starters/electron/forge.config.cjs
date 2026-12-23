@@ -16,6 +16,8 @@ module.exports = {
     // Fuses turn off Electron features this app does not use, so they cannot be abused later.
     new FusesPlugin({
       version: FuseVersion.V1,
+      // Packaging fails if an Electron upgrade adds a fuse that is not decided on here.
+      strictlyRequireAllFuses: true,
       [FuseV1Options.RunAsNode]: false,
       [FuseV1Options.EnableNodeOptionsEnvironmentVariable]: false,
       [FuseV1Options.EnableNodeCliInspectArguments]: false,
@@ -24,6 +26,9 @@ module.exports = {
       [FuseV1Options.OnlyLoadAppFromAsar]: true,
       // The renderer is served from app://, not file://, so file pages need no extra privileges.
       [FuseV1Options.GrantFileProtocolExtraPrivileges]: false,
+      // Electron's defaults: no custom V8 snapshot is shipped, and WebAssembly keeps its fast bounds checks.
+      [FuseV1Options.LoadBrowserProcessSpecificV8Snapshot]: false,
+      [FuseV1Options.WasmTrapHandlers]: true,
     }),
   ],
 }

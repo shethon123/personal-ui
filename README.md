@@ -43,7 +43,7 @@ npm run lint
 npm test           # registry tooling: CLI, install flow, search-quality ratchet
 ```
 
-Template previews are hash routes listed in `src/App.tsx` (for example `#reference-dashboard`, `#data-view-01`); component previews are `#preview/<id>`, rendered from `src/catalog/stories`.
+Template previews are hash routes listed in `src/catalog/routes.ts` (for example `#reference-dashboard`, `#data-view-01`); component previews are `#preview/<id>`, rendered from `src/catalog/stories`.
 
 ## Starting an app
 

@@ -4,7 +4,7 @@ import { FileTextIcon, FolderOpenIcon, MonitorIcon, SunMoonIcon } from "lucide-r
 import { useTheme } from "@/components/theme-provider"
 import { Button } from "@/components/ui/button"
 import { CommandPalette, type PaletteCommand } from "@/registry/components/command-palette/command-palette"
-import type { DesktopInfo, LogEntry } from "@/registry/components/desktop-adapter/types"
+import type { DesktopInfo, LogEntry } from "@/registry/components/desktop-adapter/desktop-adapter-types"
 import { useDesktop } from "@/registry/components/desktop-adapter/use-desktop"
 import { EmptyState } from "@/registry/components/empty-state/empty-state"
 import { ErrorPanel } from "@/registry/components/error-panel/error-panel"

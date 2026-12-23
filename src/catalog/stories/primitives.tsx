@@ -1,6 +1,5 @@
 import { BoldIcon, ChevronDownIcon, InfoIcon, PlusIcon, SearchIcon, Settings2Icon, TrashIcon } from "lucide-react"
 import { toast } from "sonner"
-import { Area, AreaChart, CartesianGrid, XAxis } from "recharts"
 
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog"
 import { Avatar, AvatarFallback, AvatarGroup, AvatarImage } from "@/components/ui/avatar"
@@ -8,7 +7,6 @@ import { Badge } from "@/components/ui/badge"
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "@/components/ui/context-menu"
@@ -38,6 +36,7 @@ import { Toggle } from "@/components/ui/toggle"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { CommandDemo } from "./demos"
+import { ChartPrimitiveDemo } from "./lazy-charts"
 import { story, type Control } from "./types"
 
 const OPEN = ["open"]
@@ -51,7 +50,6 @@ const text = (name: string): Control => ({ name, kind: "text" })
 const select = (name: string, options: string[]): Control => ({ name, kind: "select", options })
 
 const FRUITS = ["Apple", "Banana", "Cherry"]
-const chartConfig = { visits: { label: "Visits", color: "var(--chart-1)" } } satisfies ChartConfig
 const chartData = Array.from({ length: 8 }, (_, i) => ({ day: `D${i + 1}`, visits: 20 + ((i * 29) % 40) }))
 
 export const primitives = [
@@ -154,14 +152,7 @@ export const primitives = [
       state === "loading" ? (
         <Skeleton className="h-40 w-full" aria-busy />
       ) : (
-        <ChartContainer config={chartConfig} className="h-40 w-full">
-          <AreaChart data={state === "empty" ? [] : chartData}>
-            <CartesianGrid vertical={false} />
-            <XAxis dataKey="day" tickLine={false} axisLine={false} />
-            <ChartTooltip content={<ChartTooltipContent />} />
-            <Area dataKey="visits" type="natural" fill="var(--color-visits)" fillOpacity={0.2} stroke="var(--color-visits)" />
-          </AreaChart>
-        </ChartContainer>
+        <ChartPrimitiveDemo data={state === "empty" ? [] : chartData} />
       ),
   }),
   story("checkbox", {
@@ -373,7 +364,7 @@ export const primitives = [
     base: { placeholder: "Pick a fruit" },
     render: (p, { state }) => (
       <Select key={state} defaultOpen={open(state)} disabled={disabled(state, p)}>
-        <SelectTrigger className="w-48" aria-invalid={invalid(state)}>
+        <SelectTrigger className="w-48" aria-label="Fruit" aria-invalid={invalid(state)}>
           <SelectValue placeholder={p.placeholder} />
         </SelectTrigger>
         <SelectContent>

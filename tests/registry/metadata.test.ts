@@ -25,6 +25,18 @@ describe("component metadata", () => {
     for (const p of index.primitives) expect(registry.items.map((i) => i.name), p.id).not.toContain(p.id)
   })
 
+  it("ships our customized command primitive, with what it imports, to the items that use it", () => {
+    type Item = { name: string; dependencies: string[]; registryDependencies: string[]; files: { path: string }[] }
+    const { items } = JSON.parse(fs.readFileSync("registry.json", "utf8")) as { items: Item[] }
+    for (const id of ["command-palette", "command-stage-01"]) {
+      const item = items.find((i) => i.name === id)!
+      expect(item.files.map((f) => f.path), id).toContain("src/components/ui/command.tsx")
+      expect(item.registryDependencies, id).toEqual(expect.arrayContaining(["dialog", "input-group"]))
+      expect(item.registryDependencies, id).not.toContain("command")
+      expect(item.dependencies.some((d) => d.startsWith("cmdk@")), id).toBe(true)
+    }
+  })
+
   it("reports a count per level", () => {
     expect(index.levels.map((l) => l.level)).toEqual(["primitive", "composite", "layout", "template"])
   })

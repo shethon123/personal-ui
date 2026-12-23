@@ -1,5 +1,6 @@
 import * as React from "react"
 import { CheckIcon, CopyIcon, PlusIcon } from "lucide-react"
+import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
@@ -67,7 +68,12 @@ export function CodeBlock({ code, label }: { code: string; label?: string }) {
           className="absolute top-1.5 right-1.5 size-7"
           aria-label={copied ? "Copied" : "Copy to clipboard"}
           onClick={async () => {
-            await navigator.clipboard.writeText(code)
+            try {
+              await navigator.clipboard.writeText(code)
+            } catch {
+              toast.error("Could not copy. Select the text and copy it by hand.")
+              return
+            }
             setCopied(true)
             setTimeout(() => setCopied(false), 1500)
           }}
@@ -96,7 +102,7 @@ export function Segmented<T extends string>({ label, value, onChange, options }:
 
 const LEVEL_STYLE: Record<CatalogItem["level"], string> = {
   primitive: "bg-secondary text-secondary-foreground",
-  composite: "bg-primary/10 text-primary",
+  composite: "bg-primary/10 text-sidebar-accent-foreground dark:text-primary",
   layout: "bg-info/10 text-info",
   template: "bg-chart-4/20 text-foreground",
 }

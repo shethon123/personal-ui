@@ -24,7 +24,7 @@
           "card-foreground": "oklch(0.205 0.02 262)",
           "popover": "oklch(1 0 0)",
           "popover-foreground": "oklch(0.205 0.02 262)",
-          "primary": "oklch(0.55 0.2 262)",
+          "primary": "oklch(0.54 0.2 262)",
           "primary-foreground": "oklch(0.985 0 0)",
           "secondary": "oklch(0.925 0.012 258)",
           "secondary-foreground": "oklch(0.25 0.02 262)",
@@ -35,14 +35,14 @@
           "border": "oklch(0.905 0.01 260)",
           "input": "oklch(0.89 0.01 260)",
           "ring": "oklch(0.6 0.17 262)",
-          "destructive": "oklch(0.58 0.22 25)",
-          "success": "oklch(0.6 0.15 150)",
+          "destructive": "oklch(0.5 0.22 25)",
+          "success": "oklch(0.48 0.15 150)",
           "success-foreground": "oklch(0.985 0 0)",
           "warning": "oklch(0.76 0.15 75)",
           "warning-foreground": "oklch(0.2 0.03 75)",
-          "info": "oklch(0.6 0.13 235)",
+          "info": "oklch(0.49 0.13 235)",
           "info-foreground": "oklch(0.985 0 0)",
-          "chart-1": "oklch(0.55 0.2 262)",
+          "chart-1": "oklch(0.54 0.2 262)",
           "chart-2": "oklch(0.7 0.12 200)",
           "chart-3": "oklch(0.62 0.17 295)",
           "chart-4": "oklch(0.78 0.14 80)",
@@ -50,7 +50,7 @@
           "radius": "0.5rem",
           "sidebar": "oklch(0.952 0.01 258)",
           "sidebar-foreground": "oklch(0.32 0.02 262)",
-          "sidebar-primary": "oklch(0.55 0.2 262)",
+          "sidebar-primary": "oklch(0.54 0.2 262)",
           "sidebar-primary-foreground": "oklch(0.985 0 0)",
           "sidebar-accent": "oklch(1 0 0)",
           "sidebar-accent-foreground": "oklch(0.35 0.14 262)",
@@ -317,7 +317,7 @@
       ],
       "meta": {
         "status": "experimental",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "platforms": [
           "web",
           "electron"
@@ -371,9 +371,12 @@
       "categories": [
         "application-controls"
       ],
-      "dependencies": [],
+      "dependencies": [
+        "cmdk@^1.1.1"
+      ],
       "registryDependencies": [
-        "command",
+        "dialog",
+        "input-group",
         "@personal-ui/calm-theme"
       ],
       "files": [
@@ -386,11 +389,16 @@
           "path": "src/registry/components/command-palette/index.ts",
           "type": "registry:component",
           "target": "src/registry/components/command-palette/index.ts"
+        },
+        {
+          "path": "src/components/ui/command.tsx",
+          "type": "registry:ui",
+          "target": "src/components/ui/command.tsx"
         }
       ],
       "meta": {
         "status": "approved",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "platforms": [
           "web",
           "electron"
@@ -408,12 +416,14 @@
         "layouts"
       ],
       "dependencies": [
+        "cmdk@^1.1.1",
         "react-resizable-panels@^4.27.6"
       ],
       "registryDependencies": [
         "button",
-        "command",
+        "dialog",
         "dropdown-menu",
+        "input-group",
         "resizable",
         "@personal-ui/calm-theme"
       ],
@@ -439,6 +449,11 @@
           "target": "src/registry/layouts/command-stage-01/stage-shortcuts.ts"
         },
         {
+          "path": "src/components/ui/command.tsx",
+          "type": "registry:ui",
+          "target": "src/components/ui/command.tsx"
+        },
+        {
           "path": "src/hooks/use-element-width.ts",
           "type": "registry:hook",
           "target": "src/hooks/use-element-width.ts"
@@ -446,7 +461,7 @@
       ],
       "meta": {
         "status": "approved",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "platforms": [
           "web",
           "electron"
@@ -626,7 +641,7 @@
       ],
       "meta": {
         "status": "approved",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "platforms": [
           "web",
           "electron"
@@ -1380,7 +1395,7 @@
       ],
       "meta": {
         "status": "approved",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "platforms": [
           "web",
           "electron"
@@ -1536,7 +1551,7 @@
       ],
       "meta": {
         "status": "experimental",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "platforms": [
           "web",
           "electron"
@@ -1866,7 +1881,7 @@
       ],
       "meta": {
         "status": "approved",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "platforms": [
           "web",
           "electron"

@@ -122,3 +122,22 @@ describe("production CSP", () => {
     expect(PRODUCTION_CSP).not.toMatch(/https?:|\*/)
   })
 })
+
+describe("web permissions", () => {
+  const { isAllowedPermission } = createUrlPolicy()
+  const app = { isMainFrame: true, requestingUrl: APP_INDEX_URL }
+
+  it("allows only writing to the clipboard, only from the app's own main frame", () => {
+    expect(isAllowedPermission("clipboard-sanitized-write", app)).toBe(true)
+    expect(isAllowedPermission("clipboard-sanitized-write", { ...app, isMainFrame: false })).toBe(false)
+    for (const requestingUrl of [undefined, "", "https://example.com/", "app://evil/index.html", "data:text/html,x"]) {
+      expect(isAllowedPermission("clipboard-sanitized-write", { isMainFrame: true, requestingUrl }), requestingUrl).toBe(false)
+    }
+  })
+
+  it("refuses every other permission, reading the clipboard included", () => {
+    for (const p of ["clipboard-read", "deprecated-sync-clipboard-read", "media", "geolocation", "notifications", "fileSystem", "openExternal", "unknown", ""]) {
+      expect(isAllowedPermission(p, app), p).toBe(false)
+    }
+  })
+})

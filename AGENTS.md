@@ -38,10 +38,10 @@ densities.
 
 ## Commands
 
-- `npm run dev` serves at http://localhost:5173. Template previews are hash routes, listed in `src/App.tsx`
+- `npm run dev` serves at http://localhost:5173. Template previews are hash routes, listed in `src/catalog/routes.ts`
   (for example `#reference-dashboard`, `#data-view-01`); component previews are `#preview/<id>`, from stories. Vite DevTools is off; `VITE_DEVTOOLS=1` turns it on.
 - `npm run build` (runs the registry build, then type-checks), `npm run lint`, `npm test` (the registry tooling: CLI,
-  install flow, and a search-quality ratchet).
+  install flow, and a search-quality ratchet). `npm run test:browser` runs the UI regression tests (setup: `docs/design/system.md`).
 - `npm run registry:build` regenerates `registry.json`, the catalog index and `public/r/*.json`, and fails on any
   health check failure. `npm run dev` and `npm run build` run it first. Commit `registry.json` and the index.
 - Lint errors in shadcn-generated `src/components/ui/*` are known; do not add new ones in our own code.

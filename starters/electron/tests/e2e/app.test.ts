@@ -1,3 +1,5 @@
+import { createServer } from "node:http"
+import type { AddressInfo } from "node:net"
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -108,6 +110,31 @@ describe("window security configuration", () => {
     expect(ctx.page.url()).toBe(before)
   })
 
+  it("stops frames and server redirects that lead away from the app, in every window", async () => {
+    const requests: string[] = []
+    const server = createServer((req, res) => {
+      requests.push(req.url ?? "")
+      if (req.url === "/redirect") return void res.writeHead(302, { location: "/landed" }).end()
+      res.writeHead(200, { "content-type": "text/html" }).end("<p>foreign</p>")
+    })
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done))
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
+    try {
+      // A window without the app's CSP, so only the navigation guards are tested.
+      await ctx.app.evaluate(async ({ BrowserWindow }, url) => {
+        const win = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true } })
+        await win.loadURL(`${url}/start`)
+        await win.webContents.executeJavaScript(`{ const f = document.createElement("iframe"); f.src = "/frame"; document.body.append(f) }`)
+        await win.loadURL(`${url}/redirect`).catch(() => undefined)
+        await new Promise((r) => setTimeout(r, 500))
+        win.destroy()
+      }, base)
+      expect(requests).toEqual(["/start", "/redirect"])
+    } finally {
+      server.close()
+    }
+  })
+
   it("never opens new windows, and passes only https links to the OS", async () => {
     await ctx.app.evaluate(({ shell }) => {
       const opened: string[] = []
@@ -125,6 +152,23 @@ describe("window security configuration", () => {
   it("denies permission requests such as geolocation", async () => {
     const state = await ctx.page.evaluate(async () => (await navigator.permissions.query({ name: "geolocation" })).state)
     expect(state).toBe("denied")
+  })
+
+  it("lets the app copy text, but not read the clipboard", async () => {
+    // Keep what the developer had on the clipboard.
+    await ctx.app.evaluate(async ({ clipboard }) => void ((globalThis as { __clipboard?: unknown }).__clipboard = await clipboard.read()))
+    try {
+      expect(await ctx.page.evaluate(() => navigator.clipboard.writeText("copied by the page").then(() => "ok", (e: Error) => e.name))).toBe("ok")
+      expect(await ctx.app.evaluate(({ clipboard }) => clipboard.readText())).toBe("copied by the page")
+      expect(await ctx.page.evaluate(() => navigator.clipboard.readText().then(() => "READ", (e: Error) => e.name))).toBe("NotAllowedError")
+    } finally {
+      await ctx.app.evaluate(async ({ clipboard, ClipboardItem }) => {
+        const saved = (globalThis as { __clipboard?: Electron.ClipboardItem[] }).__clipboard?.filter((item) => item.types.length) ?? []
+        // Items that were read cannot be written back as they are; copy each into a new one.
+        const copies = await Promise.all(saved.map(async (item) => new ClipboardItem(Object.fromEntries(await Promise.all(item.types.map(async (t) => [t, await item.getType(t)] as const))))))
+        await (copies.length ? clipboard.write(copies) : clipboard.clear())
+      })
+    }
   })
 })
 

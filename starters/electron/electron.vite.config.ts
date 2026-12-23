@@ -13,7 +13,7 @@ const nodeBundle = (entry: string, outDir: string) => ({
   build: {
     outDir,
     externalizeDeps: false,
-    rollupOptions: { input: { index: resolve(root, entry) }, output: { format: "cjs" as const, entryFileNames: "[name].cjs" } },
+    rolldownOptions: { input: { index: resolve(root, entry) }, output: { format: "cjs" as const, entryFileNames: "[name].cjs" } },
   },
 })
 
@@ -22,7 +22,7 @@ export default defineConfig({
   preload: nodeBundle("electron/preload/index.ts", "dist/preload"),
   renderer: {
     root,
-    build: { outDir: "dist/renderer", rollupOptions: { input: resolve(root, "index.html") } },
+    build: { outDir: "dist/renderer", rolldownOptions: { input: resolve(root, "index.html") } },
     resolve: { alias: { "@": resolve(root, "src"), "@shared": resolve(root, "electron/shared") } },
     plugins: [react(), tailwindcss(), cspPlugin()],
   },

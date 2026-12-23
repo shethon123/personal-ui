@@ -26,11 +26,11 @@ Components use semantic Tailwind names only. Values (light, oklch):
 | `background` | App canvas, sidebar | `0.952 0.01 258` |
 | `card` / `popover` | Panels, menus | white |
 | `foreground` / `muted-foreground` | Text, secondary text | `0.205 0.02 262` / `0.5 0.02 260` |
-| `primary` | The accent: primary buttons, active nav, focus | `0.55 0.2 262` |
+| `primary` | The accent: primary buttons, active nav, focus | `0.54 0.2 262` |
 | `muted` / `secondary` | Neutral fills, tracks, skeletons | `0.925 0.01 258` |
 | `accent` | Hover and selected tint | `0.94 0.02 262` |
 | `border` / `input` / `ring` | Lines, field borders, focus | |
-| `success` `warning` `info` `destructive` | Status. Use at `/10` to `/15` for tinted tiles, solid for dots | |
+| `success` `warning` `info` `destructive` | Status. Use at `/10` to `/15` for tinted tiles, solid for dots. In light, `success`, `info` and `destructive` are dark enough to be text on their own `/10` tint (4.5:1); `warning` is not, so pair it with `warning-foreground` | |
 | `chart-1..5` | Data series, and tint tiles for categories. `chart-1` is the accent | |
 | `sidebar-*` | Sidebar surface and its active chip | |
 
@@ -112,7 +112,7 @@ New registry items are `experimental`. Only the owner promotes an item to `appro
 | Primitive | every file in `src/components/ui` (shadcn/ui, upstream code) | `src/components/ui`, metadata in `src/registry/primitives.json` |
 | Composite | independently reusable components built from primitives | `src/registry/components/<id>` |
 | Layout | structural shells and panes (`workspace-split-01`, `master-detail-01`, `app-frame-01`, `workspace-frame-01`, `command-stage-01`) | `src/registry/layouts/<id>` |
-| Template | complete example apps (`dashboard-01`, `sidebar-07` adapted from shadcn; `data-view-01`, `feedback-01`, `forms-01`, `desktop-01` original) | `src/registry/blocks/<id>`; previews are hash routes in `src/App.tsx` |
+| Template | complete example apps (`dashboard-01`, `sidebar-07` adapted from shadcn; `data-view-01`, `feedback-01`, `forms-01`, `desktop-01` original) | `src/registry/blocks/<id>`; previews are hash routes in `src/catalog/routes.ts` |
 
 Counts and lists are not repeated here, so they cannot go stale: `npm run ui -- categories` prints every item by
 purpose with counts per level, and the catalog sidebar shows the same.
@@ -159,7 +159,8 @@ and line counts, and the "added" date from git.
 **Outputs.** `registry.json` (shadcn schema, validated by `shadcn registry validate`), `public/r/*.json` (from
 `shadcn build`, git-ignored) and `src/catalog/registry-index.generated.json` (the compact index and health report).
 Primitives are catalogued in the index but are not emitted as registry items, so their source is not duplicated.
-Customised primitives (currently `slider`) ship inside the items that use them, so consumers get our version.
+Customised primitives (currently `slider` and `command`) ship inside the items that use them, along with the packages and
+primitives they import, so consumers get our version.
 Files install to the same `src/registry/...` paths, so imports between items need no rewriting.
 
 **Health checks** (a failure stops `npm run dev` and `npm run build`): metadata complete and valid, unique ids,
@@ -302,6 +303,8 @@ pass `npm run build`, prove the install in a clean Vite app, and leave `status` 
 - The install flow is covered by tests against a stubbed shadcn CLI and verified by hand in a clean project; it is not
   part of an automated test against the real one.
 - UI is verified by hand in a browser; `npm test` covers the registry tooling and the catalog's pure logic.
+  `npm run test:browser` repeats, in headless Chromium, the behaviours that broke before (`tests/browser/`); it needs
+  `pnpm install` in `starters/electron` and `npx playwright-core install chromium-headless-shell`.
   `npm run qa:previews` (dev server running) automates crashes, console errors and overflow across every preview; there is no
   screenshot-diff visual regression yet.
 - `npm run lint` reports a few `react-refresh` and `set-state-in-effect` errors in shadcn-generated files

@@ -40,7 +40,14 @@ export function createUrlPolicy({ devServerUrl }: UrlPolicyOptions = {}) {
     }
   }
 
-  return { isAppUrl, isSafeExternalUrl }
+  /**
+   * The one web permission the app uses: writing text to the clipboard, for copy buttons. Only the app's own main frame
+   * gets it. Everything else, reading the clipboard included, is refused.
+   */
+  const isAllowedPermission = (permission: string, from: { isMainFrame: boolean; requestingUrl?: string }): boolean =>
+    permission === "clipboard-sanitized-write" && from.isMainFrame && isAppUrl(from.requestingUrl ?? "")
+
+  return { isAppUrl, isSafeExternalUrl, isAllowedPermission }
 }
 export type UrlPolicy = ReturnType<typeof createUrlPolicy>
 

@@ -34,6 +34,14 @@ Modifications applied to every generated file:
 - `slider.tsx`: forwards `aria-label` / `aria-labelledby` to each `SliderPrimitive.Thumb`.
   Upstream puts the label only on the wrapper `div`, so the focusable
   `<input type="range">` had no accessible name.
+- `command.tsx` (2026-12-23): `CommandDialog` renders its `DialogHeader` (title and description) inside `DialogContent`.
+  Upstream puts it beside the popup, so the hidden heading stays in the page while the dialog is closed. Also in
+  `starters/electron`.
+- `tabs.tsx` (2026-12-23): inactive tabs use `text-muted-foreground` in light too (upstream: `text-foreground/60`, which is
+  4.37:1 on our `muted`, below the 4.5:1 minimum).
+- `src/hooks/use-mobile.ts` (2026-12-23; installed with `sidebar`): reads the media query with `useSyncExternalStore` instead
+  of setting state in an effect, so the first render is already right. Same breakpoint and return value. Also in
+  `starters/electron`. Items still install upstream's hook, which works the same after its first render.
 
 ---
 

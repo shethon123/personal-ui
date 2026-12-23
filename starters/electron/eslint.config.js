@@ -22,6 +22,4 @@ export default defineConfig([
       'react-refresh/only-export-components': 'off',
     },
   },
-  // Installed from shadcn and not edited here, so its one finding cannot be fixed in the app.
-  { files: ['src/hooks/use-mobile.ts'], rules: { 'react-hooks/set-state-in-effect': 'off' } },
 ])

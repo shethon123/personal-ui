@@ -674,7 +674,7 @@
         "electron"
       ],
       "status": "experimental",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "source": "original",
       "license": "private project terms",
       "example": "import { CodeViewer } from \"@/registry/components/code-viewer/code-viewer\"\n\n/** A JSON snippet with one line emphasised. */\nexport function Example() {\n  return <CodeViewer label=\"config.json\" code={JSON.stringify({ name: \"demo\", retries: 3 }, null, 2)} highlightLines={[3]} />\n}\n",
@@ -747,7 +747,7 @@
         {
           "path": "src/registry/components/code-viewer/code-viewer.tsx",
           "type": "registry:component",
-          "lines": 67
+          "lines": 78
         },
         {
           "path": "src/registry/components/code-viewer/index.ts",
@@ -932,7 +932,7 @@
         "electron"
       ],
       "status": "approved",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "source": "original",
       "license": "private project terms",
       "example": "import { useState } from \"react\"\n\nimport { CommandPalette } from \"@/registry/components/command-palette/command-palette\"\n\n/** Ctrl/Cmd+K opens it; each command is a label and a callback. */\nexport function Example() {\n  const [open, setOpen] = useState(false)\n  return <CommandPalette open={open} onOpenChange={setOpen} commands={[{ id: \"new\", label: \"New file\", group: \"File\", onSelect: () => setOpen(false) }]} />\n}\n",
@@ -1026,12 +1026,17 @@
         }
       ],
       "dependencies": {
-        "npm": [],
+        "npm": [
+          "cmdk@^1.1.1"
+        ],
         "shadcn": [
-          "command"
+          "dialog",
+          "input-group"
         ],
         "requires": [],
-        "ships": []
+        "ships": [
+          "src/components/ui/command.tsx"
+        ]
       },
       "files": [
         {
@@ -1043,6 +1048,11 @@
           "path": "src/registry/components/command-palette/index.ts",
           "type": "registry:component",
           "lines": 2
+        },
+        {
+          "path": "src/components/ui/command.tsx",
+          "type": "registry:ui",
+          "lines": 197
         }
       ],
       "install": {
@@ -1087,10 +1097,10 @@
         "electron"
       ],
       "status": "approved",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "source": "original",
       "license": "private project terms",
-      "example": "import { FileTextIcon } from \"lucide-react\"\n\nimport { CommandStage } from \"@/registry/layouts/command-stage-01/command-stage\"\n\nconst notes = [\n  { id: \"plan\", title: \"Launch plan\", text: \"Three steps, two owners.\" },\n  { id: \"ideas\", title: \"Ideas\", text: \"Everything that did not fit yet.\" },\n]\n\n/** A floating launcher. Use `presentation=\"window\"` to fill the area, and leave out `renderPreview` for results only. */\nexport function Example() {\n  return (\n    <div className=\"h-svh\">\n      <CommandStage\n        label=\"Search notes\"\n        placeholder=\"Find a note\"\n        presentation=\"panel\"\n        panel={{ width: 720, maxHeight: 440, position: \"top\" }}\n        items={notes.map((n) => ({\n          id: n.id,\n          label: n.title,\n          icon: <FileTextIcon />,\n          group: \"Notes\",\n          // The first action runs on Enter or click; all of them are in the Actions menu.\n          actions: [\n            { id: \"open\", label: \"Open\", onSelect: () => console.log(\"open\", n.id) },\n            { id: \"copy\", label: \"Copy text\", shortcut: \"alt+c\", onSelect: () => void navigator.clipboard.writeText(n.text) },\n          ],\n        }))}\n        renderPreview={(item) => <p className=\"p-4 text-sm\">{notes.find((n) => n.id === item.id)?.text}</p>}\n        onDismiss={() => console.log(\"hide the launcher\")}\n      />\n    </div>\n  )\n}\n",
+      "example": "import { FileTextIcon } from \"lucide-react\"\n\nimport { CommandStage } from \"@/registry/layouts/command-stage-01/command-stage\"\n\nconst notes = [\n  { id: \"plan\", title: \"Launch plan\", text: \"Three steps, two owners.\" },\n  { id: \"ideas\", title: \"Ideas\", text: \"Everything that did not fit yet.\" },\n]\n\n/** A floating launcher. Use `presentation=\"window\"` to fill the area, and leave out `renderPreview` for results only. */\nexport function Example() {\n  return (\n    <div className=\"h-svh\">\n      <CommandStage\n        label=\"Search notes\"\n        placeholder=\"Find a note\"\n        presentation=\"panel\"\n        panel={{ width: 720, maxHeight: 440, position: \"top\" }}\n        items={notes.map((n) => ({\n          id: n.id,\n          label: n.title,\n          icon: <FileTextIcon />,\n          group: \"Notes\",\n          // The first action runs on Enter or click; all of them are in the Actions menu.\n          actions: [\n            { id: \"open\", label: \"Open\", onSelect: () => console.log(\"open\", n.id) },\n            { id: \"copy\", label: \"Copy text\", shortcut: \"alt+c\", onSelect: () => void navigator.clipboard.writeText(n.text).catch(() => console.error(\"Could not copy\")) },\n          ],\n        }))}\n        renderPreview={(item) => <p className=\"p-4 text-sm\">{notes.find((n) => n.id === item.id)?.text}</p>}\n        onDismiss={() => console.log(\"hide the launcher\")}\n      />\n    </div>\n  )\n}\n",
       "added": "2026-12-22",
       "previews": [
         {
@@ -1382,16 +1392,19 @@
       ],
       "dependencies": {
         "npm": [
+          "cmdk@^1.1.1",
           "react-resizable-panels@^4.27.6"
         ],
         "shadcn": [
           "button",
-          "command",
+          "dialog",
           "dropdown-menu",
+          "input-group",
           "resizable"
         ],
         "requires": [],
         "ships": [
+          "src/components/ui/command.tsx",
           "src/hooks/use-element-width.ts"
         ]
       },
@@ -1415,6 +1428,11 @@
           "path": "src/registry/layouts/command-stage-01/stage-shortcuts.ts",
           "type": "registry:component",
           "lines": 31
+        },
+        {
+          "path": "src/components/ui/command.tsx",
+          "type": "registry:ui",
+          "lines": 197
         },
         {
           "path": "src/hooks/use-element-width.ts",
@@ -2198,7 +2216,7 @@
         "electron"
       ],
       "status": "approved",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "source": "original",
       "license": "private project terms",
       "example": "import { DataTable, type DataTableColumn } from \"@/registry/components/data-table/data-table\"\n\ntype Row = { id: number; name: string; status: string }\nconst COLUMNS: DataTableColumn<Row>[] = [\n  { id: \"name\", header: \"Name\", cell: (r) => r.name },\n  { id: \"status\", header: \"Status\", cell: (r) => r.status },\n]\n\n/** Typed table with paging; add selectable, rowActions or onReorder as needed. */\nexport function Example() {\n  return <DataTable data={[{ id: 1, name: \"Alpha\", status: \"Active\" }, { id: 2, name: \"Beta\", status: \"Paused\" }]} columns={COLUMNS} />\n}\n",
@@ -2425,7 +2443,7 @@
         {
           "path": "src/registry/components/data-table/data-table.tsx",
           "type": "registry:component",
-          "lines": 502
+          "lines": 540
         },
         {
           "path": "src/registry/components/data-table/index.ts",
@@ -5727,7 +5745,7 @@
         "electron"
       ],
       "status": "approved",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "source": "original",
       "license": "private project terms",
       "example": "import { MetricStrip } from \"@/registry/components/metric-strip/metric-strip\"\n\n/** Key numbers above a table or chart. */\nexport function Example() {\n  return <MetricStrip items={[{ id: \"rows\", label: \"Rows\", value: \"1,204\" }, { id: \"errors\", label: \"Errors\", value: \"3\", tone: \"warning\" }]} />\n}\n",
@@ -5831,7 +5849,7 @@
         {
           "path": "src/registry/components/metric-strip/metric-strip.tsx",
           "type": "registry:component",
-          "lines": 75
+          "lines": 77
         }
       ],
       "install": {
@@ -6294,7 +6312,7 @@
         "electron"
       ],
       "status": "experimental",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "source": "original",
       "license": "private project terms",
       "example": "import * as React from \"react\"\n\nimport { NumberInput } from \"@/registry/components/number-input/number-input\"\n\n/** A bounded numeric setting with stepper buttons and a unit. */\nexport function Example() {\n  const [value, setValue] = React.useState<number | null>(8)\n  return <NumberInput ariaLabel=\"Worker count\" value={value} onValueChange={setValue} min={1} max={64} unit=\"workers\" />\n}\n",
@@ -6403,7 +6421,7 @@
         {
           "path": "src/registry/components/number-input/number-input.tsx",
           "type": "registry:component",
-          "lines": 96
+          "lines": 95
         }
       ],
       "install": {
@@ -7690,7 +7708,7 @@
         "electron"
       ],
       "status": "approved",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "source": "original",
       "license": "private project terms",
       "example": "import { HomeIcon, SettingsIcon } from \"lucide-react\"\n\nimport { Sidebar, SidebarContent, SidebarProvider } from \"@/components/ui/sidebar\"\nimport { NavMain } from \"@/registry/components/sidebar-nav/nav-main\"\n\n/** Navigation entries with an active state; use inside a Sidebar. */\nexport function Example() {\n  return (\n    <SidebarProvider>\n      <Sidebar>\n        <SidebarContent>\n          <NavMain items={[{ title: \"Home\", icon: <HomeIcon />, isActive: true }, { title: \"Settings\", icon: <SettingsIcon /> }]} />\n        </SidebarContent>\n      </Sidebar>\n    </SidebarProvider>\n  )\n}\n",
@@ -10255,7 +10273,7 @@
       "category": "search-filtering",
       "kind": "primitive",
       "level": "primitive",
-      "purpose": "Searchable command list; the base of the command palette and comboboxes.",
+      "purpose": "Searchable command list; the base of the command palette and comboboxes (customized).",
       "scenarios": [
         "command palette",
         "searchable pickers"
@@ -10265,7 +10283,7 @@
         "empty",
         "no-results"
       ],
-      "summary": "Searchable command list; the base of the command palette and comboboxes.",
+      "summary": "Searchable command list; the base of the command palette and comboboxes (customized).",
       "previews": [
         {
           "label": "Default",
@@ -10286,9 +10304,9 @@
       ],
       "status": "approved",
       "version": "base-nova",
-      "source": "shadcn/ui",
+      "source": "shadcn/ui (customized)",
       "license": "MIT",
-      "customized": false,
+      "customized": true,
       "exports": [
         "Command",
         "CommandDialog",
@@ -10319,7 +10337,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add command",
+        "command": "Already in this project: customized, do not overwrite with `shadcn add`",
         "url": ""
       }
     },
@@ -14785,521 +14803,521 @@
     },
     {
       "key": 380,
-      "id": "imports-resolve",
-      "item": "app-frame-01",
-      "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "id": "semantic-tokens",
+      "item": "parameter-panel",
+      "status": "warn",
+      "detail": "src/components/ui/slider.tsx: hardcoded colour \"bg-white\"; use semantic tokens"
     },
     {
       "key": 381,
+      "id": "imports-resolve",
+      "item": "app-frame-01",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 382,
       "id": "semantic-tokens",
       "item": "app-frame-01",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 382,
+      "key": 383,
       "id": "imports-resolve",
       "item": "app-toolbar",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 383,
-      "id": "semantic-tokens",
-      "item": "app-toolbar",
-      "status": "pass",
-      "detail": "no hardcoded colours"
     },
     {
       "key": 384,
-      "id": "imports-resolve",
-      "item": "chart-area-interactive",
+      "id": "semantic-tokens",
+      "item": "app-toolbar",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 385,
+      "id": "imports-resolve",
+      "item": "chart-area-interactive",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 386,
       "id": "semantic-tokens",
       "item": "chart-area-interactive",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 386,
+      "key": 387,
       "id": "imports-resolve",
       "item": "code-viewer",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 387,
-      "id": "semantic-tokens",
-      "item": "code-viewer",
-      "status": "pass",
-      "detail": "no hardcoded colours"
     },
     {
       "key": 388,
-      "id": "imports-resolve",
-      "item": "column-visibility",
+      "id": "semantic-tokens",
+      "item": "code-viewer",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 389,
+      "id": "imports-resolve",
+      "item": "column-visibility",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 390,
       "id": "semantic-tokens",
       "item": "column-visibility",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 390,
+      "key": 391,
       "id": "imports-resolve",
       "item": "command-palette",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 391,
-      "id": "semantic-tokens",
-      "item": "command-palette",
-      "status": "pass",
-      "detail": "no hardcoded colours"
     },
     {
       "key": 392,
-      "id": "imports-resolve",
-      "item": "command-stage-01",
+      "id": "semantic-tokens",
+      "item": "command-palette",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 393,
+      "id": "imports-resolve",
+      "item": "command-stage-01",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 394,
       "id": "semantic-tokens",
       "item": "command-stage-01",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 394,
+      "key": 395,
       "id": "imports-resolve",
       "item": "confirm-dialog",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 395,
-      "id": "semantic-tokens",
-      "item": "confirm-dialog",
-      "status": "pass",
-      "detail": "no hardcoded colours"
     },
     {
       "key": 396,
-      "id": "imports-resolve",
-      "item": "dashboard-01",
+      "id": "semantic-tokens",
+      "item": "confirm-dialog",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 397,
+      "id": "imports-resolve",
+      "item": "dashboard-01",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 398,
       "id": "semantic-tokens",
       "item": "dashboard-01",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 398,
+      "key": 399,
       "id": "imports-resolve",
       "item": "data-chart",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 399,
-      "id": "semantic-tokens",
-      "item": "data-chart",
-      "status": "pass",
-      "detail": "no hardcoded colours"
     },
     {
       "key": 400,
-      "id": "imports-resolve",
-      "item": "data-table",
+      "id": "semantic-tokens",
+      "item": "data-chart",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 401,
+      "id": "imports-resolve",
+      "item": "data-table",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 402,
       "id": "semantic-tokens",
       "item": "data-table",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 402,
+      "key": 403,
       "id": "imports-resolve",
       "item": "data-view-01",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 403,
-      "id": "semantic-tokens",
-      "item": "data-view-01",
-      "status": "pass",
-      "detail": "no hardcoded colours"
     },
     {
       "key": 404,
-      "id": "imports-resolve",
-      "item": "desktop-01",
+      "id": "semantic-tokens",
+      "item": "data-view-01",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 405,
+      "id": "imports-resolve",
+      "item": "desktop-01",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 406,
       "id": "semantic-tokens",
       "item": "desktop-01",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 406,
+      "key": 407,
       "id": "imports-resolve",
       "item": "desktop-adapter",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 407,
-      "id": "semantic-tokens",
-      "item": "desktop-adapter",
-      "status": "pass",
-      "detail": "no hardcoded colours"
     },
     {
       "key": 408,
-      "id": "imports-resolve",
-      "item": "empty-state",
+      "id": "semantic-tokens",
+      "item": "desktop-adapter",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 409,
+      "id": "imports-resolve",
+      "item": "empty-state",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 410,
       "id": "semantic-tokens",
       "item": "empty-state",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 410,
+      "key": 411,
       "id": "imports-resolve",
       "item": "error-panel",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 411,
-      "id": "semantic-tokens",
-      "item": "error-panel",
-      "status": "pass",
-      "detail": "no hardcoded colours"
     },
     {
       "key": 412,
-      "id": "imports-resolve",
-      "item": "feedback-01",
+      "id": "semantic-tokens",
+      "item": "error-panel",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 413,
+      "id": "imports-resolve",
+      "item": "feedback-01",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 414,
       "id": "semantic-tokens",
       "item": "feedback-01",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 414,
+      "key": 415,
       "id": "imports-resolve",
       "item": "file-upload",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 415,
-      "id": "semantic-tokens",
-      "item": "file-upload",
-      "status": "pass",
-      "detail": "no hardcoded colours"
     },
     {
       "key": 416,
-      "id": "imports-resolve",
-      "item": "filter-bar",
+      "id": "semantic-tokens",
+      "item": "file-upload",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 417,
+      "id": "imports-resolve",
+      "item": "filter-bar",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 418,
       "id": "semantic-tokens",
       "item": "filter-bar",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 418,
+      "key": 419,
       "id": "imports-resolve",
       "item": "filter-chips",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 419,
-      "id": "semantic-tokens",
-      "item": "filter-chips",
-      "status": "pass",
-      "detail": "no hardcoded colours"
     },
     {
       "key": 420,
-      "id": "imports-resolve",
-      "item": "forms-01",
+      "id": "semantic-tokens",
+      "item": "filter-chips",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 421,
+      "id": "imports-resolve",
+      "item": "forms-01",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 422,
       "id": "semantic-tokens",
       "item": "forms-01",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 422,
+      "key": 423,
       "id": "imports-resolve",
       "item": "highlighted-text",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 423,
-      "id": "semantic-tokens",
-      "item": "highlighted-text",
-      "status": "pass",
-      "detail": "no hardcoded colours"
     },
     {
       "key": 424,
-      "id": "imports-resolve",
-      "item": "inline-message",
+      "id": "semantic-tokens",
+      "item": "highlighted-text",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 425,
+      "id": "imports-resolve",
+      "item": "inline-message",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 426,
       "id": "semantic-tokens",
       "item": "inline-message",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 426,
+      "key": 427,
       "id": "imports-resolve",
       "item": "inspector-panel",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 427,
-      "id": "semantic-tokens",
-      "item": "inspector-panel",
-      "status": "pass",
-      "detail": "no hardcoded colours"
     },
     {
       "key": 428,
-      "id": "imports-resolve",
-      "item": "key-value-editor",
+      "id": "semantic-tokens",
+      "item": "inspector-panel",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 429,
+      "id": "imports-resolve",
+      "item": "key-value-editor",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 430,
       "id": "semantic-tokens",
       "item": "key-value-editor",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 430,
+      "key": 431,
       "id": "imports-resolve",
       "item": "key-value-list",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 431,
-      "id": "semantic-tokens",
-      "item": "key-value-list",
-      "status": "pass",
-      "detail": "no hardcoded colours"
     },
     {
       "key": 432,
-      "id": "imports-resolve",
-      "item": "log-panel",
+      "id": "semantic-tokens",
+      "item": "key-value-list",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 433,
+      "id": "imports-resolve",
+      "item": "log-panel",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 434,
       "id": "semantic-tokens",
       "item": "log-panel",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 434,
+      "key": 435,
       "id": "imports-resolve",
       "item": "master-detail-01",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 435,
-      "id": "semantic-tokens",
-      "item": "master-detail-01",
-      "status": "pass",
-      "detail": "no hardcoded colours"
     },
     {
       "key": 436,
-      "id": "imports-resolve",
-      "item": "menu-actions",
+      "id": "semantic-tokens",
+      "item": "master-detail-01",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 437,
+      "id": "imports-resolve",
+      "item": "menu-actions",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 438,
       "id": "semantic-tokens",
       "item": "menu-actions",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 438,
+      "key": 439,
       "id": "imports-resolve",
       "item": "metric-comparison",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 439,
-      "id": "semantic-tokens",
-      "item": "metric-comparison",
-      "status": "pass",
-      "detail": "no hardcoded colours"
     },
     {
       "key": 440,
-      "id": "imports-resolve",
-      "item": "metric-strip",
+      "id": "semantic-tokens",
+      "item": "metric-comparison",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 441,
+      "id": "imports-resolve",
+      "item": "metric-strip",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 442,
       "id": "semantic-tokens",
       "item": "metric-strip",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 442,
+      "key": 443,
       "id": "imports-resolve",
       "item": "nav-collapsible",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 443,
-      "id": "semantic-tokens",
-      "item": "nav-collapsible",
-      "status": "pass",
-      "detail": "no hardcoded colours"
     },
     {
       "key": 444,
-      "id": "imports-resolve",
-      "item": "nav-documents",
+      "id": "semantic-tokens",
+      "item": "nav-collapsible",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 445,
+      "id": "imports-resolve",
+      "item": "nav-documents",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 446,
       "id": "semantic-tokens",
       "item": "nav-documents",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 446,
+      "key": 447,
       "id": "imports-resolve",
       "item": "nav-user",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 447,
-      "id": "semantic-tokens",
-      "item": "nav-user",
-      "status": "pass",
-      "detail": "no hardcoded colours"
     },
     {
       "key": 448,
-      "id": "imports-resolve",
-      "item": "number-input",
+      "id": "semantic-tokens",
+      "item": "nav-user",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 449,
+      "id": "imports-resolve",
+      "item": "number-input",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 450,
       "id": "semantic-tokens",
       "item": "number-input",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 450,
+      "key": 451,
       "id": "imports-resolve",
       "item": "page-header",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 451,
-      "id": "semantic-tokens",
-      "item": "page-header",
-      "status": "pass",
-      "detail": "no hardcoded colours"
     },
     {
       "key": 452,
+      "id": "semantic-tokens",
+      "item": "page-header",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 453,
       "id": "imports-resolve",
       "item": "parameter-panel",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 453,
-      "id": "semantic-tokens",
-      "item": "parameter-panel",
-      "status": "pass",
-      "detail": "no hardcoded colours"
     },
     {
       "key": 454,

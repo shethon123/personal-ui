@@ -22,8 +22,12 @@ export function CollectionSheet({ open, onOpenChange }: { open: boolean; onOpenC
   const footprint = installFootprint(everything, selection.map((s) => s.id))
   const unapproved = selection.filter((s) => findItem(s.id)?.status !== "approved")
   const copy = async (text: string, what: string) => {
-    await navigator.clipboard.writeText(text)
-    toast(`${what} copied`)
+    try {
+      await navigator.clipboard.writeText(text)
+      toast(`${what} copied`)
+    } catch {
+      toast.error(`Could not copy the ${what.toLowerCase()}`)
+    }
   }
 
   return (

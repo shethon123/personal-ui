@@ -3,7 +3,6 @@ import { ActivityIcon, BuildingIcon, FileTextIcon, FolderIcon, HomeIcon, InboxIc
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { SidebarProvider } from "@/components/ui/sidebar"
-import { ChartAreaInteractive } from "@/registry/components/chart-area-interactive/chart-area-interactive"
 import { DataTable, type DataTableColumn } from "@/registry/components/data-table/data-table"
 import { createBrowserAdapter } from "@/registry/components/desktop-adapter/browser-adapter"
 import { DesktopProvider } from "@/registry/components/desktop-adapter/desktop-provider"
@@ -35,13 +34,15 @@ import { CodeViewer } from "@/registry/components/code-viewer/code-viewer"
 import { HighlightedText } from "@/registry/components/highlighted-text/highlighted-text"
 import { ComparisonDemo } from "./control-demos"
 import { PageHeader } from "@/registry/components/page-header/page-header"
-import { MasterDetailDemo, SortDemo, ChartDemo, ChipsDemo, TasksDemo, ColumnsDemo, PathDemo, TreeDemo, KeyValueDemo, NumberDemo, PaginationDemo, SegmentedDemo, TagDemo, ToolbarDemo } from "./control-demos"
+import { MasterDetailDemo, SortDemo, ChipsDemo, TasksDemo, ColumnsDemo, PathDemo, TreeDemo, KeyValueDemo, NumberDemo, PaginationDemo, SegmentedDemo, TagDemo, ToolbarDemo } from "./control-demos"
 import { Launcher, type LauncherProps } from "@/catalog/lab/demos/launcher"
 import { ProjectWorkspace } from "@/catalog/lab/demos/project-workspace"
 import { SupportDesk } from "@/catalog/lab/demos/support-desk"
+import { ChartAreaInteractive, ChartDemo } from "./lazy-charts"
 import { story } from "./types"
 
 // ---------------------------------------------------------------- sample data (catalog-only, not part of any item)
+
 type Row = { id: number; name: string; status: string; owner: string }
 const ROWS: Row[] = [
   { id: 1, name: "Quarterly report", status: "Active", owner: "Ada" },

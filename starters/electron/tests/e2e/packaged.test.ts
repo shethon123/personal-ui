@@ -135,6 +135,9 @@ describe.skipIf(!executable)("packaged app contents and fuses", () => {
     expect(wire[FuseV1Options.OnlyLoadAppFromAsar]).toBe(FuseState.ENABLE)
     expect(wire[FuseV1Options.EnableEmbeddedAsarIntegrityValidation]).toBe(FuseState.ENABLE)
     expect(wire[FuseV1Options.EnableCookieEncryption]).toBe(FuseState.ENABLE)
+    // Electron's defaults, set on purpose: strictlyRequireAllFuses makes a new, undecided fuse fail the packaging.
+    expect(wire[FuseV1Options.LoadBrowserProcessSpecificV8Snapshot]).toBe(FuseState.DISABLE)
+    expect(wire[FuseV1Options.WasmTrapHandlers]).toBe(FuseState.ENABLE)
   })
 
   it("does not run as plain Node even when asked to", async () => {

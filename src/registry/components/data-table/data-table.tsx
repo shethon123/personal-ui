@@ -14,6 +14,7 @@ import { restrictToVerticalAxis } from "@dnd-kit/modifiers"
 import {
   arrayMove,
   SortableContext,
+  sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable"
@@ -137,12 +138,18 @@ export type DataTableProps<T extends DataTableRow> = {
   initialPageSize?: number
 }
 
-function DragHandle({ id }: { id: string | number }) {
-  const { attributes, listeners } = useSortable({ id })
+type DragHandleProps = Pick<ReturnType<typeof useSortable>, "attributes" | "listeners" | "setActivatorNodeRef">
+
+/** From a draggable row to the handle in one of its cells, so each row registers with dnd-kit once. */
+const DragHandleContext = React.createContext<DragHandleProps | null>(null)
+
+function DragHandle() {
+  const handle = React.useContext(DragHandleContext)
   return (
     <Button
-      {...attributes}
-      {...listeners}
+      ref={handle?.setActivatorNodeRef}
+      {...handle?.attributes}
+      {...handle?.listeners}
       variant="ghost"
       size="icon"
       className="size-7 text-muted-foreground hover:bg-transparent"
@@ -153,22 +160,57 @@ function DragHandle({ id }: { id: string | number }) {
   )
 }
 
-function DraggableRow<T extends DataTableRow>({ row }: { row: Row<typeof features, T> }) {
-  const { transform, transition, setNodeRef, isDragging } = useSortable({ id: row.original.id })
+type DataRowProps<T extends DataTableRow> = { row: Row<typeof features, T> }
+
+function DataRow<T extends DataTableRow>({ row, ...props }: DataRowProps<T> & React.ComponentProps<typeof TableRow>) {
   return (
-    <TableRow
-      data-state={row.getIsSelected() && "selected"}
-      data-dragging={isDragging}
-      ref={setNodeRef}
-      className="relative z-0 data-[dragging=true]:z-10 data-[dragging=true]:opacity-80"
-      style={{ transform: CSS.Transform.toString(transform), transition }}
-    >
+    <TableRow data-state={row.getIsSelected() && "selected"} {...props}>
       {row.getVisibleCells().map((cell) => (
         <TableCell key={cell.id}>
           <FlexRender cell={cell} />
         </TableCell>
       ))}
     </TableRow>
+  )
+}
+
+function DraggableRow<T extends DataTableRow>({ row }: DataRowProps<T>) {
+  const { attributes, listeners, setActivatorNodeRef, transform, transition, setNodeRef, isDragging } = useSortable({ id: row.original.id })
+  return (
+    <DragHandleContext.Provider value={{ attributes, listeners, setActivatorNodeRef }}>
+      <DataRow
+        row={row}
+        data-dragging={isDragging}
+        ref={setNodeRef}
+        className="relative z-0 data-[dragging=true]:z-10 data-[dragging=true]:opacity-80"
+        style={{ transform: CSS.Transform.toString(transform), transition }}
+      />
+    </DragHandleContext.Provider>
+  )
+}
+
+/** Drag and drop for the rows inside. Rendered only for tables that can be reordered. */
+function ReorderContext<T extends DataTableRow>({ data, onReorder, children }: { data: T[]; onReorder: (rows: T[]) => void; children: React.ReactNode }) {
+  const id = React.useId()
+  const sensors = useSensors(
+    useSensor(MouseSensor),
+    useSensor(TouchSensor),
+    // Arrow keys move the row by whole rows; the sensor's own default is a fixed number of pixels.
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  )
+  const dataIds = React.useMemo<UniqueIdentifier[]>(() => data.map((row) => row.id), [data])
+
+  function handleDragEnd({ active, over }: DragEndEvent) {
+    if (!over || active.id === over.id) return
+    onReorder(arrayMove(data, dataIds.indexOf(active.id), dataIds.indexOf(over.id)))
+  }
+
+  return (
+    <DndContext collisionDetection={closestCenter} modifiers={[restrictToVerticalAxis]} onDragEnd={handleDragEnd} sensors={sensors} id={id}>
+      <SortableContext items={dataIds} strategy={verticalListSortingStrategy}>
+        {children}
+      </SortableContext>
+    </DndContext>
   )
 }
 
@@ -189,10 +231,11 @@ export function DataTable<T extends DataTableRow>({
 }: DataTableProps<T>) {
   const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({})
   const [columnVisibility, setColumnVisibility] = React.useState<ColumnVisibilityState>({})
-  const [pagination, setPagination] = React.useState({ pageIndex: 0, pageSize: initialPageSize })
-  const sortableId = React.useId()
-  const sensors = useSensors(useSensor(MouseSensor), useSensor(TouchSensor), useSensor(KeyboardSensor))
-  const dataIds = React.useMemo<UniqueIdentifier[]>(() => data.map(({ id }) => id), [data])
+  const [requested, setPagination] = React.useState({ pageIndex: 0, pageSize: initialPageSize })
+  // Rows can disappear from under the current page (deleted by the host): show the last page that still has some.
+  const lastPage = Math.max(0, Math.ceil(data.length / requested.pageSize) - 1)
+  const pagination = requested.pageIndex > lastPage ? { ...requested, pageIndex: lastPage } : requested
+  const tableId = React.useId()
   const labels = React.useMemo(() => new Map(spec.map((c) => [c.id, c.label ?? c.id])), [spec])
   const ariaSorts = React.useMemo(() => new Map(spec.map((c) => [c.id, c.ariaSort])), [spec])
   const widths = React.useMemo(() => new Map(spec.map((c) => [c.id, c.width])), [spec])
@@ -205,7 +248,7 @@ export function DataTable<T extends DataTableRow>({
             helper.display({
               id: "drag",
               header: () => null,
-              cell: ({ row }) => <DragHandle id={row.original.id} />,
+              cell: () => <DragHandle />,
               enableHiding: false,
             }),
           ]
@@ -290,15 +333,47 @@ export function DataTable<T extends DataTableRow>({
     },
     onColumnVisibilityChange: setColumnVisibility,
     onPaginationChange: setPagination,
+    // New `data` normally means new results, read from the first page. After a reorder it is the same rows, so stay.
+    autoResetPageIndex: !onReorder,
   })
-
-  function handleDragEnd({ active, over }: DragEndEvent) {
-    if (!onReorder || !over || active.id === over.id) return
-    onReorder(arrayMove(data, dataIds.indexOf(active.id), dataIds.indexOf(over.id)))
-  }
 
   const hideableColumns = table.getAllColumns().filter((column) => column.getCanHide())
   const rows = table.getRowModel().rows
+
+  const grid = (
+    <Table aria-busy={loading}>
+      <TableHeader className="sticky top-0 z-10 bg-muted">
+        {table.getHeaderGroups().map((headerGroup) => (
+          <TableRow key={headerGroup.id}>
+            {headerGroup.headers.map((header) => (
+              <TableHead key={header.id} colSpan={header.colSpan} aria-sort={ariaSorts.get(header.column.id)} className={widths.get(header.column.id)}>
+                {header.isPlaceholder ? null : <FlexRender header={header} />}
+              </TableHead>
+            ))}
+          </TableRow>
+        ))}
+      </TableHeader>
+      <TableBody className="**:data-[slot=table-cell]:first:w-8">
+        {loading ? (
+          Array.from({ length: Math.min(pagination.pageSize, 5) }, (_, i) => (
+            <TableRow key={i}>
+              <TableCell colSpan={table.getVisibleLeafColumns().length}>
+                <Skeleton className="h-6 w-full" />
+              </TableCell>
+            </TableRow>
+          ))
+        ) : rows.length ? (
+          rows.map((row) => (onReorder ? <DraggableRow key={row.id} row={row} /> : <DataRow key={row.id} row={row} />))
+        ) : (
+          <TableRow>
+            <TableCell colSpan={table.getVisibleLeafColumns().length} className="h-24 text-center">
+              {emptyMessage}
+            </TableCell>
+          </TableRow>
+        )}
+      </TableBody>
+    </Table>
+  )
 
   return (
     <div className="flex w-full flex-col gap-4 px-4 lg:px-6">
@@ -330,50 +405,13 @@ export function DataTable<T extends DataTableRow>({
       </div>
 
       <div className="overflow-hidden rounded-lg border">
-        <DndContext
-          collisionDetection={closestCenter}
-          modifiers={[restrictToVerticalAxis]}
-          onDragEnd={handleDragEnd}
-          sensors={sensors}
-          id={sortableId}
-        >
-          <Table aria-busy={loading}>
-            <TableHeader className="sticky top-0 z-10 bg-muted">
-              {table.getHeaderGroups().map((headerGroup) => (
-                <TableRow key={headerGroup.id}>
-                  {headerGroup.headers.map((header) => (
-                    <TableHead key={header.id} colSpan={header.colSpan} aria-sort={ariaSorts.get(header.column.id)} className={widths.get(header.column.id)}>
-                      {header.isPlaceholder ? null : <FlexRender header={header} />}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              ))}
-            </TableHeader>
-            <TableBody className="**:data-[slot=table-cell]:first:w-8">
-              {loading ? (
-                Array.from({ length: Math.min(pagination.pageSize, 5) }, (_, i) => (
-                  <TableRow key={i}>
-                    <TableCell colSpan={table.getVisibleLeafColumns().length}>
-                      <Skeleton className="h-6 w-full" />
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : rows.length ? (
-                <SortableContext items={dataIds} strategy={verticalListSortingStrategy}>
-                  {rows.map((row) => (
-                    <DraggableRow key={row.id} row={row} />
-                  ))}
-                </SortableContext>
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={table.getVisibleLeafColumns().length} className="h-24 text-center">
-                    {emptyMessage}
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </DndContext>
+        {onReorder ? (
+          <ReorderContext data={data} onReorder={onReorder}>
+            {grid}
+          </ReorderContext>
+        ) : (
+          grid
+        )}
       </div>
 
       <div className="flex items-center justify-between px-4">
@@ -387,7 +425,7 @@ export function DataTable<T extends DataTableRow>({
         </div>
         <div className="flex w-full items-center gap-8 lg:w-fit">
           <div className="hidden items-center gap-2 lg:flex">
-            <Label htmlFor={`${sortableId}-rows-per-page`} className="text-sm font-medium">
+            <Label htmlFor={`${tableId}-rows-per-page`} className="text-sm font-medium">
               Rows per page
             </Label>
             <Select
@@ -395,7 +433,7 @@ export function DataTable<T extends DataTableRow>({
               onValueChange={(value) => table.setPageSize(Number(value))}
               items={pageSizeOptions.map((n) => ({ label: `${n}`, value: `${n}` }))}
             >
-              <SelectTrigger size="sm" className="w-20" id={`${sortableId}-rows-per-page`}>
+              <SelectTrigger size="sm" className="w-20" id={`${tableId}-rows-per-page`}>
                 <SelectValue placeholder={pagination.pageSize} />
               </SelectTrigger>
               <SelectContent side="top">

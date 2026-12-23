@@ -32,8 +32,9 @@ const TONE: Record<MetricTone, string> = {
 
 /** Compact row of summary numbers, for the top of a data view. */
 export function MetricStrip({ items, loading = false, skeletonCount = 4 }: MetricStripProps) {
+  const List = loading ? "div" : "dl" // the placeholders are not terms and values
   return (
-    <dl
+    <List
       aria-busy={loading}
       className="grid grid-cols-2 divide-x divide-y overflow-hidden rounded-lg border bg-card sm:grid-cols-4 sm:divide-y-0 [&>div]:px-4 [&>div]:py-3"
     >
@@ -48,27 +49,28 @@ export function MetricStrip({ items, loading = false, skeletonCount = 4 }: Metri
             </div>
           ))
         : items.map((item) => (
-            <div key={item.id} className="flex items-center gap-3">
-              {item.icon && (
-                <span
-                  className={cn(
-                    "flex size-9 shrink-0 items-center justify-center rounded-lg [&_svg]:size-4",
-                    TONE[item.tone ?? "primary"]
-                  )}
-                  aria-hidden
-                >
-                  {item.icon}
-                </span>
-              )}
-              <div className="flex min-w-0 flex-col">
-                <dt className="truncate text-xs text-muted-foreground">{item.label}</dt>
-                <dd className="flex items-baseline gap-2">
-                  <span className="text-xl leading-tight font-semibold tabular-nums">{item.value}</span>
-                  {item.hint && <span className="truncate text-xs text-muted-foreground">{item.hint}</span>}
-                </dd>
-              </div>
+            // The term and value sit directly in this group, as a description list needs; the icon is placed beside them.
+            <div key={item.id} className="relative flex min-w-0 flex-col justify-center">
+              <dt className={cn("truncate text-xs text-muted-foreground", item.icon && "pl-12")}>
+                {item.icon && (
+                  <span
+                    className={cn(
+                      "absolute top-1/2 left-4 flex size-9 -translate-y-1/2 items-center justify-center rounded-lg [&_svg]:size-4",
+                      TONE[item.tone ?? "primary"]
+                    )}
+                    aria-hidden
+                  >
+                    {item.icon}
+                  </span>
+                )}
+                {item.label}
+              </dt>
+              <dd className={cn("flex items-baseline gap-2", item.icon && "pl-12")}>
+                <span className="text-xl leading-tight font-semibold tabular-nums">{item.value}</span>
+                {item.hint && <span className="truncate text-xs text-muted-foreground">{item.hint}</span>}
+              </dd>
             </div>
           ))}
-    </dl>
+    </List>
   )
 }

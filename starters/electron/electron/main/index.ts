@@ -127,14 +127,21 @@ async function start() {
   bindIpc(router)
 
   // ---- hardening, applied to every web contents the app ever creates
-  session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) => callback(false))
-  session.defaultSession.setPermissionCheckHandler(() => false)
+  // Both handlers are needed: Chromium checks the permission, then still requests it when the page writes.
+  session.defaultSession.setPermissionRequestHandler((_wc, permission, callback, details) => callback(policy.isAllowedPermission(permission, details)))
+  session.defaultSession.setPermissionCheckHandler((_wc, permission, _origin, details) => policy.isAllowedPermission(permission, details))
   app.on("web-contents-created", (_event, contents) => {
     contents.setWindowOpenHandler(({ url }) => {
       if (policy.isSafeExternalUrl(url)) void shell.openExternal(url)
       return { action: "deny" } // the app never opens new windows
     })
     contents.on("will-attach-webview", (event) => event.preventDefault())
+    // Any frame may only ever show our renderer, whether the page navigates there or a server redirects it.
+    const stayInApp = (event: Electron.Event<{ url: string }>) => {
+      if (!policy.isAppUrl(event.url)) event.preventDefault()
+    }
+    contents.on("will-frame-navigate", stayInApp)
+    contents.on("will-redirect", stayInApp)
   })
 
   // ---- error handling: log, and tell the user instead of dying silently
