@@ -15,6 +15,12 @@
 
 <!-- - [ ] Small enough to finish and check in one session, and which "Done when" lines it covers. -->
 
+## Packages
+
+<!-- For /app-build --all. Most small apps: one line, "A: all steps". Otherwise one line each:
+     - A (steps 1, 2): what it is. Owns: folders and files. Needs: nothing, or another package.
+     Shared, written first: the types, contracts and files more than one package uses. -->
+
 ## Decisions
 
 <!-- Date, decision, reason. Only what a later session could not guess. -->

@@ -58,9 +58,12 @@ template. Then open Claude Code in the new folder:
 | Type | When |
 |---|---|
 | `/app-plan` | First. Turns `APP_SPEC.md` into `PLAN.md` and waits for your approval |
-| `/app-build` | Every session after that. Continues from `PLAN.md` |
-| `/app-review` | At the end, or to check progress. Tests against the spec and lists catalog gaps |
+| `/app-build` | Every session after that. Builds the next step in `PLAN.md` |
+| `/app-build --all` | Instead, to build everything that is left in one run: Sonnet agents write the code, in parallel where the plan allows. Commits locally, never pushes, and stops for decisions that are yours. `--model opus` or `haiku` changes the agents' model |
+| `/app-review` | At the end, or to check progress. Tests against the spec and lists catalog gaps. `--all` ends with it |
 | `/catalog-add <app folder>` | Here in personal-ui. Adds a gap you said yes to, as experimental |
+
+To see what a session cost in time, tokens and checks: `node scripts/build-stats.mjs ~/.claude/projects/<app>/<session>.jsonl`.
 
 ## Using the CLI
 

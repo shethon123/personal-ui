@@ -15,10 +15,16 @@ Plan this app. Write only `PLAN.md` in this skill: no feature code, no installs,
 4. Fill in `PLAN.md`: screens with registry ids, what must be written, steps in an order that gives something usable
    early, and native features (each needs the work in README, "Add a native capability"). Every "Done when" line must be
    covered by a step. Replace the template's sample screen and its tests in the first step.
-5. Set State to `waiting for approval`, leave Approved at `no`, and Next to `owner approves the plan`.
-6. Show the owner a summary in plain words: what they will get, in what order, assumptions, anything in the spec you
+5. Group the steps under Packages, for `/app-build --all`. A package is a feature or layer that one agent can build and
+   test as a whole, several steps rather than one. A small app is **one** package. Split only where the parts are each
+   substantial and own different files, so they can be built at the same time; then name the interfaces they share,
+   which are written first. Keyboard, light and dark and error checks belong to each package, not to a last one of their
+   own. Start a step with `Owner:` if it needs the owner's hands or eyes, and put it as late as possible.
+6. Set State to `waiting for approval`, leave Approved at `no`, and Next to `owner approves the plan`.
+7. Show the owner a summary in plain words: what they will get, in what order, assumptions, anything in the spec you
    advise against. Ask whether they approve. **Stop there.**
 
 Approval is the owner's own clear yes to this plan, not a yes to a question about it, and never your own judgment. When
 it comes, set State to `approved`, Approved to today's date with `spec <first 8 characters of git hash-object
-APP_SPEC.md>`, and Next to the first step. Then tell them `/app-build` starts it, here or in a new session.
+APP_SPEC.md>`, and Next to the first step. Then tell them `/app-build` builds the next step and
+`/app-build --all` builds everything, here or in a new session.

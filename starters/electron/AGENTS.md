@@ -9,6 +9,7 @@ Full workflow and examples: `docs/agent-workflow.md`.
 `APP_SPEC.md` says what the app must do (the owner writes it). `PLAN.md` says what was agreed, what is done and what is
 next (you keep it). Do not write feature code until `PLAN.md` says the owner approved the plan. The skills `app-plan`,
 `app-build` and `app-review` in `.claude/skills/` hold the steps; agents without skills can read those files.
+`/app-build --all` builds the whole plan with `app-implementer` agents and may commit locally, never push.
 
 ## Catalog-first workflow
 

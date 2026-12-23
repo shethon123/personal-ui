@@ -1,7 +1,11 @@
 ---
 name: app-build
-description: Build the next step of the approved plan in PLAN.md. Use to start or continue development, including in a new session.
+description: Build the next step of the approved plan in PLAN.md. Use to start or continue development, including in a new session. With --all, build everything that is left; only when the owner asks for that.
+argument-hint: "[--all [--model sonnet|opus|haiku]]"
 ---
+
+Arguments: `$ARGUMENTS`. With `--all`, follow `all.md` in this skill's folder instead of the steps below. With anything else
+but nothing, say what is accepted and stop.
 
 1. Read `PLAN.md`, then `APP_SPEC.md`, then `git status` and `git log --oneline -5`. That is the whole handover: do not
    re-read the codebase or search the catalog again for what the plan already names.
