@@ -532,7 +532,10 @@ const index = {
   levels: LEVELS.map((level) => ({ level, count: level === "primitive" ? primitiveIndex.length : items.filter((i) => i.meta.level === level).length })),
   health: checks.map((c, i) => ({ key: i + 1, ...c })),
 }
-fs.writeFileSync(path.join(ROOT, "src/catalog/registry-index.generated.json"), `${JSON.stringify(index, null, 2)}\n`)
+// Only when it changed: the dev server watches this file, and a rewrite would reload the open page.
+const indexFile = path.join(ROOT, "src/catalog/registry-index.generated.json")
+const indexJson = `${JSON.stringify(index, null, 2)}\n`
+if (!fs.existsSync(indexFile) || fs.readFileSync(indexFile, "utf8") !== indexJson) fs.writeFileSync(indexFile, indexJson)
 
 // ---------------------------------------------------------------- agent files (served next to the registry items)
 // `index.json` is what search reads: small, one line of text per item. `docs/<id>.json` is fetched only for the

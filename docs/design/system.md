@@ -163,7 +163,7 @@ Customised primitives (currently `slider` and `command`) ship inside the items t
 primitives they import, so consumers get our version.
 Files install to the same `src/registry/...` paths, so imports between items need no rewriting.
 
-**Health checks** (a failure stops `npm run dev` and `npm run build`): metadata complete and valid, unique ids,
+**Health checks** (a failure stops `npm run build`, and is printed by `npm run dev`): metadata complete and valid, unique ids,
 id matches folder, level valid for its folder, preview routes registered, a story for every component and primitive,
 every `src/components/ui` file catalogued, exports exist, imports resolve, items only import primitives,
 hooks, utils and other items (and other items by file, never by bare folder: the shadcn CLI rewrites

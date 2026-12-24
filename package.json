@@ -7,8 +7,7 @@
     "node": "^22.18.0 || ^24.0.0 || >=26.0.0"
   },
   "scripts": {
-    "predev": "npm run registry:build",
-    "dev": "vite",
+    "dev": "node scripts/dev.mjs",
     "prebuild": "npm run registry:build",
     "build": "tsc -b && vite build",
     "lint": "eslint .",

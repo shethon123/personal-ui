@@ -43,7 +43,7 @@ densities.
 - `npm run build` (runs the registry build, then type-checks), `npm run lint`, `npm test` (the registry tooling: CLI,
   install flow, and a search-quality ratchet). `npm run test:browser` runs the UI regression tests (setup: `docs/design/system.md`).
 - `npm run registry:build` regenerates `registry.json`, the catalog index and `public/r/*.json`, and fails on any
-  health check failure. `npm run dev` and `npm run build` run it first. Commit `registry.json` and the index.
+  health check failure. `npm run build` runs it first; `npm run dev` runs it in the background and prints any failure. Commit `registry.json` and the index.
 - Lint errors in shadcn-generated `src/components/ui/*` are known; do not add new ones in our own code.
 
 ## Layout
