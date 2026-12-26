@@ -6,7 +6,8 @@
   "purpose": "Ask before deleting or discarding, with a clear destructive action.",
   "scenarios": [
     "delete confirmation",
-    "discard changes"
+    "discard changes",
+    "save, discard or cancel"
   ],
   "states": [
     "default",
@@ -23,14 +24,16 @@
     "modal",
     "are you sure",
     "delete",
-    "alert dialog"
+    "alert dialog",
+    "three buttons",
+    "don't save"
   ],
   "platforms": [
     "web",
     "electron"
   ],
   "status": "approved",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "registryItem": "confirm-dialog",
   "source": "original",
   "license": "private project terms",

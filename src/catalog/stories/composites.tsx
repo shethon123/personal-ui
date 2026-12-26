@@ -35,6 +35,7 @@ import { HighlightedText } from "@/registry/components/highlighted-text/highligh
 import { ComparisonDemo } from "./control-demos"
 import { PageHeader } from "@/registry/components/page-header/page-header"
 import { MasterDetailDemo, SortDemo, ChipsDemo, TasksDemo, ColumnsDemo, PathDemo, TreeDemo, KeyValueDemo, NumberDemo, PaginationDemo, SegmentedDemo, TagDemo, ToolbarDemo } from "./control-demos"
+import { ComboboxDemo, DateDemo, EditableDemo, LongTextDemo, ResponsiveTableDemo, SortableDemo, ThreeWayDemo } from "./record-demos"
 import { Launcher, type LauncherProps } from "@/catalog/lab/demos/launcher"
 import { ProjectWorkspace } from "@/catalog/lab/demos/project-workspace"
 import { SupportDesk } from "@/catalog/lab/demos/support-desk"
@@ -90,9 +91,9 @@ export const composites = [
   }),
   story("confirm-dialog", {
     fillStates: ["open"],
-    controls: [{ name: "destructive", kind: "boolean" }],
-    base: { destructive: true },
-    render: (p, { state }) => <ConfirmDemo key={`${state}${p.destructive}`} openNow={state === "open"} destructive={Boolean(p.destructive)} />,
+    controls: [{ name: "destructive", kind: "boolean" }, { name: "threeActions", kind: "boolean", label: "Three actions" }],
+    base: { destructive: true, threeActions: false },
+    render: (p, { state }) => p.threeActions ? <ThreeWayDemo key={state} openNow={state === "open"} /> : <ConfirmDemo key={`${state}${p.destructive}`} openNow={state === "open"} destructive={Boolean(p.destructive)} />,
   }),
   story("settings-section", {
     controls: [{ name: "title", kind: "text" }, { name: "description", kind: "text" }, { name: "footer", kind: "boolean" }],
@@ -126,10 +127,10 @@ export const composites = [
     ),
   }),
   story("data-table", {
-    controls: [{ name: "selectable", kind: "boolean" }, { name: "initialPageSize", kind: "number", min: 1, max: 20 }],
-    base: { selectable: false, initialPageSize: 10 },
+    controls: [{ name: "selectable", kind: "boolean" }, { name: "initialPageSize", kind: "number", min: 1, max: 20 }, { name: "responsive", kind: "boolean", label: "Responsive example" }],
+    base: { selectable: false, initialPageSize: 10, responsive: false },
     states: { loading: { loading: true }, empty: { data: [], emptyMessage: "No records" }, selected: { selectable: true } },
-    render: (p) => (
+    render: (p, { state }) => p.responsive && state === "default" ? <ResponsiveTableDemo key={p.initialPageSize} pageSize={p.initialPageSize} /> : (
       <DataTable<Row>
         data={p.data ?? ROWS}
         columns={COLUMNS}
@@ -293,6 +294,34 @@ export const composites = [
     controls: [{ name: "size", kind: "select", options: ["default", "sm"] }, { name: "fullWidth", kind: "boolean" }, { name: "icons", kind: "boolean", label: "Icons" }, { name: "disabled", kind: "boolean" }],
     states: { disabled: { disabled: true } },
     render: (p) => <div className={p.fullWidth ? "w-80" : undefined}><SegmentedDemo disabled={p.disabled} size={p.size} fullWidth={p.fullWidth} icons={p.icons} /></div>,
+  }),
+  story("sortable-header", {
+    base: { label: "Name" },
+    controls: [{ name: "label", kind: "text" }, { name: "disabled", kind: "boolean" }],
+    states: { selected: { sorted: true }, disabled: { disabled: true } },
+    render: (p, { state }) => <SortableDemo key={state} label={p.label} disabled={p.disabled} sorted={p.sorted} />,
+  }),
+  story("long-text", {
+    base: { text: "Minutes of the quarterly planning meeting, with the appendices and the corrected attendance list from the second session.pdf", lines: "2" },
+    controls: [{ name: "text", kind: "text" }, { name: "lines", kind: "select", options: ["1", "2", "3", "4"] }],
+    render: (p) => <LongTextDemo text={p.text} lines={Number(p.lines) as 1 | 2 | 3 | 4} />,
+  }),
+  story("date-field", {
+    base: { initial: "2026-03-04", limited: true },
+    controls: [{ name: "limited", kind: "boolean", label: "Only 2026" }, { name: "required", kind: "boolean" }, { name: "disabled", kind: "boolean" }],
+    states: { invalid: { error: "Enter a date before the end of the project." }, disabled: { disabled: true } },
+    render: (p, { state }) => <DateDemo key={state} initial={p.initial} limited={p.limited} required={p.required} disabled={p.disabled} error={p.error} />,
+  }),
+  story("create-combobox", {
+    base: { creatable: true },
+    controls: [{ name: "creatable", kind: "boolean", label: "Can create" }, { name: "loading", kind: "boolean" }, { name: "disabled", kind: "boolean" }, { name: "invalid", kind: "boolean" }],
+    states: { empty: { empty: true }, loading: { loading: true }, disabled: { disabled: true }, invalid: { invalid: true } },
+    render: (p, { state }) => <ComboboxDemo key={state} creatable={p.creatable} empty={p.empty} loading={p.loading} disabled={p.disabled} invalid={p.invalid} />,
+  }),
+  story("editable-table", {
+    controls: [{ name: "disabled", kind: "boolean" }],
+    states: { empty: { empty: true }, invalid: { invalid: true }, disabled: { disabled: true } },
+    render: (p, { state }) => <EditableDemo key={state} disabled={p.disabled} empty={p.empty} invalid={p.invalid} />,
   }),
   story("number-input", {
     base: { min: 1, max: 64, step: 1, unit: "workers" },

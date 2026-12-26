@@ -9,6 +9,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 
+export type ConfirmDialogAlternative = { label: string; onSelect: () => void; destructive?: boolean }
+
 export type ConfirmDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -23,6 +25,13 @@ export type ConfirmDialogProps = {
   destructive?: boolean
   /** Runs when the user confirms. The dialog closes afterwards. */
   onConfirm: () => void
+  /** A third way out, between cancelling and confirming: "Don't save" beside "Cancel" and "Save". Closes the dialog too. */
+  alternative?: ConfirmDialogAlternative
+  /**
+   * What gets the focus afterwards when the control that opened the dialog is gone, for example because its row was
+   * deleted. Called as the dialog closes; without it, or when it returns null, focus goes back to where it was.
+   */
+  returnFocus?: () => HTMLElement | null
 }
 
 /**
@@ -38,16 +47,29 @@ export function ConfirmDialog({
   cancelLabel = "Cancel",
   destructive = false,
   onConfirm,
+  alternative,
+  returnFocus,
 }: ConfirmDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
+      <AlertDialogContent finalFocus={returnFocus}>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           {description && <AlertDialogDescription>{description}</AlertDialogDescription>}
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{cancelLabel}</AlertDialogCancel>
+          {alternative && (
+            <AlertDialogAction
+              variant={alternative.destructive ? "destructive" : "outline"}
+              onClick={() => {
+                alternative.onSelect()
+                onOpenChange(false)
+              }}
+            >
+              {alternative.label}
+            </AlertDialogAction>
+          )}
           <AlertDialogAction
             variant={destructive ? "destructive" : "default"}
             onClick={() => {

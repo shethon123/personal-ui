@@ -1,0 +1,40 @@
+{
+  "id": "sortable-header",
+  "title": "Sortable header",
+  "category": "data-display",
+  "level": "composite",
+  "purpose": "Sort a table by pressing a column heading.",
+  "scenarios": [
+    "sort by column",
+    "clickable table heading"
+  ],
+  "states": [
+    "default",
+    "selected",
+    "disabled"
+  ],
+  "summary": "Table column heading that sorts, with an arrow for the direction and a chosen first direction.",
+  "tags": [
+    "table",
+    "sort",
+    "heading"
+  ],
+  "keywords": [
+    "column header",
+    "ascending",
+    "descending",
+    "sort arrow"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "sortable-header",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "SortableHeader"
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "date-field",
+  "title": "Date field",
+  "category": "inputs",
+  "level": "composite",
+  "purpose": "Take a date by typing and catch mistakes before they are saved.",
+  "scenarios": [
+    "due date",
+    "date of birth"
+  ],
+  "states": [
+    "default",
+    "invalid",
+    "disabled"
+  ],
+  "summary": "Typed date with two-digit years completed, real days checked and an earliest and latest date.",
+  "tags": [
+    "date",
+    "day",
+    "year"
+  ],
+  "keywords": [
+    "date input",
+    "date range check",
+    "two digit year",
+    "deadline"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "date-field",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "DateField",
+    "dateProblem",
+    "completeYear",
+    "isRealDate",
+    "formatDate"
+  ]
+}

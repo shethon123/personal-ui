@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/sidebar"
 import { cn } from "@/lib/utils"
 import { useElementWidth } from "@/hooks/use-element-width"
+import { useModalGuard } from "@/hooks/use-modal-guard"
 
 export type AppFrameSection = { id: string; label: string }
 
@@ -187,19 +188,21 @@ export function AppFrame(props: AppFrameProps) {
   }, [narrow, collapsed, onCollapsedChange])
 
   // Ctrl/Cmd+B, handled here in the capture phase so the sidebar primitive's own window-based handler does not also run.
+  // It waits while a dialog is open, except for the frame's own navigation sheet, which it closes.
   const toggles = hasNav && (narrow || canCollapse)
+  const isModalOpen = useModalGuard()
   React.useEffect(() => {
     if (!hasNav) return
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
         e.preventDefault()
         e.stopPropagation()
-        if (toggles) toggle()
+        if (toggles && (menuOpen || !isModalOpen())) toggle()
       }
     }
     document.addEventListener("keydown", onKey, true)
     return () => document.removeEventListener("keydown", onKey, true)
-  }, [hasNav, toggles, toggle])
+  }, [hasNav, toggles, toggle, menuOpen, isModalOpen])
 
   const navProps = { brand, nav, navEnd, activeId, activeSectionId }
 

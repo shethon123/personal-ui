@@ -1,0 +1,39 @@
+{
+  "id": "long-text",
+  "title": "Long text",
+  "category": "content",
+  "level": "composite",
+  "purpose": "Keep long names and paths from stretching a layout without hiding them.",
+  "scenarios": [
+    "long name in a table",
+    "file name that does not fit"
+  ],
+  "states": [
+    "default"
+  ],
+  "summary": "Shortens text to a few lines and shows all of it on hover and keyboard focus.",
+  "tags": [
+    "truncate",
+    "clamp",
+    "ellipsis"
+  ],
+  "keywords": [
+    "truncated",
+    "overflow",
+    "show all of it",
+    "line clamp",
+    "shorten"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "long-text",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "LongText"
+  ]
+}

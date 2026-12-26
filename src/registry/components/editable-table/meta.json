@@ -1,0 +1,42 @@
+{
+  "id": "editable-table",
+  "title": "Editable table",
+  "category": "forms-settings",
+  "level": "composite",
+  "purpose": "Fill in a list of records in place.",
+  "scenarios": [
+    "line items",
+    "time entries",
+    "inline editing"
+  ],
+  "states": [
+    "default",
+    "empty",
+    "invalid",
+    "disabled"
+  ],
+  "summary": "Table with cells edited in place, rows added and removed, messages per cell and a stacked narrow layout.",
+  "tags": [
+    "table",
+    "editable",
+    "form"
+  ],
+  "keywords": [
+    "inline edit",
+    "add row",
+    "remove row",
+    "line items"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "editable-table",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "EditableTable"
+  ]
+}

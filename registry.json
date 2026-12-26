@@ -191,11 +191,16 @@
           "path": "src/hooks/use-element-width.ts",
           "type": "registry:hook",
           "target": "src/hooks/use-element-width.ts"
+        },
+        {
+          "path": "src/hooks/use-modal-guard.ts",
+          "type": "registry:hook",
+          "target": "src/hooks/use-modal-guard.ts"
         }
       ],
       "meta": {
         "status": "approved",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "platforms": [
           "web",
           "electron"
@@ -394,11 +399,16 @@
           "path": "src/components/ui/command.tsx",
           "type": "registry:ui",
           "target": "src/components/ui/command.tsx"
+        },
+        {
+          "path": "src/hooks/use-modal-guard.ts",
+          "type": "registry:hook",
+          "target": "src/hooks/use-modal-guard.ts"
         }
       ],
       "meta": {
         "status": "approved",
-        "version": "1.0.1",
+        "version": "1.1.0",
         "platforms": [
           "web",
           "electron"
@@ -457,11 +467,16 @@
           "path": "src/hooks/use-element-width.ts",
           "type": "registry:hook",
           "target": "src/hooks/use-element-width.ts"
+        },
+        {
+          "path": "src/hooks/use-modal-guard.ts",
+          "type": "registry:hook",
+          "target": "src/hooks/use-modal-guard.ts"
         }
       ],
       "meta": {
         "status": "approved",
-        "version": "1.0.1",
+        "version": "1.1.0",
         "platforms": [
           "web",
           "electron"
@@ -497,6 +512,52 @@
       ],
       "meta": {
         "status": "approved",
+        "version": "1.1.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "create-combobox",
+      "type": "registry:block",
+      "title": "Create combobox",
+      "description": "Searchable list that offers to create what was typed when no entry matches.",
+      "categories": [
+        "selection"
+      ],
+      "dependencies": [
+        "cmdk@^1.1.1"
+      ],
+      "registryDependencies": [
+        "button",
+        "dialog",
+        "input-group",
+        "popover",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/create-combobox/create-combobox.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/create-combobox/create-combobox.tsx"
+        },
+        {
+          "path": "src/registry/components/create-combobox/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/create-combobox/index.ts"
+        },
+        {
+          "path": "src/components/ui/command.tsx",
+          "type": "registry:ui",
+          "target": "src/components/ui/command.tsx"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
         "version": "1.0.0",
         "platforms": [
           "web",
@@ -641,7 +702,7 @@
       ],
       "meta": {
         "status": "approved",
-        "version": "1.0.1",
+        "version": "1.1.0",
         "platforms": [
           "web",
           "electron"
@@ -682,6 +743,48 @@
       ],
       "meta": {
         "status": "approved",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "date-field",
+      "type": "registry:block",
+      "title": "Date field",
+      "description": "Typed date with two-digit years completed, real days checked and an earliest and latest date.",
+      "categories": [
+        "inputs"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "field",
+        "input",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/date-field/date-field-rules.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/date-field/date-field-rules.ts"
+        },
+        {
+          "path": "src/registry/components/date-field/date-field.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/date-field/date-field.tsx"
+        },
+        {
+          "path": "src/registry/components/date-field/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/date-field/index.ts"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
         "version": "1.0.0",
         "platforms": [
           "web",
@@ -771,6 +874,45 @@
       ],
       "meta": {
         "status": "approved",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "editable-table",
+      "type": "registry:block",
+      "title": "Editable table",
+      "description": "Table with cells edited in place, rows added and removed, messages per cell and a stacked narrow layout.",
+      "categories": [
+        "forms-settings"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "button",
+        "field",
+        "input",
+        "table",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/editable-table/editable-table.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/editable-table/editable-table.tsx"
+        },
+        {
+          "path": "src/registry/components/editable-table/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/editable-table/index.ts"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
         "version": "1.0.0",
         "platforms": [
           "web",
@@ -1245,6 +1387,42 @@
       ],
       "meta": {
         "status": "approved",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "long-text",
+      "type": "registry:block",
+      "title": "Long text",
+      "description": "Shortens text to a few lines and shows all of it on hover and keyboard focus.",
+      "categories": [
+        "content"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "tooltip",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/long-text/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/long-text/index.ts"
+        },
+        {
+          "path": "src/registry/components/long-text/long-text.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/long-text/long-text.tsx"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
         "version": "1.0.0",
         "platforms": [
           "web",
@@ -1955,6 +2133,42 @@
       ],
       "meta": {
         "status": "approved",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "sortable-header",
+      "type": "registry:block",
+      "title": "Sortable header",
+      "description": "Table column heading that sorts, with an arrow for the direction and a chosen first direction.",
+      "categories": [
+        "data-display"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "button",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/sortable-header/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/sortable-header/index.ts"
+        },
+        {
+          "path": "src/registry/components/sortable-header/sortable-header.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/sortable-header/sortable-header.tsx"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
         "version": "1.0.0",
         "platforms": [
           "web",

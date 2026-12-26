@@ -26,7 +26,6 @@ import {
   createFilteredRowModel,
   createPaginatedRowModel,
   createSortedRowModel,
-  FlexRender,
   rowPaginationFeature,
   rowSelectionFeature,
   rowSortingFeature,
@@ -48,6 +47,7 @@ import {
 } from "lucide-react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
+import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -114,6 +114,11 @@ export type DataTableColumn<T> = {
   width?: string
   /** Sets `aria-sort` on this column's header. Use when the host sorts the data. */
   ariaSort?: "ascending" | "descending" | "none"
+  /**
+   * Lets the column move under the first one when the table is too narrow for every column, so nothing has to be scrolled
+   * to sideways. The highest number moves first; columns without one always stay. Its header, with any sort button, moves too.
+   */
+  priority?: number
 }
 
 export type DataTableProps<T extends DataTableRow> = {
@@ -128,6 +133,10 @@ export type DataTableProps<T extends DataTableRow> = {
   onReorder?: (rows: T[]) => void
   /** Per-row overflow menu. */
   rowActions?: (row: T) => MenuAction[]
+  /** Accessible name of a row's menu button. Default "Open row menu". */
+  rowMenuLabel?: (row: T) => string
+  /** Tailwind width class of the row menu, for example `w-56`. By default it is as wide as its longest label. */
+  rowMenuWidth?: string
   /** Left side of the toolbar (title, filters, view switcher). */
   toolbarStart?: React.ReactNode
   /** Right side of the toolbar, next to the column menu. */
@@ -136,6 +145,11 @@ export type DataTableProps<T extends DataTableRow> = {
   footerStart?: React.ReactNode
   pageSizeOptions?: number[]
   initialPageSize?: number
+  /**
+   * What the rows are a result of: the search, filters and sorting as one text. The table goes back to its first page when
+   * this changes, and stays on its page when only `data` does (an edit, a refresh). Without it, every new `data` goes back.
+   */
+  resultKey?: string
 }
 
 type DragHandleProps = Pick<ReturnType<typeof useSortable>, "attributes" | "listeners" | "setActivatorNodeRef">
@@ -160,26 +174,79 @@ function DragHandle() {
   )
 }
 
-type DataRowProps<T extends DataTableRow> = { row: Row<typeof features, T> }
+/**
+ * One cell of a host's column. A component of its own, so the cell keeps its elements, and with them the focus and any open
+ * menu, when the host passes new `columns`: rendering `column.cell` as the component would rebuild it every time.
+ */
+function SpecCell<T>({ column, row, stacked }: { column: DataTableColumn<T>; row: T; stacked?: DataTableColumn<T>[] }) {
+  const content = column.cell(row)
+  if (!stacked?.length) return content
+  return (
+    <div className="flex min-w-0 flex-col items-start gap-1 whitespace-normal">
+      {content}
+      <dl className="flex flex-col gap-0.5 text-xs text-muted-foreground">
+        {stacked.map((c) => (
+          <div key={c.id} className="flex flex-wrap items-center gap-x-1">
+            <dt>{c.label ?? (typeof c.header === "string" ? c.header : c.id)}:</dt>
+            <dd className="min-w-0 wrap-anywhere text-foreground">
+              <SpecCell column={c} row={row} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )
+}
 
-function DataRow<T extends DataTableRow>({ row, ...props }: DataRowProps<T> & React.ComponentProps<typeof TableRow>) {
+function RowMenu({ actions, label, width }: { actions: MenuAction[]; label: string; width: string }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button variant="ghost" className="flex size-8 text-muted-foreground data-open:bg-muted" size="icon" />}>
+        <EllipsisVerticalIcon />
+        <span className="sr-only">{label}</span>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className={width}>
+        <MenuActionItems actions={actions} />
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+/** Stays focusable at the first and last page, so paging by keyboard does not lose its place there. */
+function PageButton({ label, unavailable, onClick, className, children }: { label: string; unavailable: boolean; onClick: () => void; className?: string; children: React.ReactNode }) {
+  return (
+    <Button
+      variant="outline"
+      size="icon"
+      aria-disabled={unavailable || undefined}
+      className={cn("size-8 aria-disabled:pointer-events-none aria-disabled:opacity-50", className)}
+      onClick={unavailable ? undefined : onClick}
+    >
+      <span className="sr-only">{label}</span>
+      {children}
+    </Button>
+  )
+}
+
+type DataRowProps<T extends DataTableRow> = { row: Row<typeof features, T>; renderCell: (columnId: string, row: Row<typeof features, T>) => React.ReactNode }
+
+function DataRow<T extends DataTableRow>({ row, renderCell, ...props }: DataRowProps<T> & React.ComponentProps<typeof TableRow>) {
   return (
     <TableRow data-state={row.getIsSelected() && "selected"} {...props}>
       {row.getVisibleCells().map((cell) => (
-        <TableCell key={cell.id}>
-          <FlexRender cell={cell} />
-        </TableCell>
+        <TableCell key={cell.id}>{renderCell(cell.column.id, row)}</TableCell>
       ))}
     </TableRow>
   )
 }
 
-function DraggableRow<T extends DataTableRow>({ row }: DataRowProps<T>) {
+function DraggableRow<T extends DataTableRow>({ row, renderCell }: DataRowProps<T>) {
   const { attributes, listeners, setActivatorNodeRef, transform, transition, setNodeRef, isDragging } = useSortable({ id: row.original.id })
   return (
     <DragHandleContext.Provider value={{ attributes, listeners, setActivatorNodeRef }}>
       <DataRow
         row={row}
+        renderCell={renderCell}
         data-dragging={isDragging}
         ref={setNodeRef}
         className="relative z-0 data-[dragging=true]:z-10 data-[dragging=true]:opacity-80"
@@ -187,6 +254,36 @@ function DraggableRow<T extends DataTableRow>({ row }: DataRowProps<T>) {
       />
     </DragHandleContext.Provider>
   )
+}
+
+/**
+ * How many of the columns with a priority have to give way for the table to fit. Tries with all of them, and takes one
+ * more away as long as the table is wider than its box. It starts over when the box or the set of columns changes, but not
+ * for new rows or a new order: columns that jump back and forth would lose the focus of what is in them.
+ */
+function useColumnsThatFit(movable: number, columns: unknown): [(el: HTMLDivElement | null) => (() => void) | undefined, number] {
+  const box = React.useRef<HTMLDivElement | null>(null)
+  const [width, setWidth] = React.useState(0)
+  const [fit, setFit] = React.useState<{ width: number; columns: unknown; moved: number }>({ width: 0, columns: null, moved: 0 })
+  const moved = fit.width === width && fit.columns === columns ? Math.min(fit.moved, movable) : 0
+
+  // After every render, since any content can be too wide, and before the browser paints, so no attempt is ever seen.
+  // It ends: each time one column fewer is left to move.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  React.useLayoutEffect(() => {
+    const scroller = box.current?.querySelector<HTMLElement>("[data-slot=table-container]")
+    if (scroller && moved < movable && scroller.scrollWidth > scroller.clientWidth + 1) setFit({ width, columns, moved: moved + 1 })
+  })
+
+  const ref = React.useCallback((el: HTMLDivElement | null) => {
+    box.current = el
+    if (!el) return
+    setWidth(el.clientWidth)
+    const observer = new ResizeObserver(() => setWidth(el.clientWidth))
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+  return [ref, moved]
 }
 
 /** Drag and drop for the rows inside. Rendered only for tables that can be reordered. */
@@ -223,11 +320,14 @@ export function DataTable<T extends DataTableRow>({
   onSelectionChange,
   onReorder,
   rowActions,
+  rowMenuLabel,
+  rowMenuWidth = "w-auto max-w-72",
   toolbarStart,
   toolbarEnd,
   footerStart,
   pageSizeOptions = [10, 20, 30, 40, 50],
   initialPageSize = 10,
+  resultKey,
 }: DataTableProps<T>) {
   const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({})
   const [columnVisibility, setColumnVisibility] = React.useState<ColumnVisibilityState>({})
@@ -235,95 +335,53 @@ export function DataTable<T extends DataTableRow>({
   // Rows can disappear from under the current page (deleted by the host): show the last page that still has some.
   const lastPage = Math.max(0, Math.ceil(data.length / requested.pageSize) - 1)
   const pagination = requested.pageIndex > lastPage ? { ...requested, pageIndex: lastPage } : requested
+  const [shownResult, setShownResult] = React.useState(resultKey)
+  if (shownResult !== resultKey) {
+    setShownResult(resultKey)
+    setPagination({ ...requested, pageIndex: 0 })
+  }
   const tableId = React.useId()
   const labels = React.useMemo(() => new Map(spec.map((c) => [c.id, c.label ?? c.id])), [spec])
-  const ariaSorts = React.useMemo(() => new Map(spec.map((c) => [c.id, c.ariaSort])), [spec])
-  const widths = React.useMemo(() => new Map(spec.map((c) => [c.id, c.width])), [spec])
+  const byId = React.useMemo(() => new Map(spec.map((c) => [c.id, c])), [spec])
 
+  // Columns the user hid are not in the way. The first one is where the others move to, so it stays.
+  const movable = spec
+    .slice(1)
+    .filter((c) => c.priority !== undefined && columnVisibility[c.id] !== false)
+    .sort((a, b) => b.priority! - a.priority!)
+  const [fitRef, movedCount] = useColumnsThatFit(movable.length, movable.map((c) => c.id).join("\n"))
+  const moved = new Set(movable.slice(0, movedCount).map((c) => c.id))
+  const stacked = spec.filter((c) => moved.has(c.id))
+
+  // Only ids and order: what is in a cell comes from `renderCell`, so new `spec` or `rowActions` do not rebuild the table.
+  const columnIds = [onReorder && "drag", selectable && "select", ...spec.map((c) => `:${c.id}`), rowActions && "actions"].filter(Boolean).join("\n")
+  const hideableIds = spec.filter((c) => c.hideable !== false).map((c) => c.id).join("\n")
   const columns = React.useMemo(() => {
     const helper = createColumnHelper<typeof features, T>()
-    return helper.columns([
-      ...(onReorder
-        ? [
-            helper.display({
-              id: "drag",
-              header: () => null,
-              cell: () => <DragHandle />,
-              enableHiding: false,
-            }),
-          ]
-        : []),
-      ...(selectable
-        ? [
-            helper.display({
-              id: "select",
-              header: ({ table }) => (
-                <div className="flex items-center justify-center">
-                  <Checkbox
-                    checked={table.getIsAllPageRowsSelected()}
-                    indeterminate={table.getIsSomePageRowsSelected() && !table.getIsAllPageRowsSelected()}
-                    onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-                    aria-label="Select all rows on this page"
-                  />
-                </div>
-              ),
-              cell: ({ row }) => (
-                <div className="flex items-center justify-center">
-                  <Checkbox
-                    checked={row.getIsSelected()}
-                    onCheckedChange={(value) => row.toggleSelected(!!value)}
-                    aria-label="Select row"
-                  />
-                </div>
-              ),
-              enableHiding: false,
-            }),
-          ]
-        : []),
-      ...spec.map((c) =>
-        helper.display({
-          id: c.id,
-          header: () => (c.align === "right" ? <div className="w-full text-right">{c.header}</div> : c.header),
-          cell: ({ row }) => c.cell(row.original),
-          enableHiding: c.hideable !== false,
-        })
-      ),
-      ...(rowActions
-        ? [
-            helper.display({
-              id: "actions",
-              header: () => <span className="sr-only">Actions</span>,
-              cell: ({ row }) => (
-                <DropdownMenu>
-                  <DropdownMenuTrigger
-                    render={
-                      <Button
-                        variant="ghost"
-                        className="flex size-8 text-muted-foreground data-open:bg-muted"
-                        size="icon"
-                      />
-                    }
-                  >
-                    <EllipsisVerticalIcon />
-                    <span className="sr-only">Open row menu</span>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-32">
-                    <MenuActionItems actions={rowActions(row.original)} />
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              ),
-              enableHiding: false,
-            }),
-          ]
-        : []),
-    ])
-  }, [spec, onReorder, selectable, rowActions])
+    const hideable = new Set(hideableIds.split("\n"))
+    return helper.columns(columnIds.split("\n").map((id) => (id.startsWith(":") ? helper.display({ id: id.slice(1), enableHiding: hideable.has(id.slice(1)) }) : helper.display({ id, enableHiding: false }))))
+  }, [columnIds, hideableIds])
+
+  const isStackedOn = (id: string) => stacked.length > 0 && id === spec[0]?.id
+
+  const renderCell = (id: string, row: Row<typeof features, T>) => {
+    const column = byId.get(id)
+    if (column) return <SpecCell column={column} row={row.original} stacked={isStackedOn(id) ? stacked : undefined} />
+    if (id === "drag") return <DragHandle />
+    if (id === "select")
+      return (
+        <div className="flex items-center justify-center">
+          <Checkbox checked={row.getIsSelected()} onCheckedChange={(value) => row.toggleSelected(!!value)} aria-label="Select row" />
+        </div>
+      )
+    return rowActions && <RowMenu actions={rowActions(row.original)} label={rowMenuLabel?.(row.original) ?? "Open row menu"} width={rowMenuWidth} />
+  }
 
   const table = useTable({
     features,
     data,
     columns,
-    state: { columnVisibility, rowSelection, pagination },
+    state: { columnVisibility: moved.size ? { ...columnVisibility, ...Object.fromEntries([...moved].map((id) => [id, false])) } : columnVisibility, rowSelection, pagination },
     getRowId: (row) => String(row.id),
     enableRowSelection: selectable,
     onRowSelectionChange: (updater) => {
@@ -331,14 +389,47 @@ export function DataTable<T extends DataTableRow>({
       setRowSelection(next)
       onSelectionChange?.(data.filter((row) => next[String(row.id)]))
     },
-    onColumnVisibilityChange: setColumnVisibility,
     onPaginationChange: setPagination,
-    // New `data` normally means new results, read from the first page. After a reorder it is the same rows, so stay.
-    autoResetPageIndex: !onReorder,
+    // New `data` normally means new results, read from the first page. After a reorder it is the same rows, so stay; with
+    // `resultKey` the host says which it is.
+    autoResetPageIndex: !onReorder && resultKey === undefined,
   })
 
   const hideableColumns = table.getAllColumns().filter((column) => column.getCanHide())
   const rows = table.getRowModel().rows
+
+  const renderHeader = (id: string) => {
+    const column = byId.get(id)
+    if (column) {
+      const header = column.align === "right" ? <div className="w-full text-right">{column.header}</div> : column.header
+      if (!isStackedOn(id)) return header
+      return (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2">
+          {header}
+          {stacked.map((c) => (
+            <React.Fragment key={c.id}>{c.header}</React.Fragment>
+          ))}
+        </div>
+      )
+    }
+    if (id === "actions") return <span className="sr-only">Actions</span>
+    if (id === "drag") return null
+    return (
+      <div className="flex items-center justify-center">
+        <Checkbox
+          checked={table.getIsAllPageRowsSelected()}
+          indeterminate={table.getIsSomePageRowsSelected() && !table.getIsAllPageRowsSelected()}
+          onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+          aria-label="Select all rows on this page"
+        />
+      </div>
+    )
+  }
+  /** The first column speaks for the headers that moved under it. */
+  const ariaSortOf = (id: string) => {
+    const own = byId.get(id)?.ariaSort
+    return isStackedOn(id) ? ([own, ...stacked.map((c) => c.ariaSort)].find((sort) => sort && sort !== "none") ?? own) : own
+  }
 
   const grid = (
     <Table aria-busy={loading}>
@@ -346,8 +437,8 @@ export function DataTable<T extends DataTableRow>({
         {table.getHeaderGroups().map((headerGroup) => (
           <TableRow key={headerGroup.id}>
             {headerGroup.headers.map((header) => (
-              <TableHead key={header.id} colSpan={header.colSpan} aria-sort={ariaSorts.get(header.column.id)} className={widths.get(header.column.id)}>
-                {header.isPlaceholder ? null : <FlexRender header={header} />}
+              <TableHead key={header.id} colSpan={header.colSpan} aria-sort={ariaSortOf(header.column.id)} className={isStackedOn(header.column.id) ? "w-full whitespace-normal" : byId.get(header.column.id)?.width}>
+                {header.isPlaceholder ? null : renderHeader(header.column.id)}
               </TableHead>
             ))}
           </TableRow>
@@ -363,7 +454,7 @@ export function DataTable<T extends DataTableRow>({
             </TableRow>
           ))
         ) : rows.length ? (
-          rows.map((row) => (onReorder ? <DraggableRow key={row.id} row={row} /> : <DataRow key={row.id} row={row} />))
+          rows.map((row) => (onReorder ? <DraggableRow key={row.id} row={row} renderCell={renderCell} /> : <DataRow key={row.id} row={row} renderCell={renderCell} />))
         ) : (
           <TableRow>
             <TableCell colSpan={table.getVisibleLeafColumns().length} className="h-24 text-center">
@@ -391,8 +482,8 @@ export function DataTable<T extends DataTableRow>({
                 {hideableColumns.map((column) => (
                   <DropdownMenuCheckboxItem
                     key={column.id}
-                    checked={column.getIsVisible()}
-                    onCheckedChange={(value) => column.toggleVisibility(!!value)}
+                    checked={columnVisibility[column.id] !== false}
+                    onCheckedChange={(value) => setColumnVisibility((v) => ({ ...v, [column.id]: !!value }))}
                   >
                     {labels.get(column.id) ?? column.id}
                   </DropdownMenuCheckboxItem>
@@ -404,7 +495,7 @@ export function DataTable<T extends DataTableRow>({
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-lg border">
+      <div ref={fitRef} className="overflow-hidden rounded-lg border">
         {onReorder ? (
           <ReorderContext data={data} onReorder={onReorder}>
             {grid}
@@ -451,45 +542,18 @@ export function DataTable<T extends DataTableRow>({
             Page {pagination.pageIndex + 1} of {Math.max(table.getPageCount(), 1)}
           </div>
           <div className="ml-auto flex items-center gap-2 lg:ml-0">
-            <Button
-              variant="outline"
-              className="hidden size-8 p-0 lg:flex"
-              onClick={() => table.setPageIndex(0)}
-              disabled={!table.getCanPreviousPage()}
-            >
-              <span className="sr-only">Go to first page</span>
+            <PageButton label="Go to first page" className="hidden lg:flex" unavailable={!table.getCanPreviousPage()} onClick={() => table.setPageIndex(0)}>
               <ChevronsLeftIcon />
-            </Button>
-            <Button
-              variant="outline"
-              className="size-8"
-              size="icon"
-              onClick={() => table.previousPage()}
-              disabled={!table.getCanPreviousPage()}
-            >
-              <span className="sr-only">Go to previous page</span>
+            </PageButton>
+            <PageButton label="Go to previous page" unavailable={!table.getCanPreviousPage()} onClick={() => table.previousPage()}>
               <ChevronLeftIcon />
-            </Button>
-            <Button
-              variant="outline"
-              className="size-8"
-              size="icon"
-              onClick={() => table.nextPage()}
-              disabled={!table.getCanNextPage()}
-            >
-              <span className="sr-only">Go to next page</span>
+            </PageButton>
+            <PageButton label="Go to next page" unavailable={!table.getCanNextPage()} onClick={() => table.nextPage()}>
               <ChevronRightIcon />
-            </Button>
-            <Button
-              variant="outline"
-              className="hidden size-8 lg:flex"
-              size="icon"
-              onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-              disabled={!table.getCanNextPage()}
-            >
-              <span className="sr-only">Go to last page</span>
+            </PageButton>
+            <PageButton label="Go to last page" className="hidden lg:flex" unavailable={!table.getCanNextPage()} onClick={() => table.setPageIndex(table.getPageCount() - 1)}>
               <ChevronsRightIcon />
-            </Button>
+            </PageButton>
           </div>
         </div>
       </div>

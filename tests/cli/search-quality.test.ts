@@ -198,6 +198,16 @@ const HELD_OUT_V11: Case[] = [
   { query: "file explorer layout", expect: "workspace-frame-01", within: 2 },
 ]
 
+// v13: written together with the five components taken from the invoice app.
+const HELD_OUT_V13: Case[] = [
+  { query: "sortable column header", expect: "sortable-header", within: 1 },
+  { query: "truncate long file name", expect: "long-text", within: 1 },
+  { query: "due date input", expect: "date-field", within: 1 },
+  { query: "creatable select", expect: "create-combobox", within: 1 },
+  { query: "pick or create an entry", expect: "create-combobox", within: 1 },
+  { query: "editable line items with add row", expect: "editable-table", within: 1 },
+]
+
 // v12: written together with command-stage-01.
 const HELD_OUT_V12: Case[] = [
   { query: "app launcher", expect: "command-stage-01", within: 2 },
@@ -229,7 +239,7 @@ const HELD_OUT_V10: Case[] = [
  *  - v4 (the current clean estimate, 9/12): "two columns where I can adjust the width" shares no words with
  *    the catalog; "try again" is not linked to "retry"; "empty list" is split between feedback-01 and data-view-01.
  */
-const MIN = { tuning: 28, v1: 11, v2: 13, v3: 13, v4: 11, v5: 23, v6: 6, v7: 3, v8: 8, v9: 3, v10: 8, v11: 6, v12: 4 }
+const MIN = { tuning: 28, v1: 11, v2: 13, v3: 13, v4: 11, v5: 23, v6: 6, v7: 3, v8: 8, v9: 3, v10: 8, v11: 6, v12: 4, v13: 6 }
 
 // A query written for a template is also answered correctly by any component that template is built from
 // ("empty state when there is no data" -> empty-state is a better answer than feedback-01). The MIN values below
@@ -333,6 +343,13 @@ describe("search quality", () => {
     const failed = results.filter((r) => !r.ok)
     console.log(`held-out v12: ${results.length - failed.length}/${results.length}`, failed.map((f) => `\n  "${f.query}" wanted ${f.expect}, got ${f.got.join(", ")}`).join(""))
     expect(results.length - failed.length).toBeGreaterThanOrEqual(MIN.v12)
+  })
+
+  it("held-out set v13 (records and fields)", () => {
+    const results = score(HELD_OUT_V13)
+    const failed = results.filter((r) => !r.ok)
+    console.log(`held-out v13: ${results.length - failed.length}/${results.length}`, failed.map((f) => `\n  "${f.query}" wanted ${f.expect}, got ${f.got.join(", ")}`).join(""))
+    expect(results.length - failed.length).toBeGreaterThanOrEqual(MIN.v13)
   })
 
   it("returns nothing for things the catalog does not have", () => {

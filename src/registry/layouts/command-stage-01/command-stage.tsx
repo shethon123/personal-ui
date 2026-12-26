@@ -7,6 +7,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable"
 import { useElementWidth } from "@/hooks/use-element-width"
+import { useModalGuard } from "@/hooks/use-modal-guard"
 import { cn } from "@/lib/utils"
 import { groupItems, rank } from "./stage-search"
 import { isPlainKey, matchesShortcut, shortcutLabel, type Shortcut } from "./stage-shortcuts"
@@ -223,9 +224,11 @@ export function CommandStage({
   }, [])
 
   // Captured on the document, so they work from the menu too and win over an app-wide Ctrl+K while the stage has the keyboard.
+  // They wait while a dialog is open, unless the stage is in it.
+  const isModalOpen = useModalGuard()
   const onShortcut = React.useEffectEvent((e: KeyboardEvent) => {
     const target = e.target as Node | null
-    if (e.repeat || e.isComposing || !item || !(menuOpen || target === document.body || root.current?.contains(target))) return
+    if (e.repeat || e.isComposing || !item || !(menuOpen || target === document.body || root.current?.contains(target)) || isModalOpen(root.current)) return
     if (hasMenu && matchesShortcut(e, actionsShortcut)) setMenuOpen((o) => !o)
     else {
       const action = item.actions.find((a) => a.shortcut && matchesShortcut(e, a.shortcut) && !(isPlainKey(a.shortcut) && isTextField(target)))

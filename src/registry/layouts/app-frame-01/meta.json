@@ -4,17 +4,45 @@
   "category": "layouts",
   "level": "layout",
   "purpose": "Frame a whole app: one set of navigation items as a sidebar, icon rail, top bar or none, around a scrolling page.",
-  "scenarios": ["business tools", "settings and forms", "focused setup steps"],
-  "states": ["default"],
+  "scenarios": [
+    "business tools",
+    "settings and forms",
+    "focused setup steps"
+  ],
+  "states": [
+    "default"
+  ],
   "summary": "App shell with sidebar, icon rail, top or no navigation, a fixed header, page widths and a pinned footer.",
-  "tags": ["shell", "navigation", "sidebar", "rail"],
-  "keywords": ["app shell", "top navigation bar", "icon rail", "focused form page", "pinned footer", "page width"],
-  "platforms": ["web", "electron"],
+  "tags": [
+    "shell",
+    "navigation",
+    "sidebar",
+    "rail"
+  ],
+  "keywords": [
+    "app shell",
+    "top navigation bar",
+    "icon rail",
+    "focused form page",
+    "pinned footer",
+    "page width"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
   "status": "approved",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "registryItem": "app-frame-01",
   "source": "original",
   "license": "private project terms",
-  "exports": ["AppFrame"],
-  "previews": [{ "label": "Default", "route": "preview/app-frame-01" }]
+  "exports": [
+    "AppFrame"
+  ],
+  "previews": [
+    {
+      "label": "Default",
+      "route": "preview/app-frame-01"
+    }
+  ]
 }

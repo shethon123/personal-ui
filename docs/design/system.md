@@ -74,7 +74,8 @@ Comfortable is the default.
   inside groups: toggle groups, radio groups, menus, the pane resize handle, sliders.
 - Global shortcuts: Ctrl or Cmd + K opens the command palette; Ctrl or Cmd + B toggles the sidebar. New
   shortcuts use Ctrl/Cmd, must not clash with these or the browser, are listed here, and have a palette entry.
-  Register shortcuts once, at document level, in the capture phase.
+  Register shortcuts once, at document level, in the capture phase. They wait while a dialog, sheet or drawer is open
+  (`useModalGuard`), except to close their own.
 - The palette lists navigation and preferences (theme, density). Add new global actions to it.
 
 **States** (use the shared components; do not hand-roll)
@@ -92,7 +93,7 @@ Comfortable is the default.
 - Brief feedback: one short sonner toast, only when the result is not already visible.
 
 **Responsive**
-- Split panes stack below the mobile breakpoint; tables scroll horizontally; toolbars wrap, with filters taking
+- Split panes stack below the mobile breakpoint; tables scroll horizontally, or give columns a `priority` so they move under the first one; toolbars wrap, with filters taking
   the full row on narrow widths; the sidebar becomes a sheet on mobile.
 
 ## 6. Component contract

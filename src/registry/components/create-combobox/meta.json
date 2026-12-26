@@ -1,0 +1,42 @@
+{
+  "id": "create-combobox",
+  "title": "Create combobox",
+  "category": "selection",
+  "level": "composite",
+  "purpose": "Pick an entry, or add the missing one without leaving the form.",
+  "scenarios": [
+    "pick or create",
+    "choose a saved entry"
+  ],
+  "states": [
+    "default",
+    "open",
+    "empty",
+    "loading",
+    "disabled",
+    "invalid"
+  ],
+  "summary": "Searchable list that offers to create what was typed when no entry matches.",
+  "tags": [
+    "combobox",
+    "autocomplete",
+    "create"
+  ],
+  "keywords": [
+    "creatable select",
+    "typeahead",
+    "add new option"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "create-combobox",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "CreateCombobox"
+  ]
+}

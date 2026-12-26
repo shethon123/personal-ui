@@ -34,6 +34,7 @@ const CUSTOMIZED_PRIMITIVES: Record<string, string> = {
 /** Our own hooks. Items ship the file; any other hook is taken to be one shadcn installs (`use-mobile`). */
 const OWN_HOOKS: Record<string, string> = {
   "use-element-width": "src/hooks/use-element-width.ts",
+  "use-modal-guard": "src/hooks/use-modal-guard.ts",
 }
 /** Packages every shadcn project already has, so items need not declare them. */
 const TEMPLATE_PACKAGES = new Set(["react", "react-dom", "lucide-react", "class-variance-authority", "clsx", "tailwind-merge", "@base-ui/react"])
