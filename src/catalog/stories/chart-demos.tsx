@@ -15,7 +15,7 @@ const CHART_DATA = [
   { month: "May", train: 0.35, valid: 0.64, runs: 11 },
   { month: "Jun", train: 0.3, valid: 0.65, runs: 8 },
 ]
-export function ChartDemo({ type, loading, empty, legend, percent }: { type: "line" | "bar" | "stacked-bar" | "area"; loading?: boolean; empty?: boolean; legend?: boolean; percent?: boolean }) {
+export function ChartDemo({ type, loading, empty, legend, percent, max }: { type: "line" | "bar" | "stacked-bar" | "area"; loading?: boolean; empty?: boolean; legend?: boolean; percent?: boolean; max?: number }) {
   return (
     <div className="w-[36rem] max-w-full">
       <DataChart
@@ -24,6 +24,7 @@ export function ChartDemo({ type, loading, empty, legend, percent }: { type: "li
         data={empty ? [] : CHART_DATA}
         loading={loading}
         legend={legend}
+        max={max}
         valueFormatter={percent ? (v) => `${Math.round(v * 100)}%` : undefined}
         series={[{ key: "train", label: "Train loss" }, { key: "valid", label: "Validation loss" }]}
       />

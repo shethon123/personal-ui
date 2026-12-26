@@ -392,9 +392,9 @@ export const composites = [
   }),
   story("data-chart", {
     base: { type: "line" },
-    controls: [{ name: "type", kind: "select", options: ["line", "bar", "stacked-bar", "area"] }, { name: "legend", kind: "boolean" }, { name: "percent", kind: "boolean", label: "Format as %" }],
+    controls: [{ name: "type", kind: "select", options: ["line", "bar", "stacked-bar", "area"] }, { name: "legend", kind: "boolean" }, { name: "percent", kind: "boolean", label: "Format as %" }, { name: "max", kind: "number", label: "Top of the axis" }],
     states: { loading: { loading: true }, empty: { empty: true } },
-    render: (p) => <ChartDemo type={p.type} legend={p.legend} percent={p.percent} loading={p.loading} empty={p.empty} />,
+    render: (p) => <ChartDemo type={p.type} legend={p.legend} percent={p.percent} max={p.max || undefined} loading={p.loading} empty={p.empty} />,
   }),
   story("sparkline", {
     main: "Sparkline",

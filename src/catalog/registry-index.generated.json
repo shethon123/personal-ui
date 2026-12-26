@@ -2491,7 +2491,7 @@
         "electron"
       ],
       "status": "approved",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "source": "original",
       "license": "private project terms",
       "example": "import { DataChart } from \"@/registry/components/data-chart/data-chart\"\n\n/** Two series as a line chart; change `type` for bar, stacked-bar or area. */\nexport function Example() {\n  return (\n    <DataChart\n      type=\"line\"\n      xKey=\"month\"\n      series={[{ key: \"loss\", label: \"Loss\" }, { key: \"accuracy\", label: \"Accuracy\" }]}\n      data={[\n        { month: \"Jan\", loss: 0.9, accuracy: 0.52 },\n        { month: \"Feb\", loss: 0.6, accuracy: 0.68 },\n        { month: \"Mar\", loss: 0.4, accuracy: 0.8 },\n      ]}\n    />\n  )\n}\n",
@@ -2536,6 +2536,12 @@
             "type": "((value: number) => string) | undefined",
             "required": false,
             "description": "Formats axis and tooltip values, for example `(v) => `${v}%``."
+          },
+          {
+            "name": "max",
+            "type": "number | undefined",
+            "required": false,
+            "description": "Top of the value axis, for values with a natural limit, for example 100 for percentages. Without it the axis ends just above the highest value, which makes a half-full disk look nearly full. A higher value still raises the axis."
           },
           {
             "name": "legend",
@@ -2605,7 +2611,7 @@
         {
           "path": "src/registry/components/data-chart/data-chart.tsx",
           "type": "registry:component",
-          "lines": 80
+          "lines": 85
         },
         {
           "path": "src/registry/components/data-chart/index.ts",
@@ -6924,7 +6930,7 @@
         "electron"
       ],
       "status": "approved",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "source": "original",
       "license": "private project terms",
       "example": "import { MetricStrip } from \"@/registry/components/metric-strip/metric-strip\"\n\n/** Key numbers above a table or chart. */\nexport function Example() {\n  return <MetricStrip items={[{ id: \"rows\", label: \"Rows\", value: \"1,204\" }, { id: \"errors\", label: \"Errors\", value: \"3\", tone: \"warning\" }]} />\n}\n",
@@ -7028,7 +7034,7 @@
         {
           "path": "src/registry/components/metric-strip/metric-strip.tsx",
           "type": "registry:component",
-          "lines": 77
+          "lines": 81
         }
       ],
       "install": {

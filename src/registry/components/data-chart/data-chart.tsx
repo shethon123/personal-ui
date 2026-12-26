@@ -20,6 +20,11 @@ export type DataChartProps = {
   xKey: string
   /** Formats axis and tooltip values, for example `(v) => `${v}%``. */
   valueFormatter?: (value: number) => string
+  /**
+   * Top of the value axis, for values with a natural limit, for example 100 for percentages. Without it the axis ends just
+   * above the highest value, which makes a half-full disk look nearly full. A higher value still raises the axis.
+   */
+  max?: number
   /** Shows a legend. Default: only when there is more than one series. */
   legend?: boolean
   loading?: boolean
@@ -31,7 +36,7 @@ export type DataChartProps = {
 const PALETTE = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"]
 
 /** One chart for the common cases, with the shared grid, axes, tooltip and legend styling. Loading and empty states included. */
-export function DataChart({ type, data, series, xKey, valueFormatter, legend, loading, emptyMessage = "No data to chart.", className }: DataChartProps) {
+export function DataChart({ type, data, series, xKey, valueFormatter, max, legend, loading, emptyMessage = "No data to chart.", className }: DataChartProps) {
   const size = cn("h-64 w-full", className)
   if (loading) return <Skeleton aria-busy className={size} />
   if (data.length === 0 || series.length === 0) {
@@ -43,7 +48,7 @@ export function DataChart({ type, data, series, xKey, valueFormatter, legend, lo
     <>
       <CartesianGrid vertical={false} />
       <XAxis dataKey={xKey} tickLine={false} axisLine={false} tickMargin={8} minTickGap={24} />
-      <YAxis tickLine={false} axisLine={false} tickMargin={4} width={40} tickFormatter={valueFormatter} />
+      <YAxis tickLine={false} axisLine={false} tickMargin={4} width={40} tickFormatter={valueFormatter} domain={max === undefined ? undefined : [0, max]} />
       <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" formatter={valueFormatter ? (v, name) => (<span className="flex w-full justify-between gap-4"><span className="text-muted-foreground">{config[String(name)]?.label ?? name}</span><span className="font-mono font-medium tabular-nums">{valueFormatter(Number(v))}</span></span>) : undefined} />} />
       {(legend ?? series.length > 1) && <ChartLegend content={<ChartLegendContent />} />}
     </>
