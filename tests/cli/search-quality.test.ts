@@ -208,6 +208,14 @@ const HELD_OUT_V13: Case[] = [
   { query: "editable line items with add row", expect: "editable-table", within: 1 },
 ]
 
+// v14: written together with copy-button and date-range-field.
+const HELD_OUT_V14: Case[] = [
+  { query: "copy to clipboard button", expect: "copy-button", within: 1 },
+  { query: "copy link with confirmation", expect: "copy-button", within: 2 },
+  { query: "date range filter", expect: "date-range-field", within: 1 },
+  { query: "start and end date", expect: "date-range-field", within: 1 },
+]
+
 // v12: written together with command-stage-01.
 const HELD_OUT_V12: Case[] = [
   { query: "app launcher", expect: "command-stage-01", within: 2 },
@@ -239,7 +247,7 @@ const HELD_OUT_V10: Case[] = [
  *  - v4 (the current clean estimate, 9/12): "two columns where I can adjust the width" shares no words with
  *    the catalog; "try again" is not linked to "retry"; "empty list" is split between feedback-01 and data-view-01.
  */
-const MIN = { tuning: 28, v1: 11, v2: 13, v3: 13, v4: 11, v5: 23, v6: 6, v7: 3, v8: 8, v9: 3, v10: 8, v11: 6, v12: 4, v13: 6 }
+const MIN = { tuning: 28, v1: 11, v2: 13, v3: 13, v4: 11, v5: 23, v6: 6, v7: 3, v8: 8, v9: 3, v10: 8, v11: 6, v12: 4, v13: 6, v14: 4 }
 
 // A query written for a template is also answered correctly by any component that template is built from
 // ("empty state when there is no data" -> empty-state is a better answer than feedback-01). The MIN values below
@@ -350,6 +358,13 @@ describe("search quality", () => {
     const failed = results.filter((r) => !r.ok)
     console.log(`held-out v13: ${results.length - failed.length}/${results.length}`, failed.map((f) => `\n  "${f.query}" wanted ${f.expect}, got ${f.got.join(", ")}`).join(""))
     expect(results.length - failed.length).toBeGreaterThanOrEqual(MIN.v13)
+  })
+
+  it("held-out set v14 (copying and date ranges)", () => {
+    const results = score(HELD_OUT_V14)
+    const failed = results.filter((r) => !r.ok)
+    console.log(`held-out v14: ${results.length - failed.length}/${results.length}`, failed.map((f) => `\n  "${f.query}" wanted ${f.expect}, got ${f.got.join(", ")}`).join(""))
+    expect(results.length - failed.length).toBeGreaterThanOrEqual(MIN.v14)
   })
 
   it("returns nothing for things the catalog does not have", () => {

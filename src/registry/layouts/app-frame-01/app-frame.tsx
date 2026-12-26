@@ -281,7 +281,8 @@ export function AppFrame(props: AppFrameProps) {
               </nav>
             )}
             <main className="@container/page flex min-w-0 flex-1 flex-col">
-              <div className="min-h-0 flex-1 overflow-auto">
+              {/* `relative` keeps positioned content (screen-reader texts too) inside this box, or the window would scroll as well. */}
+              <div className="relative min-h-0 flex-1 overflow-auto">
                 <div className={cn("w-full p-4 @3xl/page:p-6", CONTENT_WIDTH[contentWidth])}>{children}</div>
               </div>
               {footer && (

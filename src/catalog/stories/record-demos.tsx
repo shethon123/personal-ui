@@ -1,11 +1,15 @@
 import { useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ConfirmDialog } from "@/registry/components/confirm-dialog/confirm-dialog"
 import { CreateCombobox, type CreateComboboxOption } from "@/registry/components/create-combobox/create-combobox"
 import { DataTable } from "@/registry/components/data-table/data-table"
+import { CopyButton, type CopyButtonProps } from "@/registry/components/copy-button/copy-button"
 import { DateField } from "@/registry/components/date-field/date-field"
+import { DateRangeField } from "@/registry/components/date-range-field/date-range-field"
+import { inDateRange } from "@/registry/components/date-range-field/date-range-field-rules"
 import { EditableTable, type EditableTableColumn } from "@/registry/components/editable-table/editable-table"
 import { LongText } from "@/registry/components/long-text/long-text"
 import { SortableHeader, type SortDirection } from "@/registry/components/sortable-header/sortable-header"
@@ -85,6 +89,30 @@ export function LongTextDemo({ text, lines }: { text: string; lines: 1 | 2 | 3 |
 export function DateDemo({ disabled, required, limited, initial, error }: { disabled?: boolean; required?: boolean; limited?: boolean; initial: string; error?: string }) {
   const [date, setDate] = useState(initial)
   return <DateField ariaLabel="Due date" value={date} onValueChange={setDate} disabled={disabled} required={required} error={error} min={limited ? "2026-01-01" : undefined} max={limited ? "2026-12-31" : undefined} />
+}
+
+/** The text can be edited, to see that "Copied" goes away with it. */
+export function CopyDemo({ refuse, ...props }: Omit<CopyButtonProps, "value"> & { refuse?: boolean }) {
+  const [text, setText] = useState("0045-XY-118")
+  return (
+    <div className="flex items-center gap-2">
+      <Input aria-label="Order number" className="w-40 font-mono" value={text} onChange={(e) => setText(e.target.value)} />
+      <CopyButton value={text} {...props} writeText={refuse ? () => Promise.reject(new Error("refused")) : undefined} />
+    </div>
+  )
+}
+
+const VISITS = ["2026-03-02", "2026-03-04", "2026-03-04T18:30", "2026-04-11", "2026-05-20"]
+export function DateRangeDemo({ disabled, invalid }: { disabled?: boolean; invalid?: boolean }) {
+  const [range, setRange] = useState({ from: "2026-03-03", to: invalid ? "2026-02-01" : "" })
+  return (
+    <div className="flex flex-col gap-3 text-sm">
+      <DateRangeField ariaLabel="Visited" value={range} onValueChange={setRange} disabled={disabled} />
+      <p role="status" className="text-muted-foreground">
+        {VISITS.filter((day) => inDateRange(day, range)).length} of {VISITS.length} visits
+      </p>
+    </div>
+  )
 }
 
 const PROJECTS: CreateComboboxOption[] = [

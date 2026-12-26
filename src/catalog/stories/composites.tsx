@@ -35,7 +35,7 @@ import { HighlightedText } from "@/registry/components/highlighted-text/highligh
 import { ComparisonDemo } from "./control-demos"
 import { PageHeader } from "@/registry/components/page-header/page-header"
 import { MasterDetailDemo, SortDemo, ChipsDemo, TasksDemo, ColumnsDemo, PathDemo, TreeDemo, KeyValueDemo, NumberDemo, PaginationDemo, SegmentedDemo, TagDemo, ToolbarDemo } from "./control-demos"
-import { ComboboxDemo, DateDemo, EditableDemo, LongTextDemo, ResponsiveTableDemo, SortableDemo, ThreeWayDemo } from "./record-demos"
+import { ComboboxDemo, CopyDemo, DateDemo, DateRangeDemo, EditableDemo, LongTextDemo, ResponsiveTableDemo, SortableDemo, ThreeWayDemo } from "./record-demos"
 import { Launcher, type LauncherProps } from "@/catalog/lab/demos/launcher"
 import { ProjectWorkspace } from "@/catalog/lab/demos/project-workspace"
 import { SupportDesk } from "@/catalog/lab/demos/support-desk"
@@ -143,10 +143,10 @@ export const composites = [
     ),
   }),
   story("filter-bar", {
-    controls: [{ name: "searchPlaceholder", kind: "text" }],
-    base: { searchPlaceholder: "Search records" },
+    controls: [{ name: "searchPlaceholder", kind: "text" }, { name: "dates", kind: "boolean", label: "With a date range" }],
+    base: { searchPlaceholder: "Search records", dates: false },
     render: function Render(p) {
-      return <FilterDemo placeholder={p.searchPlaceholder} />
+      return <FilterDemo placeholder={p.searchPlaceholder} dates={p.dates} />
     },
   }),
   story("metric-strip", {
@@ -311,6 +311,24 @@ export const composites = [
     controls: [{ name: "limited", kind: "boolean", label: "Only 2026" }, { name: "required", kind: "boolean" }, { name: "disabled", kind: "boolean" }],
     states: { invalid: { error: "Enter a date before the end of the project." }, disabled: { disabled: true } },
     render: (p, { state }) => <DateDemo key={state} initial={p.initial} limited={p.limited} required={p.required} disabled={p.disabled} error={p.error} />,
+  }),
+  story("date-range-field", {
+    controls: [{ name: "disabled", kind: "boolean" }],
+    states: { invalid: { invalid: true }, disabled: { disabled: true } },
+    render: (p, { state }) => <DateRangeDemo key={state} disabled={p.disabled} invalid={p.invalid} />,
+  }),
+  story("copy-button", {
+    base: { label: "Copy", variant: "outline", size: "default", iconOnly: false, refuse: false },
+    controls: [
+      { name: "label", kind: "text" },
+      { name: "variant", kind: "select", options: ["default", "outline", "secondary", "ghost"] },
+      { name: "size", kind: "select", options: ["default", "xs", "sm", "lg"] },
+      { name: "iconOnly", kind: "boolean", label: "Icon only" },
+      { name: "refuse", kind: "boolean", label: "Clipboard refuses" },
+      { name: "disabled", kind: "boolean" },
+    ],
+    states: { disabled: { disabled: true } },
+    render: (p) => <CopyDemo label={p.label} variant={p.variant} size={p.size} iconOnly={p.iconOnly} refuse={p.refuse} disabled={p.disabled} />,
   }),
   story("create-combobox", {
     base: { creatable: true },

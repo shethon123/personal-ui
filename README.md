@@ -25,7 +25,7 @@ Built with React 19, TypeScript, Vite, Tailwind v4 and shadcn/ui (`base-nova` st
 | Level | What | Count |
 |---|---|---|
 | Primitive | shadcn/ui elements (`src/components/ui`), catalogued but never copied | 37 |
-| Composite | one registry item per reusable component, e.g. `data-table`, `filter-bar`, `empty-state`, `confirm-dialog`, `team-switcher`, `log-panel`, `command-palette`, `editable-table` | 49 (30 approved, 19 experimental) |
+| Composite | one registry item per reusable component, e.g. `data-table`, `filter-bar`, `empty-state`, `confirm-dialog`, `team-switcher`, `log-panel`, `command-palette`, `editable-table` | 51 (30 approved, 21 experimental) |
 | Layout | structure, e.g. `workspace-frame-01` | 5 |
 | Template | complete examples assembled from components: `dashboard-01`, `data-view-01`, `forms-01`, `feedback-01`, `sidebar-07`, `desktop-01` | 6 |
 
@@ -40,8 +40,8 @@ npm install
 npm run dev        # http://localhost:5173 (catalog and previews)
 npm run build      # registry build, type-check, production build
 npm run lint
-npm test           # registry tooling: CLI, install flow, search-quality ratchet (129 tests)
-npm run test:browser   # UI behaviour in headless Chromium (35 tests; setup in docs/design/system.md)
+npm test           # registry tooling: CLI, install flow, search-quality ratchet (133 tests)
+npm run test:browser   # UI behaviour in headless Chromium (42 tests; setup in docs/design/system.md)
 ```
 
 Template previews are hash routes listed in `src/catalog/routes.ts` (for example `#reference-dashboard`, `#data-view-01`); component previews are `#preview/<id>`, rendered from `src/catalog/stories`.

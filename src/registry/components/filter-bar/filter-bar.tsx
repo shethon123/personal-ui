@@ -24,8 +24,10 @@ export type FacetOption = { value: string; label: string; /** Shown on chips, e.
 
 export type Facet = {
   id: string
-  /** Shown in the trigger and as "All {label}". */
+  /** Names the filter, for example "Company". */
   label: string
+  /** The choice that filters nothing. Default: "All {label}", or "All" on chips. Give the plural: "All companies". */
+  allLabel?: string
   options: FacetOption[]
   /** `select` (default) is a dropdown; `chips` is a row of quick-filter buttons, best for 2-5 options. */
   display?: "select" | "chips"
@@ -40,8 +42,10 @@ export type FilterBarProps = {
   /** Selected value per facet id; missing or `ALL` means no filter. */
   facetValues?: Record<string, string>
   onFacetChange?: (facetId: string, value: string) => void
-  /** Shows "Clear filters" when search or a facet is active. */
+  /** Shows "Clear filters" when search, a facet or one of the `children` is active. Clear those too. */
   onClear?: () => void
+  /** True while a filter among the `children` is active, for example a date range. */
+  otherFiltersActive?: boolean
   /** "Showing {shown} of {total}" summary. Omit both to hide. */
   shownCount?: number
   totalCount?: number
@@ -59,11 +63,12 @@ export function FilterBar({
   facetValues = {},
   onFacetChange,
   onClear,
+  otherFiltersActive = false,
   shownCount,
   totalCount,
   children,
 }: FilterBarProps) {
-  const active = search !== "" || facets.some((f) => (facetValues[f.id] ?? ALL) !== ALL)
+  const active = otherFiltersActive || search !== "" || facets.some((f) => (facetValues[f.id] ?? ALL) !== ALL)
 
   return (
     <div role="search" className="flex flex-wrap items-center gap-2">
@@ -89,6 +94,7 @@ export function FilterBar({
 
       {facets.map((facet) => {
         const value = facetValues[facet.id] ?? ALL
+        const allLabel = facet.allLabel ?? (facet.display === "chips" ? "All" : `All ${facet.label}`)
         if (facet.display === "chips") {
           return (
             <ToggleGroup
@@ -100,7 +106,7 @@ export function FilterBar({
               size="sm"
               aria-label={`Filter by ${facet.label}`}
             >
-              <ToggleGroupItem value={ALL}>All</ToggleGroupItem>
+              <ToggleGroupItem value={ALL}>{allLabel}</ToggleGroupItem>
               {facet.options.map((o) => (
                 <ToggleGroupItem key={o.value} value={o.value}>
                   {o.label}
@@ -117,13 +123,13 @@ export function FilterBar({
             onValueChange={(v) => {
               if (v !== null) onFacetChange?.(facet.id, v)
             }}
-            items={[{ label: `All ${facet.label}`, value: ALL }, ...facet.options]}
+            items={[{ label: allLabel, value: ALL }, ...facet.options]}
           >
             <SelectTrigger size="sm" className="w-auto min-w-32" aria-label={`Filter by ${facet.label}`}>
               <SelectValue placeholder={facet.label} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>All {facet.label}</SelectItem>
+              <SelectItem value={ALL}>{allLabel}</SelectItem>
               {facet.options.map((o) => (
                 <SelectItem key={o.value} value={o.value}>
                   {o.label}

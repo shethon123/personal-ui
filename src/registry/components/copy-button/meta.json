@@ -1,0 +1,38 @@
+{
+  "id": "copy-button",
+  "title": "Copy button",
+  "category": "actions",
+  "level": "composite",
+  "purpose": "Copy a text to the clipboard and say whether it worked.",
+  "scenarios": [
+    "copy an id or link",
+    "copy a code beside its value"
+  ],
+  "states": [
+    "default",
+    "disabled"
+  ],
+  "summary": "Button that says Copied only after the clipboard took the text, and says so when it did not.",
+  "tags": [
+    "copy",
+    "clipboard",
+    "button"
+  ],
+  "keywords": [
+    "copy to clipboard",
+    "copied feedback",
+    "copy link"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "copy-button",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "CopyButton"
+  ]
+}

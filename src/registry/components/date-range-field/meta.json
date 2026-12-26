@@ -1,0 +1,42 @@
+{
+  "id": "date-range-field",
+  "title": "Date range field",
+  "category": "inputs",
+  "level": "composite",
+  "purpose": "Take a first and a last day, to filter a list or set a period.",
+  "scenarios": [
+    "filter a list by date",
+    "report period"
+  ],
+  "states": [
+    "default",
+    "invalid",
+    "disabled"
+  ],
+  "summary": "From and To dates, either side open, with a message when the end is before the start.",
+  "tags": [
+    "date",
+    "range",
+    "period"
+  ],
+  "keywords": [
+    "date range filter",
+    "from and to",
+    "start and end date",
+    "between two dates"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "date-range-field",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "DateRangeField",
+    "rangeProblem",
+    "inDateRange"
+  ]
+}

@@ -7,7 +7,9 @@ import { CommandPalette } from "@/registry/components/command-palette/command-pa
 import { ConfirmDialog } from "@/registry/components/confirm-dialog/confirm-dialog"
 import { useDesktop } from "@/registry/components/desktop-adapter/use-desktop"
 import { FileUpload, type UploadItem } from "@/registry/components/file-upload/file-upload"
-import { FilterBar } from "@/registry/components/filter-bar/filter-bar"
+import { DateRangeField } from "@/registry/components/date-range-field/date-range-field"
+import type { DateRange } from "@/registry/components/date-range-field/date-range-field-rules"
+import { ALL, FilterBar } from "@/registry/components/filter-bar/filter-bar"
 import { ParameterPanel, type Parameter, type ParameterValue } from "@/registry/components/parameter-panel/parameter-panel"
 
 const PARAMETERS: Parameter[] = [
@@ -84,24 +86,31 @@ export function ConfirmDemo({ openNow, destructive }: { openNow: boolean; destru
   )
 }
 
-export function FilterDemo({ placeholder }: { placeholder: string }) {
+const NO_DATES: DateRange = { from: "", to: "" }
+
+export function FilterDemo({ placeholder, dates }: { placeholder: string; dates?: boolean }) {
   const [search, setSearch] = useState("")
-  const [status, setStatus] = useState("all")
+  const [status, setStatus] = useState(ALL)
+  const [range, setRange] = useState(NO_DATES)
   return (
     <FilterBar
       search={search}
       onSearchChange={setSearch}
       searchPlaceholder={placeholder}
-      facets={[{ id: "status", label: "Status", options: [{ value: "active", label: "Active", count: 12 }, { value: "paused", label: "Paused", count: 3 }] }]}
+      facets={[{ id: "status", label: "Status", allLabel: "All statuses", options: [{ value: "active", label: "Active", count: 12 }, { value: "paused", label: "Paused", count: 3 }] }]}
       facetValues={{ status }}
       onFacetChange={(_id, v) => setStatus(v)}
       onClear={() => {
         setSearch("")
-        setStatus("all")
+        setStatus(ALL)
+        setRange(NO_DATES)
       }}
+      otherFiltersActive={range.from !== "" || range.to !== ""}
       shownCount={12}
       totalCount={15}
-    />
+    >
+      {dates && <DateRangeField value={range} onValueChange={setRange} />}
+    </FilterBar>
   )
 }
 

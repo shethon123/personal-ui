@@ -200,7 +200,7 @@
       ],
       "meta": {
         "status": "approved",
-        "version": "1.1.0",
+        "version": "1.1.1",
         "platforms": [
           "web",
           "electron"
@@ -305,8 +305,8 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "button",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/copy-button"
       ],
       "files": [
         {
@@ -322,7 +322,7 @@
       ],
       "meta": {
         "status": "experimental",
-        "version": "1.0.1",
+        "version": "1.0.2",
         "platforms": [
           "web",
           "electron"
@@ -513,6 +513,42 @@
       "meta": {
         "status": "approved",
         "version": "1.1.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "copy-button",
+      "type": "registry:block",
+      "title": "Copy button",
+      "description": "Button that says Copied only after the clipboard took the text, and says so when it did not.",
+      "categories": [
+        "actions"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "button",
+        "@personal-ui/calm-theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/copy-button/copy-button.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/copy-button/copy-button.tsx"
+        },
+        {
+          "path": "src/registry/components/copy-button/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/copy-button/index.ts"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
         "platforms": [
           "web",
           "electron"
@@ -781,6 +817,48 @@
           "path": "src/registry/components/date-field/index.ts",
           "type": "registry:component",
           "target": "src/registry/components/date-field/index.ts"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "date-range-field",
+      "type": "registry:block",
+      "title": "Date range field",
+      "description": "From and To dates, either side open, with a message when the end is before the start.",
+      "categories": [
+        "inputs"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "field",
+        "@personal-ui/calm-theme",
+        "@personal-ui/date-field"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/date-range-field/date-range-field-rules.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/date-range-field/date-range-field-rules.ts"
+        },
+        {
+          "path": "src/registry/components/date-range-field/date-range-field.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/date-range-field/date-range-field.tsx"
+        },
+        {
+          "path": "src/registry/components/date-range-field/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/date-range-field/index.ts"
         }
       ],
       "meta": {
@@ -1098,7 +1176,7 @@
       ],
       "meta": {
         "status": "approved",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "platforms": [
           "web",
           "electron"
