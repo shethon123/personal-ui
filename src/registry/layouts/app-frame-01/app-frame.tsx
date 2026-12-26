@@ -56,6 +56,11 @@ export type AppFrameProps = {
   actions?: React.ReactNode
   /** Widest the page content gets. Default: `reading` when there is no navigation (a form or a task), otherwise `full`. */
   contentWidth?: "full" | "medium" | "reading"
+  /**
+   * Set to false when the content brings its own scrolling panes, for example a list beside its details. It then gets the
+   * whole page area, without padding: give it `h-full`.
+   */
+  pageScroll?: boolean
   /** Bar pinned under the page (Save and Cancel, Back and Next). Lines up with the content. */
   footer?: React.ReactNode
   children: React.ReactNode
@@ -163,7 +168,7 @@ function VerticalNav({ brand, nav, navEnd, activeId, activeSectionId, onNavigate
  * responds to its own width.
  */
 export function AppFrame(props: AppFrameProps) {
-  const { brand, nav, navEnd, activeId, activeSectionId, onNavigate, navigation = "sidebar", sectionPanel = false, title, actions, footer, children, className } = props
+  const { brand, nav, navEnd, activeId, activeSectionId, onNavigate, navigation = "sidebar", sectionPanel = false, pageScroll = true, title, actions, footer, children, className } = props
   const [ref, width] = useElementWidth()
   const narrow = width !== null && width < NARROW
   const [menuOpen, setMenuOpen] = React.useState(false)
@@ -282,8 +287,8 @@ export function AppFrame(props: AppFrameProps) {
             )}
             <main className="@container/page flex min-w-0 flex-1 flex-col">
               {/* `relative` keeps positioned content (screen-reader texts too) inside this box, or the window would scroll as well. */}
-              <div className="relative min-h-0 flex-1 overflow-auto">
-                <div className={cn("w-full p-4 @3xl/page:p-6", CONTENT_WIDTH[contentWidth])}>{children}</div>
+              <div className={cn("relative min-h-0 flex-1", pageScroll ? "overflow-auto" : "overflow-hidden")}>
+                <div className={cn("w-full", pageScroll ? "p-4 @3xl/page:p-6" : "h-full", CONTENT_WIDTH[contentWidth])}>{children}</div>
               </div>
               {footer && (
                 <footer className="shrink-0 border-t bg-card">

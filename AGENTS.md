@@ -3,6 +3,17 @@
 React 19 + TypeScript + Vite + Tailwind v4 + shadcn/ui (`base-nova`, Base UI primitives). Detail lives in
 `docs/design/system.md`; read it before changing tokens, adding a registry item, or writing UI behavior.
 
+## Same family, not the same app
+
+Apps built from this catalog share a design language (typography, colours, spacing, components) and behavior (keyboard,
+focus, states, dialogs). They do not share a layout: each keeps its own identity.
+
+- Choose a layout from the app's purpose and what people do in it. Navigation, arrangement, sizes and what stands out are
+  free. Do not add a sidebar, dashboard or cards because other apps have them.
+- UX patterns (`npm run ui -- patterns`) are starting points for whole screens, not templates: adapt, combine, extend or
+  leave them out. Usability comes before following one. When none suits, design a custom layout from catalog components.
+- Detail, and how to add a pattern: `docs/design/patterns.md`.
+
 ## Component-first development
 
 The catalog has four levels: **primitive** (shadcn/ui elements), **composite** (components built from primitives),
@@ -30,11 +41,12 @@ tokens, add another UI framework, write redundant styling, force every app into 
 catalog (items, categories, status) without review. Prefer `approved` items; use `experimental` ones when nothing
 approved fits and say so. If you had to create UI the catalog lacks, list it under "Catalog candidates" in your report.
 Guides: `docs/ai-integration.md` (for app repositories, short), `docs/contributing.md` (adding to the catalog),
+`docs/design/patterns.md` (choosing and adapting layouts),
 `docs/design/system.md` (design and registry detail).
 
 `npm run ui -- report --only <folder>` shows what a feature reused. Browse visually at http://localhost:5173
-(Components, Templates, Collections); every component has a preview with properties, states, light and dark, and both
-densities.
+(Patterns, Components, Templates, Collections); every component has a preview with properties, states, light and dark,
+and both densities.
 
 ## Commands
 
@@ -50,6 +62,7 @@ densities.
 
 - `src/components/ui/` shadcn primitives (catalogued in `src/registry/primitives.json`, never copied into the registry).
 - `src/registry/components/<id>/` composites, one registry item per component. `src/registry/layouts/<id>/` layouts.
+  `src/registry/patterns/<id>/` patterns: a description and an example, never installed and never imported by an item.
   `src/registry/blocks/<id>/` templates, which only compose components (a template must not require another template).
 - `src/catalog/` the catalog app (opens at `/`), `stories/` (one preview story per component and primitive),
   `previews/` and `mock/` (template previews). Stories and mock data never go inside a registry item.

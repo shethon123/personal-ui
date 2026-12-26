@@ -29,6 +29,12 @@ unasked.
 10. **Submit for review.** Open a pull request with: what it is for, the search you ran, screenshots (light, dark,
     compact), and anything unusual. Status stays `experimental` until the owner approves.
 
+## Patterns
+
+A pattern describes a kind of screen and never adds a component. When to write one, its files and its tests:
+`docs/design/patterns.md`, "Adding a pattern". If its example needs a part the catalog lacks, add that part first, by the
+steps above.
+
 ## Approval
 
 The owner reviews against the acceptance list (renders alone and in a layout; both themes and densities; keyboard;

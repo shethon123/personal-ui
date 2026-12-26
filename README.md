@@ -1,7 +1,8 @@
 # personal-ui
 
-A private, agent-friendly UI design system and component registry. It gives every app I build the same look, the same
-behavior and the same reusable building blocks, so a new app starts from approved parts instead of from scratch.
+A private, agent-friendly UI design system and component registry. It gives every app I build the same design language, the
+same behavior and the same reusable building blocks, so a new app starts from approved parts instead of from scratch. It does
+not give them the same layout: each app keeps its own identity.
 
 Built with React 19, TypeScript, Vite, Tailwind v4 and shadcn/ui (`base-nova` style, Base UI primitives).
 
@@ -15,6 +16,9 @@ Built with React 19, TypeScript, Vite, Tailwind v4 and shadcn/ui (`base-nova` st
   states, light and dark, comfortable and compact), typed props, source, install commands and approval status;
   complete example apps are in a separate Templates section. Select components and export them as a collection
   manifest.
+- **UX patterns.** Recipes for whole screens, chosen by what people do: the behavior to keep, what is free to change, and a
+  tested example. Starting points, not templates; an app may combine them, change them or design its own layout. See
+  [`docs/design/patterns.md`](docs/design/patterns.md).
 - **An agent CLI.** Coding agents search the catalog at component level, read typed props and install items without
   reading source files, which keeps generated apps consistent. Rules for agents are in [`AGENTS.md`](AGENTS.md).
 - **A desktop starter.** An Electron + React starter with secure IPC, dialogs, settings, logging, packaging and tests, in
@@ -29,6 +33,8 @@ Built with React 19, TypeScript, Vite, Tailwind v4 and shadcn/ui (`base-nova` st
 | Layout | structure, e.g. `workspace-frame-01` | 5 |
 | Template | complete examples assembled from components: `dashboard-01`, `data-view-01`, `forms-01`, `feedback-01`, `sidebar-07`, `desktop-01` | 6 |
 
+Patterns are not a level, because there is nothing to install. There are 2: `task-focused` and `master-detail`.
+
 New items start as `experimental` until approved. Each item has typed props, an `example.tsx`, a `meta.json` (level,
 purpose, scenarios, states) and a catalog story, and must pass `npm run registry:check` (no app-level imports, no
 Electron or Node, no hardcoded colours). The template ids keep working and now compose the components.
@@ -40,8 +46,8 @@ npm install
 npm run dev        # http://localhost:5173 (catalog and previews)
 npm run build      # registry build, type-check, production build
 npm run lint
-npm test           # registry tooling: CLI, install flow, search-quality ratchet (133 tests)
-npm run test:browser   # UI behaviour in headless Chromium (42 tests; setup in docs/design/system.md)
+npm test           # registry tooling: CLI, install flow, search-quality ratchet (145 tests)
+npm run test:browser   # UI behaviour in headless Chromium (56 tests; setup in docs/design/system.md)
 ```
 
 Template previews are hash routes listed in `src/catalog/routes.ts` (for example `#reference-dashboard`, `#data-view-01`); component previews are `#preview/<id>`, rendered from `src/catalog/stories`.
@@ -69,6 +75,7 @@ To see what a session cost in time, tokens and checks: `node scripts/build-stats
 ## Using the CLI
 
 ```bash
+npm run ui -- patterns                                 # starting points for whole screens; add an id to read one
 npm run ui -- search "filter bar" --level composite    # find one component (or --level primitive|layout|template)
 npm run ui -- info filter-bar                          # typed props, states and example for one item
 npm run ui -- install filter-bar                       # install and record in personal-ui.manifest.json
@@ -83,6 +90,7 @@ npm run ui -- report --only src/features/my-app        # what was reused
 src/components/ui/        shadcn primitives
 src/registry/components/  reusable components (index.ts, example.tsx, meta.json each)
 src/registry/layouts/     reusable layouts
+src/registry/patterns/    UX patterns (pattern.json and example.tsx; described, never installed)
 src/registry/blocks/      templates (complete examples built from the components)
 src/catalog/              catalog app, component stories, template previews, mock data
 scripts/                  registry build, agent CLI and new-app

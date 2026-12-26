@@ -11,6 +11,8 @@ Review; do not fix anything until the owner has seen the result.
 3. Go through "Done when" line by line in the running app (`pnpm run web`, or the e2e helpers for native features). Each
    is **met**, **not met** or **not checked**, with what you saw. Then try what people do by accident: empty, huge and
    malformed input, cancelling, closing halfway, keyboard only, light and dark, compact density, a narrow window.
+   Is each screen arranged for what people do on it? Report what gets in their way, not that a screen differs from a pattern
+   or from the owner's other apps.
 4. Check the code against "Rules" and "Electron boundary" in `AGENTS.md`, and that nothing under "Not included" was built.
 5. Find catalog gaps: `node scripts/ui.mjs report --only src/features` lists UI written here. A gap is a piece another app
    could use as it is. Search for it again in two or three wordings with `--include-experimental` and list it in

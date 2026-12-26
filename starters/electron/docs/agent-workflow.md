@@ -18,6 +18,13 @@ estimates of text size, not billed usage; measure real usage before claiming sav
 
 Add `--stats` to any command to print a rough token estimate (characters / 4; an estimate, not billed usage).
 
+## Choosing a layout
+
+Components come from searching; a layout comes from the work. `node scripts/ui.mjs patterns` (about 260 tokens) lists starting
+points for whole screens. `patterns <id>` separates the behavior to keep (focus, saving, errors) from what is free
+(navigation, arrangement, sizes). Mix them, change them, or design a custom layout from catalog components: the owner's apps
+share a design language, not a floor plan.
+
 ## Searching well
 
 - Describe the UI, not the app: "searchable table with filters", "split pane with a details panel", "confirm before
@@ -35,6 +42,7 @@ Finish every task with this report:
 
 ```
 ## Plan
+- Layout: <the pattern you started from and what you changed, or "custom", and why it suits the workflow>
 - <registry id>: <why it fits>      (one line per item; say if any is experimental and why that is allowed)
 - Not covered by the registry: <what you had to write>
 

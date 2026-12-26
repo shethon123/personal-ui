@@ -93,8 +93,12 @@ Comfortable is the default.
 - Brief feedback: one short sonner toast, only when the result is not already visible.
 
 **Responsive**
-- Split panes stack below the mobile breakpoint; tables scroll horizontally, or give columns a `priority` so they move under the first one; toolbars wrap, with filters taking
+- `master-detail-01` shows one pane at a time below 640px of its own width; `workspace-split-01` stacks its panes below the mobile breakpoint of the window; tables scroll horizontally, or give columns a `priority` so they move under the first one; toolbars wrap, with filters taking
   the full row on narrow widths; the sidebar becomes a sheet on mobile.
+
+**Layout**
+- These rules, the tokens and the components are what apps share. The arrangement of a screen is not: see
+  `docs/design/patterns.md` for the starting points and for what each app decides itself.
 
 ## 6. Component contract
 
@@ -133,6 +137,8 @@ The catalog app is the default screen (`/`, or `#/catalog`). It is organised aro
 - **Layout lab** (`#/catalog/lab`): layouts under review, in `src/catalog/lab/`. Drafts are not registry items, so search and
   install never see them. Pick a layout and preset in its toolbar; the inspector adjusts the preset. Once the owner approves a draft it moves to `src/registry/layouts/<id>` by the usual steps
   and stays in the lab as a registered layout (`app-frame-01`, `workspace-frame-01` and `command-stage-01` so far).
+- **Patterns** (`#/catalog/patterns`): recipes for whole screens (`src/registry/patterns/<id>`), each with its behavior, what
+  is free to change and a live example. They are not items: no level, status or install, and not in search.
 - **Templates**: the complete example apps, kept apart, each with a live full-page preview.
 - **Component page**: a live preview in a frame, with a state switcher (the states from the component's metadata),
   light, dark or both side by side, comfortable, compact or both, full or narrow width, and a Properties panel that
@@ -225,6 +231,7 @@ ships through the registry itself (`shadcn add @personal-ui/ui-cli`), so any pro
 
 | Command | What it does | Measured output (estimate: chars / 4) |
 |---|---|---|
+| `patterns [<id>]` | starting points for whole screens, by workflow; with an id its behavior, freedom and example | about 130 tokens per pattern; one with its example 1,900, without it 600 |
 | `categories` | categories with ids, plus counts by level | small |
 | `search "<words>"` | top matches across primitives, composites, layouts and templates; `--level`, `--category`, `--state`, `--platform`; approved only unless `--include-experimental`; says what it holds back | 70 to 110 tokens |
 | `info <id>` | level, purpose, scenarios, states, import path, typed props, exported types, dependencies, type-checked example | 580 to 1,150 tokens |
@@ -243,8 +250,8 @@ leaving a half install). After installing it checks that every file the item dec
 manifest. Unapproved items, and approved items that depend on unapproved ones, are refused.
 
 **Data it reads** (built by `npm run registry:build`, served next to the items): `r/index.json` (the search index, about
-5 KB for the whole catalog) and `r/docs/<id>.json` (props, types, example, files). Props and types come from the
-TypeScript types; the example is each item's `example.tsx`.
+5 KB for the whole catalog), `r/patterns.json` and `r/docs/<id>.json` (props, types, example, files). Props and types
+come from the TypeScript types; the example is each item's `example.tsx`.
 
 **Search quality** is measured, not assumed (`tests/cli/search-quality.test.ts`, run by `npm test`): keyword ranking
 with a synonym table, rarer-word weighting, and a rule that most of the query's words must match.

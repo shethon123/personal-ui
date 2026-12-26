@@ -33,8 +33,11 @@ export type Story = {
   main?: string
   /** Props merged over the controls when a state is chosen. A state without an entry is handled inside `render`. */
   states?: Record<string, Props>
-  /** "fill" gives shells a fixed-height area; "padded" (default) centres small components with padding. */
-  frame?: "padded" | "fill"
+  /**
+   * "fill" gives shells a fixed-height area; "padded" (default) centres small components with padding. "window" leaves the
+   * whole frame to a complete screen that uses `h-svh`; whoever embeds the preview decides its height.
+   */
+  frame?: "padded" | "fill" | "window"
   /** States that need room (open dialogs and menus) get the fixed-height frame even when `frame` is "padded". */
   fillStates?: string[]
   render: (props: Props, ctx: StoryContext) => ReactNode

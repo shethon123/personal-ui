@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { BoxesIcon, FlaskConicalIcon, HeartPulseIcon, ShoppingBasketIcon, LayersIcon, LayoutGridIcon, SearchIcon } from "lucide-react"
+import { BoxesIcon, FlaskConicalIcon, HeartPulseIcon, ShoppingBasketIcon, LayersIcon, LayoutGridIcon, RouteIcon, SearchIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
@@ -15,7 +15,8 @@ import { CollectionsPage } from "./CollectionsPage"
 import { useCollections } from "@/catalog/collections/store"
 import { GalleryPage } from "./GalleryPage"
 import { OverviewPage } from "./OverviewPage"
-import { components, everything, findItem, healthSummary } from "./registry-data"
+import { PatternsPage } from "./PatternsPage"
+import { components, everything, findItem, healthSummary, patterns } from "./registry-data"
 import { go, href, parseHash, useHash, type Route } from "./router"
 
 function Palette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -31,6 +32,7 @@ function Palette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: b
           <CommandEmpty>No results.</CommandEmpty>
           <CommandGroup heading="Pages">
             <CommandItem onSelect={() => pick(href.overview())}>Overview</CommandItem>
+            <CommandItem onSelect={() => pick(href.patterns())}>Patterns</CommandItem>
             <CommandItem onSelect={() => pick(href.gallery())}>Components</CommandItem>
             <CommandItem onSelect={() => pick(href.templates())}>Templates</CommandItem>
             <CommandItem onSelect={() => pick(href.collections())}>Collections</CommandItem>
@@ -52,7 +54,7 @@ function Palette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: b
   )
 }
 
-const TITLES: Record<Route["name"], string> = { overview: "Overview", gallery: "Components", item: "Item", collections: "Collections", foundation: "Foundations", health: "Registry health", lab: "Layout lab" }
+const TITLES: Record<Route["name"], string> = { overview: "Overview", gallery: "Components", item: "Item", collections: "Collections", foundation: "Foundations", health: "Registry health", lab: "Layout lab", patterns: "Patterns" }
 
 export function CatalogApp() {
   const hash = useHash()
@@ -104,6 +106,7 @@ export function CatalogApp() {
             }}
             navMain={[
               { title: "Overview", icon: <LayoutGridIcon />, isActive: route.name === "overview", url: href.overview() },
+              { title: `Patterns (${patterns.length})`, icon: <RouteIcon />, isActive: route.name === "patterns", url: href.patterns() },
               { title: `All components (${components.length})`, icon: <BoxesIcon />, isActive: inComponents, url: href.gallery() },
               { title: `Collections (${saved.length})`, icon: <ShoppingBasketIcon />, isActive: route.name === "collections", url: href.collections() },
               { title: failing ? `Health (${failing} failing)` : "Health", icon: <HeartPulseIcon />, isActive: route.name === "health", url: href.health() },
@@ -140,6 +143,7 @@ export function CatalogApp() {
         {route.name === "gallery" && <GalleryPage key={`${route.scope}?${route.query.toString()}`} scope={route.scope} query={route.query} />}
         {route.name === "item" && <LazyRoute key="item"><pages.item key={route.id} id={route.id} /></LazyRoute>}
         {route.name === "foundation" && <LazyRoute key="foundation"><pages.foundation key={route.id} id={route.id} /></LazyRoute>}
+        {route.name === "patterns" && <PatternsPage key={route.id} id={route.id} />}
         {route.name === "collections" && <CollectionsPage />}
         {route.name === "health" && <LazyRoute key="health"><pages.health /></LazyRoute>}
         {route.name === "lab" && <LazyRoute key="lab"><pages.lab id={route.id} /></LazyRoute>}

@@ -9,7 +9,8 @@
 
 ## Screens and components
 
-<!-- Screen: layout and registry ids, one line on why. Then what must be written because the catalog lacks it. -->
+<!-- Screen: what people do there; the pattern it starts from and what differs, or "custom" and why; layout and registry
+     ids. Then what must be written because the catalog lacks it. -->
 
 ## Steps
 

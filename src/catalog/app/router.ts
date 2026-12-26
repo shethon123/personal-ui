@@ -8,6 +8,7 @@ export type Route =
   | { name: "collections" }
   | { name: "health" }
   | { name: "lab"; id?: string }
+  | { name: "patterns"; id?: string }
 
 /** Catalog routes look like `#/catalog/items/<id>`; an empty hash is the overview. */
 export function parseHash(hash: string): Route | null {
@@ -24,6 +25,7 @@ export function parseHash(hash: string): Route | null {
   if (parts[1] === "collections") return { name: "collections" }
   if (parts[1] === "health") return { name: "health" }
   if (parts[1] === "lab") return { name: "lab", id: parts[2] ? decodeURIComponent(parts[2]) : undefined }
+  if (parts[1] === "patterns") return { name: "patterns", id: parts[2] ? decodeURIComponent(parts[2]) : undefined }
   return { name: "overview" }
 }
 
@@ -35,6 +37,7 @@ export const href = {
   foundation: (id: string) => `#/catalog/foundations/${encodeURIComponent(id)}`,
   collections: () => "#/catalog/collections",
   health: () => "#/catalog/health",
+  patterns: (id?: string) => `#/catalog/patterns${id ? `/${encodeURIComponent(id)}` : ""}`,
   lab: (id?: string) => `#/catalog/lab${id ? `/${encodeURIComponent(id)}` : ""}`,
 }
 

@@ -384,6 +384,41 @@ export function formatInfo(docs, options = {}) {
   return lines.join("\n")
 }
 
+// ------------------------------------------------------------------ patterns
+
+/** @typedef {{ id: string, title: string, summary: string, useWhen: string[], considerInstead: string[], behavior: string[], flexible: string[], uses: { items: string[], primitives: string[] }, preview: string, example: string }} Pattern */
+
+/** Printed with every pattern, since that is where the choice is made. */
+const PATTERN_NOTE = "Patterns are starting points, not templates. Choose by what people do in the app, then adapt, combine or extend them, or use none:\nif nothing here suits the workflow, design your own layout from catalog components. Usability comes before following a pattern."
+
+/** @param {Pattern[]} patterns */
+export function formatPatterns(patterns) {
+  const entries = patterns.map((p) => [`${p.id}  ${p.summary}`, ...p.useWhen.map((u) => `   - ${u}`), `   Made with: ${p.uses.items.join(", ")}`].join("\n"))
+  return [PATTERN_NOTE, ...entries, `Next: ${CMD} patterns <id> for its behavior, what is free to change, and an example.`].join("\n\n")
+}
+
+/**
+ * @param {Pattern} p
+ * @param {{ example?: boolean }} [options]
+ */
+export function formatPattern(p, options = {}) {
+  const list = (/** @type {string} */ heading, /** @type {string[]} */ lines) => ["", heading, ...lines.map((l) => `  - ${l}`)]
+  const lines = [
+    `${p.id}  ${p.title}  (pattern: a recipe, not something to install)`,
+    p.summary,
+    ...list("Use when:", p.useWhen),
+    ...list("Consider instead:", p.considerInstead),
+    ...list("Behavior to keep, so apps feel familiar:", p.behavior),
+    ...list("Free to change, so the app keeps its own identity:", p.flexible),
+    "",
+    `The example uses: ${[...p.uses.items, ...p.uses.primitives].join(", ")}`,
+    `Install what your version needs, for example: ${CMD} install ${p.uses.items.join(" ")}`,
+  ]
+  if (p.example && options.example !== false) lines.push("", "Example (one way to do it):", "```tsx", p.example.trimEnd(), "```")
+  lines.push("", `Live preview: #${p.preview} in the personal-ui app`, "", PATTERN_NOTE)
+  return lines.join("\n")
+}
+
 // ------------------------------------------------------------------ install planning
 
 /**
@@ -605,6 +640,8 @@ export function formatReport(r) {
 
 const HELP = `ui: find and install personal-ui design-system items. Run as: ${CMD} <command>
 
+  patterns [<id>] [--no-example] [--json]
+                                     starting points for whole screens, chosen by workflow; with an id: behavior, freedom, example
   categories                      categories and item counts
   search <words> [options]        top matches (approved items only by default); finds primitives, composites, layouts, templates
       --level <primitive|composite|layout|template>  --category <name>  --state <loading|empty|error|...>
@@ -678,6 +715,23 @@ export async function run(argv, overrides = {}) {
         const close = index.items.map((i) => i.id).filter((i) => i.includes(id) || id.includes(i))
         throw new Error(`No item called "${id}".${close.length ? ` Did you mean ${close.join(", ")}?` : ` Known items: ${index.items.map((i) => i.id).join(", ")}.`}`, { cause: e })
       }
+    }
+
+    if (command === "patterns") {
+      /** @type {Pattern[]} */
+      let patterns
+      try {
+        patterns = (await loadJson(registry, "patterns")).patterns
+      } catch (e) {
+        await getIndex() // An unreachable registry reports that itself; what is left is a registry built before patterns.
+        throw new Error(`This registry has no patterns. Choose a layout with: ${CMD} search "<words>" --level layout`, { cause: e })
+      }
+      const id = rest[0]
+      const pattern = patterns.find((p) => p.id === id)
+      if (id && !pattern) throw new Error(`No pattern called "${id}". Patterns: ${patterns.map((p) => p.id).join(", ")}.`)
+      if (args.flags.json) print(JSON.stringify(pattern ?? patterns.map(({ example: _example, ...p }) => p), null, 1))
+      else print(pattern ? formatPattern(pattern, { example: !args.flags["no-example"] }) : formatPatterns(patterns))
+      return 0
     }
 
     if (command === "categories") {

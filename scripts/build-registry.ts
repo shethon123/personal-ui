@@ -4,7 +4,8 @@
  *   node scripts/build-registry.ts            write registry.json and the catalog index
  *   node scripts/build-registry.ts --check    exit 1 if any health check fails
  *
- * Inputs : src/registry/{blocks,layouts}/<id>/meta.json and the item's source files
+ * Inputs : src/registry/{components,blocks,layouts}/<id>/meta.json and the item's source files
+ *          src/registry/patterns/<id>/pattern.json and example.tsx (recipes: described and shown, never installed)
  * Outputs: registry.json (shadcn schema; `shadcn build` turns it into public/r/*.json)
  *          src/catalog/registry-index.generated.json (compact index + health report)
  *
@@ -17,8 +18,11 @@ import fs from "node:fs"
 import path from "node:path"
 import ts from "typescript"
 
+import { PATTERN_LISTS, patternProblems, type PatternText } from "./pattern-rules.ts"
+
 const ROOT = process.cwd()
 const ITEM_ROOTS = ["src/registry/components", "src/registry/blocks", "src/registry/layouts"]
+const PATTERNS_DIR = "src/registry/patterns"
 const PRIMITIVES_FILE = "src/registry/primitives.json"
 const CATEGORIES_FILE = "src/registry/categories.json"
 const NAMESPACE = "@personal-ui"
@@ -394,6 +398,35 @@ for (const name of uiFiles.filter((n) => primitiveMeta[n])) {
   })
 }
 
+// ---------------------------------------------------------------- patterns (recipes made of items; no code of their own to install)
+const patternIndex: Record<string, unknown>[] = []
+for (const folder of exists(PATTERNS_DIR) ? fs.readdirSync(path.join(ROOT, PATTERNS_DIR)).sort() : []) {
+  const dir = `${PATTERNS_DIR}/${folder}`
+  const example = `${dir}/example.tsx`
+  const absent = [`${dir}/pattern.json`, example].filter((f) => !exists(f))
+  if (absent.length) {
+    record("pattern", folder, "fail", `missing ${absent.join(" and ")}`)
+    continue
+  }
+  const p = JSON.parse(read(`${dir}/pattern.json`)) as PatternText
+  // Its parts are read from the example's imports, so what the pattern says it is made of cannot drift.
+  const a = analyse({ dir, kind: "component", meta: { id: folder } as Meta, sources: [example] })
+  const requires = [...a.requires].sort()
+  const problems = patternProblems(p, {
+    folder,
+    uses: requires,
+    exported: exportsOf(example).map((s) => s.name),
+    statusOf: new Map(items.map((i) => [i.meta.id, i.meta.status])),
+    taken: new Set([...ids, ...uiFiles]),
+    storyIds,
+  })
+  for (const problem of problems) record("pattern", folder, "fail", problem)
+  if (!problems.length) record("pattern", folder, "pass", "complete, previewed, and made only of approved items")
+  const primitives = [...a.shadcn, ...[...a.ships].map((f) => path.basename(f, ".tsx"))].filter((n) => uiFiles.includes(n)).sort()
+  const lists = Object.fromEntries(PATTERN_LISTS.map((key) => [key, p[key] ?? []]))
+  patternIndex.push({ id: p.id, title: p.title, summary: p.summary, ...lists, uses: { items: requires, primitives }, preview: `preview/pattern-${folder}`, example: read(example) })
+}
+
 // ---------------------------------------------------------------- build registry.json
 function cssBlock(css: string, selector: string) {
   const start = css.indexOf(`${selector} {`)
@@ -530,6 +563,7 @@ const index = {
   categories: orderedCategories([...items.map((i) => i.meta.category), ...Object.values(primitiveMeta).map((p) => p.category)]),
   items: indexItems,
   primitives: primitiveIndex,
+  patterns: patternIndex,
   levels: LEVELS.map((level) => ({ level, count: level === "primitive" ? primitiveIndex.length : items.filter((i) => i.meta.level === level).length })),
   health: checks.map((c, i) => ({ key: i + 1, ...c })),
 }
@@ -578,6 +612,8 @@ fs.writeFileSync(
     1,
   )}\n`,
 )
+// Patterns are not search results: `ui patterns` lists them, so they cannot push an item out of a search.
+fs.writeFileSync(path.join(agentDir, "patterns.json"), `${JSON.stringify({ version: 1, patterns: patternIndex }, null, 1)}\n`)
 for (const i of agentItems) {
   const primitive = field(i, "level") === "primitive"
   fs.writeFileSync(

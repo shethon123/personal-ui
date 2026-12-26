@@ -1,0 +1,30 @@
+{
+  "id": "task-focused",
+  "title": "Task-focused",
+  "summary": "One thing to finish, then leave: create something, set something up, send something.",
+  "useWhen": [
+    "The task has a clear start and end",
+    "Moving to another part of the app halfway would be a mistake or a distraction",
+    "The whole app does one job"
+  ],
+  "considerInstead": [
+    "Reading or handling many items in a row: master-detail",
+    "One or two fields: a dialog over the current screen",
+    "Something people keep open and work on for a long time: an editor with tools around it (workspace-frame-01)"
+  ],
+  "behavior": [
+    "It is a real form: Enter submits it, and the main button names the result (\"Send report\", not \"OK\").",
+    "Validate on submit, then live. A failed submit moves the focus to the first field that needs attention.",
+    "A failed save keeps everything that was typed and says what to do, with Retry.",
+    "Leaving asks first only when something would be lost, also when the window is closed. An untouched form just closes.",
+    "The focus moves into the task when it opens, and back to the control that opened it afterwards.",
+    "The main action stays in view while the form scrolls."
+  ],
+  "flexible": [
+    "Navigation: leave it out for a short task, keep it for an editor people move in and out of.",
+    "Where it opens: a screen of its own, a sheet or a panel beside the work it belongs to.",
+    "Width and arrangement: one column reads best, but a preview, a summary or a second column may earn its place.",
+    "Several steps: show \"Step 2 of 4\" (progress), keep what was entered when going back, and move the focus to each step's heading.",
+    "Header, wording, illustration and density: let them suit the app."
+  ]
+}

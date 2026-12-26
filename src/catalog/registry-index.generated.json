@@ -57,7 +57,7 @@
         "electron"
       ],
       "status": "approved",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "source": "original",
       "license": "private project terms",
       "example": "import * as React from \"react\"\nimport { InboxIcon, LayersIcon, SettingsIcon } from \"lucide-react\"\n\nimport { AppFrame } from \"@/registry/layouts/app-frame-01/app-frame\"\n\n/** A whole app: change `navigation` to \"rail\", \"top\" or \"none\" and the same items follow. Give the parent a height. */\nexport function Example() {\n  const [place, setPlace] = React.useState({ id: \"inbox\", section: \"open\" })\n  return (\n    <div className=\"h-svh\">\n      <AppFrame\n        navigation=\"sidebar\"\n        brand={{ name: \"My app\", icon: <LayersIcon className=\"size-5\" /> }}\n        nav={[{ id: \"inbox\", label: \"Inbox\", icon: <InboxIcon />, sections: [{ id: \"open\", label: \"Open\" }, { id: \"done\", label: \"Done\" }] }]}\n        navEnd={[{ id: \"settings\", label: \"Settings\", icon: <SettingsIcon /> }]}\n        activeId={place.id}\n        activeSectionId={place.section}\n        // Choosing an item without a section gives `undefined`: pick the item's first one.\n        onNavigate={(id, section) => setPlace({ id, section: section ?? (id === \"inbox\" ? \"open\" : \"\") })}\n        title=\"Inbox\"\n        contentWidth=\"medium\"\n      >\n        <p className=\"text-sm\">The page scrolls; the header stays.</p>\n      </AppFrame>\n    </div>\n  )\n}\n",
@@ -152,6 +152,12 @@
             "description": "Widest the page content gets. Default: `reading` when there is no navigation (a form or a task), otherwise `full`."
           },
           {
+            "name": "pageScroll",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Set to false when the content brings its own scrolling panes, for example a list beside its details. It then gets the whole page area, without padding: give it `h-full`."
+          },
+          {
             "name": "footer",
             "type": "React.ReactNode",
             "required": false,
@@ -241,7 +247,7 @@
         {
           "path": "src/registry/layouts/app-frame-01/app-frame.tsx",
           "type": "registry:component",
-          "lines": 318
+          "lines": 323
         },
         {
           "path": "src/registry/layouts/app-frame-01/index.ts",
@@ -6505,7 +6511,7 @@
         "electron"
       ],
       "status": "approved",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "source": "original",
       "license": "private project terms",
       "example": "import * as React from \"react\"\n\nimport { MasterDetail } from \"@/registry/layouts/master-detail-01/master-detail\"\n\n/** A list of items with the chosen one shown beside it. */\nexport function Example() {\n  const [selected, setSelected] = React.useState<string | null>(null)\n  return (\n    <MasterDetail\n      hasSelection={selected !== null}\n      onBack={() => setSelected(null)}\n      list={\n        <ul>\n          {[\"Alpha\", \"Beta\", \"Gamma\"].map((n) => (\n            <li key={n}>\n              <button type=\"button\" className=\"w-full px-3 py-2 text-left text-sm hover:bg-muted\" onClick={() => setSelected(n)}>\n                {n}\n              </button>\n            </li>\n          ))}\n        </ul>\n      }\n      detail={<div className=\"p-4 text-sm\">Details of {selected}</div>}\n    />\n  )\n}\n",
@@ -6525,7 +6531,7 @@
             "name": "list",
             "type": "React.ReactNode",
             "required": true,
-            "description": "The list or table of items. Owns its own scrolling."
+            "description": "The list or table of items. Owns its own scrolling. Stays mounted while a narrow layout shows the details."
           },
           {
             "name": "detail",
@@ -6537,13 +6543,13 @@
             "name": "hasSelection",
             "type": "boolean",
             "required": true,
-            "description": "Whether an item is selected. On narrow screens this decides which pane is visible."
+            "description": "Whether an item is selected. In a narrow layout this decides which pane is visible."
           },
           {
             "name": "onBack",
             "type": "(() => void) | undefined",
             "required": false,
-            "description": "Called by the Back button on narrow screens; clear the selection here."
+            "description": "Called by the Back button in a narrow layout; clear the selection here."
           },
           {
             "name": "backLabel",
@@ -6555,13 +6561,13 @@
             "name": "emptyDetail",
             "type": "React.ReactNode",
             "required": false,
-            "description": "Shown in the detail pane when nothing is selected (wide screens only)."
+            "description": "Shown in the detail pane when nothing is selected (wide layouts only)."
           },
           {
             "name": "listWidth",
             "type": "\"sm\" | \"lg\" | \"md\" | undefined",
             "required": false,
-            "description": "Width of the list pane on wide screens."
+            "description": "Width of the list pane in a wide layout."
           },
           {
             "name": "className",
@@ -6575,11 +6581,12 @@
       "dependencies": {
         "npm": [],
         "shadcn": [
-          "button",
-          "use-mobile"
+          "button"
         ],
         "requires": [],
-        "ships": []
+        "ships": [
+          "src/hooks/use-element-width.ts"
+        ]
       },
       "files": [
         {
@@ -6590,7 +6597,12 @@
         {
           "path": "src/registry/layouts/master-detail-01/master-detail.tsx",
           "type": "registry:component",
-          "lines": 65
+          "lines": 96
+        },
+        {
+          "path": "src/hooks/use-element-width.ts",
+          "type": "registry:hook",
+          "lines": 18
         }
       ],
       "install": {
@@ -13416,6 +13428,97 @@
       }
     }
   ],
+  "patterns": [
+    {
+      "id": "master-detail",
+      "title": "Master-detail",
+      "summary": "Go through many items while reading or handling one at a time, without losing the place in the list.",
+      "useWhen": [
+        "People open several items in one visit",
+        "A name and a line of text are enough to choose an item",
+        "The details are for reading and quick actions"
+      ],
+      "considerInstead": [
+        "Comparing items by several values: a full-width data-table that opens a record on its own page",
+        "Long edits: open the task-focused pattern from the details",
+        "People who know what they want and type its name: command-stage-01"
+      ],
+      "behavior": [
+        "The list and the details scroll separately, and a newly opened item starts at its top.",
+        "Choosing an item keeps the focus in the list, so people can go on to the next one. The open item is marked with aria-current.",
+        "Where there is little room, one pane shows at a time. Back returns to the same item, scroll position and filter.",
+        "Deleting asks first, then moves the focus to the item that takes its place.",
+        "Say why a pane is empty: no items yet, no matches, or nothing chosen. Show loading and errors inside the pane they belong to."
+      ],
+      "flexible": [
+        "The list can be plain rows, cards, thumbnails, a tree-view or a narrow data-table.",
+        "Either pane can lead: a slim list beside a large document, or a wide list with a small summary.",
+        "Let people resize the panes with workspace-split-01, or add a third with workspace-frame-01.",
+        "Around it: a sidebar, a top bar, tabs or nothing at all. It can also be one part of a larger screen.",
+        "The first item can be open from the start when there is nothing useful to say without one."
+      ],
+      "uses": {
+        "items": [
+          "app-frame-01",
+          "confirm-dialog",
+          "empty-state",
+          "key-value-list",
+          "master-detail-01"
+        ],
+        "primitives": [
+          "button",
+          "input"
+        ]
+      },
+      "preview": "preview/pattern-master-detail",
+      "example": "import * as React from \"react\"\nimport { MicIcon, Trash2Icon } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Input } from \"@/components/ui/input\"\nimport { cn } from \"@/lib/utils\"\nimport { ConfirmDialog } from \"@/registry/components/confirm-dialog/confirm-dialog\"\nimport { EmptyState } from \"@/registry/components/empty-state/empty-state\"\nimport { KeyValueList } from \"@/registry/components/key-value-list/key-value-list\"\nimport { AppFrame } from \"@/registry/layouts/app-frame-01/app-frame\"\nimport { MasterDetail } from \"@/registry/layouts/master-detail-01/master-detail\"\n\ntype Recording = { id: string; title: string; place: string; length: string; notes: string }\nconst RECORDINGS: Recording[] = [\"Dawn chorus\", \"Harbour bells\", \"Night train\", \"Rain on tin\", \"Market square\", \"Beehive\", \"Old lift\", \"Frozen lake\", \"Playground\", \"Wind in reeds\", \"Kettle\", \"Church organ\", \"Ferry engine\", \"Tawny owl\"].map((title, i) => ({\n  id: `r${i + 1}`,\n  title,\n  place: [\"Orchard\", \"Quay\", \"Station\", \"Shed\"][i % 4],\n  length: `${2 + (i % 5)} min`,\n  notes: \"Recorded with two microphones, close together. The first seconds have some handling noise.\",\n}))\n\n/** A list beside the chosen item. There is no navigation here; `AppFrame` can add it without changing the rest. */\nexport function Example({ items = RECORDINGS }: { items?: Recording[] }) {\n  const [recordings, setRecordings] = React.useState(items)\n  const [filter, setFilter] = React.useState(\"\")\n  const [openId, setOpenId] = React.useState<string | null>(null)\n  const [asking, setAsking] = React.useState(false)\n  /** Where the focus goes once the open recording is deleted. */\n  const next = React.useRef<string | null>(null)\n  const shown = recordings.filter((r) => r.title.toLowerCase().includes(filter.trim().toLowerCase()))\n  const open = recordings.find((r) => r.id === openId)\n\n  const ask = () => {\n    next.current = null\n    setAsking(true)\n  }\n  const remove = () => {\n    const at = shown.findIndex((r) => r.id === openId)\n    next.current = (shown[at + 1] ?? shown[at - 1])?.id ?? \"filter\"\n    setRecordings(recordings.filter((r) => r.id !== openId))\n    setOpenId(null)\n  }\n\n  return (\n    <div className=\"h-svh\">\n      <AppFrame navigation=\"none\" brand={{ name: \"Field notes\", icon: <MicIcon className=\"size-5\" /> }} nav={[]} activeId=\"\" onNavigate={() => {}} title=\"Recordings\" contentWidth=\"full\" pageScroll={false}>\n        <MasterDetail\n          className=\"bg-card\"\n          hasSelection={open !== undefined}\n          onBack={() => setOpenId(null)}\n          backLabel=\"Back to recordings\"\n          emptyDetail=\"Choose a recording to see its notes.\"\n          list={\n            <div className=\"flex h-full flex-col\">\n              <div className=\"border-b p-2\">\n                <Input id=\"filter\" type=\"search\" aria-label=\"Filter recordings\" placeholder=\"Filter\" value={filter} onChange={(e) => setFilter(e.target.value)} />\n              </div>\n              {shown.length > 0 ? (\n                <ul aria-label=\"Recordings\" className=\"min-h-0 flex-1 overflow-auto\">\n                  {shown.map((r) => (\n                    <li key={r.id}>\n                      <button\n                        id={r.id}\n                        type=\"button\"\n                        aria-current={r.id === openId ? \"true\" : undefined}\n                        onClick={() => setOpenId(r.id)}\n                        className={cn(\"flex w-full flex-col gap-0.5 border-b px-3 py-2.5 text-left text-sm outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset\", r.id === openId && \"bg-accent\")}\n                      >\n                        <span className=\"font-medium\">{r.title}</span>\n                        <span className=\"text-xs text-muted-foreground\">{r.place}</span>\n                      </button>\n                    </li>\n                  ))}\n                </ul>\n              ) : recordings.length > 0 ? (\n                <EmptyState title=\"No matches\" description={`No recording is called \"${filter.trim()}\".`}>\n                  <Button size=\"sm\" variant=\"outline\" onClick={() => { setFilter(\"\"); document.getElementById(\"filter\")?.focus() }}>\n                    Clear filter\n                  </Button>\n                </EmptyState>\n              ) : (\n                <EmptyState title=\"No recordings yet\" description=\"They appear here when you make one.\" icon={<MicIcon />} />\n              )}\n            </div>\n          }\n          detail={\n            open && (\n              // The key starts every recording at its top.\n              <article key={open.id} aria-labelledby=\"open-title\" className=\"h-full overflow-auto p-4\">\n                <div className=\"flex max-w-2xl flex-col gap-4\">\n                  <div className=\"flex items-start gap-3\">\n                    <h2 id=\"open-title\" className=\"min-w-0 flex-1 text-base font-semibold\">{open.title}</h2>\n                    <Button size=\"sm\" variant=\"outline\" onClick={ask}>\n                      <Trash2Icon /> Delete\n                    </Button>\n                  </div>\n                  <KeyValueList items={[{ label: \"Place\", value: open.place }, { label: \"Length\", value: open.length }]} />\n                  <p className=\"text-sm leading-relaxed\">{open.notes}</p>\n                </div>\n              </article>\n            )\n          }\n        />\n      </AppFrame>\n      <ConfirmDialog\n        open={asking}\n        onOpenChange={setAsking}\n        title={`Delete \"${open?.title ?? \"\"}\"?`}\n        description=\"This cannot be undone.\"\n        confirmLabel=\"Delete\"\n        destructive\n        onConfirm={remove}\n        returnFocus={() => (next.current ? document.getElementById(next.current) : null)}\n      />\n    </div>\n  )\n}\n"
+    },
+    {
+      "id": "task-focused",
+      "title": "Task-focused",
+      "summary": "One thing to finish, then leave: create something, set something up, send something.",
+      "useWhen": [
+        "The task has a clear start and end",
+        "Moving to another part of the app halfway would be a mistake or a distraction",
+        "The whole app does one job"
+      ],
+      "considerInstead": [
+        "Reading or handling many items in a row: master-detail",
+        "One or two fields: a dialog over the current screen",
+        "Something people keep open and work on for a long time: an editor with tools around it (workspace-frame-01)"
+      ],
+      "behavior": [
+        "It is a real form: Enter submits it, and the main button names the result (\"Send report\", not \"OK\").",
+        "Validate on submit, then live. A failed submit moves the focus to the first field that needs attention.",
+        "A failed save keeps everything that was typed and says what to do, with Retry.",
+        "Leaving asks first only when something would be lost, also when the window is closed. An untouched form just closes.",
+        "The focus moves into the task when it opens, and back to the control that opened it afterwards.",
+        "The main action stays in view while the form scrolls."
+      ],
+      "flexible": [
+        "Navigation: leave it out for a short task, keep it for an editor people move in and out of.",
+        "Where it opens: a screen of its own, a sheet or a panel beside the work it belongs to.",
+        "Width and arrangement: one column reads best, but a preview, a summary or a second column may earn its place.",
+        "Several steps: show \"Step 2 of 4\" (progress), keep what was entered when going back, and move the focus to each step's heading.",
+        "Header, wording, illustration and density: let them suit the app."
+      ],
+      "uses": {
+        "items": [
+          "app-frame-01",
+          "confirm-dialog",
+          "error-panel"
+        ],
+        "primitives": [
+          "button",
+          "field",
+          "input",
+          "textarea"
+        ]
+      },
+      "preview": "preview/pattern-task-focused",
+      "example": "import * as React from \"react\"\nimport { WrenchIcon } from \"lucide-react\"\nimport { flushSync } from \"react-dom\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Field, FieldError, FieldGroup, FieldLabel } from \"@/components/ui/field\"\nimport { Input } from \"@/components/ui/input\"\nimport { Textarea } from \"@/components/ui/textarea\"\nimport { ConfirmDialog } from \"@/registry/components/confirm-dialog/confirm-dialog\"\nimport { ErrorPanel } from \"@/registry/components/error-panel/error-panel\"\nimport { AppFrame } from \"@/registry/layouts/app-frame-01/app-frame\"\n\ntype Report = { problem: string; place: string; details: string }\nconst BLANK: Report = { problem: \"\", place: \"\", details: \"\" }\nconst REQUIRED = { problem: \"Say what is wrong.\", place: \"Say where it is.\" }\n\nconst focus = (id: string) => document.getElementById(id)?.focus()\n/** Runs once, when the message appears: it may be above what is in view. */\nconst bringIntoView = (el: HTMLElement | null) => el?.scrollIntoView({ block: \"nearest\" })\n\nfunction ReportForm({ save, onLeave }: { save: (report: Report) => Promise<void>; onLeave: () => void }) {\n  const [report, setReport] = React.useState(BLANK)\n  const [submitted, setSubmitted] = React.useState(false)\n  const [saving, setSaving] = React.useState(false)\n  const [failed, setFailed] = React.useState(false)\n  const [asking, setAsking] = React.useState(false)\n  const changed = Object.values(report).some((value) => value !== \"\")\n\n  const submit = async (event: { preventDefault: () => void }) => {\n    event.preventDefault()\n    if (saving) return\n    setSubmitted(true)\n    const missing = ([\"problem\", \"place\"] as const).find((key) => !report[key].trim())\n    if (missing) return focus(missing)\n    setSaving(true)\n    setFailed(false)\n    try {\n      await save(report)\n      onLeave()\n    } catch {\n      setFailed(true)\n    } finally {\n      setSaving(false)\n    }\n  }\n  const field = (key: keyof Report, label: string, Control: typeof Input | typeof Textarea) => {\n    const error = submitted && key in REQUIRED && !report[key].trim() ? REQUIRED[key as keyof typeof REQUIRED] : undefined\n    return (\n      <Field data-invalid={error ? true : undefined}>\n        <FieldLabel htmlFor={key}>{label}</FieldLabel>\n        <Control\n          id={key}\n          className=\"bg-card\"\n          value={report[key]}\n          aria-invalid={error ? true : undefined}\n          aria-describedby={error ? `${key}-error` : undefined}\n          onChange={(e: React.ChangeEvent<HTMLInputElement & HTMLTextAreaElement>) => setReport({ ...report, [key]: e.target.value })}\n        />\n        {error && <FieldError id={`${key}-error`}>{error}</FieldError>}\n      </Field>\n    )\n  }\n\n  return (\n    <AppFrame\n      navigation=\"none\"\n      brand={{ name: \"Workshop\", icon: <WrenchIcon className=\"size-5\" /> }}\n      nav={[]}\n      activeId=\"\"\n      onNavigate={() => {}}\n      title=\"Report a problem\"\n      footer={\n        <>\n          <Button variant=\"outline\" onClick={() => (changed ? setAsking(true) : onLeave())}>\n            Cancel\n          </Button>\n          {/* Not disabled while saving: that would drop the focus. A second press does nothing. */}\n          <Button type=\"submit\" form=\"report\" aria-disabled={saving || undefined}>\n            {saving ? \"Sending...\" : \"Send report\"}\n          </Button>\n        </>\n      }\n    >\n      <form id=\"report\" noValidate onSubmit={submit} className=\"flex flex-col gap-5\">\n        {failed && (\n          <div ref={bringIntoView}>\n            <ErrorPanel title=\"The report was not sent\" message=\"Everything you typed is still here. Check the connection and try again.\" onRetry={() => document.querySelector<HTMLFormElement>(\"#report\")?.requestSubmit()} />\n          </div>\n        )}\n        <FieldGroup>\n          {field(\"problem\", \"What is wrong?\", Input)}\n          {field(\"place\", \"Where is it?\", Input)}\n          {field(\"details\", \"Details (optional)\", Textarea)}\n        </FieldGroup>\n      </form>\n      <ConfirmDialog\n        open={asking}\n        onOpenChange={setAsking}\n        title=\"Discard this report?\"\n        description=\"What you typed will be lost.\"\n        confirmLabel=\"Discard\"\n        cancelLabel=\"Keep writing\"\n        destructive\n        onConfirm={onLeave}\n        returnFocus={() => document.getElementById(\"start\")}\n      />\n    </AppFrame>\n  )\n}\n\n/** One task on its own screen, opened from wherever the app needs it. `save` is the app's; when it rejects, nothing is lost. */\nexport function Example({ save = async () => {}, defaultOpen = false }: { save?: (report: Report) => Promise<void>; defaultOpen?: boolean }) {\n  const [open, setOpen] = React.useState(defaultOpen)\n  /** Changes the screen, then moves the focus: the control that had it is gone. */\n  const show = (next: boolean) => {\n    flushSync(() => setOpen(next))\n    focus(next ? \"problem\" : \"start\")\n  }\n  return (\n    <div className=\"h-svh\">\n      {open ? (\n        <ReportForm save={save} onLeave={() => show(false)} />\n      ) : (\n        <main className=\"flex h-full flex-col items-center justify-center gap-4 p-6 text-center\">\n          <h1 className=\"text-lg font-semibold\">Something not working?</h1>\n          <Button id=\"start\" onClick={() => show(true)}>\n            Report a problem\n          </Button>\n        </main>\n      )}\n    </div>\n  )\n}\n"
+    }
+  ],
   "levels": [
     {
       "level": "primitive",
@@ -18516,6 +18619,20 @@
       "item": "tooltip",
       "status": "pass",
       "detail": "has a preview story"
+    },
+    {
+      "key": 727,
+      "id": "pattern",
+      "item": "master-detail",
+      "status": "pass",
+      "detail": "complete, previewed, and made only of approved items"
+    },
+    {
+      "key": 728,
+      "id": "pattern",
+      "item": "task-focused",
+      "status": "pass",
+      "detail": "complete, previewed, and made only of approved items"
     }
   ]
 }

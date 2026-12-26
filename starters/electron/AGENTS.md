@@ -11,6 +11,17 @@ next (you keep it). Do not write feature code until `PLAN.md` says the owner app
 `app-build` and `app-review` in `.claude/skills/` hold the steps; agents without skills can read those files.
 `/app-build --all` builds the whole plan with `app-implementer` agents and may commit locally, never push.
 
+## Same family, not the same app
+
+This app shares its design language (typography, colours, spacing, components) and behavior (keyboard, focus, states,
+dialogs) with the owner's other apps. It does not share their layout: it should look like itself.
+
+- Start from the app's purpose and what people do in it. `node scripts/ui.mjs patterns` lists starting points for whole
+  screens; `patterns <id>` says what to keep, what is free, and shows an example. Adapt, combine, extend or skip them.
+- Navigation, arrangement, sizes and what stands out are yours to choose. No sidebar, dashboard or cards out of habit.
+- Usability comes before following a pattern. When none suits, design a custom layout from catalog components; that is not
+  a deviation.
+
 ## Catalog-first workflow
 
 1. **Understand** the requirement. List the UI pieces it needs (a table, a file picker, an empty state...).

@@ -35,7 +35,7 @@ describe("category taxonomy", () => {
 })
 
 describe("agent documentation", () => {
-  const docs = ["AGENTS.md", "CLAUDE.md", "docs/ai-integration.md", "docs/contributing.md", "starters/electron/docs/agent-workflow.md"]
+  const docs = ["AGENTS.md", "CLAUDE.md", "docs/ai-integration.md", "docs/contributing.md", "docs/design/patterns.md", "starters/electron/docs/agent-workflow.md"]
 
   it("exists", () => {
     for (const d of docs) expect(fs.existsSync(d), d).toBe(true)
@@ -58,7 +58,7 @@ describe("agent documentation", () => {
   it("only names CLI commands that exist", () => {
     const help = execFileSync("node", ["scripts/ui.mjs", "--help"], { encoding: "utf8" })
     const guide = fs.readFileSync("docs/ai-integration.md", "utf8") + fs.readFileSync("AGENTS.md", "utf8")
-    const used = new Set([...guide.matchAll(/(?:ui\.mjs|ui --) (search|info|install|categories|report|manifest)\b/g)].map((m) => m[1]))
+    const used = new Set([...guide.matchAll(/(?:ui\.mjs|ui --) (search|info|install|categories|report|manifest|patterns)\b/g)].map((m) => m[1]))
     expect(used.size).toBeGreaterThan(0)
     for (const c of used) expect(help, c).toContain(c)
   })

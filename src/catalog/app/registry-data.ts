@@ -39,6 +39,22 @@ export type HealthCheck = {
   detail: string
 }
 
+/** A recipe for a whole screen: described and previewed, not installed. */
+export type Pattern = {
+  id: string
+  title: string
+  summary: string
+  useWhen: string[]
+  considerInstead: string[]
+  /** What stays the same in every app. */
+  behavior: string[]
+  /** What each app decides for itself. */
+  flexible: string[]
+  uses: { items: string[]; primitives: string[] }
+  preview: string
+  example: string
+}
+
 type RegistryIndex = {
   namespace: string
   registryUrlTemplate: string
@@ -47,6 +63,7 @@ type RegistryIndex = {
   categories: string[]
   items: CatalogItem[]
   primitives: CatalogItem[]
+  patterns: Pattern[]
   levels: { level: CatalogItem["level"]; count: number }[]
   health: HealthCheck[]
 }
@@ -55,6 +72,7 @@ export const registry = raw as unknown as RegistryIndex
 /** Registry items (composites, layouts, templates). Primitives are listed separately: they are shadcn/ui, not copied. */
 export const items = registry.items
 export const primitives = registry.primitives
+export const patterns = registry.patterns
 export const everything: CatalogItem[] = [...items, ...primitives]
 /** What the Components section shows: everything except complete templates. */
 export const components = everything.filter((i) => i.level !== "template")

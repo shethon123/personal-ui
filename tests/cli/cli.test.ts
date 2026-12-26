@@ -242,6 +242,28 @@ describe("commands", () => {
     expect(r.code).toBe(1)
     expect(r.err).toContain('Unknown command "frobnicate"')
   })
+  it("patterns lists the starting points, and prints one with its example", async () => {
+    const pattern = { id: "one-by-one", title: "One by one", summary: "Handle items in turn.", useWhen: ["There is a queue"], considerInstead: ["A table"], behavior: ["Undo works"], flexible: ["The layout"], uses: { items: ["alpha-table"], primitives: ["button"] }, preview: "preview/pattern-one-by-one", example: "export function Example() { return null }" }
+    writeFileSync(join(registryDir, "patterns.json"), JSON.stringify({ version: 1, patterns: [pattern] }))
+    const list = await ui(["patterns"], reg())
+    expect(list.code).toBe(0)
+    for (const text of ["one-by-one  Handle items in turn.", "There is a queue", "design your own layout"]) expect(list.out).toContain(text)
+    expect(list.out).not.toContain("export function Example")
+    const one = await ui(["patterns", "one-by-one"], reg())
+    for (const text of ["Undo works", "The layout", "A table", "install alpha-table", "export function Example"]) expect(one.out).toContain(text)
+    expect((await ui(["patterns", "one-by-one", "--no-example"], reg())).out).not.toContain("export function Example")
+    expect(JSON.parse((await ui(["patterns", "--json"], reg())).out)).toEqual([{ ...pattern, example: undefined }].map((p) => JSON.parse(JSON.stringify(p))))
+    const missing = await ui(["patterns", "nope"], reg())
+    expect(missing.code).toBe(1)
+    expect(missing.err).toContain("Patterns: one-by-one")
+  })
+  it("patterns says so when the registry was built before there were any, and when it cannot be reached", async () => {
+    const old = await ui(["patterns"], reg())
+    expect(old.code).toBe(1)
+    expect(old.err).toContain("has no patterns")
+    expect(old.err).toContain("--level layout")
+    expect((await ui(["patterns"], { env: { PERSONAL_UI_REGISTRY: join(root, "nowhere") } })).err).not.toContain("has no patterns")
+  })
   it("explains how to point at a registry when none is found", async () => {
     const r = await ui(["categories"])
     expect(r.code).toBe(1)

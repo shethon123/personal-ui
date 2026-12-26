@@ -200,7 +200,7 @@
       ],
       "meta": {
         "status": "approved",
-        "version": "1.1.1",
+        "version": "1.2.0",
         "platforms": [
           "web",
           "electron"
@@ -1521,7 +1521,6 @@
       "dependencies": [],
       "registryDependencies": [
         "button",
-        "use-mobile",
         "@personal-ui/calm-theme"
       ],
       "files": [
@@ -1534,11 +1533,16 @@
           "path": "src/registry/layouts/master-detail-01/master-detail.tsx",
           "type": "registry:component",
           "target": "src/registry/layouts/master-detail-01/master-detail.tsx"
+        },
+        {
+          "path": "src/hooks/use-element-width.ts",
+          "type": "registry:hook",
+          "target": "src/hooks/use-element-width.ts"
         }
       ],
       "meta": {
         "status": "approved",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "platforms": [
           "web",
           "electron"

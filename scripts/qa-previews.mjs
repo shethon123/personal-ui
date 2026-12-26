@@ -1,6 +1,6 @@
 // @ts-nocheck -- dev-only script; it drives a browser and evaluates code inside the page, so it is not type-checked.
 /**
- * Visual QA sweep: opens the preview of every component, primitive and layout (every declared state) in light and
+ * Visual QA sweep: opens the preview of every component, primitive, layout (every declared state) and pattern in light and
  * dark, comfortable and compact, at a wide and a narrow width, and fails on console errors or horizontal overflow.
  *
  *   npm run dev            (in another terminal)
@@ -22,7 +22,7 @@ const require = createRequire(new URL("../starters/electron/package.json", impor
 const { chromium } = require("playwright-core")
 
 const index = JSON.parse(fs.readFileSync(new URL("../src/catalog/registry-index.generated.json", import.meta.url), "utf8"))
-const items = [...index.items.filter((i) => i.level !== "template"), ...index.primitives].filter((i) => !only || i.id === only)
+const items = [...index.items.filter((i) => i.level !== "template"), ...index.primitives, ...index.patterns.map((p) => ({ id: `pattern-${p.id}`, states: ["default"] }))].filter((i) => !only || i.id === only)
 
 const passes = [
   { width: 1100, theme: "light", density: "comfortable", states: false },

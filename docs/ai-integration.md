@@ -3,13 +3,16 @@
 For AI coding agents building a new app. **A new desktop app needs none of the setup below:** use `npm run new-app`
 (README, "Starting an app"). This page is for projects that did not start that way.
  Read this once; use the CLI for everything else. The point: reuse the
-catalog's UI instead of generating it, so every app shares the Calm look while keeping its own layout.
+catalog's UI instead of generating it, so every app shares the Calm look and behavior while keeping its own layout and
+identity.
 
 ## Paste into the app's `AGENTS.md`
 
 ```md
 ## UI: personal-ui (component-first)
 UI comes from the personal-ui registry (`@personal-ui`). Full rules: <path or URL to personal-ui>/docs/ai-integration.md.
+0. New screen? Start from what people do there. `node <personal-ui>/scripts/ui.mjs patterns` lists starting points: adapt,
+   combine or skip them, and design a custom layout from catalog components when none suits.
 1. List the UI pieces the requirement needs (table, filter bar, empty state, confirm dialog...).
 2. Search before writing: `node <personal-ui>/scripts/ui.mjs search "<2-4 words>" --include-experimental` (one piece at a
    time; results show each item's status). `info <id>` for props and an example, `install <id>` to add it.
@@ -37,7 +40,9 @@ UI comes from the personal-ui registry (`@personal-ui`). Full rules: <path or UR
 
 ## Workflow
 
-1. **Analyze** the requirement; **list** the UI elements.
+1. **Analyze** the requirement: what do people do here, how often, with what in front of them? For a new screen, look at
+   the starting points (`patterns`, then `patterns <id>`) before choosing a layout. Keep the behavior they describe; the
+   arrangement is yours to change, combine or replace. Then **list** the UI elements.
 2. **Search** each element: `search "<words>" --include-experimental` (about 100 tokens). Short noun phrases work best
    ("status indicator", "sort selector", "path input"); words about your own domain ("loss", "epoch") are ignored, so
    describe the UI, not the app. Narrow with `--level`, `--category`, `--state`, `--platform`. If a query finds nothing,
@@ -45,7 +50,8 @@ UI comes from the personal-ui registry (`@personal-ui`). Full rules: <path or UR
 3. **Prefer approved** items when two fit equally. Many newer components are still experimental; using one is fine, say so in the report.
 4. **Install** the smallest piece (`install <id>`); dependencies resolve themselves. Collections: `install --manifest`.
 5. **Compose** in feature modules (`src/features/<name>`): app logic and layout live here; components take typed props
-   and callbacks. Layouts differ per app; do not force the dashboard shell on everything.
+   and callbacks. Layouts differ per app: a sidebar, dashboard or cards only where the work calls for them. When neither a
+   pattern nor a layout fits, a custom layout from catalog components is the right answer, not a deviation.
 6. **Follow Calm**: semantic tokens only (no hex or oklch), spacing utilities not fixed px (so density works), lucide
    icons with labels on icon-only buttons, shared states (`EmptyState`, `ErrorPanel`, skeletons, `ConfirmDialog`).
 7. **Create** a UI component only when search finds nothing. Keep it small, typed, and token-only.

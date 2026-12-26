@@ -1,0 +1,29 @@
+{
+  "id": "master-detail",
+  "title": "Master-detail",
+  "summary": "Go through many items while reading or handling one at a time, without losing the place in the list.",
+  "useWhen": [
+    "People open several items in one visit",
+    "A name and a line of text are enough to choose an item",
+    "The details are for reading and quick actions"
+  ],
+  "considerInstead": [
+    "Comparing items by several values: a full-width data-table that opens a record on its own page",
+    "Long edits: open the task-focused pattern from the details",
+    "People who know what they want and type its name: command-stage-01"
+  ],
+  "behavior": [
+    "The list and the details scroll separately, and a newly opened item starts at its top.",
+    "Choosing an item keeps the focus in the list, so people can go on to the next one. The open item is marked with aria-current.",
+    "Where there is little room, one pane shows at a time. Back returns to the same item, scroll position and filter.",
+    "Deleting asks first, then moves the focus to the item that takes its place.",
+    "Say why a pane is empty: no items yet, no matches, or nothing chosen. Show loading and errors inside the pane they belong to."
+  ],
+  "flexible": [
+    "The list can be plain rows, cards, thumbnails, a tree-view or a narrow data-table.",
+    "Either pane can lead: a slim list beside a large document, or a wide list with a small summary.",
+    "Let people resize the panes with workspace-split-01, or add a third with workspace-frame-01.",
+    "Around it: a sidebar, a top bar, tabs or nothing at all. It can also be one part of a larger screen.",
+    "The first item can be open from the start when there is nothing useful to say without one."
+  ]
+}
