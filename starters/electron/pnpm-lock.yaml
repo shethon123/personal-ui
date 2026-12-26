@@ -250,6 +250,9 @@ importers:
       '@vitejs/plugin-react':
         specifier: ^6
         version: 6.3.1(vite@8.4.4(@types/node@24.19.5)(jiti@2.7.0))
+      axe-core:
+        specifier: ^4.14.1
+        version: 4.14.1
       electron:
         specifier: ^45.8.2
         version: 45.8.2
@@ -1401,6 +1404,10 @@ packages:
   auto-bind@5.0.1:
     resolution: {integrity: sha512-ooviqdwwgfIfNmDwo94wlshcdzfO64XV0Cg6oDsDYBJfITDz1EngD2z7DkbvCWn+XIMsIqW27sEVF6qcpJrRcg==}
     engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
+
+  axe-core@4.14.1:
+    resolution: {integrity: sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==}
+    engines: {node: '>=4'}
 
   balanced-match@4.0.4:
     resolution: {integrity: sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA==}
@@ -4199,6 +4206,8 @@ snapshots:
   atomically@1.7.0: {}
 
   auto-bind@5.0.1: {}
+
+  axe-core@4.14.1: {}
 
   balanced-match@4.0.4: {}
 

@@ -47,7 +47,7 @@ npm run dev        # http://localhost:5173 (catalog and previews)
 npm run build      # registry build, type-check, production build
 npm run lint
 npm test           # registry tooling: CLI, install flow, search-quality ratchet (145 tests)
-npm run test:browser   # UI behaviour in headless Chromium (56 tests; setup in docs/design/system.md)
+npm run test:browser   # UI behaviour in headless Chromium (71 tests; setup in docs/design/system.md)
 ```
 
 Template previews are hash routes listed in `src/catalog/routes.ts` (for example `#reference-dashboard`, `#data-view-01`); component previews are `#preview/<id>`, rendered from `src/catalog/stories`.
@@ -67,8 +67,14 @@ template. Then open Claude Code in the new folder:
 | `/app-plan` | First. Turns `APP_SPEC.md` into `PLAN.md` and waits for your approval |
 | `/app-build` | Every session after that. Builds the next step in `PLAN.md` |
 | `/app-build --all` | Instead, to build everything that is left in one run: Sonnet agents write the code, in parallel where the plan allows. Commits locally, never pushes, and stops for decisions that are yours. `--model opus` or `haiku` changes the agents' model |
-| `/app-review` | At the end, or to check progress. Tests against the spec and lists catalog gaps. `--all` ends with it |
+| `/app-review` | At the end, or to check progress. Tests against the spec, measures every screen, and lists catalog gaps. `--all` ends with it |
+| `/usability-review` | Any time, best in a new session. An AI's opinion on how clear the screens are, from pictures and the spec alone |
 | `/catalog-add <app folder>` | Here in personal-ui. Adds a gap you said yes to, as experimental |
+
+`pnpm run review` in an app takes a picture of every screen in its `tests/screens.json` on sample data, light and dark, and
+measures it: contrast, cut-off or overlapping text, keyboard, errors, requests to other places. No AI, same result every time.
+An older app can be checked from here without changing it:
+`node starters/electron/scripts/review.mjs ../my-app --screens my-screens.json`.
 
 To see what a session cost in time, tokens and checks: `node scripts/build-stats.mjs ~/.claude/projects/<app>/<session>.jsonl`.
 

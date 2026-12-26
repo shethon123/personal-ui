@@ -26,7 +26,7 @@ describe("new-app", () => {
 
   it("brings the skills, the plan and the way back to the catalog", () => {
     const { dir } = createApp({ folder: "my-app", cwd: tmp })
-    for (const s of ["app-plan", "app-build", "app-review"]) expect(existsSync(join(dir, ".claude/skills", s, "SKILL.md")), s).toBe(true)
+    for (const s of ["app-plan", "app-build", "app-review", "usability-review"]) expect(existsSync(join(dir, ".claude/skills", s, "SKILL.md")), s).toBe(true)
     for (const f of ["skills/app-build/all.md", "agents/app-implementer.md"]) expect(existsSync(join(dir, ".claude", f)), f).toBe(true)
     const catalog = /\*\*Catalog:\*\* (.+)/.exec(read("my-app", "PLAN.md"))![1]
     expect(resolve(dir, catalog)).toBe(REPO)

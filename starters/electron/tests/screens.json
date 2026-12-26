@@ -1,0 +1,38 @@
+{
+  "views": [
+    {
+      "id": "normal",
+      "width": 1100,
+      "height": 720,
+      "theme": "light"
+    },
+    {
+      "id": "small-dark",
+      "width": 720,
+      "height": 480,
+      "theme": "dark"
+    }
+  ],
+  "screens": [
+    {
+      "id": "start",
+      "task": "Open a file, or see what the app can do",
+      "see": "Browser"
+    },
+    {
+      "id": "palette",
+      "task": "Find a command by typing",
+      "steps": [
+        [
+          "see",
+          "Browser"
+        ],
+        [
+          "press",
+          "Control+k"
+        ]
+      ],
+      "see": "Open"
+    }
+  ]
+}

@@ -314,7 +314,12 @@ pass `npm run build`, prove the install in a clean Vite app, and leave `status` 
   `npm run test:browser` repeats, in headless Chromium, the behaviours that broke before (`tests/browser/`); it needs
   `pnpm install` in `starters/electron` and `npx playwright-core install chromium-headless-shell`.
   `npm run qa:previews` (dev server running) automates crashes, console errors and overflow across every preview; there is no
-  screenshot-diff visual regression yet.
+  screenshot-diff visual regression of the catalog yet.
+- Apps are checked by `starters/electron/scripts/review.mjs` (`pnpm run review` there). It serves the app's browser version on
+  sample data with a fixed clock, opens each screen in `tests/screens.json` in each view, and measures layout, keyboard and,
+  with axe-core, WCAG A and AA. A picture counts as changed only when people could see the difference. How usable a screen
+  is stays out of it: the `usability-review` skill judges that from the pictures. `tests/browser/review.test.ts` plants one
+  fault per check.
 - `npm run lint` reports a few `react-refresh` and `set-state-in-effect` errors in shadcn-generated files
   (`badge`, `button`, `sidebar`, `tabs`, `toggle`, `use-mobile`).
 - The production bundle is large (about 1.1 MB) because of recharts and dnd-kit; split it when it matters.

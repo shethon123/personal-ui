@@ -8,7 +8,7 @@ Full workflow and examples: `docs/agent-workflow.md`.
 
 `APP_SPEC.md` says what the app must do (the owner writes it). `PLAN.md` says what was agreed, what is done and what is
 next (you keep it). Do not write feature code until `PLAN.md` says the owner approved the plan. The skills `app-plan`,
-`app-build` and `app-review` in `.claude/skills/` hold the steps; agents without skills can read those files.
+`app-build`, `app-review` and `usability-review` in `.claude/skills/` hold the steps; agents without skills can read those files.
 `/app-build --all` builds the whole plan with `app-implementer` agents and may commit locally, never push.
 
 ## Same family, not the same app
@@ -56,6 +56,8 @@ it is holding back. Use `--include-experimental` only if the task allows unrevie
   no new UI libraries. Use spacing utilities, never fixed pixel sizes (density depends on it).
 - Handle loading, empty and error states with the `empty-state` and `error-panel` components and confirm destructive actions
   with the `confirm-dialog` component. Everything must work by keyboard.
+- Give the browser version (`pnpm run web`) sample data, never real data, and list each new screen, dialog and error state in
+  `tests/screens.json`, so that `pnpm run review` can look at it.
 
 ## Electron boundary (do not weaken)
 
@@ -72,4 +74,5 @@ This app uses pnpm: add packages with `pnpm add`, never `npm install`. Never edi
 shared with other apps.
 
 `pnpm run dev` (Electron with reload) | `pnpm run web` (browser only) | `pnpm run typecheck` | `pnpm test` |
-`pnpm run test:e2e` | `pnpm run package` | `pnpm run test:packaged` | `node scripts/ui.mjs help`
+`pnpm run test:e2e` | `pnpm run package` | `pnpm run test:packaged` | `pnpm run review` (pictures and measurements of
+every screen, on sample data) | `node scripts/ui.mjs help`

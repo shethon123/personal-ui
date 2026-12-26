@@ -17,6 +17,7 @@ pnpm test               # unit tests for the main-process logic (no Electron nee
 pnpm run test:e2e       # builds, then drives the real app (hidden window)
 pnpm run package        # build + Electron Forge: unpacked app in out/
 pnpm run test:packaged  # smoke-test the packaged binary (run `package` first)
+pnpm run review         # pictures of every screen in tests/screens.json, with what is measurably wrong (out/review/report.md)
 ```
 
 Use pnpm, not npm (`npm install -g pnpm` once per machine). Packages are stored once and shared by every app made from
