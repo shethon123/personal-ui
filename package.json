@@ -19,6 +19,7 @@
     "ui": "node scripts/ui.mjs",
     "new-app": "node scripts/new-app.mjs",
     "test": "vitest run",
+    "test:install": "vitest run --config vitest.install.config.ts",
     "qa:previews": "node scripts/qa-previews.mjs",
     "test:browser": "vitest run --config vitest.browser.config.ts"
   },

@@ -11,7 +11,7 @@ Built with React 19, TypeScript, Vite, Tailwind v4 and shadcn/ui (`base-nova` st
 - **One design system ("Calm").** Semantic tokens for colour, type, radius and density, in light and dark, with
   comfortable and compact density. See [`docs/design/system.md`](docs/design/system.md).
 - **A private shadcn registry.** Components, layouts and templates are built into `public/r/*.json` and installed into
-  any app with `npx shadcn@latest add @personal-ui/<item>`. Install the single component you need, not a whole screen.
+  any app with `npx shadcn@4.24.1 add @personal-ui/<item>`. Install the single component you need, not a whole screen.
 - **A component catalog.** Opens at `/`. Browse primitives, composites and layouts with live previews (properties,
   states, light and dark, comfortable and compact), typed props, source, install commands and approval status;
   complete example apps are in a separate Templates section. Select components and export them as a collection
@@ -47,6 +47,7 @@ npm run dev        # http://localhost:5173 (catalog and previews)
 npm run build      # registry build, type-check, production build
 npm run lint
 npm test           # registry tooling: CLI, install flow, search-quality ratchet (145 tests)
+npm run test:install   # real installs into new npm and pnpm apps: type check, build, dark mode (needs a network and pnpm)
 npm run test:browser   # UI behaviour in headless Chromium (setup in docs/design/system.md)
 ```
 

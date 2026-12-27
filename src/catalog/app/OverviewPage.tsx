@@ -90,8 +90,8 @@ export function OverviewPage() {
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             <CodeBlock label="1. In your project's components.json (style must be base-nova)" code={registriesConfig()} />
-            <CodeBlock label="2. Apply the theme once" code={`npx shadcn@latest add ${registry.namespace}/${registry.themeItem} --overwrite`} />
-            <CodeBlock label="3. Install an item" code={`npx shadcn@latest add ${registry.namespace}/${items[0]?.id ?? "workspace-split-01"}`} />
+            <CodeBlock label="2. Apply the theme once" code={`npx ${registry.shadcn} add ${registry.namespace}/${registry.themeItem} --overwrite`} />
+            <CodeBlock label="3. Install an item" code={`npx ${registry.shadcn} add ${registry.namespace}/${items[0]?.id ?? "workspace-split-01"}`} />
           </CardContent>
         </Card>
 

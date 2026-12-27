@@ -38,20 +38,25 @@ own at the top of it, outside backticks and code blocks.
 
 ## One-time setup
 
-1. **Project.** New: `npx shadcn@latest init -t vite -b base -p nova`. Existing: its `components.json` must say
+1. **Project.** New: `npx shadcn@4.24.1 init -t vite -b base -p nova`. Existing: its `components.json` must say
    `"style": "base-nova"`.
 2. **Registry.** `npm run dev` in the personal-ui folder serves it at `http://localhost:5173/r`. Add it to the app's
    `components.json`, with the address it has for you:
    `"registries": { "@personal-ui": "http://localhost:5173/r/{name}.json" }`
-3. **CLI.** `npx shadcn@latest add @personal-ui/ui-cli` adds `scripts/ui.mjs`. It has no dependencies.
+3. **CLI.** `npx shadcn@4.24.1 add @personal-ui/ui-cli` adds `scripts/ui.mjs`. It has no dependencies.
 4. **Theme and providers.** `node scripts/ui.mjs install app-providers`. **This replaces the colour tokens in the app's
    stylesheet with Calm's, and `src/components/theme-provider.tsx`, without asking.** In an app that has its own, check those
-   files and ask first. Any first install applies the theme, and adds the registry to `components.json` if step 2 was skipped.
+   files and ask first. Any first install applies the theme, and so does a later one if the app changed Calm's accent colour
+   (`--primary`) for light and dark: pass `--skip-theme` there. The first install also adds the registry to `components.json` if
+   step 2 was skipped.
 5. **Wire them up.** Wrap the app in `ThemeProvider` and `DensityProvider`, and in `TooltipProvider` if you use tooltips or the
    sidebar. Render `<Toaster />` from `@/components/ui/sonner` once, then call `toast()` from `sonner`. Copy the pre-paint
    script from personal-ui's `index.html` into the app's, so the saved theme and density apply before the first paint.
 6. **Leave `cn` alone.** The app's `src/lib/utils.ts` and components use that package. Rewriting its imports and uninstalling
    `cn` and `next-themes` are steps for the personal-ui repository only.
+
+The commands name one shadcn version, the one the registry is built and tested with, and `ui.mjs` runs the same. That does not
+pin shadcn's own primitives: they are downloaded as they are upstream on the day you install them.
 
 **Where the CLI looks:** `--registry`, then `$PERSONAL_UI_REGISTRY`, then `components.json`.
 
@@ -96,7 +101,7 @@ What protects a file that is already there depends on what you install:
 So before you refresh or overwrite anything:
 
 1. Preview with shadcn itself, which names the files in every case and writes nothing:
-   `npx shadcn@latest add button --dry-run`, or `npx shadcn@latest add @personal-ui/<id> --dry-run`. Add `--diff <file>`
+   `npx shadcn@4.24.1 add button --dry-run`, or `npx shadcn@4.24.1 add @personal-ui/<id> --dry-run`. Add `--diff <file>`
    to see one file's changes. For `calm-theme` it only counts the colour variables; check the stylesheet yourself.
 2. Check each file it would overwrite: `git status` for uncommitted changes and `git log --oneline -- <file>` for committed ones.
    Differences can be a newer catalog version or this app's own edits. **If there are local changes, committed or not, or you
@@ -105,7 +110,7 @@ So before you refresh or overwrite anything:
 3. `node scripts/ui.mjs install <id> --overwrite`, then read `git diff`.
 
 `slider`, `command` and `sonner` are refused by name because the catalog has its own versions: install an item that uses them, or
-`app-providers` for `sonner`. To refresh the CLI: `npx shadcn@latest add @personal-ui/ui-cli --overwrite`.
+`app-providers` for `sonner`. To refresh the CLI: `npx shadcn@4.24.1 add @personal-ui/ui-cli --overwrite`.
 
 **`personal-ui.manifest.json`** records what `ui.mjs install` added: id, version, status, date and files. Keep it in git.
 `node scripts/ui.mjs report` reads it, and comparing its version with `info <id>` shows whether a catalog item is out of date.

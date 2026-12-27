@@ -180,8 +180,8 @@ Files install to the same `src/registry/...` paths, so imports between items nee
 **Health checks** (a failure stops `npm run build`, and is printed by `npm run dev`): metadata complete and valid, unique ids,
 id matches folder, level valid for its folder, preview routes registered, a story for every component and primitive,
 every `src/components/ui` file catalogued, exports exist, imports resolve, items only import primitives,
-hooks, utils and other items (and other items by file, never by bare folder: the shadcn CLI rewrites
-`@/registry/blocks/<item>` into a path that does not exist), no Electron or Node imports, no import cycles, provenance recorded for imported
+hooks, utils and other items (and other items by file, never by bare folder, and re-exported only by a relative path: the
+shadcn CLI rewrites the other forms into a path that does not exist; the rules are in `scripts/import-rules.ts`), no Electron or Node imports, no import cycles, provenance recorded for imported
 items. These are only warnings, so the build passes with them: hardcoded colours, no `example.tsx`, a composite, layout or template
 without `purpose`, `scenarios` or `states`, and a standing note that components are verified by hand. Hardcoded colours in
 primitives are not reported unless an item ships the file.
@@ -191,15 +191,22 @@ primitives are not reported unless an item ships the file.
 1. Add to `components.json` (the style must be `base-nova`):
    `"registries": { "@personal-ui": "http://localhost:5173/r/{name}.json" }`. Point it at wherever `public/r` is
    hosted; items reference each other by `@personal-ui/<id>`, so the host can change without a rebuild.
-2. Apply the theme once: `npx shadcn@latest add @personal-ui/calm-theme --overwrite`. Without `--overwrite`
+2. Apply the theme once: `npx shadcn@4.24.1 add @personal-ui/calm-theme --overwrite`. Without `--overwrite`
    the CLI only adds new tokens (success, warning, info) and keeps the project's existing colours.
-3. Optional providers: `npx shadcn@latest add @personal-ui/app-providers --overwrite` replaces the template's
+3. Optional providers: `npx shadcn@4.24.1 add @personal-ui/app-providers --overwrite` replaces the template's
    `theme-provider.tsx` and adds density. Copy the pre-paint script from this project's `index.html`.
-4. Install items: `npx shadcn@latest add @personal-ui/<id>`. Dependencies resolve automatically. `ui install <id>` does steps 1,
+4. Install items: `npx shadcn@4.24.1 add @personal-ui/<id>`. Dependencies resolve automatically. `ui install <id>` does steps 1,
    2 and 4 with checks (section 10); prefer it where the CLI is available.
 
-Installing is checked by hand in a clean app, with its `npm run build` and a look in a browser. The check needs network access
-and a local server for `public/r`.
+`npm run test:install` checks this with the real shadcn CLI, in new npm and pnpm apps: each template alone, then every item with
+its documented example, through the app's own type check, lint and build, and native controls in light and dark. It needs a
+network, so it is not part of `npm test`. How the items look in an app is still checked by hand.
+
+The shadcn CLI is pinned to the version in `package-lock.json` (`SHADCN` in `scripts/ui.mjs`). That does not pin the content of
+shadcn's own primitives, which come from ui.shadcn.com as they are on the day of the install.
+
+`color-scheme` (dark native controls and scrollbars) comes with the theme in `@layer base`, under `:where()`, so an app's own
+setting wins. In an app installed before 2026-12-27 it arrives with the next item or `calm-theme`.
 
 Heads-up: before 2026-12-21 the theme item wrote the density rules without the `--` prefix (`spacing:` instead of
 `--spacing:`), so compact density did nothing in apps installed from the registry. If an app was installed earlier,
@@ -299,8 +306,8 @@ savings. Running a blind trial and measuring tokens against a no-catalog baselin
 - The registry is served from the dev server on localhost. Hosting it elsewhere, with access control, is untested.
 - Open installation and distribution issues (overwrite protection, dry runs, the manifest) are listed in
   `docs/issues/install-reliability.md`.
-- The install flow is covered by tests against a stubbed shadcn CLI and verified by hand in a clean project; it is not
-  part of an automated test against the real one.
+- `npm test` covers the install flow against a stubbed shadcn CLI. The real one is covered by `npm run test:install`, on Linux
+  only, and without failed or conflicting installs.
 - UI is verified by hand in a browser; `npm test` covers the registry tooling and the catalog's pure logic.
   `npm run test:browser` repeats, in headless Chromium, the behaviours that broke before (`tests/browser/`); it needs
   `pnpm install` in `starters/electron` and `npx playwright-core install chromium-headless-shell`.

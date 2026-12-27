@@ -115,7 +115,7 @@ git diff
 
 If a file it would overwrite has local changes, ask the owner before going on. Other uncommitted work is no obstacle, and
 nothing has to be committed first. For a primitive or `app-providers` the dry run names no files, and `app-providers` replaces
-its files even without `--overwrite`: preview those with `npx shadcn@latest add <name> --dry-run`
+its files even without `--overwrite`: preview those with `npx shadcn@4.24.1 add <name> --dry-run`
 (`@personal-ui/app-providers` for the latter).
 
 Without `--overwrite`, `install` stops before writing anything when existing files differ. That also happens the first time you

@@ -58,6 +58,8 @@ export type Pattern = {
 type RegistryIndex = {
   namespace: string
   registryUrlTemplate: string
+  /** The pinned shadcn CLI, for example "shadcn@1.2.3". */
+  shadcn: string
   themeItem: string
   providersItem: string
   categories: string[]

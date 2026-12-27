@@ -38,7 +38,7 @@
     "electron"
   ],
   "status": "approved",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "registryItem": "dashboard-01",
   "source": "shadcn/ui dashboard-01 (adapted, see licenses/THIRD_PARTY.md)",
   "license": "MIT",

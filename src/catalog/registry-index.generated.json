@@ -1,6 +1,7 @@
 {
   "namespace": "@personal-ui",
   "registryUrlTemplate": "http://localhost:5173/r/{name}.json",
+  "shadcn": "shadcn@4.24.1",
   "themeItem": "calm-theme",
   "providersItem": "app-providers",
   "categories": [
@@ -266,7 +267,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/app-frame-01",
+        "command": "npx shadcn@4.24.1 add @personal-ui/app-frame-01",
         "url": "http://localhost:5173/r/app-frame-01.json"
       }
     },
@@ -449,7 +450,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/app-toolbar",
+        "command": "npx shadcn@4.24.1 add @personal-ui/app-toolbar",
         "url": "http://localhost:5173/r/app-toolbar.json"
       }
     },
@@ -649,7 +650,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/chart-area-interactive",
+        "command": "npx shadcn@4.24.1 add @personal-ui/chart-area-interactive",
         "url": "http://localhost:5173/r/chart-area-interactive.json"
       }
     },
@@ -768,7 +769,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/code-viewer",
+        "command": "npx shadcn@4.24.1 add @personal-ui/code-viewer",
         "url": "http://localhost:5173/r/code-viewer.json"
       }
     },
@@ -907,7 +908,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/column-visibility",
+        "command": "npx shadcn@4.24.1 add @personal-ui/column-visibility",
         "url": "http://localhost:5173/r/column-visibility.json"
       }
     },
@@ -1074,7 +1075,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/command-palette",
+        "command": "npx shadcn@4.24.1 add @personal-ui/command-palette",
         "url": "http://localhost:5173/r/command-palette.json"
       }
     },
@@ -1465,7 +1466,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/command-stage-01",
+        "command": "npx shadcn@4.24.1 add @personal-ui/command-stage-01",
         "url": "http://localhost:5173/r/command-stage-01.json"
       }
     },
@@ -1631,7 +1632,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/confirm-dialog",
+        "command": "npx shadcn@4.24.1 add @personal-ui/confirm-dialog",
         "url": "http://localhost:5173/r/confirm-dialog.json"
       }
     },
@@ -1784,7 +1785,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/copy-button",
+        "command": "npx shadcn@4.24.1 add @personal-ui/copy-button",
         "url": "http://localhost:5173/r/copy-button.json"
       }
     },
@@ -1985,7 +1986,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/create-combobox",
+        "command": "npx shadcn@4.24.1 add @personal-ui/create-combobox",
         "url": "http://localhost:5173/r/create-combobox.json"
       }
     },
@@ -2030,7 +2031,7 @@
         "electron"
       ],
       "status": "approved",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "source": "shadcn/ui dashboard-01 (adapted, see licenses/THIRD_PARTY.md)",
       "license": "MIT",
       "example": "import { LayoutDashboardIcon, SettingsIcon } from \"lucide-react\"\n\nimport { AppSidebar, DashboardLayout, SectionCards, SiteHeader } from \"@/registry/blocks/dashboard-01\"\n\n/** Dashboard shell: sidebar, header and a row of metric cards. Replace the arrays with your data. */\nexport function Example() {\n  return (\n    <DashboardLayout\n      sidebar={\n        <AppSidebar\n          brand={{ name: \"My app\" }}\n          navMain={[\n            { title: \"Overview\", icon: <LayoutDashboardIcon />, isActive: true, url: \"#overview\" },\n            { title: \"Settings\", icon: <SettingsIcon />, url: \"#settings\" },\n          ]}\n        />\n      }\n      header={<SiteHeader title=\"Overview\" />}\n    >\n      <SectionCards\n        metrics={[\n          { id: \"users\", label: \"Users\", value: \"1,204\", delta: \"+4%\", trend: \"up\", headline: \"Growing\", detail: \"Last 30 days\" },\n          { id: \"errors\", label: \"Errors\", value: \"12\", delta: \"-8%\", trend: \"down\", headline: \"Fewer errors\", detail: \"Last 30 days\" },\n        ]}\n      />\n    </DashboardLayout>\n  )\n}\n",
@@ -2451,7 +2452,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/dashboard-01",
+        "command": "npx shadcn@4.24.1 add @personal-ui/dashboard-01",
         "url": "http://localhost:5173/r/dashboard-01.json"
       }
     },
@@ -2620,7 +2621,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/data-chart",
+        "command": "npx shadcn@4.24.1 add @personal-ui/data-chart",
         "url": "http://localhost:5173/r/data-chart.json"
       }
     },
@@ -2921,7 +2922,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/data-table",
+        "command": "npx shadcn@4.24.1 add @personal-ui/data-table",
         "url": "http://localhost:5173/r/data-table.json"
       }
     },
@@ -2971,7 +2972,7 @@
         "electron"
       ],
       "status": "approved",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "source": "original",
       "license": "private project terms",
       "example": "import { DataView, type DataViewColumn } from \"@/registry/blocks/data-view-01\"\n\ntype Row = { id: number; name: string; status: \"Open\" | \"Done\"; hours: number }\nconst rows: Row[] = [\n  { id: 1, name: \"Write report\", status: \"Open\", hours: 3 },\n  { id: 2, name: \"Review design\", status: \"Done\", hours: 1 },\n]\n\nconst columns: DataViewColumn<Row>[] = [\n  { id: \"name\", header: \"Name\", sortValue: (r) => r.name, cell: (r) => r.name },\n  { id: \"status\", header: \"Status\", sortValue: (r) => r.status, cell: (r) => r.status },\n  { id: \"hours\", header: \"Hours\", align: \"right\", sortValue: (r) => r.hours, cell: (r) => r.hours },\n]\n\n/** Search box, filters, sortable columns, pagination and loading/error/empty states, all from `data` and `columns`. */\nexport function Example({ loading = false }) {\n  return (\n    <DataView\n      data={rows}\n      columns={columns}\n      loading={loading}\n      getSearchText={(r) => r.name}\n      searchPlaceholder=\"Search tasks\"\n      facets={[{ id: \"status\", label: \"statuses\", display: \"chips\", options: [{ value: \"Open\", label: \"Open\" }, { value: \"Done\", label: \"Done\" }], getValue: (r) => r.status }]}\n      metrics={(shown) => [{ id: \"total\", label: \"Tasks\", value: String(shown.length) }]}\n      emptyState={{ title: \"No tasks yet\" }}\n    />\n  )\n}\n",
@@ -3333,7 +3334,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/data-view-01",
+        "command": "npx shadcn@4.24.1 add @personal-ui/data-view-01",
         "url": "http://localhost:5173/r/data-view-01.json"
       }
     },
@@ -3506,7 +3507,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/date-field",
+        "command": "npx shadcn@4.24.1 add @personal-ui/date-field",
         "url": "http://localhost:5173/r/date-field.json"
       }
     },
@@ -3666,7 +3667,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/date-range-field",
+        "command": "npx shadcn@4.24.1 add @personal-ui/date-range-field",
         "url": "http://localhost:5173/r/date-range-field.json"
       }
     },
@@ -3717,7 +3718,7 @@
         "electron"
       ],
       "status": "approved",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "source": "original",
       "license": "private project terms",
       "example": "import { useEffect, useState } from \"react\"\n\nimport { CommandPalette, DesktopProvider, LogPanel, StatusBar, useDesktop, type LogEntry } from \"@/registry/blocks/desktop-01\"\n\nfunction Screen() {\n  const desktop = useDesktop() // a browser adapter by default; in Electron, pass the adapter to DesktopProvider\n  const [logs, setLogs] = useState<LogEntry[]>([])\n  const [paletteOpen, setPaletteOpen] = useState(false)\n  const [fileName, setFileName] = useState(\"No file open\")\n\n  useEffect(() => desktop.onLog((entry) => setLogs((l) => [...l, entry])), [desktop])\n\n  const open = async () => {\n    const file = await desktop.openFile({ extensions: [\"txt\"] }) // null if the user cancels\n    if (file) {\n      setFileName(file.name)\n      desktop.log(\"info\", `Opened ${file.name} (${file.size} bytes)`)\n    }\n  }\n\n  return (\n    <div className=\"flex h-96 flex-col\">\n      <div className=\"min-h-0 flex-1\">\n        <LogPanel entries={logs} onClear={() => setLogs([])} />\n      </div>\n      <StatusBar start={[{ id: \"file\", label: fileName }]} end={[{ id: \"runtime\", label: desktop.runtime }]} />\n      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} commands={[{ id: \"open\", label: \"Open file...\", onSelect: () => void open() }]} />\n    </div>\n  )\n}\n\n/** Desktop shell pieces that work in the browser and in Electron through one adapter. */\nexport function Example() {\n  return (\n    <DesktopProvider>\n      <Screen />\n    </DesktopProvider>\n  )\n}\n",
@@ -3844,7 +3845,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/desktop-01",
+        "command": "npx shadcn@4.24.1 add @personal-ui/desktop-01",
         "url": "http://localhost:5173/r/desktop-01.json"
       }
     },
@@ -4164,7 +4165,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/desktop-adapter",
+        "command": "npx shadcn@4.24.1 add @personal-ui/desktop-adapter",
         "url": "http://localhost:5173/r/desktop-adapter.json"
       }
     },
@@ -4393,7 +4394,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/editable-table",
+        "command": "npx shadcn@4.24.1 add @personal-ui/editable-table",
         "url": "http://localhost:5173/r/editable-table.json"
       }
     },
@@ -4498,7 +4499,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/empty-state",
+        "command": "npx shadcn@4.24.1 add @personal-ui/empty-state",
         "url": "http://localhost:5173/r/empty-state.json"
       }
     },
@@ -4611,7 +4612,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/error-panel",
+        "command": "npx shadcn@4.24.1 add @personal-ui/error-panel",
         "url": "http://localhost:5173/r/error-panel.json"
       }
     },
@@ -4657,7 +4658,7 @@
         "electron"
       ],
       "status": "approved",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "source": "original",
       "license": "private project terms",
       "example": "import { useState } from \"react\"\nimport { InboxIcon } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { ConfirmDialog, EmptyState, ErrorPanel } from \"@/registry/blocks/feedback-01\"\n\n/** The three feedback patterns: nothing here yet, something failed, are you sure. */\nexport function Example({ failed = false, items = [] as string[] }) {\n  const [confirming, setConfirming] = useState(false)\n\n  if (failed) return <ErrorPanel message=\"The list could not be loaded.\" onRetry={() => location.reload()} />\n  if (items.length === 0) {\n    return (\n      <EmptyState title=\"No items yet\" description=\"Create one to get started.\" icon={<InboxIcon />}>\n        <Button size=\"sm\">New item</Button>\n      </EmptyState>\n    )\n  }\n  return (\n    <>\n      <Button variant=\"destructive\" onClick={() => setConfirming(true)}>\n        Delete all\n      </Button>\n      <ConfirmDialog\n        open={confirming}\n        onOpenChange={setConfirming}\n        title=\"Delete all items?\"\n        description=\"This cannot be undone.\"\n        confirmLabel=\"Delete\"\n        destructive\n        onConfirm={() => console.log(\"deleted\")}\n      />\n    </>\n  )\n}\n",
@@ -4826,7 +4827,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/feedback-01",
+        "command": "npx shadcn@4.24.1 add @personal-ui/feedback-01",
         "url": "http://localhost:5173/r/feedback-01.json"
       }
     },
@@ -5057,7 +5058,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/file-upload",
+        "command": "npx shadcn@4.24.1 add @personal-ui/file-upload",
         "url": "http://localhost:5173/r/file-upload.json"
       }
     },
@@ -5273,7 +5274,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/filter-bar",
+        "command": "npx shadcn@4.24.1 add @personal-ui/filter-bar",
         "url": "http://localhost:5173/r/filter-bar.json"
       }
     },
@@ -5399,7 +5400,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/filter-chips",
+        "command": "npx shadcn@4.24.1 add @personal-ui/filter-chips",
         "url": "http://localhost:5173/r/filter-chips.json"
       }
     },
@@ -5447,7 +5448,7 @@
         "electron"
       ],
       "status": "approved",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "source": "original",
       "license": "private project terms",
       "example": "import { useState } from \"react\"\n\nimport { FileUpload, ParameterPanel, SettingsSection, type ParameterValue, type UploadItem } from \"@/registry/blocks/forms-01\"\n\n/** A settings page section with typed controls, and a validated file drop zone. */\nexport function Example() {\n  const [values, setValues] = useState<Record<string, ParameterValue>>({ volume: 40, mode: \"fast\", notify: true })\n  const [files, setFiles] = useState<UploadItem[]>([])\n\n  return (\n    <>\n      <SettingsSection title=\"Preferences\" description=\"Applied to new sessions.\">\n        <ParameterPanel\n          parameters={[\n            { id: \"volume\", type: \"number\", label: \"Volume\", min: 0, max: 100, unit: \"%\" },\n            { id: \"mode\", type: \"select\", label: \"Mode\", options: [{ value: \"fast\", label: \"Fast\" }, { value: \"careful\", label: \"Careful\" }] },\n            { id: \"notify\", type: \"boolean\", label: \"Notifications\" },\n          ]}\n          values={values}\n          onChange={(id, value) => setValues((v) => ({ ...v, [id]: value }))}\n        />\n      </SettingsSection>\n      <SettingsSection title=\"Data files\">\n        <FileUpload\n          items={files}\n          accept=\".csv\"\n          maxSizeBytes={1_000_000}\n          onAddFiles={(added) => setFiles((f) => [...f, ...added.map((file, i) => ({ id: `${Date.now()}-${i}`, name: file.name, size: file.size, status: \"done\" as const }))])}\n          onRemove={(id) => setFiles((f) => f.filter((x) => x.id !== id))}\n        />\n      </SettingsSection>\n    </>\n  )\n}\n",
@@ -5640,7 +5641,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/forms-01",
+        "command": "npx shadcn@4.24.1 add @personal-ui/forms-01",
         "url": "http://localhost:5173/r/forms-01.json"
       }
     },
@@ -5730,7 +5731,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/highlighted-text",
+        "command": "npx shadcn@4.24.1 add @personal-ui/highlighted-text",
         "url": "http://localhost:5173/r/highlighted-text.json"
       }
     },
@@ -5841,7 +5842,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/inline-message",
+        "command": "npx shadcn@4.24.1 add @personal-ui/inline-message",
         "url": "http://localhost:5173/r/inline-message.json"
       }
     },
@@ -5973,7 +5974,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/inspector-panel",
+        "command": "npx shadcn@4.24.1 add @personal-ui/inspector-panel",
         "url": "http://localhost:5173/r/inspector-panel.json"
       }
     },
@@ -6138,7 +6139,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/key-value-editor",
+        "command": "npx shadcn@4.24.1 add @personal-ui/key-value-editor",
         "url": "http://localhost:5173/r/key-value-editor.json"
       }
     },
@@ -6276,7 +6277,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/key-value-list",
+        "command": "npx shadcn@4.24.1 add @personal-ui/key-value-list",
         "url": "http://localhost:5173/r/key-value-list.json"
       }
     },
@@ -6374,7 +6375,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/log-panel",
+        "command": "npx shadcn@4.24.1 add @personal-ui/log-panel",
         "url": "http://localhost:5173/r/log-panel.json"
       }
     },
@@ -6480,7 +6481,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/long-text",
+        "command": "npx shadcn@4.24.1 add @personal-ui/long-text",
         "url": "http://localhost:5173/r/long-text.json"
       }
     },
@@ -6612,7 +6613,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/master-detail-01",
+        "command": "npx shadcn@4.24.1 add @personal-ui/master-detail-01",
         "url": "http://localhost:5173/r/master-detail-01.json"
       }
     },
@@ -6724,7 +6725,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/menu-actions",
+        "command": "npx shadcn@4.24.1 add @personal-ui/menu-actions",
         "url": "http://localhost:5173/r/menu-actions.json"
       }
     },
@@ -6895,7 +6896,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/metric-comparison",
+        "command": "npx shadcn@4.24.1 add @personal-ui/metric-comparison",
         "url": "http://localhost:5173/r/metric-comparison.json"
       }
     },
@@ -7038,7 +7039,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/metric-strip",
+        "command": "npx shadcn@4.24.1 add @personal-ui/metric-strip",
         "url": "http://localhost:5173/r/metric-strip.json"
       }
     },
@@ -7195,7 +7196,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/nav-collapsible",
+        "command": "npx shadcn@4.24.1 add @personal-ui/nav-collapsible",
         "url": "http://localhost:5173/r/nav-collapsible.json"
       }
     },
@@ -7341,7 +7342,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/nav-documents",
+        "command": "npx shadcn@4.24.1 add @personal-ui/nav-documents",
         "url": "http://localhost:5173/r/nav-documents.json"
       }
     },
@@ -7459,7 +7460,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/nav-user",
+        "command": "npx shadcn@4.24.1 add @personal-ui/nav-user",
         "url": "http://localhost:5173/r/nav-user.json"
       }
     },
@@ -7610,7 +7611,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/number-input",
+        "command": "npx shadcn@4.24.1 add @personal-ui/number-input",
         "url": "http://localhost:5173/r/number-input.json"
       }
     },
@@ -7738,7 +7739,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/page-header",
+        "command": "npx shadcn@4.24.1 add @personal-ui/page-header",
         "url": "http://localhost:5173/r/page-header.json"
       }
     },
@@ -8067,7 +8068,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/parameter-panel",
+        "command": "npx shadcn@4.24.1 add @personal-ui/parameter-panel",
         "url": "http://localhost:5173/r/parameter-panel.json"
       }
     },
@@ -8207,7 +8208,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/path-input",
+        "command": "npx shadcn@4.24.1 add @personal-ui/path-input",
         "url": "http://localhost:5173/r/path-input.json"
       }
     },
@@ -8358,7 +8359,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/section-cards",
+        "command": "npx shadcn@4.24.1 add @personal-ui/section-cards",
         "url": "http://localhost:5173/r/section-cards.json"
       }
     },
@@ -8522,7 +8523,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/segmented-control",
+        "command": "npx shadcn@4.24.1 add @personal-ui/segmented-control",
         "url": "http://localhost:5173/r/segmented-control.json"
       }
     },
@@ -8631,7 +8632,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/settings-section",
+        "command": "npx shadcn@4.24.1 add @personal-ui/settings-section",
         "url": "http://localhost:5173/r/settings-section.json"
       }
     },
@@ -8675,7 +8676,7 @@
         "electron"
       ],
       "status": "approved",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "source": "shadcn/ui sidebar-07 (adapted, see licenses/THIRD_PARTY.md)",
       "license": "MIT",
       "example": "import { FolderIcon, HomeIcon } from \"lucide-react\"\n\nimport { IconSidebar, SidebarLayout } from \"@/registry/blocks/sidebar-07\"\n\n/** Icon-collapsible sidebar with expandable sections, plus a breadcrumb header. */\nexport function Example() {\n  return (\n    <SidebarLayout\n      breadcrumbs={[{ label: \"Home\", href: \"#\" }, { label: \"Projects\" }]}\n      sidebar={\n        <IconSidebar\n          nav={{\n            label: \"Navigate\",\n            items: [\n              { title: \"Home\", icon: <HomeIcon />, isActive: true, items: [{ title: \"Overview\", url: \"#overview\" }] },\n              { title: \"Files\", icon: <FolderIcon />, items: [{ title: \"Recent\", url: \"#recent\" }, { title: \"Shared\", url: \"#shared\" }] },\n            ],\n          }}\n        />\n      }\n    >\n      <p className=\"text-sm text-muted-foreground\">Page content goes here.</p>\n    </SidebarLayout>\n  )\n}\n",
@@ -8857,7 +8858,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/sidebar-07",
+        "command": "npx shadcn@4.24.1 add @personal-ui/sidebar-07",
         "url": "http://localhost:5173/r/sidebar-07.json"
       }
     },
@@ -9051,7 +9052,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/sidebar-nav",
+        "command": "npx shadcn@4.24.1 add @personal-ui/sidebar-nav",
         "url": "http://localhost:5173/r/sidebar-nav.json"
       }
     },
@@ -9137,7 +9138,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/site-header",
+        "command": "npx shadcn@4.24.1 add @personal-ui/site-header",
         "url": "http://localhost:5173/r/site-header.json"
       }
     },
@@ -9307,7 +9308,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/sort-selector",
+        "command": "npx shadcn@4.24.1 add @personal-ui/sort-selector",
         "url": "http://localhost:5173/r/sort-selector.json"
       }
     },
@@ -9427,7 +9428,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/sortable-header",
+        "command": "npx shadcn@4.24.1 add @personal-ui/sortable-header",
         "url": "http://localhost:5173/r/sortable-header.json"
       }
     },
@@ -9530,7 +9531,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/sparkline",
+        "command": "npx shadcn@4.24.1 add @personal-ui/sparkline",
         "url": "http://localhost:5173/r/sparkline.json"
       }
     },
@@ -9656,7 +9657,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/status-bar",
+        "command": "npx shadcn@4.24.1 add @personal-ui/status-bar",
         "url": "http://localhost:5173/r/status-bar.json"
       }
     },
@@ -9760,7 +9761,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/status-indicator",
+        "command": "npx shadcn@4.24.1 add @personal-ui/status-indicator",
         "url": "http://localhost:5173/r/status-indicator.json"
       }
     },
@@ -9886,7 +9887,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/table-pagination",
+        "command": "npx shadcn@4.24.1 add @personal-ui/table-pagination",
         "url": "http://localhost:5173/r/table-pagination.json"
       }
     },
@@ -10011,7 +10012,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/tag-input",
+        "command": "npx shadcn@4.24.1 add @personal-ui/tag-input",
         "url": "http://localhost:5173/r/tag-input.json"
       }
     },
@@ -10176,7 +10177,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/task-progress",
+        "command": "npx shadcn@4.24.1 add @personal-ui/task-progress",
         "url": "http://localhost:5173/r/task-progress.json"
       }
     },
@@ -10325,7 +10326,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/team-switcher",
+        "command": "npx shadcn@4.24.1 add @personal-ui/team-switcher",
         "url": "http://localhost:5173/r/team-switcher.json"
       }
     },
@@ -10501,7 +10502,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/tree-view",
+        "command": "npx shadcn@4.24.1 add @personal-ui/tree-view",
         "url": "http://localhost:5173/r/tree-view.json"
       }
     },
@@ -10755,7 +10756,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/workspace-frame-01",
+        "command": "npx shadcn@4.24.1 add @personal-ui/workspace-frame-01",
         "url": "http://localhost:5173/r/workspace-frame-01.json"
       }
     },
@@ -10975,7 +10976,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add @personal-ui/workspace-split-01",
+        "command": "npx shadcn@4.24.1 add @personal-ui/workspace-split-01",
         "url": "http://localhost:5173/r/workspace-split-01.json"
       }
     }
@@ -11050,7 +11051,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add alert-dialog",
+        "command": "npx shadcn@4.24.1 add alert-dialog",
         "url": ""
       }
     },
@@ -11117,7 +11118,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add avatar",
+        "command": "npx shadcn@4.24.1 add avatar",
         "url": ""
       }
     },
@@ -11179,7 +11180,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add badge",
+        "command": "npx shadcn@4.24.1 add badge",
         "url": ""
       }
     },
@@ -11244,7 +11245,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add breadcrumb",
+        "command": "npx shadcn@4.24.1 add breadcrumb",
         "url": ""
       }
     },
@@ -11308,7 +11309,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add button",
+        "command": "npx shadcn@4.24.1 add button",
         "url": ""
       }
     },
@@ -11375,7 +11376,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add card",
+        "command": "npx shadcn@4.24.1 add card",
         "url": ""
       }
     },
@@ -11444,7 +11445,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add chart",
+        "command": "npx shadcn@4.24.1 add chart",
         "url": ""
       }
     },
@@ -11506,7 +11507,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add checkbox",
+        "command": "npx shadcn@4.24.1 add checkbox",
         "url": ""
       }
     },
@@ -11568,7 +11569,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add collapsible",
+        "command": "npx shadcn@4.24.1 add collapsible",
         "url": ""
       }
     },
@@ -11716,7 +11717,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add context-menu",
+        "command": "npx shadcn@4.24.1 add context-menu",
         "url": ""
       }
     },
@@ -11787,7 +11788,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add dialog",
+        "command": "npx shadcn@4.24.1 add dialog",
         "url": ""
       }
     },
@@ -11857,7 +11858,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add drawer",
+        "command": "npx shadcn@4.24.1 add drawer",
         "url": ""
       }
     },
@@ -11933,7 +11934,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add dropdown-menu",
+        "command": "npx shadcn@4.24.1 add dropdown-menu",
         "url": ""
       }
     },
@@ -12006,7 +12007,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add field",
+        "command": "npx shadcn@4.24.1 add field",
         "url": ""
       }
     },
@@ -12069,7 +12070,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add input",
+        "command": "npx shadcn@4.24.1 add input",
         "url": ""
       }
     },
@@ -12141,7 +12142,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add input-group",
+        "command": "npx shadcn@4.24.1 add input-group",
         "url": ""
       }
     },
@@ -12198,7 +12199,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add label",
+        "command": "npx shadcn@4.24.1 add label",
         "url": ""
       }
     },
@@ -12265,7 +12266,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add popover",
+        "command": "npx shadcn@4.24.1 add popover",
         "url": ""
       }
     },
@@ -12329,7 +12330,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add progress",
+        "command": "npx shadcn@4.24.1 add progress",
         "url": ""
       }
     },
@@ -12392,7 +12393,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add radio-group",
+        "command": "npx shadcn@4.24.1 add radio-group",
         "url": ""
       }
     },
@@ -12455,7 +12456,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add resizable",
+        "command": "npx shadcn@4.24.1 add resizable",
         "url": ""
       }
     },
@@ -12515,7 +12516,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add scroll-area",
+        "command": "npx shadcn@4.24.1 add scroll-area",
         "url": ""
       }
     },
@@ -12586,7 +12587,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add select",
+        "command": "npx shadcn@4.24.1 add select",
         "url": ""
       }
     },
@@ -12645,7 +12646,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add separator",
+        "command": "npx shadcn@4.24.1 add separator",
         "url": ""
       }
     },
@@ -12714,7 +12715,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add sheet",
+        "command": "npx shadcn@4.24.1 add sheet",
         "url": ""
       }
     },
@@ -12806,7 +12807,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add sidebar",
+        "command": "npx shadcn@4.24.1 add sidebar",
         "url": ""
       }
     },
@@ -12865,7 +12866,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add skeleton",
+        "command": "npx shadcn@4.24.1 add skeleton",
         "url": ""
       }
     },
@@ -13047,7 +13048,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add switch",
+        "command": "npx shadcn@4.24.1 add switch",
         "url": ""
       }
     },
@@ -13114,7 +13115,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add table",
+        "command": "npx shadcn@4.24.1 add table",
         "url": ""
       }
     },
@@ -13179,7 +13180,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add tabs",
+        "command": "npx shadcn@4.24.1 add tabs",
         "url": ""
       }
     },
@@ -13240,7 +13241,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add textarea",
+        "command": "npx shadcn@4.24.1 add textarea",
         "url": ""
       }
     },
@@ -13302,7 +13303,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add toggle",
+        "command": "npx shadcn@4.24.1 add toggle",
         "url": ""
       }
     },
@@ -13366,7 +13367,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add toggle-group",
+        "command": "npx shadcn@4.24.1 add toggle-group",
         "url": ""
       }
     },
@@ -13429,7 +13430,7 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@latest add tooltip",
+        "command": "npx shadcn@4.24.1 add tooltip",
         "url": ""
       }
     }

@@ -25,6 +25,11 @@ const NAMESPACE = "@personal-ui"
 const MANIFEST = "personal-ui.manifest.json"
 /** The command as typed, so every hint can be copied and run as printed. */
 const CMD = "node scripts/ui.mjs"
+/**
+ * The shadcn CLI that installs, exactly as in personal-ui's package-lock.json: the version its registry is built and tested with.
+ * It pins the tool only. shadcn's own primitives are downloaded as they are upstream on the day of the install.
+ */
+export const SHADCN = "shadcn@4.24.1"
 
 /** @typedef {{ id: string, title: string, category: string, level?: string, status: string, version: string, summary: string, purpose?: string, scenarios?: string[], states?: string[], tags: string[], keywords?: string[], platforms: string[], exports: string[] }} IndexItem */
 /** @typedef {{ version: number, namespace: string, themeItem: string, categories: { category: string, count: number }[], levels?: { level: string, count: number }[], items: IndexItem[] }} RegistryIndex */
@@ -667,7 +672,7 @@ Registry is read from --registry, $PERSONAL_UI_REGISTRY, components.json, or ./p
 /** @type {Io["runShadcn"]} */
 const defaultRunShadcn = (args, cwd) => {
   const win = process.platform === "win32"
-  const result = spawnSync(win ? "npx.cmd" : "npx", ["--yes", "shadcn@latest", ...args], { cwd, encoding: "utf8", shell: win })
+  const result = spawnSync(win ? "npx.cmd" : "npx", ["--yes", SHADCN, ...args], { cwd, encoding: "utf8", shell: win })
   return { status: result.status ?? 1, output: `${result.stdout ?? ""}${result.stderr ?? ""}` }
 }
 
@@ -795,7 +800,7 @@ export async function run(argv, overrides = {}) {
         requestedIds = requestedIds.filter((id) => !SETUP_ITEMS[id])
         const setupConfigPath = join(io.cwd, "components.json")
         const setupConfig = readJsonIfExists(setupConfigPath)
-        if (!setupConfig) throw new Error(`No components.json in ${io.cwd}. Run this inside a shadcn project (npx shadcn@latest init).`)
+        if (!setupConfig) throw new Error(`No components.json in ${io.cwd}. Run this inside a shadcn project (npx ${SHADCN} init).`)
         const setupTemplate = registry.kind === "url" ? registry.template : null
         const withReg = withRegistry(setupConfig, setupTemplate ?? "")
         if (withReg.changed && !setupTemplate) throw new Error(`components.json has no ${NAMESPACE} registry, and the registry here is a folder. Serve it over http and pass --registry <url>.`)
@@ -828,7 +833,7 @@ export async function run(argv, overrides = {}) {
         const custom = docsList.filter((d) => d.customized).map((d) => d.id)
         if (custom.length) throw new Error(`${custom.join(", ")} ${custom.length === 1 ? "is a customised primitive" : "are customised primitives"}: install an item that uses ${custom.length === 1 ? "it" : "them"} (the item ships our version), do not run shadcn add for ${custom.length === 1 ? "it" : "them"}.`)
         const configPath = join(io.cwd, "components.json")
-        if (!readJsonIfExists(configPath)) throw new Error(`No components.json in ${io.cwd}. Run this inside a shadcn project (npx shadcn@latest init).`)
+        if (!readJsonIfExists(configPath)) throw new Error(`No components.json in ${io.cwd}. Run this inside a shadcn project (npx ${SHADCN} init).`)
         if (args.flags["dry-run"]) {
           print(`Would install primitives ${primitiveIds.join(", ")}: shadcn add ${primitiveIds.join(" ")}${args.flags.overwrite ? " --overwrite" : ""} (the standard shadcn/ui source, from your project's configured style)`)
         } else {
@@ -853,7 +858,7 @@ export async function run(argv, overrides = {}) {
 
       const configPath = join(io.cwd, "components.json")
       const config = readJsonIfExists(configPath)
-      if (!config) throw new Error(`No components.json in ${io.cwd}. Run this inside a shadcn project (npx shadcn@latest init).`)
+      if (!config) throw new Error(`No components.json in ${io.cwd}. Run this inside a shadcn project (npx ${SHADCN} init).`)
       const needsTheme = !args.flags["skip-theme"] && !themeApplied(io.cwd, config)
       const template = registry.kind === "url" ? registry.template : null
       const configured = withRegistry(config, template ?? "")
@@ -889,7 +894,7 @@ export async function run(argv, overrides = {}) {
         if (conflicts.length) {
           throw new Error(
             `The shadcn CLI stopped at an overwrite prompt for: ${conflicts.join(", ")}. The install may be partial (new files can already be written).\n` +
-              `Compare them (git diff, or: npx shadcn@latest add ${NAMESPACE}/<id> --diff <path>). If you have not edited them by hand, re-run with --overwrite to replace them.`,
+              `Compare them (git diff, or: npx ${SHADCN} add ${NAMESPACE}/<id> --diff <path>). If you have not edited them by hand, re-run with --overwrite to replace them.`,
           )
         }
       }
@@ -901,7 +906,7 @@ export async function run(argv, overrides = {}) {
       if (preview.overwrite.length && !args.flags.overwrite) {
         throw new Error(
           `Nothing was installed. These existing files differ from the registry's version: ${preview.overwrite.join(", ")}.\n` +
-            `Compare them (git diff, or: npx shadcn@latest add ${NAMESPACE}/<id> --diff <path>). If nobody edited them by hand (always true in a project you just created), re-run: ${CMD} install ${requestedIds.join(" ")} --overwrite${args.flags["include-experimental"] ? " --include-experimental" : ""}`,
+            `Compare them (git diff, or: npx ${SHADCN} add ${NAMESPACE}/<id> --diff <path>). If nobody edited them by hand (always true in a project you just created), re-run: ${CMD} install ${requestedIds.join(" ")} --overwrite${args.flags["include-experimental"] ? " --include-experimental" : ""}`,
         )
       }
       const created = preview.create

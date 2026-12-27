@@ -303,11 +303,11 @@ function InstallTab({ item }: { item: CatalogItem }) {
         <summary className="cursor-pointer font-medium">First time in this project?</summary>
         <div className="mt-3 flex flex-col gap-4">
           <CodeBlock label="Add the registry to components.json (style must be base-nova)" code={registriesConfig()} />
-          <CodeBlock label="Apply the Calm theme once (needs --overwrite to replace the default colours)" code={`npx shadcn@latest add ${registry.namespace}/${registry.themeItem} --overwrite`} />
-          <CodeBlock label="Optional: theme and density providers" code={`npx shadcn@latest add ${registry.namespace}/${registry.providersItem} --overwrite`} />
+          <CodeBlock label="Apply the Calm theme once (needs --overwrite to replace the default colours)" code={`npx ${registry.shadcn} add ${registry.namespace}/${registry.themeItem} --overwrite`} />
+          <CodeBlock label="Optional: theme and density providers" code={`npx ${registry.shadcn} add ${registry.namespace}/${registry.providersItem} --overwrite`} />
         </div>
       </details>
-      <CodeBlock label="Or by URL (dependencies still resolve through the namespace above)" code={`npx shadcn@latest add ${item.install.url}`} />
+      <CodeBlock label="Or by URL (dependencies still resolve through the namespace above)" code={`npx ${registry.shadcn} add ${item.install.url}`} />
     </div>
   )
 }

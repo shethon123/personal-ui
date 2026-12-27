@@ -145,6 +145,12 @@
   html {
     @apply font-sans;
     }
+  :where(:root) {
+    color-scheme: light;
+    }
+  :where(.dark) {
+    color-scheme: dark;
+    }
 }
   html[data-density="comfortable"] {
     --spacing: 0.25rem;

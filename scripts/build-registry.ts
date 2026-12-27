@@ -18,7 +18,9 @@ import fs from "node:fs"
 import path from "node:path"
 import ts from "typescript"
 
+import { brokenOnInstall, itemOf, moduleUses } from "./import-rules.ts"
 import { PATTERN_LISTS, patternProblems, type PatternText } from "./pattern-rules.ts"
+import { SHADCN } from "./ui.mjs"
 
 const ROOT = process.cwd()
 const ITEM_ROOTS = ["src/registry/components", "src/registry/blocks", "src/registry/layouts"]
@@ -223,18 +225,17 @@ function analyse(item: Item): Analysis {
   const files = [...item.sources]
   for (const file of files) {
     const text = read(file)
-    const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
-    const specs: string[] = []
-    sf.forEachChild((n) => {
-      if ((ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) && n.moduleSpecifier && ts.isStringLiteral(n.moduleSpecifier)) specs.push(n.moduleSpecifier.text)
-    })
-    for (const spec of specs) {
+    for (const use of moduleUses(file, text)) {
+      const { spec } = use
+      const owner = itemOf(file, spec)
+      if (owner && owner !== id) a.requires.add(owner)
+      const broken = brokenOnInstall(file, use)
+      if (broken) record("cross-item-imports", id, "fail", broken)
       if (spec.startsWith(".")) {
         const base = path.posix.join(path.posix.dirname(file), spec)
         if (![base, `${base}.ts`, `${base}.tsx`, `${base}/index.ts`, `${base}/index.tsx`].some(exists)) record("imports-resolve", id, "fail", `${file}: cannot resolve "${spec}"`)
       } else if (spec.startsWith("@/")) {
         const m = spec.match(/^@\/components\/ui\/([a-z0-9-]+)$/)
-        const reg = spec.match(/^@\/registry\/(?:components|blocks|layouts)\/([a-z0-9-]+)/)
         const hook = spec.match(/^@\/hooks\/([a-z0-9-]+)$/)
         if (m) {
           if (!exists(`src/components/ui/${m[1]}.tsx`)) record("imports-resolve", id, "fail", `${file}: ui primitive "${m[1]}" does not exist`)
@@ -243,19 +244,10 @@ function analyse(item: Item): Analysis {
             if (!files.includes(CUSTOMIZED_PRIMITIVES[m[1]])) files.push(CUSTOMIZED_PRIMITIVES[m[1]])
           }
           else a.shadcn.add(m[1])
-        } else if (reg) {
-          if (reg[1] !== id) {
-            a.requires.add(reg[1])
-            // The shadcn CLI rewrites `@/registry/blocks/<item>` (a bare folder) to a path that does not exist,
-            // but leaves `@/registry/blocks/<item>/<file>` alone. So items must import each other by file.
-            if (/^@\/registry\/(?:components|blocks|layouts)\/[a-z0-9-]+\/?$/.test(spec)) {
-              record("cross-item-imports", id, "fail", `${file}: import "${spec}" must name a file (for example "${spec}/<file>"); the shadcn CLI rewrites bare item folders`)
-            }
-          }
         } else if (hook) {
           if (OWN_HOOKS[hook[1]]) a.ships.add(OWN_HOOKS[hook[1]])
           else a.shadcn.add(hook[1])
-        } else if (spec !== "@/lib/utils") {
+        } else if (!owner && spec !== "@/lib/utils") {
           record("self-contained", id, "fail", `${file}: imports app-level module "${spec}"; registry items may only use ui primitives, hooks, utils and other items`)
         }
       } else if (spec === "electron" || spec.startsWith("node:") || ["fs", "path", "child_process", "os"].includes(spec)) {
@@ -394,7 +386,7 @@ for (const name of uiFiles.filter((n) => primitiveMeta[n])) {
     exports: exportsOf(file).map((s) => s.name).sort(),
     dependencies: { npm: [...a.npm].map(([n, v]) => `${n}@${v}`).sort(), shadcn: [...a.shadcn].filter((d) => d !== name).sort(), requires: [], ships: [] },
     files: [{ path: file, type: "registry:ui", lines: read(file).split("\n").length }],
-    install: { command: m.customized ? "Already in this project: customized, do not overwrite with `shadcn add`" : `npx shadcn@latest add ${name}`, url: "" },
+    install: { command: m.customized ? "Already in this project: customized, do not overwrite with `shadcn add`" : `npx ${SHADCN} add ${name}`, url: "" },
   })
 }
 
@@ -447,15 +439,27 @@ for (const d of ["comfortable", "compact"]) {
   densityCss[`html[data-density="${d}"]`] = Object.fromEntries(Object.entries(declarations(cssBlock(indexCss, `html[data-density="${d}"]`))).map(([k, v]) => [`--${k}`, v]))
 }
 
+/**
+ * `color-scheme` makes native controls and scrollbars follow the theme. Every item brings the theme along, and shadcn replaces a
+ * property that the app's own `:root` or `.dark` already has. So it goes in a layer, under selectors without weight: whatever
+ * the app says about it stays, and wins.
+ */
+const colorScheme = (selector: string) => {
+  const value = cssBlock(indexCss, selector).match(/^\s*color-scheme:\s*([^;]+);/m)?.[1]
+  if (!value) throw new Error(`no color-scheme in ${selector} in src/index.css`)
+  return { [`:where(${selector})`]: { "color-scheme": value } }
+}
+const baseCss = { "@layer base": { ...colorScheme(":root"), ...colorScheme(".dark") } }
+
 const fileEntry = (p: string, type: string) => ({ path: p, type, target: p })
 const registryItems: Record<string, unknown>[] = [
   {
     name: THEME_ITEM,
     type: "registry:theme",
     title: "Calm theme",
-    description: "Calm design tokens: semantic colours (including success, warning and info), chart palette, light and dark, and the density scale.",
+    description: "Calm design tokens: semantic colours (including success, warning and info), chart palette, light and dark, color-scheme for native controls, and the density scale.",
     cssVars: { theme: themeExtras, light, dark },
-    css: densityCss,
+    css: { ...baseCss, ...densityCss },
     docs: "Add data-density to <html> (see app-providers) to use compact density. Requires the base-nova style.",
     meta: { kind: "theme" },
   },
@@ -539,7 +543,7 @@ for (const item of items) {
     dependencies: { npm, shadcn, requires, ships: [...a.ships].sort() },
     files: files.map((f) => ({ path: f.path, type: f.type, lines: read(f.path).split("\n").length })),
     install: {
-      command: `npx shadcn@latest add ${NAMESPACE}/${meta.id}`,
+      command: `npx ${SHADCN} add ${NAMESPACE}/${meta.id}`,
       url: `${BASE_URL}/${meta.id}.json`,
     },
   })
@@ -558,6 +562,7 @@ const failing = checks.filter((c) => c.status === "fail")
 const index = {
   namespace: NAMESPACE,
   registryUrlTemplate: `${BASE_URL}/{name}.json`,
+  shadcn: SHADCN,
   themeItem: THEME_ITEM,
   providersItem: PROVIDERS_ITEM,
   categories: orderedCategories([...items.map((i) => i.meta.category), ...Object.values(primitiveMeta).map((p) => p.category)]),

@@ -19,7 +19,9 @@ agent working here adds an item when the task asks for one, and otherwise propos
 5. **Typed props and docs.** Export a `*Props` type with a doc comment per prop; add `example.tsx` (type-checked, shown
    to agents). Persistence, navigation and native features arrive as props or callbacks. Never hardcode app names or data, or import
    Electron, Node or app-level code. Import other items by file (`@/registry/components/x/file`), never by bare folder: the
-   shadcn CLI mangles bare folders.
+   shadcn CLI mangles bare folders. To export another item's parts from yours, use a relative path
+   (`export * from "../../components/x/file"`): the CLI breaks the `@/registry/` path in everything but an `import`
+   statement. The registry build refuses both mistakes.
 6. **Register.** `meta.json`: `id`, `title`, `category` (an id from `src/registry/categories.json`), `level`, `purpose`,
    `scenarios`, `states`, `summary`, `tags`, `keywords`, `platforms`, `status: "experimental"`, `version`, `registryItem`
    (the same as `id`), `source`, `license`, `exports`. Category is separate from `level`; the build fails on an unknown one,
@@ -31,7 +33,8 @@ agent working here adds an item when the task asks for one, and otherwise propos
 9. **Validate.** `npm run lint`, `npm test`, `npm run build` (runs `registry:build` and the type check). The registry build
    fails on wrong metadata, imports, exports or a missing story. It only **warns** about hardcoded colours, a missing
    `example.tsx`, and missing `purpose`, `scenarios` or `states`: read its output, because a new item must add no warning. New dependencies need a license check and a reason. Prove the install:
-   `ui install <id>` into a clean `shadcn init -t vite -b base -p nova` app, then its `npm run build`.
+   `npm run test:install` installs every item into new npm and pnpm apps with the real shadcn CLI, then type-checks and builds
+   them.
 10. **Submit for review.** Open a pull request with: what it is for, the search you ran, screenshots (light, dark,
     compact), anything unusual, and what you could not check. Status stays `experimental` until the owner approves.
 
@@ -64,8 +67,8 @@ Theme comes from `src/components/theme-provider.tsx`. Base UI uses a `render` pr
 **In the catalog (npm)**
 
 1. Check `git status`. If a file you are about to replace has uncommitted changes, ask before going on; other uncommitted
-   work is no obstacle. A new file: `npx shadcn@latest add <name>`. An existing one:
-   read `npx shadcn@latest add <name> --diff src/components/ui/<name>.tsx` first (it writes nothing), and prefer to copy
+   work is no obstacle. A new file: `npx shadcn@4.24.1 add <name>`. An existing one:
+   read `npx shadcn@4.24.1 add <name> --diff src/components/ui/<name>.tsx` first (it writes nothing), and prefer to copy
    over the lines you want. `--overwrite` replaces the whole file, so use it only when you will put our changes back.
 2. The CLI also adds what `<name>` depends on, and with `--overwrite` replaces it: look at `git status`, and restore what you did
    not mean to change.
@@ -79,7 +82,7 @@ Theme comes from `src/components/theme-provider.tsx`. Base UI uses a `render` pr
 - With the catalog served, `node scripts/ui.mjs install <id> --dry-run` names the files it would overwrite. Check those with
   `git status` and `git log`: if one has local changes, ask before going on. Other uncommitted work is no obstacle.
   For a primitive or `app-providers` it names none, and `app-providers` replaces its files even without `--overwrite`: preview
-  those with `npx shadcn@latest add <name> --dry-run` (`@personal-ui/app-providers` for the latter).
+  those with `npx shadcn@4.24.1 add <name> --dry-run` (`@personal-ui/app-providers` for the latter).
 - Then `node scripts/ui.mjs install <id> --overwrite`, and read `git diff`. Without `--overwrite` it refuses to replace files
   that differ.
 - Items that use `use-mobile` (the sidebar and `data-table`, for example) bring shadcn's version of it, so the dry run
@@ -87,9 +90,14 @@ Theme comes from `src/components/theme-provider.tsx`. Base UI uses a `render` pr
   `git checkout -- src/hooks/use-mobile.ts`; shadcn's fails the starter's lint.
 - `slider`, `command` and `sonner` are refused by name. Install an item that uses them, or `app-providers` for `sonner`.
 
-`shadcn@latest` is what `scripts/ui.mjs` runs, so the docs name it too. The version it was last tested with is in
-`licenses/THIRD_PARTY.md`; the registry build uses the one in `package-lock.json`. When they differ, try the install in a
-disposable copy first.
+**The shadcn version is pinned** to the one in `package-lock.json`: `SHADCN` in `scripts/ui.mjs` runs it, the registry and the
+catalog print it, and every guide names it. This does not pin shadcn's own primitives. The CLI downloads those from
+ui.shadcn.com as they are on that day, so an app can still get a newer `button` than the catalog shows.
+
+To move to another version: update `shadcn` here and in `starters/electron`, change `SHADCN` and copy `scripts/ui.mjs` to the
+starter, replace the version in the guides and in `licenses/THIRD_PARTY.md` (a test in `npm test` names what you missed), run
+`npm run registry:build`, then `npm run test:install`. Run that last one also when nothing changed here but a primitive may have
+upstream.
 
 ## Search quality
 

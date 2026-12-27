@@ -7,7 +7,7 @@
       "name": "calm-theme",
       "type": "registry:theme",
       "title": "Calm theme",
-      "description": "Calm design tokens: semantic colours (including success, warning and info), chart palette, light and dark, and the density scale.",
+      "description": "Calm design tokens: semantic colours (including success, warning and info), chart palette, light and dark, color-scheme for native controls, and the density scale.",
       "cssVars": {
         "theme": {
           "color-success": "var(--success)",
@@ -98,6 +98,14 @@
         }
       },
       "css": {
+        "@layer base": {
+          ":where(:root)": {
+            "color-scheme": "light"
+          },
+          ":where(.dark)": {
+            "color-scheme": "dark"
+          }
+        },
         "html[data-density=\"comfortable\"]": {
           "--spacing": "0.25rem"
         },
@@ -648,7 +656,7 @@
       ],
       "meta": {
         "status": "approved",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "platforms": [
           "web",
           "electron"
@@ -779,7 +787,7 @@
       ],
       "meta": {
         "status": "approved",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "platforms": [
           "web",
           "electron"
@@ -897,7 +905,7 @@
       ],
       "meta": {
         "status": "approved",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "platforms": [
           "web",
           "electron"
@@ -1095,7 +1103,7 @@
       ],
       "meta": {
         "status": "approved",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "platforms": [
           "web",
           "electron"
@@ -1246,7 +1254,7 @@
       ],
       "meta": {
         "status": "approved",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "platforms": [
           "web",
           "electron"
@@ -2089,7 +2097,7 @@
       ],
       "meta": {
         "status": "approved",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "platforms": [
           "web",
           "electron"
