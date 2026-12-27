@@ -89,6 +89,7 @@ function writeRegistry(items: { id: string; status?: string; requires?: string[]
     JSON.stringify({ version: 1, namespace: "@personal-ui", themeItem: "calm-theme", categories: [{ category: "data", count: items.length }], items: items.map((i) => indexItem(i.id, i.status ?? "approved")) }),
   )
   writeFileSync(join(registryDir, "calm-theme.json"), JSON.stringify(CALM))
+  writeFileSync(join(registryDir, "app-providers.json"), JSON.stringify({ name: "app-providers", files: [] }))
   for (const i of items) writeFileSync(join(registryDir, "docs", `${i.id}.json`), JSON.stringify(doc(i.id, { status: i.status ?? "approved", dependencies: { npm: [], shadcn: ["button"], requires: i.requires ?? [], ships: [] } })))
 }
 
@@ -392,7 +393,7 @@ describe("commands", () => {
       expect(f.calls).toEqual([["add", "@personal-ui/calm-theme", "@personal-ui/beta-form", "@personal-ui/gamma-layout", "--overwrite", "-y"]])
       expect(JSON.parse(readFileSync(join(project, "components.json"), "utf8")).registries["@personal-ui"]).toBe("http://registry.test/r/{name}.json")
       const manifest = JSON.parse(readFileSync(join(project, "personal-ui.manifest.json"), "utf8"))
-      expect(Object.keys(manifest.items)).toEqual(["beta-form", "gamma-layout"])
+      expect(Object.keys(manifest.items)).toEqual(["calm-theme", "beta-form", "gamma-layout"])
       expect(manifest.items["gamma-layout"]).toMatchObject({ version: "1.2.0", status: "approved", installedAt: "2026-12-20" })
       expect(manifest.items["gamma-layout"].files).toContain("src/registry/blocks/gamma-layout/thing.tsx")
       expect(r.out).toContain("Applied the Calm theme")
@@ -491,6 +492,55 @@ describe("commands", () => {
       expect(r.feature).toEqual({ path: "src/features/csv", files: 1, lines: 4, items: ["data-view-01", "feedback-01"], primitives: ["button"] })
       expect(formatReport(r)).toContain("registry items it imports: data-view-01, feedback-01")
       expect(buildReport(project).feature).toBeNull()
+    })
+    describe("what is recorded and what is there", () => {
+      const put = (file: string, text = "1\n") => {
+        mkdirSync(join(project, file, ".."), { recursive: true })
+        writeFileSync(join(project, file), text)
+      }
+      const entry = (files: string[], version = "1.0.0", status = "approved") => ({ version, status, installedAt: "2026-12-20", files })
+      const record = (items: Record<string, unknown>, files?: Record<string, string>) => put("personal-ui.manifest.json", JSON.stringify({ registry: "", items, files }))
+      const line = (text: string, start: string) => text.split("\n").filter((l) => l.trim().startsWith(start))
+
+      it("lists an item whose files were deleted apart, and says how many of another are missing", () => {
+        record({ gone: entry(["src/a/1.tsx", "src/a/2.tsx"]), partly: entry(["src/b/1.tsx", "src/b/2.tsx"]), whole: entry(["src/c/1.tsx"]) })
+        for (const f of ["src/b/1.tsx", "src/c/1.tsx"]) put(f)
+        const r = buildReport(project)
+        expect(r.items.map((i) => [i.id, i.files, i.missing])).toEqual([["partly", 2, 1], ["whole", 1, 0]])
+        expect(r.gone).toEqual(["gone"])
+        const text = formatReport(r)
+        expect(line(text, "Recorded, but its files are gone:")).toEqual(["  Recorded, but its files are gone: gone"])
+        expect(line(text, "gone ")).toEqual([])
+        expect(line(text, "partly")).toEqual(["  partly  v1.0.0  approved  2 files (1 of 2 missing)  installed 2026-12-20"])
+        expect(line(text, "whole")).toEqual(["  whole  v1.0.0  approved  1 file  installed 2026-12-20"])
+      })
+      it("an item whose own files are gone is gone, also when a file it shares with others is still there", () => {
+        const own = "src/registry/components/table-x/table-x.tsx"
+        record({ "table-x": entry([own, "src/hooks/use-mobile.ts"]), sidebar: entry(["src/components/ui/sidebar.tsx", "src/hooks/use-mobile.ts"], "base-nova") })
+        put("src/hooks/use-mobile.ts")
+        expect(buildReport(project)).toMatchObject({ items: [], gone: ["table-x", "sidebar"] })
+        put(own)
+        expect(buildReport(project)).toMatchObject({ items: [{ id: "table-x", missing: 0 }], gone: ["sidebar"] })
+      })
+      it("does not say that nothing is recorded when all of it is gone", () => {
+        record({ gone: entry(["src/a.tsx"]) })
+        expect(formatReport(buildReport(project))).not.toContain("none recorded")
+      })
+      it("puts the shadcn primitives on one line, and the theme, which has no files, among the installed items", () => {
+        record({ "calm-theme": entry([], "unknown", "setup"), button: entry(["src/components/ui/button.tsx"], "base-nova"), sidebar: entry(["src/components/ui/sidebar.tsx", "src/hooks/use-mobile.ts"], "base-nova"), card: entry(["src/components/ui/card.tsx"], "base-nova") })
+        for (const f of ["button", "sidebar"]) put(`src/components/ui/${f}.tsx`)
+        const text = formatReport(buildReport(project))
+        expect(line(text, "2 shadcn primitives")).toEqual(["  2 shadcn primitives: button, sidebar (1 of 2 missing)"])
+        expect(line(text, "Recorded, but")).toEqual(["  Recorded, but its files are gone: card"])
+        expect(line(text, "calm-theme")).toEqual(["  calm-theme  version unknown  setup  no files of its own  installed 2026-12-20"])
+      })
+      it("counts the app's own hooks as the app's, and ours and every recorded file as the registry's", () => {
+        for (const f of ["src/hooks/use-mobile.ts", "src/hooks/use-orders.ts", "src/lib/utils.ts", "src/lib/mine.ts", "src/components/theme-provider.tsx", "src/components/came-along.tsx"]) put(f)
+        record({ "app-providers": entry(["src/components/theme-provider.tsx"], "1.0.0", "setup") }, { "src/components/came-along.tsx": "0123456789abcdef" })
+        const r = buildReport(project)
+        expect(r.ownFiles.map((f) => f.file).sort()).toEqual(["src/hooks/use-orders.ts", "src/lib/mine.ts"])
+        expect(r.reusedFiles).toBe(4)
+      })
     })
     it("handles a project with no manifest", () => {
       expect(formatReport(buildReport(project))).toContain("none recorded")

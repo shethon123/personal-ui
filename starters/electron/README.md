@@ -107,14 +107,16 @@ return `AppError` for things the user should hear about and let everything else 
 ```bash
 # with the registry served (run `npm run dev` in the personal-ui repo; it serves /r/*.json on port 5173)
 node scripts/ui.mjs install <item> --dry-run        # names the files it would add and those that differ; writes nothing
-git status                                          # do any of those have uncommitted changes?
+git status                                          # do those it does not list as unedited have uncommitted changes?
 git log --oneline -- <those files>                  # or changes made in this app?
 node scripts/ui.mjs install <item> --overwrite      # add --include-experimental for an experimental item
 git diff
 ```
 
-Without `--overwrite`, `install` changes nothing when existing files differ, and names them. If one of them has local changes, ask
-the owner before going on. Other uncommitted work is no obstacle, and nothing has to be committed first.
+Without `--overwrite`, `install` changes nothing when existing files differ, and names them. Those "Not edited since they
+were installed" hold no edits: replace them with `--overwrite`. Check the others, "Edited in this app, or installed before this
+was recorded", and if one has local changes, ask the owner before going on: `--overwrite` replaces all of them. Other uncommitted
+work is no obstacle, and nothing has to be committed first.
 
 The app's colours are kept, also with `--overwrite`: an install only adds missing tokens. `install calm-theme --overwrite` resets
 them, and the density and `color-scheme` rules, to the design system's.
@@ -122,9 +124,6 @@ them, and the density and `color-scheme` rules, to the design system's.
 If an install fails, it puts its files back and names any it could not. `node_modules` can still differ: run `pnpm install`. If it
 says that another install is running and none is, delete the lock file it names. If it warns that an earlier install was cut off,
 look at `git status` and `git diff` first.
-
-Some files stop an install although nobody edited them: `theme-provider.tsx` and `density-provider.tsx` in `src/components`, and the
-installed `command-palette` and `desktop-adapter`, are older than the registry's. If the app did not change them, use `--overwrite`.
 
 Read the rest of the diff, `src/components/ui/` above all. Keep the `cn` package: `src/lib/utils.ts` uses it.
 For toasts install `app-providers`, which brings the themed `sonner`; `sonner` itself is refused by name.

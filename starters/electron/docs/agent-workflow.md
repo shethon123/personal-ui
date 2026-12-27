@@ -35,8 +35,8 @@ share a design language, not a floor plan.
   template), `--category`, `--state` (loading, empty, error...) and `--platform` narrow results when there are too many.
   `--json` gives machine-readable output. Components rank above templates when they match equally; a broad query can still
   put a template first, so read past it when you want a single component.
-- Look at what is installed first (the names in `src/registry` and `src/components/ui`). The starter's own items are not in
-  `personal-ui.manifest.json`, so `report` does not list them.
+- Look at what is installed first (the names in `src/registry` and `src/components/ui`);
+  `node scripts/ui.mjs report` lists it too.
 - Search shows approved items and names experimental ones that also match. Add `--include-experimental` when no approved item
   suits, and say so in the plan and the report.
 - A miss is information: if no item fits, say so in the report rather than building a parallel version.

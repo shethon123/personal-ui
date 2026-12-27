@@ -1,0 +1,206 @@
+{
+  "registry": "http://127.0.0.1:5173/r/{name}.json",
+  "items": {
+    "alert-dialog": {
+      "version": "base-nova",
+      "status": "approved",
+      "installedAt": "2026-12-27",
+      "files": [
+        "src/components/ui/alert-dialog.tsx"
+      ]
+    },
+    "button": {
+      "version": "base-nova",
+      "status": "approved",
+      "installedAt": "2026-12-27",
+      "files": [
+        "src/components/ui/button.tsx"
+      ]
+    },
+    "command": {
+      "version": "base-nova",
+      "status": "approved",
+      "installedAt": "2026-12-27",
+      "files": [
+        "src/components/ui/command.tsx"
+      ]
+    },
+    "dialog": {
+      "version": "base-nova",
+      "status": "approved",
+      "installedAt": "2026-12-27",
+      "files": [
+        "src/components/ui/dialog.tsx"
+      ]
+    },
+    "input-group": {
+      "version": "base-nova",
+      "status": "approved",
+      "installedAt": "2026-12-27",
+      "files": [
+        "src/components/ui/input-group.tsx"
+      ]
+    },
+    "input": {
+      "version": "base-nova",
+      "status": "approved",
+      "installedAt": "2026-12-27",
+      "files": [
+        "src/components/ui/input.tsx"
+      ]
+    },
+    "resizable": {
+      "version": "base-nova",
+      "status": "approved",
+      "installedAt": "2026-12-27",
+      "files": [
+        "src/components/ui/resizable.tsx"
+      ]
+    },
+    "textarea": {
+      "version": "base-nova",
+      "status": "approved",
+      "installedAt": "2026-12-27",
+      "files": [
+        "src/components/ui/textarea.tsx"
+      ]
+    },
+    "toggle-group": {
+      "version": "base-nova",
+      "status": "approved",
+      "installedAt": "2026-12-27",
+      "files": [
+        "src/components/ui/toggle-group.tsx"
+      ]
+    },
+    "toggle": {
+      "version": "base-nova",
+      "status": "approved",
+      "installedAt": "2026-12-27",
+      "files": [
+        "src/components/ui/toggle.tsx"
+      ]
+    },
+    "command-palette": {
+      "version": "1.1.0",
+      "status": "approved",
+      "installedAt": "2026-12-27",
+      "files": [
+        "src/registry/components/command-palette/command-palette.tsx",
+        "src/registry/components/command-palette/index.ts",
+        "src/components/ui/command.tsx",
+        "src/hooks/use-modal-guard.ts"
+      ]
+    },
+    "desktop-adapter": {
+      "version": "1.0.0",
+      "status": "approved",
+      "installedAt": "2026-12-27",
+      "files": [
+        "src/registry/components/desktop-adapter/browser-adapter.ts",
+        "src/registry/components/desktop-adapter/desktop-adapter-types.ts",
+        "src/registry/components/desktop-adapter/desktop-context.ts",
+        "src/registry/components/desktop-adapter/desktop-provider.tsx",
+        "src/registry/components/desktop-adapter/index.ts",
+        "src/registry/components/desktop-adapter/use-desktop.ts"
+      ]
+    },
+    "empty-state": {
+      "version": "1.0.0",
+      "status": "approved",
+      "installedAt": "2026-12-27",
+      "files": [
+        "src/registry/components/empty-state/empty-state.tsx",
+        "src/registry/components/empty-state/index.ts"
+      ]
+    },
+    "error-panel": {
+      "version": "1.0.0",
+      "status": "approved",
+      "installedAt": "2026-12-27",
+      "files": [
+        "src/registry/components/error-panel/error-panel.tsx",
+        "src/registry/components/error-panel/index.ts"
+      ]
+    },
+    "log-panel": {
+      "version": "1.0.0",
+      "status": "approved",
+      "installedAt": "2026-12-27",
+      "files": [
+        "src/registry/components/log-panel/index.ts",
+        "src/registry/components/log-panel/log-panel.tsx"
+      ]
+    },
+    "status-bar": {
+      "version": "1.0.0",
+      "status": "approved",
+      "installedAt": "2026-12-27",
+      "files": [
+        "src/registry/components/status-bar/index.ts",
+        "src/registry/components/status-bar/status-bar.tsx"
+      ]
+    },
+    "workspace-split-01": {
+      "version": "1.0.0",
+      "status": "approved",
+      "installedAt": "2026-12-27",
+      "files": [
+        "src/registry/layouts/workspace-split-01/index.ts",
+        "src/registry/layouts/workspace-split-01/workspace-pane.tsx",
+        "src/registry/layouts/workspace-split-01/workspace-split.tsx",
+        "src/hooks/use-mobile.ts"
+      ]
+    },
+    "app-providers": {
+      "version": "1.0.0",
+      "status": "setup",
+      "installedAt": "2026-12-27",
+      "files": [
+        "src/components/theme-provider.tsx",
+        "src/components/density-provider.tsx"
+      ]
+    },
+    "calm-theme": {
+      "version": "1.0.0",
+      "status": "setup",
+      "installedAt": "2026-12-27",
+      "files": []
+    }
+  },
+  "files": {
+    "src/components/ui/alert-dialog.tsx": "a80481971e3ac361",
+    "src/components/ui/button.tsx": "f139a45f684ba64a",
+    "src/components/ui/command.tsx": "d471cc30d467b1bc",
+    "src/components/ui/dialog.tsx": "9ab8ea04050812a4",
+    "src/components/ui/input-group.tsx": "e36af3421bde7688",
+    "src/components/ui/input.tsx": "709bfe918958cb9d",
+    "src/components/ui/resizable.tsx": "bdd52b46b3cb6216",
+    "src/components/ui/textarea.tsx": "185ab3548d354695",
+    "src/components/ui/toggle-group.tsx": "3c906bfc648fa4e9",
+    "src/components/ui/toggle.tsx": "bccf340a7035ab55",
+    "src/hooks/use-mobile.ts": "c1f6d56e37f96da9",
+    "src/hooks/use-modal-guard.ts": "00de4b6728c38c32",
+    "src/registry/components/command-palette/command-palette.tsx": "9b8efd648e26995c",
+    "src/registry/components/command-palette/index.ts": "cfa65d1583dd23c4",
+    "src/registry/components/desktop-adapter/browser-adapter.ts": "dab72e77351c316a",
+    "src/registry/components/desktop-adapter/desktop-adapter-types.ts": "a3e996b6677500c4",
+    "src/registry/components/desktop-adapter/desktop-context.ts": "31fe22eb876843a1",
+    "src/registry/components/desktop-adapter/desktop-provider.tsx": "a5244b30bd56712a",
+    "src/registry/components/desktop-adapter/index.ts": "b5e04970409a8e1a",
+    "src/registry/components/desktop-adapter/use-desktop.ts": "f2d6dcad3792803a",
+    "src/registry/components/empty-state/empty-state.tsx": "f061b4eed48716ca",
+    "src/registry/components/empty-state/index.ts": "3591ac26dd62d16c",
+    "src/registry/components/error-panel/error-panel.tsx": "eb9e82df1d714e9f",
+    "src/registry/components/error-panel/index.ts": "9509e7207fa72700",
+    "src/registry/components/log-panel/index.ts": "ed37116426e2e528",
+    "src/registry/components/log-panel/log-panel.tsx": "73486ae735b96e4b",
+    "src/registry/components/status-bar/index.ts": "afba0cff68679538",
+    "src/registry/components/status-bar/status-bar.tsx": "bdac82a1e0162e63",
+    "src/registry/layouts/workspace-split-01/index.ts": "44b262a2d3fde4c6",
+    "src/registry/layouts/workspace-split-01/workspace-pane.tsx": "61f85e58cfd2bf8c",
+    "src/registry/layouts/workspace-split-01/workspace-split.tsx": "029535e644569bf0",
+    "src/components/density-provider.tsx": "da5ccf2896a0748e",
+    "src/components/theme-provider.tsx": "f81ada358e76fd0a"
+  }
+}

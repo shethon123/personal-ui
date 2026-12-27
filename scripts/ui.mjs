@@ -41,7 +41,7 @@ export const SHADCN = "shadcn@4.24.1"
 /** @typedef {{ name: string, type: string, required: boolean, description: string }} Prop */
 /** @typedef {{ name: string, kind: string, text: string | null, members: { name: string, type: string, optional: boolean, description: string }[] }} TypeDoc */
 /** @typedef {{ id: string, title: string, level?: string, purpose?: string, scenarios?: string[], states?: string[], customized?: boolean, status: string, version: string, summary: string, platforms: string[], exports: string[], api: Record<string, Prop[]>, types?: TypeDoc[], example: string | null, dependencies: { npm: string[], shadcn: string[], requires: string[], ships: string[] }, previews: { label: string, route: string }[], files: { path: string, lines: number }[], install: { command: string, names?: string[] } }} ItemDocs */
-/** @typedef {{ registry: string, items: Record<string, { version: string, status: string, installedAt: string, files: string[] }> }} Manifest */
+/** @typedef {{ registry: string, items: Record<string, { version: string, status: string, installedAt: string, files: string[] }>, files?: Record<string, string> }} Manifest `files`: a hash of each file as installed, only for what is said about it */
 /** @typedef {{ _: string[], flags: Record<string, string | boolean> }} Args */
 
 // ------------------------------------------------------------------ arguments
@@ -557,6 +557,7 @@ export function checkManifest(manifest) {
   if (!isObject(manifest) || !isObject(manifest.items)) throw new Error(`${MANIFEST} is damaged: it needs an "items" object. ${MANIFEST_RECOVER}`)
   const wrong = Object.keys(manifest.items).filter((id) => !Array.isArray(manifest.items[id]?.files) || manifest.items[id].files.some((/** @type {any} */ f) => typeof f !== "string"))
   if (wrong.length) throw new Error(`${MANIFEST} is damaged: wrong entry for ${wrong.join(", ")}. ${MANIFEST_RECOVER}`)
+  if (manifest.files !== undefined && !(isObject(manifest.files) && Object.values(manifest.files).every((hash) => typeof hash === "string"))) throw new Error(`${MANIFEST} is damaged: "files" must be an object with a hash for each path. ${MANIFEST_RECOVER}`)
   return manifest
 }
 /** @param {string} cwd @param {Buffer | null} [bytes] @returns {Manifest | null} */
@@ -960,17 +961,21 @@ const lf = (/** @type {string} */ text) => text.replace(/\r\n/g, "\n")
 const sha = (/** @type {string} */ text) => createHash("sha256").update(text).digest("hex").slice(0, 16)
 
 /**
- * Is this the same source? Line endings and outer blank space do not count, as in shadcn's own comparison, and neither does one
+ * What counts of a source file. Line endings and outer blank space do not, as in shadcn's own comparison, and neither does one
  * leading "use client" line: with `rsc: false` shadcn means to remove it, but a bug leaves it in every second file, so whether it
- * is there depends on what is installed together. Anything else is a difference.
+ * is there depends on what is installed together.
+ * @param {string} text
+ * @param {boolean} rsc `rsc` in components.json: there the line has a meaning
+ */
+const bare = (text, rsc) => (rsc ? lf(text).trim() : lf(text).trim().replace(/^(["'])use client\1;?[ \t]*(\n\s*|$)/, ""))
+
+/**
+ * Is this the same source, by what counts of it?
  * @param {string} a
  * @param {string} b
- * @param {boolean} [rsc] `rsc` in components.json: there the line has a meaning
+ * @param {boolean} [rsc]
  */
-export function sameSource(a, b, rsc = false) {
-  const bare = (/** @type {string} */ text) => (rsc ? lf(text).trim() : lf(text).trim().replace(/^(["'])use client\1;?[ \t]*(\n\s*|$)/, ""))
-  return bare(a) === bare(b)
-}
+export const sameSource = (a, b, rsc = false) => bare(a, rsc) === bare(b, rsc)
 
 /** Two files exactly as shadcn's own template has them, so ours may replace them unasked. Check both when SHADCN changes. */
 const TEMPLATE_THEME_PROVIDER = { file: "src/components/theme-provider.tsx", hash: "49bbd0b1ee191d24" }
@@ -1252,9 +1257,17 @@ export function buildReport(cwd, options = {}) {
   const src = join(cwd, "src")
   const toRel = (/** @type {string} */ p) => relative(cwd, p).split(sep).join("/")
   const all = walkSource(src).map(toRel)
-  const fromRegistry = new Set(Object.values(manifest?.items ?? {}).flatMap((i) => i.files))
-  // shadcn primitives and the standard helpers come from the registry flow too, even if no item lists them.
-  const isShared = (/** @type {string} */ f) => fromRegistry.has(f) || f.startsWith("src/components/ui/") || f.startsWith("src/hooks/") || f === "src/lib/utils.ts" || f.startsWith("src/registry/")
+  const isMissing = (/** @type {string} */ f) => !existsSync(join(cwd, f))
+  const recorded = Object.entries(manifest?.items ?? {}).map(([id, i]) => ({ id, version: i.version, status: i.status, installedAt: i.installedAt, files: i.files.length, missing: i.files.filter(isMissing).length }))
+  // An item also lists files that others share, like a hook. Those can stay when it is deleted, so its own files decide.
+  const isGone = (/** @type {typeof recorded[number]} */ { id }) => {
+    const files = manifest?.items[id].files ?? []
+    const own = files.filter((f) => f.includes(`/${id}/`) || f.endsWith(`/${id}.tsx`))
+    return files.length > 0 && (own.length ? own : files).every(isMissing)
+  }
+  const fromRegistry = new Set([...Object.values(manifest?.items ?? {}).flatMap((i) => i.files), ...Object.keys(manifest?.files ?? {})])
+  // shadcn primitives and the standard helpers come from the registry flow too, even if no item lists them. Other hooks are the app's.
+  const isShared = (/** @type {string} */ f) => fromRegistry.has(f) || f.startsWith("src/components/ui/") || f === "src/hooks/use-mobile.ts" || f === "src/lib/utils.ts" || f.startsWith("src/registry/")
   const reused = all.filter(isShared)
   const own = all.filter((f) => !isShared(f))
   const sum = (/** @type {string[]} */ files) => files.reduce((n, f) => n + countLines(join(cwd, f)), 0)
@@ -1266,7 +1279,8 @@ export function buildReport(cwd, options = {}) {
     feature: only
       ? { path: only, files: featureFiles.length, lines: sum(featureFiles), ...usedByFiles(cwd, featureFiles) }
       : null,
-    items: Object.entries(manifest?.items ?? {}).map(([id, i]) => ({ id, version: i.version, status: i.status, installedAt: i.installedAt, files: i.files.length })),
+    items: recorded.filter((i) => !isGone(i)),
+    gone: recorded.filter(isGone).map((i) => i.id),
     reusedFiles: reused.length,
     reusedLines,
     ownFiles: own.map((f) => ({ file: f, lines: countLines(join(cwd, f)) })),
@@ -1278,8 +1292,13 @@ export function buildReport(cwd, options = {}) {
 /** @param {ReturnType<typeof buildReport>} r */
 export function formatReport(r) {
   const lines = ["Registry items in this project:"]
-  if (r.items.length === 0) lines.push(`  (none recorded. Install with: ${CMD} install <id>)`)
-  for (const i of r.items) lines.push(`  ${i.id}  v${i.version}  ${i.status}  ${i.files} files  installed ${i.installedAt}`)
+  if (r.items.length + r.gone.length === 0) lines.push(`  (none recorded. Install with: ${CMD} install <id>)`)
+  const partly = (/** @type {typeof r.items[number]} */ i) => (i.missing ? ` (${i.missing} of ${i.files} missing)` : "")
+  const isPrimitive = (/** @type {typeof r.items[number]} */ i) => i.version === "base-nova"
+  for (const i of r.items.filter((i) => !isPrimitive(i))) lines.push(`  ${i.id}  ${i.version === "unknown" ? "version unknown" : `v${i.version}`}  ${i.status}  ${i.files ? plural(i.files, "file") : "no files of its own"}${partly(i)}  installed ${i.installedAt}`)
+  const primitives = r.items.filter(isPrimitive)
+  if (primitives.length) lines.push(`  ${plural(primitives.length, "shadcn primitive")}: ${primitives.map((i) => `${i.id}${partly(i)}`).join(", ")}`)
+  if (r.gone.length) lines.push(`  Recorded, but its files are gone: ${r.gone.join(", ")}`)
   lines.push("", `Renderer code (src/, TypeScript): ${r.reusedLines + r.ownLines} lines`)
   lines.push(`  from the registry / shadcn: ${r.reusedLines} lines in ${r.reusedFiles} files (${r.reusePercent}%)`)
   lines.push(`  written for this app:       ${r.ownLines} lines in ${r.ownFiles.length} files (${100 - r.reusePercent}%)`)
@@ -1396,6 +1415,8 @@ async function install(io, { ids, flags, print, watch, registry, getIndex, getDo
   const css = config.tailwind?.css || "src/index.css"
   if (typeof css !== "string" || isAbsolute(css) || !isInside(app, resolve(app, css))) throw new Error(`The stylesheet in components.json (${css}) is outside this app.`)
   const wantsTheme = setup.includes("calm-theme")
+  const setupRecord = (/** @type {string} */ id, /** @type {any} */ item) => ({ id, version: typeof item.meta?.version === "string" ? item.meta.version : "unknown", status: "setup", files: /** @type {string[]} */ ((item.files ?? []).map((/** @type {any} */ f) => f.target ?? f.path)) })
+  const setupRecords = []
   let tokens = /** @type {string[]} */ ([])
   let fresh = false
   let imported = ""
@@ -1412,6 +1433,12 @@ async function install(io, { ids, flags, print, watch, registry, getIndex, getDo
     fresh = isFreshTheme(text, tokens)
     const elsewhere = wantsTheme ? colourElsewhere(text, imported, tokens) : undefined
     if (elsewhere) throw new Error(`This app sets ${elsewhere.prop} in "${elsewhere.at}". Calm can only replace colours that are in one plain :root and one plain .dark rule of ${css}, and would be a second palette beside these. Change them by hand.`)
+    if (fresh || wantsTheme) setupRecords.push(setupRecord(index.themeItem, theme))
+  }
+  for (const id of setup.filter((id) => id !== "calm-theme")) {
+    const item = await loadJson(registry, id)
+    if (!Array.isArray(item?.files) || !item.files.every((/** @type {any} */ f) => typeof (f?.target ?? f?.path) === "string")) throw new Error(`${id} in the registry is damaged. Rebuild the registry.`)
+    setupRecords.push(setupRecord(id, item))
   }
 
   const names = [
@@ -1423,8 +1450,8 @@ async function install(io, { ids, flags, print, watch, registry, getIndex, getDo
   const result = await stage(io, { app, css, skipTheme, names: [...new Set(names)], verbose: Boolean(flags.verbose), watch, config: { ...config, registries: { ...config.registries, [NAMESPACE]: registry.template } } })
 
   // Every file an item declares must have come out.
-  const allDocs = [...primitives, ...items.map((i) => i.docs)]
-  const missing = allDocs.flatMap((d) => d.files.filter((f) => !result.files.has(f.path)).map((f) => `${f.path} (${d.id})`))
+  const records = [...setupRecords, ...[...primitives, ...items.map((i) => i.docs)].map((d) => ({ id: d.id, version: d.version, status: d.status, files: d.files.map((f) => f.path) }))]
+  const missing = records.flatMap((r) => r.files.filter((f) => !result.files.has(f)).map((f) => `${f} (${r.id})`))
   if (missing.length) throw new Error(`Install incomplete: shadcn did not make ${missing.length === 1 ? "one file" : `${missing.length} files`}, for example ${list(missing.slice(0, 3))}. Run again with --verbose to see its output.`)
 
   // Compare.
@@ -1468,16 +1495,23 @@ async function install(io, { ids, flags, print, watch, registry, getIndex, getDo
 
   const { config: withEntry, changed: configChanges } = withRegistry(config, registry.template)
   const today = io.today()
-  const record = { ...manifest, items: { ...manifest.items } }
-  const writing = new Set([...created, ...replaced].map((f) => f.file))
-  for (const d of allDocs) {
-    const old = record.items[d.id]
-    const files = d.files.map((f) => f.path)
-    // Nothing new to record: keep the entry, with its date and any field a newer version of this CLI wrote.
-    if (old && old.version === d.version && old.status === d.status && String(old.files) === String(files) && !files.some((f) => writing.has(f))) continue
-    record.items[d.id] = { version: d.version, status: d.status, installedAt: today, files }
+  // The shadcn primitives that came along, unless a setup item delivers them.
+  for (const file of result.files.keys()) {
+    const id = /(?:^|\/)ui\/([a-z0-9-]+)\.tsx$/.exec(file)?.[1]
+    const item = index.items.find((i) => i.id === id && i.level === "primitive")
+    if (item && !records.some((r) => r.id === id) && !setupRecords.some((r) => r.files.includes(file))) records.push({ id: item.id, version: item.version, status: item.status, files: manifest.items[item.id]?.files ?? [file] })
   }
-  const recordChanges = allDocs.length > 0 && JSON.stringify(record) !== JSON.stringify(manifest)
+  const hash = (/** @type {Buffer | null} */ bytes) => sha(bare(bytes?.toString("utf8") ?? "", config.rsc === true))
+  const record = { ...manifest, items: { ...manifest.items } }
+  if (result.files.size) record.files = { ...manifest.files, ...Object.fromEntries([...result.files].map(([file, bytes]) => [file, hash(bytes)])) }
+  const writing = new Set([...created, ...replaced].map((f) => f.file))
+  for (const { id, version, status, files } of records) {
+    const old = record.items[id]
+    // Nothing new to record: keep the entry, with its date and any field a newer version of this CLI wrote.
+    if (old && old.version === version && old.status === status && String(old.files) === String(files) && !files.some((f) => writing.has(f))) continue
+    record.items[id] = { version, status, installedAt: today, files }
+  }
+  const recordChanges = JSON.stringify(record) !== JSON.stringify(manifest)
   for (const [file, changes] of /** @type {const} */ ([["components.json", configChanges], [MANIFEST, recordChanges]])) {
     const problem = changes && refuseTarget(app, file)
     if (problem) refused.push(problem)
@@ -1486,6 +1520,13 @@ async function install(io, { ids, flags, print, watch, registry, getIndex, getDo
   const commands = result.commands.filter((command) => !isInstalled(app, command))
   const manager = result.commands[0]?.[0] ?? "npm"
 
+  // Only a hint for the reader: what the hash says never decides whether a file is written.
+  const older = conflicts.filter((f) => manifest.files?.[f.file] === hash(f.now)).map((f) => f.file)
+  const edited = conflicts.map((f) => f.file).filter((f) => !older.includes(f))
+  const origins = [
+    ...(older.length ? [`Not edited since they were installed; the registry has another version: ${list(older)}.`] : []),
+    ...(edited.length ? [`Edited in this app, or installed before this was recorded: ${list(edited)}.`] : []),
+  ]
   const what = [...setup, ...primitives.map((d) => d.id), ...items.map((i) => (i.requested ? i.docs.id : `${i.docs.id} (dependency)`))].join(", ")
   const again = `${CMD} install ${ids.join(" ")} --overwrite${["include-experimental", "skip-theme"].filter((f) => flags[f]).map((f) => ` --${f}`).join("")}${typeof flags.registry === "string" ? ` --registry ${flags.registry}` : ""}`
   if (flags["dry-run"]) {
@@ -1497,7 +1538,8 @@ async function install(io, { ids, flags, print, watch, registry, getIndex, getDo
         `  files: ${created.length} new, ${replaced.length} would be overwritten, ${conflicts.length} in conflict, ${unchanged} unchanged`,
         ...(created.length ? [`  new: ${nameAll(created)}`] : []),
         ...(replaced.length ? [`  overwritten: ${nameAll(replaced)}`] : []),
-        ...(conflicts.length ? [`  in conflict: ${nameAll(conflicts)}`, `  (they differ from the registry's version, and installing needs --overwrite for these; only do that if nobody edited them by hand)`] : []),
+        ...(conflicts.length ? [`  in conflict: ${nameAll(conflicts)}`, `  (they differ from the registry's version, and installing needs --overwrite for these${edited.length ? "; only do that if nobody edited them by hand" : ""})`] : []),
+        ...origins.map((line) => `  ${line}`),
         ...(colours.length ? [`  colours in conflict, in ${css}: ${list(colours, 12)} (replacing them needs --overwrite)`] : []),
         ...(stylesChange && !colours.length ? [`  stylesheet: ${css}. ${fresh ? "Would apply the Calm theme over shadcn's default colours." : wantsTheme && overwrite ? "Would apply the Calm theme over this app's colours." : `Would keep this app's colours and add ${plural(added.length, "missing token")}.`}`] : []),
         ...(configChanges ? [`  components.json: add the ${NAMESPACE} registry (${registry.template})`] : []),
@@ -1513,8 +1555,9 @@ async function install(io, { ids, flags, print, watch, registry, getIndex, getDo
       [
         "Nothing was installed.",
         ...(conflicts.length ? [`These existing files differ from the registry's version: ${list(conflicts.map((f) => f.file))}.`] : []),
+        ...origins,
         ...(colours.length ? [`These values in ${css} are not Calm's: ${list(colours, 12)}.`] : []),
-        `Compare them (for example: npx ${SHADCN} add ${NAMESPACE}/<id> --diff <path>). To replace them, and lose what was edited there, re-run: ${again}`,
+        `Compare them (for example: npx ${SHADCN} add ${NAMESPACE}/<id> --diff <path>). To replace them${edited.length + colours.length ? ", and lose what was edited there" : ""}, re-run: ${again}`,
       ].join("\n"),
     )
   }
@@ -1559,7 +1602,7 @@ async function install(io, { ids, flags, print, watch, registry, getIndex, getDo
   print(
     [
       `Installed ${what}.`,
-      `${changed ? `${plural(created.length, "file")} created, ${replaced.length} replaced${replaced.length ? ` (${list(replaced.map((f) => f.file))})` : ""}.` : "No files changed (already installed and up to date)."}${allDocs.length ? ` Recorded in ${MANIFEST}.` : ""}`,
+      `${changed ? `${plural(created.length, "file")} created, ${replaced.length} replaced${replaced.length ? ` (${list(replaced.map((f) => f.file))})` : ""}.` : "No files changed (already installed and up to date)."} Recorded in ${MANIFEST}.`,
       ...(themeNote ? [themeNote] : []),
       ...(stylesChange && styles.ownSpacing ? ["Added no density rules: this app sets --spacing itself."] : []),
       ...(skipTheme ? [`Left ${css} alone (--skip-theme). Items need Calm's status tokens there: --success, --warning and --info, each with a -foreground.`] : []),

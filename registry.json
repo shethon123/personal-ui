@@ -115,7 +115,8 @@
       },
       "docs": "Add data-density to <html> (see app-providers) to use compact density. Requires the base-nova style.",
       "meta": {
-        "kind": "theme"
+        "kind": "theme",
+        "version": "1.0.0"
       }
     },
     {
@@ -148,7 +149,8 @@
       ],
       "docs": "Wrap your app: <ThemeProvider><DensityProvider>...</DensityProvider></ThemeProvider> and render <Toaster /> (from @/components/ui/sonner) once; call toast() from sonner anywhere. Copy the inline script from this project's index.html into yours so the saved theme and density apply before first paint.",
       "meta": {
-        "kind": "providers"
+        "kind": "providers",
+        "version": "1.0.0"
       }
     },
     {

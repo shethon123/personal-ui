@@ -481,7 +481,7 @@ const registryItems: Record<string, unknown>[] = [
     cssVars: { theme: themeExtras, light, dark },
     css: { ...baseCss, ...densityCss },
     docs: "Add data-density to <html> (see app-providers) to use compact density. Requires the base-nova style.",
-    meta: { kind: "theme" },
+    meta: { kind: "theme", version: "1.0.0" },
   },
   {
     name: PROVIDERS_ITEM,
@@ -492,7 +492,7 @@ const registryItems: Record<string, unknown>[] = [
     dependencies: ["sonner"],
     registryDependencies: [`${NAMESPACE}/${THEME_ITEM}`],
     docs: "Wrap your app: <ThemeProvider><DensityProvider>...</DensityProvider></ThemeProvider> and render <Toaster /> (from @/components/ui/sonner) once; call toast() from sonner anywhere. Copy the inline script from this project's index.html into yours so the saved theme and density apply before first paint.",
-    meta: { kind: "providers" },
+    meta: { kind: "providers", version: "1.0.0" },
   },
 ]
 

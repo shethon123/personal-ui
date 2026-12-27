@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process"
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
@@ -12,6 +13,11 @@ afterEach(() => rmSync(tmp, { recursive: true, force: true }))
 
 const walk = (dir: string): string[] => readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]))
 const read = (...p: string[]) => readFileSync(join(tmp, ...p), "utf8")
+/** The app's own copy of the CLI, run in the app. */
+function report(cwd: string) {
+  const r = spawnSync(process.execPath, ["scripts/ui.mjs", "report"], { cwd, encoding: "utf8" })
+  return { code: r.status, text: r.stdout + r.stderr }
+}
 
 describe("new-app", () => {
   it("names the app everywhere and leaves no trace of the starter's name", () => {
@@ -41,6 +47,17 @@ describe("new-app", () => {
     expect(read("my-app", "pnpm-workspace.yaml"), "Electron Forge will not package without it").toContain("hoistPattern:")
     expect(existsSync(join(dir, "pnpm-lock.yaml"))).toBe(true)
     expect(existsSync(join(dir, "package-lock.json"))).toBe(false)
+  })
+
+  it("brings the record of the starter's catalog items, so that the CLI knows them", () => {
+    createApp({ folder: "my-app", cwd: tmp })
+    const manifest = read("my-app", "personal-ui.manifest.json")
+    expect(manifest).toBe(readFileSync(join(REPO, "starters/electron/personal-ui.manifest.json"), "utf8"))
+    expect(Object.keys(JSON.parse(manifest).items)).toContain("app-providers")
+    const { code, text } = report(join(tmp, "my-app"))
+    expect(code, text).toBe(0)
+    expect(text).toContain("app-providers")
+    expect(text).not.toContain("files are gone")
   })
 
   it("uses the spec exactly as given, or a template", () => {

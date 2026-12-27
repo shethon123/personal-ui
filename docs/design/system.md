@@ -247,7 +247,7 @@ ships through the registry itself (`shadcn add @personal-ui/ui-cli`), so any pro
 | `info <id>` | level, purpose, scenarios, states, import path, typed props, exported types, dependencies, type-checked example | 580 to 1,150 tokens |
 | `install <id...>` / `install --manifest <file>` | primitives, components and setup items in one step: check, build in a temporary folder, compare, apply, record | about 60 tokens |
 | `manifest create <id...>` / `manifest check <file>` | write or validate a collection (`personal-ui/collection@1`) | small |
-| `report [--only <dir>]` | registry items installed; lines reused vs written; items a feature imports | about 270 tokens |
+| `report [--only <dir>]` | registry items installed, and recorded ones whose files are gone; lines reused vs written; items a feature imports | about 270 tokens |
 
 For scale, reading one template's source costs about 4,200 tokens (`data-view-01`) to 11,000 (`dashboard-01`). Search
 is component-level: it ranks composites and layouts above the primitives they are built from, and both above templates
@@ -264,8 +264,10 @@ changes". How it works:
    shadcn itself cannot be asked: its dry run reports conflicts that are only a `"use client"` line, and on a real one it writes
    the new files, stops at a prompt and still exits 0.
 4. Compare each staged file with the app's, and merge the stylesheet so that the app's values win. A conflict stops here.
+   The hashes in the manifest only tell the reader which files nobody edited; they never decide what is written.
 5. Apply: packages first, so a failed download has touched no source file; then the files, each compared again just before it is
-   written; the manifest last. A failure undoes this, but only where a file still holds what the install wrote.
+   written; the manifest last, with a hash of each installed file. A failure undoes this, but only where a file still
+   holds what the install wrote.
 
 **Data it reads** (built by `npm run registry:build`, served next to the items): `r/index.json` (the search index, about
 5 KB for the whole catalog), `r/patterns.json` and `r/docs/<id>.json` (props, types, example, files). Props and types
@@ -303,13 +305,11 @@ savings. Running a blind trial and measuring tokens against a no-catalog baselin
 - Primitive stories are small hand-written demos, not exhaustive variant galleries.
 - A collection's `config` (properties chosen in the catalog) is recorded in the manifest but not applied by
   `ui install`; saved collections live in the browser's storage, not in the repo.
-- The Electron starter's `app-providers` copy (theme and density) predates the preview-pinning props
-  (`forcedTheme`, `forcedDensity`); they are only used by the catalog, so it was left as is.
 - The CLI needs Node 20 or later (this repository and the starter need the versions in `engines`) and network access to run the shadcn CLI.
 - The desktop starter is verified on Linux only. No code signing, notarization, installers or auto-update yet.
 - The registry is served from the dev server on localhost. Hosting it elsewhere, with access control, is untested.
-- Open installation and distribution issues (the manifest, the starter) are listed in
-  `docs/issues/install-reliability.md`.
+- Open installation and distribution issues are listed in `docs/issues/install-reliability.md`. What the finished
+  phases had to achieve, and the tests that hold it: `docs/roadmap.md`.
 - `npm test` covers the install flow against a stubbed shadcn CLI. The real one is covered by `npm run test:install`, on Linux
   only, with npm and pnpm. `install` handles Windows in code that is **unverified**: it has never run on native Windows. Yarn
   and bun are untested, workspaces only tried with pnpm, and registries that need a login are not supported.

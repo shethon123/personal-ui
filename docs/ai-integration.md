@@ -20,9 +20,10 @@ UI comes from the personal-ui registry (`@personal-ui`). Full rules: <path or UR
    approved item suits, repeat with `--include-experimental` and name the experimental items you use in the plan and the
    report. `node scripts/ui.mjs info <id>` for props and an example, `node scripts/ui.mjs install <id>` to add it.
 3. Install only what you need. Never install a template for one of its parts. When an install stops because files differ, it
-   has changed nothing. Before you add `--overwrite`, check each file it names with `git status` and `git log`: if it has local
-   changes, committed or not, ask first. Run the CLI as `node scripts/ui.mjs`, or as `npm run ui -- <command>`: without the
-   `--`, npm keeps flags like `--dry-run` for itself, and the dry run becomes a real install.
+   has changed nothing. Files it lists as "Not edited since they were installed" hold no edits: `--overwrite` may replace them.
+   Check every other file it names with `git status` and `git log` first: if one has local changes, committed or not, ask.
+   Run the CLI as `node scripts/ui.mjs`, or as `npm run ui -- <command>`: without the `--`, npm keeps flags like `--dry-run`
+   for itself, and the dry run becomes a real install.
 4. Compose installed components in feature code. Layout, sizing, alignment, supported variants and responsive behavior are
    yours; `className` may place and size a component, not change its colours, radius, focus ring or states. Do not copy or
    fork components, edit `src/registry/*` or `src/components/ui/*`, or override design tokens.
@@ -103,14 +104,20 @@ It does not try the packages themselves.
   it and cannot warn you. The same goes for every other flag.
 
 **Files that differ.** Without `--overwrite` the install stops and names them. Line endings, blank space around the file and a
-leading `"use client"` do not count as a difference (the last does in an app with `"rsc": true`). A difference can be a newer
-catalog version or this app's own edits, and the CLI cannot tell which:
+leading `"use client"` do not count as a difference (the last does in an app with `"rsc": true`). The message sorts the files by
+the hashes in `personal-ui.manifest.json`:
 
-1. Check each named file: `git status` for uncommitted changes, `git log --oneline -- <file>` for committed ones. To see the
+- "Not edited since they were installed; the registry has another version": usually a newer one. `--overwrite` loses no edits there,
+  and they need no git check.
+- "Edited in this app, or installed before this was recorded": the CLI cannot tell which.
+
+For the second kind, before you add `--overwrite`:
+
+1. Check each file: `git status` for uncommitted changes, `git log --oneline -- <file>` for committed ones. To see the
    differences: `npx shadcn@4.24.1 add <name> --diff <file>`, where `<name>` is `button` or `@personal-ui/<id>`.
 2. **If there are local changes, committed or not, or you cannot tell, ask before going on.** Unrelated uncommitted work is no
    obstacle.
-3. `node scripts/ui.mjs install <id> --overwrite` replaces all the named files. Then read `git diff`.
+3. `node scripts/ui.mjs install <id> --overwrite` replaces all the named files, of both kinds. Then read `git diff`.
 
 **The stylesheet.** Calm's colours are applied unasked only over shadcn's untouched defaults. In any other app an install adds
 the tokens that are missing (`--success`, `--warning`, `--info`...) and keeps every value the app has, also with `--overwrite`.
@@ -144,16 +151,18 @@ directly still gives shadcn's file. `sonner` is refused by name: install `app-pr
 
 Known limit: our files always go to `src/hooks` and `src/components/ui`. An app whose `components.json` gives `hooks` another folder
 gets shadcn's `use-mobile` there as well, and its components use that one. It works, but fails the lint rules of shadcn's Vite template.
+Primitives that come along are only recorded as items when they are in a folder called `ui`.
 
 To refresh the CLI: `npx shadcn@4.24.1 add @personal-ui/ui-cli --overwrite`. Do that when `install tabs` or `install scroll-area`
 is refused as a customised primitive: the app's copy is older than these versions of ours.
 
-**`personal-ui.manifest.json`** records what `ui.mjs install` added: id, version, status, date and files. Keep it in git.
+**`personal-ui.manifest.json`** records what `ui.mjs install` added: id, version, status, date and files of each item, of
+`app-providers` and `calm-theme`, and of the primitives that came along, and a hash of each installed file. Keep it in git.
 If it is damaged, `install` and `report` stop rather than replace it: repair it, or restore it from git.
 `node scripts/ui.mjs report` reads it, and comparing its version with `info <id>` shows whether a catalog item is out of date.
-It does not record `app-providers`, `calm-theme`, the CLI, primitives that came along with an item, or anything added with
-`npx shadcn` directly, and it does not know whether you edited a file. To know what is
-installed, look in `src/registry` and `src/components/ui`.
+It does not record the CLI, or anything added with `npx shadcn` directly. A manifest from before 2026-12-27 has no hashes, so
+every file that differs counts as edited or not known until an install records it. To know what is installed, look in
+`src/registry` and `src/components/ui`.
 
 ## Verify and report
 

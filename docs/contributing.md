@@ -86,9 +86,21 @@ Theme comes from `src/components/theme-provider.tsx`. Base UI uses a `render` pr
 - Leave `cn` alone: `src/lib/utils.ts` there is a re-export of that package. The steps above do not apply.
 - With the catalog served, `node scripts/ui.mjs install <id> --dry-run` names the files that differ. Check those with
   `git status` and `git log`: if one has local changes, ask before going on. Other uncommitted work is no obstacle.
+  Files it lists as not edited since they were installed hold no edits, and need no check.
 - Then `node scripts/ui.mjs install <id> --overwrite`, and read `git diff`. What it keeps, replaces and can undo:
   "What an install changes" in `docs/ai-integration.md`.
 - `sonner` is refused by name: install `app-providers`.
+
+**Keep the starter up to date.** When you change a catalog item, provider or shadcn file that the starter has, refresh it there
+too. `tests/registry/starter.test.ts`, part of `npm test`, says when the starter is behind.
+
+1. Run `npm run dev` here. In `starters/electron`, follow the steps for the starter above: the install updates the files and
+   `personal-ui.manifest.json`. Commit both.
+2. For `theme-provider.tsx` and `density-provider.tsx`: `node scripts/ui.mjs install app-providers --overwrite`. The starter has no
+   toasts, so then take out what came with them: delete `src/components/ui/sonner.tsx`, run `pnpm remove sonner`, and delete the
+   path of `sonner.tsx` from the manifest, under `items` and under `files`.
+
+The setup items, `app-providers` and `calm-theme`, have their version in `scripts/build-registry.ts`: raise it when they change.
 
 **The shadcn version is pinned** to the one in `package-lock.json`: `SHADCN` in `scripts/ui.mjs` runs it, the registry and the
 catalog print it, and every guide names it. This does not pin shadcn's own primitives. The CLI downloads those from

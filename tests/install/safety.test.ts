@@ -9,7 +9,7 @@ import path from "node:path"
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest"
 
 import { type Kind, REPO, type Result, serve, sh, SHADCN, start } from "./apps.ts"
-import { css, isOurs, newApp, USE_MOBILE, write } from "./suite.ts"
+import { css, isOurs, newApp, ui, USE_MOBILE, write } from "./suite.ts"
 
 const LOCK = ".personal-ui-install.lock"
 const MANIFEST = "personal-ui.manifest.json"
@@ -20,8 +20,9 @@ const inTurn = { concurrent: false }
 const CHART = ["data-chart"]
 const pm = (kind: Kind) => (kind === "npm" ? "npm" : "pnpm")
 
-/** A copy of the registry with items that cannot be installed, or that bring one small package each that no app has. */
+/** A copy of the registry with items that cannot be installed, or that bring one small package each that no app has. One has a newer file. */
 const DOCTORED: Record<string, string> = { "confirm-dialog": "file:./no-such-package", "status-indicator": "ms", "key-value-list": "nanoevents" }
+const STATUS_BAR = "src/registry/components/status-bar/status-bar.tsx"
 let doctored: { url: string; close: () => void }
 const fromDoctored = () => ["--registry", `${doctored.url}/r/{name}.json`]
 beforeAll(async () => {
@@ -31,6 +32,10 @@ beforeAll(async () => {
     const file = path.join(root, "r", `${id}.json`)
     fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, "utf8")), dependencies: [dependency] }))
   }
+  const bar = path.join(root, "r/status-bar.json")
+  const item = JSON.parse(fs.readFileSync(bar, "utf8")) as { files: { target: string; content: string }[] }
+  for (const file of item.files) if (file.target === STATUS_BAR) file.content += "// newer\n"
+  fs.writeFileSync(bar, JSON.stringify(item))
   doctored = await serve(root)
 })
 afterAll(() => doctored?.close())
@@ -99,12 +104,30 @@ async function installed(app: string, ...args: string[]) {
   return output
 }
 
-/** An item is complete when it is recorded, its files exist, and its packages are both asked for and there. */
+/** The hash that the manifest should have for a file: line endings, outer blank space and a leading "use client" do not count. */
+const recordedHash = (app: string, file: string) =>
+  createHash("sha256").update(read(app, file).replace(/\r\n/g, "\n").trim().replace(/^(["'])use client\1;?\s*/, "")).digest("hex").slice(0, 16)
+function expectHashes(app: string, files: string[]) {
+  expect(json(app, MANIFEST).files).toMatchObject(Object.fromEntries(files.map((file) => [file, recordedHash(app, file)])))
+}
+
+/** An item is complete when it is recorded with the primitives it brings, its files exist, and its packages are both asked for and there. */
 function expectComplete(app: string, id: string, registry = path.join(REPO, "public/r")) {
-  const item = JSON.parse(fs.readFileSync(path.join(registry, `${id}.json`), "utf8")) as { dependencies?: string[]; files: { target: string }[] }
-  expect(item.files.filter((f) => !has(app, f.target))).toEqual([])
-  if (id !== "app-providers") {
-    expect(Object.keys(json(app, MANIFEST).items)).toContain(id)
+  const item = JSON.parse(fs.readFileSync(path.join(registry, `${id}.json`), "utf8")) as {
+    meta: { version: string; status?: string; kind?: string }
+    dependencies?: string[]
+    registryDependencies?: string[]
+    files?: { target: string }[]
+  }
+  const targets = (item.files ?? []).map((f) => f.target)
+  expect(targets.filter((file) => !has(app, file))).toEqual([])
+  const { items } = json(app, MANIFEST)
+  // The setup items have a kind and no status.
+  expect(items[id]).toMatchObject({ version: item.meta.version, status: item.meta.kind ? "setup" : item.meta.status, files: expect.arrayContaining(targets) })
+  const primitives = (item.registryDependencies ?? []).filter((name) => !name.startsWith("@"))
+  for (const name of primitives) expect(items[name], name).toMatchObject({ version: "base-nova", files: [`src/components/ui/${name}.tsx`] })
+  expectHashes(app, [...targets, ...primitives.map((name) => `src/components/ui/${name}.tsx`)])
+  if (!item.meta.kind) {
     // Its docs also list the files of ours that come from other items.
     const docs = JSON.parse(fs.readFileSync(path.join(registry, `docs/${id}.json`), "utf8")) as { files: { path: string }[] }
     expect(docs.files.filter((f) => !has(app, f.path))).toEqual([])
@@ -180,8 +203,10 @@ describe.concurrent.each<Kind>(["npm", "pnpm", "starter"])("%s app", (kind) => {
         return () => write(app, providers, text)
       }
       const place = (file: string, text: string) => () => {
+        // The starter has a manifest already.
+        const old = has(app, file) ? read(app, file) : null
         write(app, file, text)
-        return () => fs.rmSync(path.join(app, file))
+        return () => (old === null ? fs.rmSync(path.join(app, file)) : write(app, file, old))
       }
       const live = JSON.stringify({ pid: process.pid, host: os.hostname(), token: "other", at: new Date().toISOString() })
       const cases: { args: string[]; code: number; says: (string | RegExp)[]; edit?: () => () => void }[] = [
@@ -207,13 +232,17 @@ describe.concurrent.each<Kind>(["npm", "pnpm", "starter"])("%s app", (kind) => {
       }
     })
 
-    it.skipIf(kind !== "starter")("the starter's older theme provider is reported and stays (Phase 4 brings it up to date)", inTurn, async () => {
-      const before = await snapshot(at.app)
-      const { code, output } = await install(at.app, "app-providers")
-      expect(code, output).toBe(1)
-      expect(output).toContain("Nothing was installed")
-      expect(output).toContain("src/components/theme-provider.tsx")
-      expect(await snapshot(at.app)).toEqual(before)
+    it.skipIf(kind !== "starter")("the starter records every file it has of the registry, and none is behind it", inTurn, async () => {
+      const { app } = at
+      const before = await snapshot(app)
+      const { items, files } = json(app, MANIFEST) as { items: Record<string, unknown>; files: Record<string, string> }
+      const shared = Object.keys(before).filter((file) => /^src\/(registry|components|hooks)\/.*\.tsx?$/.test(file))
+      expect(Object.keys(files)).toEqual(expect.arrayContaining(shared))
+      expectHashes(app, Object.keys(files))
+      // Without the providers: the starter has no toasts, which come with them ("an app with colours of its own" installs them).
+      const ids = Object.keys(items).filter((id) => id !== "app-providers")
+      expect(await installed(app, ...ids, "--include-experimental")).toContain("No files changed")
+      expect(await snapshot(app)).toEqual(before)
     })
 
     it("a package that cannot be installed leaves the files as they were", inTurn, async () => {
@@ -309,7 +338,8 @@ describe.concurrent.each<Kind>(["npm", "pnpm", "starter"])("%s app", (kind) => {
       const output = await installed(at.app, "status-bar", "--skip-theme")
       expect(css(at.app)).toBe(before)
       expect(output).not.toContain("Applied")
-      expect(json(at.app, MANIFEST).items).toHaveProperty("status-bar")
+      expectComplete(at.app, "status-bar")
+      if (kind !== "starter") expect(Object.keys(json(at.app, MANIFEST).items)).toEqual(["status-bar"])
     })
 
     it.skipIf(windows)("an install that was killed leaves a lock, which the next one takes over", inTurn, async () => {
@@ -326,6 +356,7 @@ describe.concurrent.each<Kind>(["npm", "pnpm", "starter"])("%s app", (kind) => {
       expectComplete(app, "data-chart")
       // A new app gets the Calm theme with its first item; the starter has it already.
       expect(css(app)).toMatch(/--primary: oklch\(0\.54 0\.2 262\)/)
+      if (kind !== "starter") expectComplete(app, "calm-theme")
     })
 
     it("changes the files that the dry run lists, and nothing the second time", inTurn, async () => {
@@ -343,6 +374,7 @@ describe.concurrent.each<Kind>(["npm", "pnpm", "starter"])("%s app", (kind) => {
       expect(output).toContain("Installed ")
       expect([after["git index"], after["git staged"]]).toEqual([before["git index"], before["git staged"]])
       expectComplete(app, "data-table")
+      expectHashes(app, listed.filter((file) => /\.tsx?$/.test(file)))
       expect(listed).toContain(USE_MOBILE)
       expect(isOurs(app, USE_MOBILE)).toBe(true)
 
@@ -357,18 +389,29 @@ describe.concurrent.each<Kind>(["npm", "pnpm", "starter"])("%s app", (kind) => {
       expect(await snapshot(at.app)).toEqual(before)
     })
 
-    it("metric-comparison goes with data-table, but a real edit is a conflict", inTurn, async () => {
+    it("metric-comparison goes with data-table, but a real edit is a conflict, and so is a file that is only older", inTurn, async () => {
       const { app } = at
       await installed(app, "metric-comparison", "--include-experimental")
       const file = "src/components/ui/table.tsx"
       write(app, file, read(app, file).replace("w-full", "h-full"))
       const before = await snapshot(app)
-      for (const id of ["metric-comparison", "data-table"]) {
-        const { code, output } = await install(app, id, "--include-experimental")
+      for (const ids of [["metric-comparison"], ["data-table", "status-bar"]]) {
+        const { code, output } = await install(app, ...ids, "--include-experimental", ...fromDoctored())
         expect(code, output).toBe(1)
-        expect(output).toContain(file)
+        expect(output).toContain(`Edited in this app, or installed before this was recorded: ${file}.`)
+        if (ids.includes("status-bar")) expect(output).toContain(`Not edited since they were installed; the registry has another version: ${STATUS_BAR}.`)
+        else expect(output).not.toContain("Not edited since")
         expect(await snapshot(app)).toEqual(before)
       }
+      await installed(app, "status-bar", "--overwrite", ...fromDoctored())
+      expect(read(app, STATUS_BAR)).toContain("// newer")
+      expectComplete(app, "status-bar", path.join(inject("work"), "doctored/r"))
+    })
+
+    it("report sets an item apart when its files were deleted", inTurn, async () => {
+      fs.rmSync(path.join(at.app, "src/registry/components/metric-comparison"), { recursive: true })
+      const lines = (await ui(at.app, "report")).split("\n").filter((line) => line.includes("metric-comparison"))
+      expect(lines).toEqual([expect.stringContaining("Recorded, but its files are gone")])
     })
 
     it("the app builds", inTurn, async () => {
@@ -404,7 +447,7 @@ describe.concurrent.each<Kind>(["npm", "pnpm", "starter"])("%s app", (kind) => {
 
     it("nothing is lost, whichever comes first", inTurn, async () => {
       const { app } = at
-      const asked = [["data-table"], ["app-providers", "--overwrite"]]
+      const asked = [["data-table"], ["app-providers"]]
       const results = await Promise.all(asked.map((args) => install(app, ...args)))
       expect(results.some((r) => r.code === 0), results.map((r) => r.output).join("\n")).toBe(true)
       for (const [i, { code, output }] of results.entries()) {
@@ -462,7 +505,13 @@ describe.concurrent.each<Kind>(["npm", "pnpm", "starter"])("%s app", (kind) => {
 
       await installed(app, "empty-state")
       const once = css(app)
-      await installed(app, "app-providers", ...(kind === "starter" ? ["--overwrite"] : []))
+      const bare = await snapshot(app)
+      await installed(app, "app-providers")
+      expectComplete(app, "app-providers")
+      // It delivers sonner.tsx, so that is not a primitive that came along.
+      expect(json(app, MANIFEST).items).not.toHaveProperty("sonner")
+      // The starter has the providers, but no toasts.
+      if (kind === "starter") expect(changes(bare, await snapshot(app))).toEqual(["package.json", MANIFEST, "pnpm-lock.yaml", "src/components/ui/sonner.tsx"])
       await installed(app, "app-providers", "--overwrite")
       // The tokens came with the first item.
       expect(css(app)).toBe(once)
@@ -478,12 +527,16 @@ describe.concurrent.each<Kind>(["npm", "pnpm", "starter"])("%s app", (kind) => {
     it("calm-theme refuses to replace them, unless it is told to", inTurn, async () => {
       const { app } = at
       const before = await snapshot(app)
+      const recorded = "calm-theme" in json(app, MANIFEST).items
+      // Adding what was missing did not make the colours Calm's.
+      if (kind !== "starter") expect(recorded).toBe(false)
       const { code, output } = await install(app, "calm-theme")
       expect(code, output).toBe(1)
       expect(output).toContain("--primary")
       expect(await snapshot(app)).toEqual(before)
       await installed(app, "calm-theme", "--overwrite")
-      expect(changes(before, await snapshot(app))).toEqual(["src/index.css"])
+      expect(changes(before, await snapshot(app))).toEqual([...(recorded ? [] : [MANIFEST]), "src/index.css"])
+      expectComplete(app, "calm-theme")
       expect(declarations(css(app)).filter(([name]) => name.endsWith("--primary")).map(([, value]) => value)).toEqual(["oklch(0.54 0.2 262)", "oklch(0.68 0.16 262)"])
     })
 
@@ -514,6 +567,8 @@ it("our use-mobile comes with plain shadcn too, and replaces shadcn's only when 
   expect(code, output).toBe(1)
   expect(output).toContain("Nothing was installed")
   expect(output).toContain(`These existing files differ from the registry's version: ${USE_MOBILE}.`)
+  // This app has no manifest yet.
+  expect(output).toContain(`Edited in this app, or installed before this was recorded: ${USE_MOBILE}.`)
   expect(await snapshot(app)).toEqual(before)
   await installed(app, "data-table", "--overwrite")
   expect(isOurs(app, USE_MOBILE)).toBe(true)

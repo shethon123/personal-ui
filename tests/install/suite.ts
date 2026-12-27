@@ -78,9 +78,10 @@ export function installTests(manager: Manager) {
     })
 
     it("changes nothing when it is installed again", async () => {
-      const before = css(app)
+      const state = () => [css(app), fs.readFileSync(path.join(app, "personal-ui.manifest.json"), "utf8")]
+      const before = state()
       expect(await ui(app, "install", ...components, "--include-experimental")).toContain("No files changed")
-      expect(css(app)).toBe(before)
+      expect(state()).toEqual(before)
     })
 
     it("shows native controls in the colours of the theme, light and dark", async () => {

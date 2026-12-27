@@ -24,6 +24,7 @@ const ONE = "src/registry/components/one/one.tsx"
 const TWO = "src/registry/components/two/two.tsx"
 const BUTTON = "src/components/ui/button.tsx"
 const TABS = "src/components/ui/tabs.tsx"
+const SONNER = "src/components/ui/sonner.tsx"
 const HOOK = "src/hooks/use-mobile.ts"
 const PROVIDER = "src/components/theme-provider.tsx"
 const MANIFEST = "personal-ui.manifest.json"
@@ -40,7 +41,7 @@ const ITEMS: Record<string, Item> = {
   tabs: { files: { [TABS]: "our tabs\n" }, level: "primitive", customized: true, names: ["@personal-ui/tabs"] },
   sidebar: { files: { "src/components/ui/sidebar.tsx": "sidebar\n", [HOOK]: "our hook\n" }, level: "primitive", names: ["sidebar", "@personal-ui/use-mobile"] },
   sheet: { files: { "src/components/ui/sheet.tsx": "sheet\n", [HOOK]: "our hook\n" }, level: "primitive", names: ["sheet", "@personal-ui/use-mobile"] },
-  sonner: { files: { "src/components/ui/sonner.tsx": "our sonner\n" }, level: "primitive", customized: true, names: ["@personal-ui/app-providers"] },
+  sonner: { files: { [SONNER]: "our sonner\n" }, level: "primitive", customized: true, names: ["@personal-ui/app-providers"] },
   "flag-name": { files: {}, level: "primitive", names: ["card", "--cwd"] },
   "path-name": { files: {}, level: "primitive", names: ["../x"] },
   "other-name": { files: {}, level: "primitive", names: ["@other/card"] },
@@ -50,12 +51,13 @@ const ITEMS: Record<string, Item> = {
   secret: { files: { ".env": "KEY=theirs\n" } },
   sneaky: { files: { "src/registry/components/sneaky/a.tsx": "a\n" }, requires: ["../../x"] },
   "calm-theme": { files: {}, setup: true },
-  "app-providers": { files: { [PROVIDER]: "our provider\n" }, deps: ["pkg-toast"], setup: true },
+  "app-providers": { files: { [PROVIDER]: "our provider\n", [SONNER]: "our sonner\n" }, deps: ["pkg-toast"], setup: true },
 }
 const REGISTRY = "http://registry.test/r/"
 /** What the registry at any address answers for a name, or undefined for 404. */
 function answer(name: string): unknown {
-  if (name === "calm-theme") return CALM
+  if (name === "calm-theme") return { ...CALM, meta: { version: "2.0.0" } }
+  if (name === "app-providers") return { name, meta: { version: "1.0.0" }, files: Object.keys(ITEMS[name].files).map((f) => ({ path: f, target: f })) }
   if (name === "index") {
     const items = Object.entries(ITEMS).filter(([, i]) => !i.setup).map(([id, i]) => ({ id, title: id, category: "data", status: i.status ?? "approved", version: "1.0.0", summary: id, tags: [], keywords: [], platforms: ["web"], states: i.level ? [] : ["loading"], exports: [], level: i.level ?? "composite" }))
     return { version: 2, namespace: "@personal-ui", themeItem: "calm-theme", categories: [{ category: "data", count: items.length }], levels: [], items }
@@ -458,7 +460,7 @@ describe("paths", () => {
     let seen: string[] = []
     await installs(["install", "one"], { runShadcn: (args, dir) => { seen = fs.readdirSync(path.join(dir, "config")).sort(); return fakeShadcn(args, dir) } })
     expect(seen).toEqual(["app.json", "base.json"])
-    expect(Object.keys(json(MANIFEST).items)).toEqual(["one"])
+    expect(Object.keys(json(MANIFEST).items)).toEqual(["calm-theme", "one"])
   })
   it("refuses an absolute path in a tsconfig that another one extends, too", async () => {
     put("tsconfig.json", '{ "extends": "./config/app.json" }')
@@ -509,6 +511,9 @@ describe("personal-ui.manifest.json", () => {
     ["with an item that is null", '{ "items": { "one": null } }'],
     ["with an item without files", '{ "items": { "one": { "version": "1.0.0" } } }'],
     ["with a file that is no path", '{ "items": { "one": { "files": [1] } } }'],
+    ["with a list of hashes", '{ "items": {}, "files": [] }'],
+    ["with null for the hashes", '{ "items": {}, "files": null }'],
+    ["with a hash that is no text", '{ "items": {}, "files": { "src/a.tsx": 1 } }'],
   ])("stops install and report when it is %s", async (_name, text) => {
     put(MANIFEST, text)
     await refused(["install", "one"], MANIFEST)
@@ -523,10 +528,187 @@ describe("personal-ui.manifest.json", () => {
   it("keeps the items and fields it does not know", async () => {
     const old = { registry: "http://old/{name}.json", team: "ui", items: { gone: { version: "0.1.0", status: "approved", installedAt: "2025-01-01", files: ["src/gone.tsx"], note: "keep" } } }
     put(MANIFEST, JSON.stringify(old))
-    await installs(["install", "one"])
-    expect(json(MANIFEST)).toEqual({ ...old, items: { ...old.items, one: { version: "1.0.0", status: "approved", installedAt: "2026-12-27", files: [ONE] } } })
+    await installs(["install", "one", "--skip-theme"])
+    expect(json(MANIFEST)).toEqual({ ...old, items: { ...old.items, one: { version: "1.0.0", status: "approved", installedAt: "2026-12-27", files: [ONE] } }, files: { [ONE]: expect.stringMatching(/^[0-9a-f]{16}$/) } })
   })
 })
+
+describe("what the manifest records", () => {
+  const entry = (files: string[], version = "1.0.0", status = "approved", installedAt = "2026-12-27") => ({ version, status, installedAt, files })
+  const later = { today: () => "2027-01-01" }
+  const items = () => json(MANIFEST).items
+  /** One of our items that also brings primitives, as shadcn does for its registryDependencies. */
+  const bringing = (files: Vars) => ({ runShadcn: (args: string[], dir: string) => { for (const [f, text] of Object.entries(files)) put(f, text, dir); return fakeShadcn(args, dir) } })
+  const SIDEBAR = "src/components/ui/sidebar.tsx"
+
+  it("the setup items, and a hash of every file but the stylesheet and the settings", async () => {
+    await installs(["install", "app-providers", "one"])
+    expect(items()).toEqual({ "calm-theme": entry([], "2.0.0", "setup"), "app-providers": entry([PROVIDER, SONNER], "1.0.0", "setup"), one: entry([ONE]) })
+    expect(Object.keys(json(MANIFEST).files).sort()).toEqual([PROVIDER, SONNER, ONE].sort())
+    const first = tree()
+    await installs(["install", "app-providers", "one"], later)
+    await installs(["install", "app-providers", "one", "--overwrite"], later)
+    expect(changes(first)).toEqual([])
+  })
+  it("a setup item of a registry without versions as unknown, and refuses a damaged or missing one", async () => {
+    const providers = (respond: () => Response) => serve((url) => (url.endsWith("/app-providers.json") ? respond() : undefined))
+    for (const body of [{}, { files: "x" }, { files: [null] }, { files: [{ target: 1 }] }]) {
+      providers(() => Response.json(body))
+      await refused(["install", "app-providers"], "app-providers in the registry is damaged", "Nothing was changed.")
+    }
+    providers(() => new Response("", { status: 404 }))
+    await refused(["install", "app-providers"], "404", "Nothing was changed.")
+    expect(staged).toEqual([])
+    await installs(["install", "one"]) // which does not need it
+    providers(() => Response.json({ files: [{ path: PROVIDER }] }))
+    await installs(["install", "app-providers"])
+    expect(items()["app-providers"]).toEqual(entry([PROVIDER], "unknown", "setup"))
+  })
+  it("the theme only when its colours were applied", async () => {
+    await installs(["install", "one", "--skip-theme"])
+    await installs(["install", "card"])
+    expect(Object.keys(items())).toEqual(["one", "card"])
+    put("src/index.css", OWN_CSS.replace(/ *--success: .*\n/g, ""))
+    expect(await installs(["install", "one"])).toContain("missing token")
+    expect(Object.keys(items())).toEqual(["one", "card"])
+    await refused(["install", "calm-theme"], "--overwrite")
+    expect(await installs(["install", "calm-theme", "--overwrite"])).toContain(`Recorded in ${MANIFEST}`)
+    expect(items()["calm-theme"]).toEqual(entry([], "2.0.0", "setup"))
+    const first = tree()
+    await installs(["install", "calm-theme"], later)
+    expect(changes(first)).toEqual([])
+  })
+  it("the theme asked for on its own, with no list of hashes", async () => {
+    await installs(["install", "calm-theme"])
+    expect(json(MANIFEST)).toEqual({ registry: `${REGISTRY}{name}.json`, items: { "calm-theme": entry([], "2.0.0", "setup") } })
+  })
+  it("the primitives that came along, once, and renews one only when its file was written", async () => {
+    await installs(["install", "two"])
+    expect(items().button).toEqual(entry([BUTTON]))
+    expect(fetched.filter((u) => u.includes("docs/button"))).toEqual([])
+    const first = tree()
+    await installs(["install", "two"], later)
+    expect(changes(first)).toEqual([])
+    put(BUTTON, "my button\n")
+    await installs(["install", "two", "--overwrite"], later)
+    expect(items().button.installedAt).toBe("2027-01-01")
+    // A file in that folder that the registry does not know is no item, but it has a hash.
+    await installs(["install", "one"], bringing({ "src/components/ui/unknown.tsx": "x\n" }))
+    expect(items()).not.toHaveProperty("unknown")
+    expect(json(MANIFEST).files).toHaveProperty(["src/components/ui/unknown.tsx"])
+  })
+  it("the primitives of an app that keeps them in another ui folder, and nothing there that is an item", async () => {
+    await installs(["install", "one"], bringing({ "src/ui/button.tsx": "button\n", "src/ui/two.tsx": "x\n" }))
+    expect(items().button.files).toEqual(["src/ui/button.tsx"])
+    expect(items()).not.toHaveProperty("two")
+  })
+  it("a setup item only when shadcn made its files", async () => {
+    const all = ITEMS["app-providers"].files
+    serve((url) => (url.endsWith("/app-providers.json") ? Response.json({ meta: { version: "1.0.0" }, files: Object.keys(all).map((target) => ({ target })) }) : undefined))
+    ITEMS["app-providers"].files = { [PROVIDER]: all[PROVIDER] }
+    try {
+      await refused(["install", "app-providers"], "Install incomplete", SONNER)
+    } finally {
+      ITEMS["app-providers"].files = all
+    }
+  })
+  it("one that was installed with more files keeps them when it comes along later", async () => {
+    await installs(["install", "sidebar"])
+    const sidebar = items().sidebar
+    expect(sidebar).toEqual(entry([SIDEBAR, HOOK]))
+    await installs(["install", "one"], { ...bringing({ [SIDEBAR]: "sidebar\n" }), ...later })
+    expect(items().sidebar).toEqual(sidebar)
+    await installs(["install", "one", "--overwrite"], { ...bringing({ [SIDEBAR]: "newer sidebar\n" }), ...later })
+    expect(items().sidebar).toEqual({ ...sidebar, installedAt: "2027-01-01" })
+  })
+  it("without hashes from before: what it says stays, and hashes are added", async () => {
+    await installs(["install", "two"])
+    const { files, ...old } = json(MANIFEST)
+    put(MANIFEST, JSON.stringify(old))
+    await installs(["install", "two"], later)
+    expect(json(MANIFEST)).toEqual({ ...old, files })
+  })
+  it("nothing in a dry run, a refusal or an install that failed", async () => {
+    await installs(["install", "one"])
+    put(BUTTON, "my button\n")
+    const before = tree()
+    await installs(["install", "app-providers", "two", "--dry-run"])
+    await installs(["install", "app-providers", "two", "--dry-run", "--overwrite"])
+    await refused(["install", "app-providers", "two"], BUTTON)
+    expect((await ui(["install", "app-providers", "two", "--overwrite"], { packages: () => ({ status: 1, output: "npm error" }) })).text).toContain("are back as they were")
+    expect(changes(before)).toEqual([])
+  })
+})
+
+describe("why a file differs", () => {
+  const OLDER = "Not edited since they were installed; the registry has another version: "
+  const EDITED = "Edited in this app, or installed before this was recorded: "
+  const LOSE = "and lose what was edited there"
+  const HAND = "only do that if nobody edited them by hand"
+  const published = structuredClone(ITEMS)
+  afterEach(() => void Object.assign(ITEMS, structuredClone(published)))
+  /** The registry now has a newer version of these. */
+  const publish = () => {
+    ITEMS.one.files[ONE] = "one, newer\n"
+    ITEMS.two.files[TWO] = "two, newer\n"
+  }
+
+  it("an edited file and one that is only older both stop the install, each in its own line", async () => {
+    await installs(["install", "one", "two"])
+    publish()
+    put(TWO, "two, mine\n")
+    packaged = []
+    const text = await refused(["install", "one", "two"], "Nothing was installed.", `${OLDER}${ONE}.\n`, `${EDITED}${TWO}.\n`, LOSE)
+    expect(text).toContain(`differ from the registry's version: ${ONE}, ${TWO}.`)
+    const dry = await installs(["install", "one", "two", "--dry-run"])
+    for (const part of [`  ${OLDER}${ONE}.\n`, `  ${EDITED}${TWO}.\n`, HAND]) expect(dry).toContain(part)
+  })
+  it("only older: it still stops, but does not warn of lost edits; --overwrite renews the hash", async () => {
+    await installs(["install", "one"])
+    const old = json(MANIFEST).files[ONE]
+    publish()
+    const text = await refused(["install", "one"], `${OLDER}${ONE}.`, "--overwrite")
+    for (const part of [EDITED, LOSE]) expect(text).not.toContain(part)
+    const dry = await installs(["install", "one", "--dry-run"])
+    for (const part of [EDITED, HAND]) expect(dry).not.toContain(part)
+    await installs(["install", "one", "--overwrite"])
+    expect(json(MANIFEST).files[ONE]).not.toBe(old)
+    ITEMS.one.files[ONE] = "one, newer still\n"
+    await refused(["install", "one"], `${OLDER}${ONE}.`)
+  })
+  it.each<[string, (text: string) => string]>([
+    ["use client", (t) => `"use client"\n\n${t}`],
+    ["line endings and blank space", (t) => `\r\n${t.replaceAll("\n", "\r\n")}\r\n`],
+  ])("%s is no edit", async (_name, noise) => {
+    await installs(["install", "one"])
+    put(ONE, noise(ONE_TEXT))
+    publish()
+    expect(await refused(["install", "one"], `${OLDER}${ONE}.`)).not.toContain(EDITED)
+  })
+  it("with rsc on, a removed directive is an edit", async () => {
+    put("components.json", JSON.stringify({ ...json("components.json"), rsc: true }))
+    ITEMS.one.files[ONE] = `"use client"\n\n${ONE_TEXT}`
+    await installs(["install", "one"])
+    put(ONE, ONE_TEXT)
+    publish()
+    expect(await refused(["install", "one"], `${EDITED}${ONE}.`, LOSE)).not.toContain(OLDER)
+  })
+  it("colours of the app's own still count as something to lose", async () => {
+    await installs(["install", "one"])
+    publish()
+    put("src/index.css", OWN_CSS)
+    await refused(["install", "one", "calm-theme"], `${OLDER}${ONE}.`, "are not Calm's", LOSE)
+  })
+  it("a file without a hash is never called unedited", async () => {
+    await installs(["install", "one"])
+    const old = json(MANIFEST)
+    delete old.files
+    put(MANIFEST, JSON.stringify(old))
+    publish()
+    expect(await refused(["install", "one"], `${EDITED}${ONE}.`, LOSE)).not.toContain(OLDER)
+  })
+})
+
 describe("components.json", () => {
   it.each([["not JSON", "{ // mine\n"], ["empty", ""], ["a list", "[]"], ["null", "null"]])("stops the install when it is %s", async (_name, text) => {
     put("components.json", text)
@@ -1075,11 +1257,11 @@ describe("the lock", () => {
     const both = await Promise.all([ui(["install", "one"]), ui(["install", "card"])])
     expect(both.map((r) => r.code).sort()).toEqual([0, 1])
     expect(both.find((r) => r.code === 1)?.text).toContain("Another install is running")
-    expect(Object.keys(json(MANIFEST).items)).toEqual([both[0].code === 0 ? "one" : "card"])
+    expect(Object.keys(json(MANIFEST).items).filter((id) => id !== "calm-theme")).toEqual([both[0].code === 0 ? "one" : "card"])
     expect(fs.existsSync(at(ONE)) !== fs.existsSync(at("src/components/ui/card.tsx"))).toBe(true)
     expect(fs.existsSync(at(LOCK))).toBe(false)
     // The one that was refused can go now, and builds on what the first one did.
     await installs(["install", both[0].code === 0 ? "card" : "one"])
-    expect(Object.keys(json(MANIFEST).items).sort()).toEqual(["card", "one"])
+    expect(Object.keys(json(MANIFEST).items).sort()).toEqual(["calm-theme", "card", "one"])
   })
 })
