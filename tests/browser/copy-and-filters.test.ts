@@ -14,17 +14,18 @@ const route = (id: string, props: Record<string, unknown> = {}, state = "default
 describe.concurrent("copy-button", () => {
   /** A clipboard that answers when the test says so. */
   const open = async (props = {}) => {
-    const page = await catalog.open("checkpoint")
-    await page.context().addInitScript(() => {
+    const page = await catalog.open(route("copy-button", props))
+    const button = page.getByRole("button", { name: /^(Copy|Copied|Could not copy)$/ })
+    await button.waitFor()
+    // The button first shows in the fallback font, which makes it wider. Its size counts once the web font is there.
+    await page.evaluate(() => document.fonts.ready.then(() => undefined))
+    await page.evaluate(() => {
       const w = window as unknown as { copied: string[]; answer: (ok: boolean) => void }
       w.copied = []
       Object.defineProperty(navigator, "clipboard", {
         value: { writeText: (text: string) => new Promise<void>((resolve, reject) => { w.copied.push(text); w.answer = (ok) => (ok ? resolve() : reject(new DOMException("denied", "NotAllowedError"))) }) },
       })
     })
-    await page.goto(`${page.url().split("#")[0]}?copy-button#${route("copy-button", props)}`)
-    const button = page.getByRole("button", { name: /^(Copy|Copied|Could not copy)$/ })
-    await button.waitFor()
     const answer = (ok: boolean) => page.evaluate((x: boolean) => (window as unknown as { answer: (ok: boolean) => void }).answer(x), ok)
     return { page, button, answer }
   }

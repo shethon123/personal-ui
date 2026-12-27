@@ -306,7 +306,11 @@ savings. Running a blind trial and measuring tokens against a no-catalog baselin
 - A collection's `config` (properties chosen in the catalog) is recorded in the manifest but not applied by
   `ui install`; saved collections live in the browser's storage, not in the repo.
 - The CLI needs Node 20 or later (this repository and the starter need the versions in `engines`) and network access to run the shadcn CLI.
-- The desktop starter is verified on Linux only. No code signing, notarization, installers or auto-update yet.
+- The desktop starter is tested on Linux. On Windows only its packaging and packaged tests were run (passed on 2026-12-27);
+  macOS is untested. Details: "Known limits" in the starter's README. No code signing, notarization, installers or auto-update yet.
+- Charts use `recharts` 3.8.0, the version shadcn's `chart` pins, so that the catalog tests what apps get. What that means
+  for an app: `docs/ai-integration.md`, "Charts and Recharts". A test keeps the version here in step, but cannot notice that
+  shadcn changed its pin.
 - The registry is served from the dev server on localhost. Hosting it elsewhere, with access control, is untested.
 - Open installation and distribution issues are listed in `docs/issues/install-reliability.md`. What the finished
   phases had to achieve, and the tests that hold it: `docs/roadmap.md`.
@@ -314,7 +318,8 @@ savings. Running a blind trial and measuring tokens against a no-catalog baselin
   only, with npm and pnpm. `install` handles Windows in code that is **unverified**: it has never run on native Windows. Yarn
   and bun are untested, workspaces only tried with pnpm, and registries that need a login are not supported.
 - UI is verified by hand in a browser; `npm test` covers the registry tooling and the catalog's pure logic.
-  `npm run test:browser` repeats, in headless Chromium, the behaviours that broke before (`tests/browser/`); it needs
+  `npm run test:browser` repeats, in headless Chromium, the behaviours that broke before (`tests/browser/`), and opens every item
+  page. Do not run it beside `test:install`: on a busy machine its steps run out of time. It needs
   `pnpm install` in `starters/electron` and `npx playwright-core install chromium-headless-shell`.
   `npm run qa:previews` (dev server running) automates crashes, console errors and overflow across every preview; there is no
   screenshot-diff visual regression of the catalog yet.

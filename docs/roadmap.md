@@ -37,6 +37,9 @@ What an install cannot undo is a documented limit: `docs/ai-integration.md`, "Wh
 | Each of these files has one source: one registry item delivers it | `OWNERS` in `scripts/build-registry.ts`; "are each delivered by one item, and no file by two" |
 | Items that share a dependency install together or one after the other, and our file wins over shadcn's | "depend on shadcn's use-mobile" in `tests/registry/distribution.test.ts`; `metric-comparison` with `data-table`, and `use-mobile`, in `tests/install/safety.test.ts` |
 
+The catalog itself is built and tested with the `recharts` version that apps get (19, fixed after phase 4): "the recharts version"
+in `tests/registry/distribution.test.ts`.
+
 Known limit: an app whose `components.json` gives `hooks` another folder also gets shadcn's `use-mobile`
 (`docs/ai-integration.md`).
 

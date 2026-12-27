@@ -133,7 +133,13 @@ registry is hosted elsewhere.
 
 ## Known limits
 
-- Verified on Linux only. Windows and macOS packaging and behaviour are untested.
+- Platforms:
+  - Linux: unit and end-to-end tests, in a container. The packaged app could not start there with the sandbox on (see below); its
+    tests passed only in a throwaway copy started without it. Run them on a normal desktop before you ship for Linux.
+  - Windows: packaging and the 8 packaged tests passed on 2026-12-27 (the app starts and draws its UI, answers IPC, saves
+    settings, enforces the CSP, gives the page no Node globals, and has the right files and fuses). Not run there: the unit and
+    end-to-end tests, `pnpm run dev`, and by hand the menus, file dialogs and window behaviour.
+  - macOS: untested.
 - No code signing, notarization, installers (`makers` is empty) or auto-update yet.
 - One window. Native title bar and window controls.
 - On Linux the packaged app needs either user namespaces or a setuid `chrome-sandbox` to run with the sandbox on; some

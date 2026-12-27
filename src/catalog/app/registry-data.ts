@@ -16,16 +16,19 @@ export type CatalogItem = {
   summary: string
   tags: string[]
   keywords: string[]
-  example: string | null
+  /** Items only: the registry build does not write it for primitives. */
+  example?: string | null
   platforms: string[]
   status: "experimental" | "approved" | "deprecated"
   version: string
   source: string
   license: string
-  added: string | null
+  /** Items only. */
+  added?: string | null
   previews: { label: string; route: string }[]
   exports: string[]
-  api: Record<string, PropInfo[]>
+  /** Items only: props are not extracted from shadcn's files. */
+  api?: Record<string, PropInfo[]>
   dependencies: { npm: string[]; shadcn: string[]; requires: string[]; ships: string[] }
   files: { path: string; type: string; lines: number }[]
   /** `names`: primitives only, what the command gives shadcn. */

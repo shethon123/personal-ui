@@ -625,7 +625,7 @@
       ],
       "dependencies": {
         "npm": [
-          "recharts@^3.11.3"
+          "recharts@3.8.0"
         ],
         "shadcn": [
           "card",
@@ -2618,7 +2618,7 @@
       ],
       "dependencies": {
         "npm": [
-          "recharts@^3.11.3"
+          "recharts@3.8.0"
         ],
         "shadcn": [
           "chart",
@@ -11529,7 +11529,7 @@
       ],
       "dependencies": {
         "npm": [
-          "recharts@^3.11.3"
+          "recharts@3.8.0"
         ],
         "shadcn": [],
         "requires": [],

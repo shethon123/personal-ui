@@ -22,12 +22,12 @@ type DensityView = Density | "both"
 type Width = "full" | "narrow"
 const NARROW = "24rem"
 
-/** Controls for a story: its own list, or the item's typed props when the story has none. */
+/** Controls for a story: its own list, or the item's typed props when the story has none. Primitives have no typed props. */
 function controlsFor(item: CatalogItem): Control[] {
   const story = findStory(item.id)
   if (story?.controls) return story.controls
-  const main = story?.main ?? Object.keys(item.api)[0]
-  return deriveControls(item.api[main])
+  const api = item.api ?? {}
+  return deriveControls(api[story?.main ?? Object.keys(api)[0]])
 }
 
 function ControlField({ control, value, onChange }: { control: Control; value: unknown; onChange: (v: unknown) => void }) {
@@ -154,7 +154,7 @@ export function ComponentStage({ item }: { item: CatalogItem }) {
             )}
           </div>
           {controls.length === 0 ? (
-            <p className="text-xs text-muted-foreground">This component has no simple properties to edit. Open the API tab for its typed props.</p>
+            <p className="text-xs text-muted-foreground">This component has no simple properties to edit.{item.api && " Open the API tab for its typed props."}</p>
           ) : (
             controls.map((c) => <ControlField key={c.name} control={c} value={values[c.name]} onChange={(v) => setValues((cur) => ({ ...cur, [c.name]: v }))} />)
           )}

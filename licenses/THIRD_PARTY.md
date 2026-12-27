@@ -60,7 +60,7 @@ Modifications applied to every generated file:
 Dependencies added (resolved versions are pinned in `package-lock.json`):
 `@dnd-kit/core` ^6.3.1, `@dnd-kit/modifiers` ^9.0.0, `@dnd-kit/sortable` ^10.0.0,
 `@dnd-kit/utilities` ^3.2.2, `@tanstack/react-table` ^9.3.3 (resolved 9.3.3),
-`recharts` ^3.8.0 (resolved 3.11.3). Upstream also lists `zod` and the `breadcrumb`
+`recharts` 3.8.0 (resolved 3.8.0). Upstream also lists `zod` and the `breadcrumb`
 primitive; neither is used by the merged code, so neither was added.
 
 Modifications:

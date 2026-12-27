@@ -392,7 +392,7 @@
         "charts"
       ],
       "dependencies": [
-        "recharts@^3.11.3"
+        "recharts@3.8.0"
       ],
       "registryDependencies": [
         "card",
@@ -768,7 +768,7 @@
         "charts"
       ],
       "dependencies": [
-        "recharts@^3.11.3"
+        "recharts@3.8.0"
       ],
       "registryDependencies": [
         "chart",

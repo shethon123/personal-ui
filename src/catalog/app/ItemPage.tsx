@@ -194,6 +194,7 @@ function UsageTab({ item }: { item: CatalogItem }) {
 }
 
 function ApiTab({ item }: { item: CatalogItem }) {
+  if (!item.api) return <EmptyState title="No documented props" description="Props are not listed for shadcn/ui primitives. The Source tab shows their code." />
   const entries = Object.entries(item.api)
   if (entries.length === 0) {
     return <EmptyState title="No documented props" description="None of this item's exports declare a *Props type." />

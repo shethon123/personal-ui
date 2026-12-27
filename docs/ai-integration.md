@@ -153,6 +153,13 @@ Known limit: our files always go to `src/hooks` and `src/components/ui`. An app 
 gets shadcn's `use-mobile` there as well, and its components use that one. It works, but fails the lint rules of shadcn's Vite template.
 Primitives that come along are only recorded as items when they are in a folder called `ui`.
 
+**Charts and Recharts.** `data-chart`, `chart-area-interactive` and what needs them install `recharts` 3.8.0, the version that
+shadcn's own `chart` pins. **An app that already has a newer one is moved down to 3.8.0**, without `--overwrite`, because packages are
+no file conflict. `--dry-run` shows it (`packages: ... recharts@3.8.0`): if the app uses `recharts` itself, look there first and
+check its charts afterwards. According to its release notes, 3.8.0 lacks later fixes: a tooltip crash on incomplete data and a
+memory leak (3.8.1), stacked bars whose values are all zero (3.9.0), and tooltips on touch screens (3.11). A newer version in an
+app is not tested here, and the next install of a chart item moves it down again.
+
 To refresh the CLI: `npx shadcn@4.24.1 add @personal-ui/ui-cli --overwrite`. Do that when `install tabs` or `install scroll-area`
 is refused as a customised primitive: the app's copy is older than these versions of ours.
 

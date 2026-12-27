@@ -182,3 +182,19 @@ describe("the shadcn version", () => {
     for (const file of ["docs/ai-integration.md", "docs/contributing.md"]) expect(read(file).replace(/\s+/g, " "), file).toMatch(/does not pin (?:the )?(?:content of )?shadcn's own (?:components|primitives)/)
   })
 })
+
+describe("the recharts version", () => {
+  // What shadcn's own `chart` asks for, at https://ui.shadcn.com/r/styles/base-nova/chart.json. It wins in an app, and nothing
+  // offline can tell when shadcn changes it: look there before you change this.
+  const PINNED_BY_SHADCN = "3.8.0"
+
+  it("is one: the one shadcn's chart pins is declared by our items, and locked and installed here", () => {
+    const declared = registry.items.flatMap((i) => (i.dependencies ?? []).filter((d) => /^recharts(@|$)/.test(d)).map((d) => [i.name, d]))
+    expect(declared).toEqual(["chart-area-interactive", "data-chart"].map((name) => [name, `recharts@${PINNED_BY_SHADCN}`]))
+    const lock = JSON.parse(read("package-lock.json")) as { packages: Record<string, { version?: string; dependencies?: Record<string, string> }> }
+    expect((JSON.parse(read("package.json")) as { dependencies: Record<string, string> }).dependencies.recharts).toBe(PINNED_BY_SHADCN)
+    expect(lock.packages[""].dependencies?.recharts).toBe(PINNED_BY_SHADCN)
+    expect(lock.packages["node_modules/recharts"].version).toBe(PINNED_BY_SHADCN)
+    expect((JSON.parse(read("node_modules/recharts/package.json")) as { version: string }).version).toBe(PINNED_BY_SHADCN)
+  })
+})
