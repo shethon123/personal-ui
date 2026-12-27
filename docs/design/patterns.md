@@ -26,6 +26,27 @@ and how things behave, not how a screen is arranged.
 - **Nothing suits? Design a custom layout** from catalog components and semantic tokens. That is normal work, not a
   deviation to excuse. Say in the plan why it suits the workflow.
 
+## Making a screen usable
+
+- **One thing stands out first:** the main action or the fact people came for. One primary button per view; the others are
+  `outline` or `ghost`.
+- **The frequent task takes the fewest steps.** Good defaults, remembered choices, no question whose answer the app has.
+- **Show what is needed now.** Put the rest one step away in a menu, panel or dialog, with a label that says what is there.
+- **Use controls for what people expect of them,** and answer every action at once: a changed screen, progress or a message.
+- **Let the work set the density.** Tight rows for scanning and comparing, room for reading and filling in. Give each part the
+  size its content and importance ask for, not whatever is left over.
+- **Group with space and headings first.** A card, border, badge or box inside a box needs a reason.
+
+## What an app may adjust
+
+| Yours | Shared |
+|---|---|
+| Composition, order, emphasis, responsive behavior | Design tokens |
+| Size and alignment, supported props and variants, `className` for place and size | A component's colours, radius, focus ring, states and internals |
+| Components of its own, in its feature folders | Keyboard, focus and dialog behavior |
+
+Compose before you wrap, and wrap before you ask for a change in the catalog. Do not fork.
+
 ## The patterns
 
 | Pattern | Starts from | For |

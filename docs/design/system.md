@@ -51,7 +51,8 @@ padding and gap derives from it, so the whole UI retunes with no per-component c
 | Text | 14px | 14px |
 
 Rules: size with spacing utilities, not `h-[32px]`; do not scale text or the root font size; fixed-width
-things (sidebar, icon rail) use rem. `DensityProvider` stores the choice (`localStorage` key `density`);
+things (sidebar, icon rail) use rem. Fixed px is for hairlines and for content with a size of its own, such as a chart's plot
+or an image. `DensityProvider` stores the choice (`localStorage` key `density`);
 an inline script in `index.html` applies it before first paint. Switch with `DensityToggle` or the palette.
 Comfortable is the default.
 
@@ -59,8 +60,8 @@ Comfortable is the default.
 
 - One active-state treatment, set with `isActive` on the sidebar button. Default sidebar: white chip.
   `spacious` sidebar: primary tint with accent-coloured text and a 20px icon.
-- Widths: icon rail 3rem; default sidebar 16rem (`SidebarLayout`); spacious 18rem (`DashboardLayout`);
-  mobile sheet 18rem. Do not invent other widths.
+- Widths of the shared sidebars: icon rail 3rem; default sidebar 16rem (`SidebarLayout`); spacious 18rem (`DashboardLayout`);
+  mobile sheet 18rem. Keep these when you use them. Other panes, and whether there is a sidebar at all, are up to the app.
 - Icons: lucide only, 16px (20px in the spacious sidebar).
 - Collapsed to the icon rail, labels stay in the DOM (visually hidden) and a tooltip names each icon.
 - Breadcrumbs show the path; the last item is the current page and is not a link.
@@ -72,11 +73,12 @@ Comfortable is the default.
   (`focus-visible:ring-3 ring-ring/50`). Never remove an outline without replacing it.
 - Escape closes the topmost overlay (dialog, menu, palette). Enter or Space activates. Arrow keys move
   inside groups: toggle groups, radio groups, menus, the pane resize handle, sliders.
-- Global shortcuts: Ctrl or Cmd + K opens the command palette; Ctrl or Cmd + B toggles the sidebar. New
-  shortcuts use Ctrl/Cmd, must not clash with these or the browser, are listed here, and have a palette entry.
+- Global shortcuts, in apps that have the feature: Ctrl or Cmd + K opens the command palette (`command-palette` registers
+  it); Ctrl or Cmd + B toggles a sidebar that can collapse. An app without them leaves the keys unused. New shared
+  shortcuts use Ctrl/Cmd, must not clash with these or the browser, are listed here, and have a palette entry where there is one.
   Register shortcuts once, at document level, in the capture phase. They wait while a dialog, sheet or drawer is open
   (`useModalGuard`), except to close their own.
-- The palette lists navigation and preferences (theme, density). Add new global actions to it.
+- A palette lists navigation and preferences (theme, density). Add new global actions to it.
 
 **States** (use the shared components; do not hand-roll)
 - Loading: skeletons shaped like the content, with `aria-busy`. Controls that trigger work keep their label.
@@ -107,10 +109,14 @@ loading, error, empty and disabled states where relevant; composition and a few 
 near-identical files; native functionality through callbacks or injected adapters, never by importing Electron
 or Node. Persistence (layout sizes, preferences) is injected, not done inside a component.
 
+Apps adjust a component through its props, its variants and, where it takes one, `className` for place and size. Colours,
+radius, focus ring, states and internals are the component's own.
+
 ## 7. Inventory
 
-New registry items are `experimental`. Only the owner promotes an item to `approved`. On 2026-12-22 the owner approved `app-frame-01`, `workspace-frame-01` and `command-stage-01`. On 2026-12-20 the owner approved the 22 original composites and `workspace-split-01`; on the same date the owner also approved the eight components a fresh agent used in the run-browser trial (`app-toolbar`, `data-chart`, `filter-chips`, `key-value-list`, `master-detail-01`, `path-input`, `sort-selector`, `status-indicator`). The owner then also approved `tree-view` and all six templates. The rest of what was added since the original 60 remains experimental until it has been used in a real app. The 37 shadcn/ui primitives are
-`approved` (they are upstream code) and are catalogued in `src/registry/primitives.json`.
+New registry items are `experimental` and stay so until they have been used in a real app; only the owner promotes an item to
+`approved`. Each item's status is in its `meta.json` and shown by `npm run ui -- search`, `info` and the catalog. shadcn/ui primitives count as `approved` (they are
+upstream code) and are catalogued in `src/registry/primitives.json`.
 
 | Level | What | Where |
 |---|---|---|
@@ -166,8 +172,9 @@ and line counts, and the "added" date from git.
 **Outputs.** `registry.json` (shadcn schema, validated by `shadcn registry validate`), `public/r/*.json` (from
 `shadcn build`, git-ignored) and `src/catalog/registry-index.generated.json` (the compact index and health report).
 Primitives are catalogued in the index but are not emitted as registry items, so their source is not duplicated.
-Customised primitives (currently `slider` and `command`) ship inside the items that use them, along with the packages and
-primitives they import, so consumers get our version.
+Two customised primitives, `slider` and `command`, ship inside the items that use them, along with the packages and
+primitives they import, and `sonner` ships with `app-providers`, so consumers get our version. Our other changes to shadcn's
+files stay in this repository. The full list, and how to refresh one safely: `docs/contributing.md`, "shadcn files".
 Files install to the same `src/registry/...` paths, so imports between items need no rewriting.
 
 **Health checks** (a failure stops `npm run build`, and is printed by `npm run dev`): metadata complete and valid, unique ids,
@@ -175,8 +182,9 @@ id matches folder, level valid for its folder, preview routes registered, a stor
 every `src/components/ui` file catalogued, exports exist, imports resolve, items only import primitives,
 hooks, utils and other items (and other items by file, never by bare folder: the shadcn CLI rewrites
 `@/registry/blocks/<item>` into a path that does not exist), no Electron or Node imports, no import cycles, provenance recorded for imported
-items. Hardcoded colours, the missing test suite, and a composite or template without `purpose`, `scenarios` or `states` are
-warnings.
+items. These are only warnings, so the build passes with them: hardcoded colours, no `example.tsx`, a composite, layout or template
+without `purpose`, `scenarios` or `states`, and a standing note that components are verified by hand. Hardcoded colours in
+primitives are not reported unless an item ships the file.
 
 **Installing into another project** (verified in a clean `shadcn init -t vite -b base -p nova` app):
 
@@ -187,12 +195,11 @@ warnings.
    the CLI only adds new tokens (success, warning, info) and keeps the project's existing colours.
 3. Optional providers: `npx shadcn@latest add @personal-ui/app-providers --overwrite` replaces the template's
    `theme-provider.tsx` and adds density. Copy the pre-paint script from this project's `index.html`.
-4. Install items: `npx shadcn@latest add @personal-ui/<id>`. Dependencies resolve automatically.
+4. Install items: `npx shadcn@latest add @personal-ui/<id>`. Dependencies resolve automatically. `ui install <id>` does steps 1,
+   2 and 4 with checks (section 10); prefer it where the CLI is available.
 
-Verified on 2026-12-20: the 22 components and layout added in Phases 2 and 3 (`app-toolbar` through `master-detail-01`)
-installed with `ui install` into a clean `shadcn init -t vite -b base -p nova` app, passed its `npm run build`, and
-rendered together in a browser with no console errors. The check is manual; it needs network access and a local server
-for `public/r`.
+Installing is checked by hand in a clean app, with its `npm run build` and a look in a browser. The check needs network access
+and a local server for `public/r`.
 
 Heads-up: before 2026-12-21 the theme item wrote the density rules without the `--` prefix (`spacing:` instead of
 `--spacing:`), so compact density did nothing in apps installed from the registry. If an app was installed earlier,
@@ -201,7 +208,7 @@ harmless but invalid; the shadcn CLI merges rather than replaces).
 
 Heads-up: shadcn's own `scroll-area.tsx` has an unused `React` import that fails a fresh Vite project's strict build
 (this repo patches its copy; see `licenses/THIRD_PARTY.md`). Registry items therefore avoid `ScrollArea`; use a div with
-`overflow-auto`. Other known upstream-file issues are listed under "Working with shadcn" in `AGENTS.md`.
+`overflow-auto`. Our other changes to upstream files are listed under "shadcn files" in `docs/contributing.md`.
 
 Heads-up: `forms-01` replaces `src/components/ui/slider.tsx` with our accessible version; wrap the app in
 `TooltipProvider` when installing anything that uses the sidebar.
@@ -209,20 +216,20 @@ Heads-up: `forms-01` replaces `src/components/ui/slider.tsx` with our accessible
 ## 9. Desktop starter (`starters/electron`)
 
 A standalone Electron + React project that new desktop apps start from. Its renderer is a normal shadcn/Vite app
-whose design system was installed from this registry (`theme`, `app-providers`, the `desktop-adapter`, `status-bar`, `log-panel`, `command-palette`, `empty-state` and `error-panel` components, `workspace-split-01`,
+whose design system was installed from this registry (`calm-theme`, `app-providers`, the `desktop-adapter`, `status-bar`, `log-panel`, `command-palette`, `empty-state` and `error-panel` components, `workspace-split-01`,
 and what they depend on); its Electron side is built once and tested. Read `starters/electron/README.md` for
 commands, the security model table, and how to add a native capability.
 
 - **Layers:** `electron/shared` (zod-validated IPC contracts), `electron/main` (windows, menu, dialogs, settings,
   logging, handlers), `electron/preload` (the fixed `window.desktop` API), `src/` (renderer).
 - **The boundary:** renderer code never imports Electron or Node. It uses the `DesktopAdapter` from the `desktop-adapter` component;
-  `src/desktop/electron-adapter.ts` is the one file that touches `window.desktop`. In a plain browser the item's
+  only `src/main.tsx` reads `window.desktop`, and hands it to the adapter in `src/desktop/`. In a plain browser the item's
   browser adapter is used, so every desktop screen also runs on the web.
 - **Hardening:** context isolation, sandbox, no Node integration, strict CSP, renderer served from `app://` (not
   `file://`), validated and sender-checked IPC, opaque file ids instead of paths, denied permissions and new windows,
   https-only external links, and Electron fuses (no run-as-node, no inspector, asar only, no file-protocol privileges).
-- **Verified by:** 74 unit tests (main-process logic, including a fuzzed path guard), 29 integration tests that drive
-  the real app, and 8 smoke tests against the packaged binary. See the README for what each rule is tested by.
+- **Verified by:** unit tests (main-process logic, including a fuzzed path guard), integration tests that drive
+  the real app, and smoke tests against the packaged binary. See the README for what each rule is tested by.
 
 ## 10. Agent workflow (`scripts/ui.mjs`)
 
@@ -269,35 +276,17 @@ and its component both fit ("workspace picker in the sidebar header" returns `si
 A query written for a template also counts as answered by any component that template is built from. When search misses, add the everyday word to `SYNONYMS` in `scripts/ui.mjs` or a
 `keyword` to the item, then write a new held-out set to measure the change. The scores are a ratchet in the tests.
 
-**Demonstrated.** A CSV explorer page was built in a copy of the starter using only `AGENTS.md` and the CLI: 213 lines
-of feature code (including a parser with 18 tests) composing `data-view-01`, `desktop-01` and `feedback-01`; 76 unit
-and 30 real-Electron tests pass, including every starter security test. This was run by the same agent that wrote the
-tooling, so it validates the mechanics and the information supplied, not how a fresh agent behaves. Running a blind
-trial and measuring tokens against a no-catalog baseline is Phase 7.
+**Tried, not measured.** Two small trials (a CSV explorer in the starter, and a run-browser app by a separate agent given only
+`docs/ai-integration.md`) worked and led to fixes in search, install and the guides. They check the mechanics, not token
+savings. Running a blind trial and measuring tokens against a no-catalog baseline is Phase 7.
 
-**Fresh-agent trial (2026-12-20).** A separate agent, given only `docs/ai-integration.md`, built a run-browser app
-(searchable, sortable list with filters, detail pane, chart, logs, two-run comparison, delete confirmation) in a new
-Vite project. It reused 13 catalog components and 8 primitives, wrote its own list rows, a compare table and the app
-shell, and the build, type-check and browser checks passed. It found real problems, now fixed: long descriptive queries
-returned nothing (search now ignores words found nowhere in the catalog); `app-providers` and `calm-theme` were
-unknown to the CLI and `sonner` could not be installed (both are now installable setup items, and `app-providers`
-ships the themed Toaster); overwrite errors did not say what to re-run; the guide did not say to search with
-`--include-experimental`. Its one component gap became `metric-comparison`. A "list row with checkbox, title and meta"
-is a candidate but has been needed once; add it when a second app needs it. This is one small trial, not a measurement
-of token savings.
-
-## 11. Adding or changing an item
-
-The full workflow (ten steps, from finding the gap to owner approval) is `docs/contributing.md`. In short: search first,
-extend before adding, register under a category from `src/registry/categories.json`, add a story and a search query,
-pass `npm run build`, prove the install in a clean Vite app, and leave `status` as `experimental` for the owner.
-
-## 12. Known gaps
+## 11. Known gaps
 
 - Not built yet: pilot apps and token measurements, and an MCP server (add one only if the CLI proves insufficient).
   Catalog cards use icons, not screenshot thumbnails.
-- Fourteen components added in Phases 2 and 3 are still `experimental`, so default search omits them; agents need
-  `--include-experimental` (the search output names the held-back matches). Approving them is the owner's decision.
+- Many newer components are still `experimental`, so default search omits them and names them as held back; agents use
+  `--include-experimental` when no approved item suits. Approving them is the owner's decision.
+- A "list row with checkbox, title and meta" is a catalog candidate that one app has needed; add it when a second one does.
 - Search is keyword-based. Agents must be ready to try other words or `--level composite`.
 - Template previews are full-page frames without property controls; only components and primitives have controls.
 - Primitive stories are small hand-written demos, not exhaustive variant galleries.
@@ -305,9 +294,11 @@ pass `npm run build`, prove the install in a clean Vite app, and leave `status` 
   `ui install`; saved collections live in the browser's storage, not in the repo.
 - The Electron starter's `app-providers` copy (theme and density) predates the preview-pinning props
   (`forcedTheme`, `forcedDensity`); they are only used by the catalog, so it was left as is.
-- The CLI needs Node 20+ and network access to run the shadcn CLI.
+- The CLI needs Node 20 or later (this repository and the starter need the versions in `engines`) and network access to run the shadcn CLI.
 - The desktop starter is verified on Linux only. No code signing, notarization, installers or auto-update yet.
 - The registry is served from the dev server on localhost. Hosting it elsewhere, with access control, is untested.
+- Open installation and distribution issues (overwrite protection, dry runs, the manifest) are listed in
+  `docs/issues/install-reliability.md`.
 - The install flow is covered by tests against a stubbed shadcn CLI and verified by hand in a clean project; it is not
   part of an automated test against the real one.
 - UI is verified by hand in a browser; `npm test` covers the registry tooling and the catalog's pure logic.
@@ -320,21 +311,10 @@ pass `npm run build`, prove the install in a clean Vite app, and leave `status` 
   with axe-core, WCAG A and AA. A picture counts as changed only when people could see the difference. How usable a screen
   is stays out of it: the `usability-review` skill judges that from the pictures. `tests/browser/review.test.ts` plants one
   fault per check.
-- `npm run lint` reports a few `react-refresh` and `set-state-in-effect` errors in shadcn-generated files
-  (`badge`, `button`, `sidebar`, `tabs`, `toggle`, `use-mobile`).
 - The production bundle is large (about 1.1 MB) because of recharts and dnd-kit; split it when it matters.
 
-## Component levels and ID compatibility
+## ID compatibility
 
-Reusable UI is organised in four levels: **primitive** (shadcn/ui elements in `src/components/ui`, catalogued by
-`src/registry/primitives.json`, never copied into the registry), **composite** (`src/registry/components/<id>/`, one
-registry item per component), **layout** (`src/registry/layouts/`) and **template** (`src/registry/blocks/`, complete
-examples). Templates compose components; a template must not require another template (checked by
-`tests/registry/metadata.test.ts`).
-
-Compatibility: no registry ID was removed. `dashboard-01`, `data-view-01`, `forms-01`, `feedback-01`, `desktop-01`,
-`sidebar-07` and `workspace-split-01` still install and still export the same names from their barrels; their
-components now live in the component items they require (for example `data-view-01` requires `data-table`,
-`filter-bar`, `metric-strip`, `empty-state`, `error-panel`). Existing import paths of the form
-`@/registry/blocks/<block>/<file>` for moved files became `@/registry/components/<id>/<file>`; bare block barrels are
-unchanged. Prefer installing the single component you need.
+No registry id was removed when the components were extracted from the templates: every id still installs and exports the same
+names. Import paths of the form `@/registry/blocks/<block>/<file>` for moved files became
+`@/registry/components/<id>/<file>`; bare block barrels are unchanged.

@@ -9,53 +9,70 @@ Full workflow and examples: `docs/agent-workflow.md`.
 `APP_SPEC.md` says what the app must do (the owner writes it). `PLAN.md` says what was agreed, what is done and what is
 next (you keep it). Do not write feature code until `PLAN.md` says the owner approved the plan. The skills `app-plan`,
 `app-build`, `app-review` and `usability-review` in `.claude/skills/` hold the steps; agents without skills can read those files.
-`/app-build --all` builds the whole plan with `app-implementer` agents and may commit locally, never push.
+Do not commit or push unless asked; `/app-build --all` builds the whole plan with `app-implementer` agents and counts as
+asking, for local commits only.
 
 ## Same family, not the same app
 
 This app shares its design language (typography, colours, spacing, components) and behavior (keyboard, focus, states,
 dialogs) with the owner's other apps. It does not share their layout: it should look like itself.
 
-- Start from the app's purpose and what people do in it. `node scripts/ui.mjs patterns` lists starting points for whole
-  screens; `patterns <id>` says what to keep, what is free, and shows an example. Adapt, combine, extend or skip them.
+- Start from the app's purpose and what people do in it, not from the components that exist. `node scripts/ui.mjs patterns`
+  lists starting points for whole screens; `patterns <id>` says what to keep, what is free, and shows an example. Adapt,
+  combine, extend or skip them.
 - Navigation, arrangement, sizes and what stands out are yours to choose. No sidebar, dashboard or cards out of habit.
 - Usability comes before following a pattern. When none suits, design a custom layout from catalog components; that is not
   a deviation.
+- Make the main action or fact stand out: one primary button per view. Give the frequent task the fewest steps, and put what
+  is rarely needed one step away, under a clear label. Use familiar controls and answer every action at once.
+- Let the work set the density and the sizes. Group with space and headings first; a card, border, badge or box inside a box
+  needs a reason.
 
 ## Catalog-first workflow
 
-1. **Understand** the requirement. List the UI pieces it needs (a table, a file picker, an empty state...).
-2. **Search** for each piece, one at a time. Output is a few lines per match. Prefer the smallest level that fits
-   (`--level primitive|composite|layout|template`); templates are complete example apps, so install one only when you
-   need most of it, never for a single part:
-   `node scripts/ui.mjs search "filter bar with search box" --level composite`
-   If nothing matches, run `node scripts/ui.mjs categories`, try other words, then decide whether a small wrapper
-   in your feature is enough. Never invent an item id.
+1. **Understand** the requirement. List the UI pieces it needs (a table, a file picker, an empty state...). First use what is
+   installed: look at the names in `src/registry` and `src/components/ui`.
+2. **Search** for each piece, one at a time, without a level first:
+   `node scripts/ui.mjs search "filter bar with search box"`
+   Output is a few lines per match. Narrow with `--level primitive|composite|layout|template` only when that helps. Prefer
+   the smallest level that fits; templates are complete example apps, so install one only when you need most of it, never
+   for a single part. If nothing matches, run `node scripts/ui.mjs categories`, try other words, then decide whether a small
+   component in your feature is enough. Never invent an item id.
 3. **Read only what you chose:** `node scripts/ui.mjs info <id>` prints the import path, typed props, dependencies
    and a working example. Do not read the item's source files to learn its API.
 4. **Install** with the CLI, not by copying code: `node scripts/ui.mjs install <id> [<id>...]`
-   (add `--dry-run` first if unsure). It applies the theme once and records items in `personal-ui.manifest.json`.
+   (add `--dry-run` first if unsure). It applies the theme once and records items in `personal-ui.manifest.json`. If it stops
+   because existing files differ, follow "Update the design system" in `README.md`.
 5. **Implement** your logic in `src/features/<feature>/`, composing the items through their typed props and callbacks.
-   Keep data and rules out of UI items; pass them in.
-6. **Verify:** `pnpm run typecheck`, `pnpm test`, and for anything touching Electron `pnpm run test:e2e`.
-   Look at the screen in light and dark (`pnpm run web` shows the renderer in a browser).
+   Keep data and rules out of UI items; pass them in. Compose directly: no wrapper, option or dependency the requirement
+   does not need, and no unrelated refactoring.
+6. **Verify:** `pnpm run typecheck`, `pnpm run lint`, `pnpm test`, and for anything touching Electron `pnpm run test:e2e`.
+   Then look at what you changed (`pnpm run web` shows the renderer in a browser), in proportion to the change: "Checking a
+   screen" in `docs/agent-workflow.md`.
 7. **Report** in this shape (see the template in `docs/agent-workflow.md`): plan with registry ids and why, what was
-   installed, new code (from `node scripts/ui.mjs report --only src/features/<feature>`), deviations, test results.
+   installed, new code (from `node scripts/ui.mjs report --only src/features/<feature>`), deviations, test results, and
+   what you could not check.
 
 ## Approval policy
 
-Items are `experimental` until the owner approves them; search shows only `approved` items by default and says what
-it is holding back. Use `--include-experimental` only if the task allows unreviewed items, and say so in the plan.
+Items are `experimental` until the owner approves them; only the owner does that. Search shows `approved` items and names the
+experimental ones that also match. Use an experimental item when no approved one suits (`--include-experimental`, on `search`
+and `install`), and name it, with the reason, in the plan and in the final report.
 
 ## Rules
 
-- Do not hand-edit `src/registry/`, `src/components/ui/`, `src/hooks/` or `src/lib/utils.ts`. Refresh them with
-  `npx shadcn@latest add @personal-ui/<id> --overwrite`. If an item lacks something, wrap it in your feature; if the
-  gap is general, report it for the personal-ui repo instead of forking here.
+- Do not hand-edit `src/registry/`, `src/components/ui/`, `src/hooks/` or `src/lib/utils.ts`; "Update the design system" in
+  `README.md` says how to refresh them. If an item lacks something, compose around it in your feature; if the gap is
+  general, report it as a catalog candidate instead of forking here. Never change the personal-ui catalog from an app.
 - Style only with semantic tokens (`bg-card`, `text-muted-foreground`, `text-primary`...). No hex or oklch values,
-  no new UI libraries. Use spacing utilities, never fixed pixel sizes (density depends on it).
+  no new UI libraries. Size with spacing utilities, because density depends on it. Fixed px is only for hairlines and for
+  content with a size of its own, such as a chart's plot or an image.
+- Composition, sizing, alignment, supported props and variants, emphasis and responsive behavior are yours to design.
+  `className` may place and size an item; it may not change its colours, radius, focus ring or states.
 - Handle loading, empty and error states with the `empty-state` and `error-panel` components and confirm destructive actions
-  with the `confirm-dialog` component. Everything must work by keyboard.
+  with the `confirm-dialog` component. Everything must work by keyboard, with a visible focus ring.
+- Where the app has a command palette, Ctrl/Cmd+K opens it; where it has a sidebar that can collapse, Ctrl/Cmd+B toggles it.
+  An app without them does not need them.
 - Give the browser version (`pnpm run web`) sample data, never real data, and list each new screen, dialog and error state in
   `tests/screens.json`, so that `pnpm run review` can look at it.
 
@@ -63,16 +80,19 @@ it is holding back. Use `--include-experimental` only if the task allows unrevie
 
 - Renderer code never imports `electron` or Node modules. It uses the `DesktopAdapter` (`useDesktop()`).
 - A new native capability is a new IPC channel: zod contract in `electron/shared/contracts.ts`, handler in
-  `electron/main/handlers.ts` with a unit test, a preload method, an adapter method, an e2e test that includes invalid
-  and hostile input. Steps are in `README.md`.
+  `electron/main/handlers.ts` with a unit test, a preload method, a method for the renderer in `src/desktop/`, an e2e test that
+  includes invalid and hostile input. It stays in this app; the shared `DesktopAdapter` is not yours to change. Steps are in
+  `README.md`, "Add a native capability".
 - Never expose `ipcRenderer` or a generic invoke, accept a file path from the renderer, relax the CSP, or enable Node
-  integration. The security tests must keep passing; do not edit them to make a change fit.
+  integration. The security tests must keep passing; do not edit them to make a change fit. One exception: two tests
+  list every channel and every `window.desktop` method, and a new capability adds its own name to those lists (and a stub
+  for its dependency), nothing else.
 
 ## Commands
 
 This app uses pnpm: add packages with `pnpm add`, never `npm install`. Never edit files inside `node_modules`: they are
 shared with other apps.
 
-`pnpm run dev` (Electron with reload) | `pnpm run web` (browser only) | `pnpm run typecheck` | `pnpm test` |
+`pnpm run dev` (Electron with reload) | `pnpm run web` (browser only) | `pnpm run typecheck` | `pnpm run lint` | `pnpm test` |
 `pnpm run test:e2e` | `pnpm run package` | `pnpm run test:packaged` | `pnpm run review` (pictures and measurements of
 every screen, on sample data) | `node scripts/ui.mjs help`

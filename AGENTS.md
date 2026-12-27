@@ -1,120 +1,122 @@
 # Agent rules
 
-React 19 + TypeScript + Vite + Tailwind v4 + shadcn/ui (`base-nova`, Base UI primitives). Detail lives in
-`docs/design/system.md`; read it before changing tokens, adding a registry item, or writing UI behavior.
+React 19 + TypeScript + Vite + Tailwind v4 + shadcn/ui (`base-nova`, Base UI primitives). This repository is the catalog:
+a design system, a component registry, and a desktop starter that apps are copied from.
+
+## Your role decides what you may change
+
+| You are | Follow | You may change |
+|---|---|---|
+| **Maintaining the catalog** (working in this repository) | this file and `docs/contributing.md` | what the task asks for, within "Permissions" |
+| **Building an app** that uses it | the app's own `AGENTS.md`; if it did not start from the starter, `docs/ai-integration.md` | the app only, never this repository. Report reusable gaps as catalog candidates |
+| **Maintaining the starter** (`starters/electron`) | this file, and "Electron boundary" and "Commands" in the starter's `AGENTS.md` | the starter. Its spec, plan and approval steps are for the apps made from it, not for you |
+
+### Permissions in the catalog
+
+- A task that asks for a new component allows you to add it, always as `experimental`. Otherwise propose it; do not add it.
+- Do not change these without review: existing shared components, statuses, categories, design tokens. If the task itself asks
+  for such a change, make that change only, and name the items it affects in your report.
+- Only the owner approves an item. Never set `approved` on your own judgment.
+- Do not commit or push unless asked. Keep commits focused. Leave changes you did not make alone.
 
 ## Same family, not the same app
 
 Apps built from this catalog share a design language (typography, colours, spacing, components) and behavior (keyboard,
 focus, states, dialogs). They do not share a layout: each keeps its own identity.
 
-- Choose a layout from the app's purpose and what people do in it. Navigation, arrangement, sizes and what stands out are
-  free. Do not add a sidebar, dashboard or cards because other apps have them.
+- Start from the app's purpose and what people do in it, not from the components that exist. Navigation, arrangement, sizes
+  and what stands out are free. Do not add a sidebar, dashboard or cards because other apps have them.
 - UX patterns (`npm run ui -- patterns`) are starting points for whole screens, not templates: adapt, combine, extend or
   leave them out. Usability comes before following one. When none suits, design a custom layout from catalog components.
-- Detail, and how to add a pattern: `docs/design/patterns.md`.
+- What makes a screen usable, and how to add a pattern: `docs/design/patterns.md`.
 
-## Component-first development
+## Component-first
 
 The catalog has four levels: **primitive** (shadcn/ui elements), **composite** (components built from primitives),
 **layout** (shells and split panes) and **template** (complete example apps). Build from the *smallest* level that fits.
-Never regenerate UI the catalog already has, and never install a template when you need one of its parts.
 
-1. List the UI pieces the requirement needs (a table, a filter bar, an empty state, a confirm dialog...).
-2. Search for each piece, one at a time, using the CLI instead of reading source or index files:
-   `npm run ui -- search "filter bar with search box"` (a few lines per match; approved items only unless
-   `--include-experimental`, which you usually want: many newer components are experimental. Short noun phrases work best). Narrow with `--level composite|primitive|layout|template`, `--category`, `--state loading`.
-   `npm run ui -- categories` lists items by purpose (category ids are in `src/registry/categories.json`).
-   Components and primitives rank above templates on purpose. Do not open a template to find a component.
-3. `npm run ui -- info <id>` prints typed props, types, example, states and dependencies for ONE item.
-4. `npm run ui -- install <id>` installs it (primitives through shadcn, components through the registry) and records it
-   in `personal-ui.manifest.json`. To install a chosen set, export a collection from the catalog (or
-   `npm run ui -- manifest create <id...> --out file`) and run `npm run ui -- install --manifest file`.
-5. Implement app-specific logic in feature modules. Reuse typed props and preserve design tokens.
-   Do not duplicate, fork or restyle an existing component; if it lacks something general, extend it in its own item.
-6. Add a new reusable item only when search finds nothing suitable (see "Adding an item").
-7. Finish with the report format in `starters/electron/docs/agent-workflow.md`. Run `npx tsc -b`, `npm run lint`,
-   `npm test` and `npm run build`, and try UI changes in a browser.
+1. List the UI pieces the work needs, then search for each one: `npm run ui -- search "filter bar"`. Short noun phrases work
+   best. Search without a level first; narrow with `--level primitive|composite|layout|template`, `--category` or
+   `--state loading` only when that helps. `npm run ui -- categories` lists every item by purpose.
+   Prefer approved items; when none suits, add `--include-experimental` and name the ones you used in your report.
+2. `npm run ui -- info <id>` prints typed props, an example and dependencies for ONE item. Do not read the registry index,
+   templates or an item's source to find a component or learn its API.
+3. Import it from `@/registry/components/<id>/<file>`. `ui install` is for apps; here everything is already present.
+4. Extend an existing item (with review) before adding a near-duplicate. Add a new one only when search finds nothing suitable
+   and more than one app could use it: not every composition is a catalog item.
 
-Agents must not: recreate a component that exists, install a template for one of its parts, override shared
-tokens, add another UI framework, write redundant styling, force every app into the dashboard shell, or change this
-catalog (items, categories, status) without review. Prefer `approved` items; use `experimental` ones when nothing
-approved fits and say so. If you had to create UI the catalog lacks, list it under "Catalog candidates" in your report.
-Guides: `docs/ai-integration.md` (for app repositories, short), `docs/contributing.md` (adding to the catalog),
-`docs/design/patterns.md` (choosing and adapting layouts),
-`docs/design/system.md` (design and registry detail).
-
-`npm run ui -- report --only <folder>` shows what a feature reused. Browse visually at http://localhost:5173
-(Patterns, Components, Templates, Collections); every component has a preview with properties, states, light and dark,
-and both densities.
+Do not recreate a component that exists, override shared tokens, add another UI framework, or install a template for one of
+its parts. Add no wrapper, abstraction, option or dependency the task does not need, and do no unrelated refactoring.
 
 ## Commands
 
-- `npm run dev` serves at http://localhost:5173. Template previews are hash routes, listed in `src/catalog/routes.ts`
-  (for example `#reference-dashboard`, `#data-view-01`); component previews are `#preview/<id>`, from stories. Vite DevTools is off; `VITE_DEVTOOLS=1` turns it on.
-- `npm run build` (runs the registry build, then type-checks), `npm run lint`, `npm test` (the registry tooling: CLI,
-  install flow, and a search-quality ratchet). `npm run test:browser` runs the UI regression tests (setup: `docs/design/system.md`).
-- `npm run registry:build` regenerates `registry.json`, the catalog index and `public/r/*.json`, and fails on any
-  health check failure. `npm run build` runs it first; `npm run dev` runs it in the background and prints any failure. Commit `registry.json` and the index.
-- Lint errors in shadcn-generated `src/components/ui/*` are known; do not add new ones in our own code.
+- `npm run dev` serves the catalog at http://localhost:5173 and rebuilds the registry beside it, printing any failure.
+- **Before you finish:** `npm run lint`, `npm test`, `npm run build`. The build runs the registry build and `tsc -b` first, so
+  neither needs a run of its own. `npm test` covers the tooling, the docs and search quality, not rendered UI.
+- `npm run test:browser` runs the UI regression tests: use it when behavior changed (setup: `docs/design/system.md`, section 11).
+- `npm run registry:build` regenerates `registry.json`, the catalog index and `public/r/*.json`, and stops on a failed health
+  check. `npm run registry:check` is its first half; it also rewrites the first two. Some checks only warn, hardcoded colours
+  among them, so read the output. Both tracked files belong in the commit of a registry change.
 
-## Layout
+## Where things are
 
-- `src/components/ui/` shadcn primitives (catalogued in `src/registry/primitives.json`, never copied into the registry).
-- `src/registry/components/<id>/` composites, one registry item per component. `src/registry/layouts/<id>/` layouts.
-  `src/registry/patterns/<id>/` patterns: a description and an example, never installed and never imported by an item.
-  `src/registry/blocks/<id>/` templates, which only compose components (a template must not require another template).
-- `src/catalog/` the catalog app (opens at `/`), `stories/` (one preview story per component and primitive),
-  `previews/` and `mock/` (template previews). Stories and mock data never go inside a registry item.
-- Dependencies, props, states' types and health are derived from source; do not write them in `meta.json`.
-- Existing ids are stable (`dashboard-01`, `data-view-01`, ...). They remain installable and now compose the extracted
-  components; import extracted pieces from `@/registry/components/<id>/<file>`.
+- `src/components/ui/` shadcn primitives. `src/registry/components/<id>/` composites, `layouts/<id>/` layouts, `blocks/<id>/`
+  templates, `patterns/<id>/` patterns (described, never installed). Existing ids are stable.
+- `src/catalog/` the catalog app, with `stories/` (component previews, `#preview/<id>`), `previews/` and `mock/` (template
+  previews, listed in `src/catalog/routes.ts`). Stories and mock data never go inside a registry item.
 
-## Adding an item
-
-A new component needs: a folder under `src/registry/components/<id>/` with an `index.ts` barrel, `example.tsx` (a minimal
-usage, type-checked with the app and shown to agents) and `meta.json` with `level`, `purpose`, `scenarios`, `states`,
-`category` (an id from `src/registry/categories.json`, the one place categories are defined; the registry build fails on an unknown id; category is separate from `level`), `platforms`, `keywords` and `status: experimental`; a `story("<id>", ...)` in `src/catalog/stories/` so it can
-be previewed (the registry build fails without one); and two or three natural-language queries for it in
-`tests/cli/search-quality.test.ts` (search quality may only go up: the `MIN` ratchet). It must pass `registry:check`:
-no app-level imports, no Electron or Node, no hardcoded colours. Items import each other by file
-(`@/registry/components/x/file`), never by bare folder; the shadcn CLI mangles bare folders.
-Registry components take typed props, never hardcode app names or data, never import Electron or Node, and expose
-loading, empty, error and disabled states where relevant. Native features arrive as callbacks.
+| Before you | Read |
+|---|---|
+| Add or change an item, or add or refresh a shadcn file | `docs/contributing.md` |
+| Write UI behavior (keyboard, states, dialogs, responsive) | `docs/design/system.md`, sections 3 to 6 |
+| Touch tokens or colours | `docs/design/system.md`, sections 1 and 2 |
+| Change the registry build, the catalog app or the CLI | `docs/design/system.md`, sections 8 and 10 |
+| Design a whole screen or a pattern | `docs/design/patterns.md` |
 
 ## Styling rules
 
 - Semantic tokens only (`bg-card`, `text-muted-foreground`, `border`, `text-primary`, `bg-success/10`, `chart-1..5`).
   No hex or oklch values in components. Check light and dark.
-- Size with spacing utilities (`h-8`, `gap-2`), never fixed px, so the density setting works. Do not set the
-  root font size. Radius comes from `--radius`.
+- Size with spacing utilities (`h-8`, `gap-2`) so the density setting works; use rem for a width that should not change with
+  density. Fixed px is only for hairlines and for content with a size of its own, such as a chart's plot or an image. Do not
+  set the root font size. Radius comes from `--radius`.
+- Sizing, alignment, arrangement and responsive behavior are design decisions, not deviations: use an item's props and variants
+  first, then `className` for its place and size, or a container around it. Do not use `className` to change an item's
+  colours, radius, focus ring or states, and do not edit its internals for one screen.
 - Active nav item: use `isActive` on the sidebar button, never ad-hoc classes.
 
-## Behavior rules (details in docs)
+## Behavior rules (details in `docs/design/system.md`, section 5)
 
 - Everything is keyboard reachable with a visible focus ring. Esc closes the top overlay.
-  Ctrl/Cmd+K opens the command palette, Ctrl/Cmd+B toggles the sidebar.
+- Where a screen has a command palette, Ctrl/Cmd+K opens it; where it has a sidebar that can collapse, Ctrl/Cmd+B toggles it.
+  Neither is required, but do not give these keys another meaning.
 - Use the shared patterns: `EmptyState`, `ErrorPanel`, skeletons with `aria-busy` for loading, `ConfirmDialog`
   for destructive actions, a toast for brief confirmation. No spinner-only loading, no silent failures.
 
+## Look at what you changed
+
+Open UI changes in a browser: the component's catalog page (`#/catalog/items/<id>`) or the template preview. Check in
+proportion to the change, and check the console for errors each time.
+
+| Change | Check |
+|---|---|
+| Wording, an icon, spacing in one place | that place, light and dark |
+| A component | also each state it has (populated, loading, empty, error, disabled), both densities, a narrow width, long content, keyboard and focus |
+| A screen or a flow | also what stands out first, alignment, resizing, scrolling, and the main task from start to finish, with the mouse and with the keyboard alone |
+
+Finish with a short report: what changed and why, items added or affected, checks run with their results, **what you could not
+check**, and catalog candidates if you found any. Never report a check as passed that you did not run. (Apps use the longer
+format in `starters/electron/docs/agent-workflow.md`.)
+
 ## Desktop (`starters/electron`)
 
-- Commands run from that folder, with pnpm (the catalog itself uses npm): `pnpm install`, `pnpm run dev`, `pnpm test`,
-  `pnpm run test:e2e`, `pnpm run package`, `pnpm run test:packaged`.
-- Renderer code never imports Electron or Node; it uses the `DesktopAdapter` from the `desktop-adapter` component. A new native capability
-  is a new channel in `electron/shared/contracts.ts` (zod request and response), a handler with injected dependencies,
-  a preload method, an adapter method, and tests including invalid and hostile input. See its README.
+- Work from that folder with pnpm (the catalog uses npm). Its commands are in its `AGENTS.md`. Its build does not type-check, so
+  run `pnpm run typecheck` as well.
+- Renderer code never imports Electron or Node; it uses the `DesktopAdapter` from the `desktop-adapter` component. How to add a
+  native capability, for one app or for all: the starter's README, "Add a native capability".
 - Never expose `ipcRenderer` or a generic invoke, accept a file path from the renderer, relax the CSP, or turn on
   Node integration. The security tests must keep passing; do not weaken them to make a change fit.
-- Refresh installed design-system files with `npx shadcn@latest add @personal-ui/<item> --overwrite`; do not hand-edit
-  `src/registry` or `src/components/ui` in the starter.
-
-## Working with shadcn
-
-- After every `npx shadcn@latest add`: the CLI emits `from "cn"` (shadcn's own helper package). Change it to
-  `from "@/lib/utils"` in `src/components/ui/*` so there is one import point, then run
-  `npm uninstall cn next-themes` (the CLI re-adds both) and discard `"use client"` noise. Pass `--overwrite` only when the file
-  has no local changes. `slider.tsx` (thumb aria-label) and `sonner.tsx` (local theme provider) are customized.
-- Base UI uses a `render` prop, not `asChild`. Theme comes from `src/components/theme-provider.tsx`, not
-  next-themes.
-- Record every import (source URL, date, license, modifications) in `licenses/THIRD_PARTY.md`.
+- Its files must work alone: `npm run new-app` copies only that folder, so its docs repeat the rules an app needs and never
+  rely on a file outside it.
+- Do not hand-edit `src/registry` or `src/components/ui` in the starter. Refreshing them safely: `docs/contributing.md`,
+  "shadcn files".

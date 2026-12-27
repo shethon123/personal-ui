@@ -12,7 +12,8 @@ pnpm run dev            # Electron with hot reload (needs a free port; Vite pick
 pnpm run web            # the renderer alone in a browser (uses the browser adapter, no Electron)
 pnpm run build          # build main, preload and renderer into dist/
 pnpm run start          # run the built app
-pnpm run typecheck      # tsc -b over the app, Electron code and tests
+pnpm run typecheck      # tsc -b over the app, Electron code and tests (the build does not do this)
+pnpm run lint
 pnpm test               # unit tests for the main-process logic (no Electron needed)
 pnpm run test:e2e       # builds, then drives the real app (hidden window)
 pnpm run package        # build + Electron Forge: unpacked app in out/
@@ -34,7 +35,7 @@ electron/
   main/                 the privileged process: windows, menu, dialogs, settings, logs, IPC handlers
   preload/index.ts      exposes window.desktop: a fixed list of functions, nothing generic
 src/                    the renderer (a normal shadcn/Vite app)
-  desktop/electron-adapter.ts   the only file that knows about window.desktop
+  desktop/electron-adapter.ts   turns window.desktop into the shared DesktopAdapter; an app's own capabilities go beside it
   registry/, components/ui/     installed from the registry; do not edit, re-install instead
 tests/unit, tests/e2e   see above
 ```
@@ -66,11 +67,37 @@ payload contents stay in the main process log.
 
 1. Describe it in `electron/shared/contracts.ts`: add a channel with `request` and `response` schemas (and, for pushes
    from the main process, an event). Add a method to `DesktopBridge`.
-2. Implement the handler in `electron/main/handlers.ts` with its dependencies injected, and add unit tests.
+2. Implement the handler in `electron/main/handlers.ts` with its dependencies injected (add them to `HandlerDeps`, and pass
+   the real ones in `electron/main/index.ts`), and add unit tests.
 3. Expose a method in `electron/preload/index.ts` that calls it. Never expose `ipcRenderer` or a generic `invoke`.
-4. Add it to the `DesktopAdapter` interface in the `desktop-adapter` registry component (so web and desktop stay in step), give the
-   browser adapter a fallback, and map it in `src/desktop/electron-adapter.ts`.
-5. Add an e2e test, including what happens with invalid input and with a hostile page.
+4. Give the renderer a method for it in `src/desktop/`, beside `electron-adapter.ts` (see below).
+5. Add an e2e test, including what happens with invalid input and with a hostile page. Two existing tests list every
+   channel (`tests/unit/handlers.test.ts`) and every `window.desktop` method (`tests/e2e/app.test.ts`) and fail until you add
+   the new name; the first also needs a stub for a new dependency in its `setup`. Change nothing else in the security tests.
+
+**Step 4, in this app.** The `DesktopAdapter` in `src/registry/` is shared by every app, so leave it as it is. Put the app's own
+capabilities in, for example, `src/desktop/app-desktop.ts`:
+
+```ts
+export interface AppDesktop {
+  setBadge(count: number): Promise<void>
+}
+
+/** Without a bridge (`pnpm run web`) the app gets the fallback. */
+export function createAppDesktop(bridge?: Pick<DesktopBridge, "setBadge">): AppDesktop {
+  if (!bridge) return { setBadge: async () => undefined }
+  return { setBadge: (count) => bridge.setBadge(count) }
+}
+
+export const AppDesktopContext = createContext<AppDesktop | null>(null)
+```
+
+Add a `useAppDesktop()` hook that throws outside the context, as `useDesktop()` does. In `src/main.tsx`, create it once from
+`window.desktop` and wrap `<App />` in `<AppDesktopContext value={appDesktop}>`. Only `src/main.tsx` reads `window.desktop`;
+features use the hook.
+
+**Useful to other apps too?** Build it here the same way and list it as a catalog candidate. If the owner accepts it, it is added
+to the `desktop-adapter` item in the personal-ui repository, with a browser fallback, and comes back with an update.
 
 Rules of thumb: take nothing from the renderer that you can decide in the main process; never accept a path; cap sizes;
 return `AppError` for things the user should hear about and let everything else become a generic `INTERNAL`.
@@ -79,8 +106,28 @@ return `AppError` for things the user should hear about and let everything else 
 
 ```bash
 # with the registry served (run `npm run dev` in the personal-ui repo; it serves /r/*.json on port 5173)
-npx shadcn@latest add @personal-ui/<item> --overwrite
+node scripts/ui.mjs install <item> --dry-run        # names the files it would overwrite; writes nothing
+git status                                          # do any of those have uncommitted changes?
+git log --oneline -- <those files>                  # or changes made in this app?
+node scripts/ui.mjs install <item> --overwrite      # add --include-experimental for an experimental item
+git diff
 ```
+
+If a file it would overwrite has local changes, ask the owner before going on. Other uncommitted work is no obstacle, and
+nothing has to be committed first. For a primitive or `app-providers` the dry run names no files, and `app-providers` replaces
+its files even without `--overwrite`: preview those with `npx shadcn@latest add <name> --dry-run`
+(`@personal-ui/app-providers` for the latter).
+
+Without `--overwrite`, `install` stops before writing anything when existing files differ. That also happens the first time you
+install an item that uses shadcn's `use-mobile` hook, such as `data-table` or anything with a sidebar, because this starter
+comes with an improved copy. If that file has no uncommitted changes, run it with `--overwrite`, then put ours back:
+
+```bash
+git checkout -- src/hooks/use-mobile.ts             # shadcn's version fails `pnpm run lint`
+```
+
+Read the rest of the diff, `src/components/ui/` above all. Keep the `cn` package: `src/lib/utils.ts` uses it.
+For toasts install `app-providers`, which brings the themed `sonner`; `slider` and `command` come with the items that use them.
 
 `components.json` already points `@personal-ui` at `http://127.0.0.1:5173/r/{name}.json`. Change that URL when the
 registry is hosted elsewhere.

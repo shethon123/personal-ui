@@ -36,8 +36,8 @@ Built with React 19, TypeScript, Vite, Tailwind v4 and shadcn/ui (`base-nova` st
 Patterns are not a level, because there is nothing to install. There are 2: `task-focused` and `master-detail`.
 
 New items start as `experimental` until approved. Each item has typed props, an `example.tsx`, a `meta.json` (level,
-purpose, scenarios, states) and a catalog story, and must pass `npm run registry:check` (no app-level imports, no
-Electron or Node, no hardcoded colours). The template ids keep working and now compose the components.
+purpose, scenarios, states) and a catalog story, and must pass the registry build's checks (no app-level imports, no
+Electron or Node). Hardcoded colours only give a warning. The template ids keep working and now compose the components.
 
 ## Getting started
 
@@ -47,7 +47,7 @@ npm run dev        # http://localhost:5173 (catalog and previews)
 npm run build      # registry build, type-check, production build
 npm run lint
 npm test           # registry tooling: CLI, install flow, search-quality ratchet (145 tests)
-npm run test:browser   # UI behaviour in headless Chromium (71 tests; setup in docs/design/system.md)
+npm run test:browser   # UI behaviour in headless Chromium (setup in docs/design/system.md)
 ```
 
 Template previews are hash routes listed in `src/catalog/routes.ts` (for example `#reference-dashboard`, `#data-view-01`); component previews are `#preview/<id>`, rendered from `src/catalog/stories`.
@@ -109,8 +109,8 @@ licenses/THIRD_PARTY.md   record of every third-party import
 
 ## Principles
 
-- Semantic tokens only; sizes use spacing utilities so density works.
-- Everything is keyboard reachable with a visible focus ring; Ctrl/Cmd+K opens the command palette, Ctrl/Cmd+B toggles
-  the sidebar.
+- Semantic tokens only; sizes use spacing utilities so density works. Layout, sizing and emphasis are each app's own.
+- Everything is keyboard reachable with a visible focus ring. Where an app has them, Ctrl/Cmd+K opens the
+  command palette and Ctrl/Cmd+B toggles the sidebar.
 - Shared patterns for empty, error and loading states and destructive confirmation; no silent failures.
 - Native features arrive as callbacks or adapters, never as direct Electron or Node imports in registry code.

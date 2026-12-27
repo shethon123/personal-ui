@@ -17,10 +17,11 @@ Review; do not fix anything until the owner has seen the result.
    Then follow the `usability-review` skill for how clear the screens are. It judges, the checks measure: keep the two apart
    in the report, so the owner can tell a fact from an opinion.
 4. Check the code against "Rules" and "Electron boundary" in `AGENTS.md`, and that nothing under "Not included" was built.
-5. Find catalog gaps: `node scripts/ui.mjs report --only src/features` lists UI written here. A gap is a piece another app
+5. Find catalog gaps (the report calls them catalog candidates): `node scripts/ui.mjs report --only src/features` lists UI written here. A gap is a piece another app
    could use as it is. Search for it again in two or three wordings with `--include-experimental` and list it in
    `PLAN.md` with the last column empty. App-specific UI is not a gap.
-6. Give the report from `docs/agent-workflow.md`, starting with the "Done when" results and problems, worst first; then the
+6. Give the report from `docs/agent-workflow.md`, starting with the "Done when" results and problems, worst first; what is
+   **not checked** goes under its own heading; then the
    usability review under its own heading.
    Then ask the owner two things: which problems to fix, and which gaps to add to the catalog.
 7. Record their answers in `PLAN.md`: fixes become steps (State back to `approved`), gaps get `yes` or `no`. State becomes

@@ -31,10 +31,29 @@ share a design language, not a floor plan.
   deleting". Two to five words work best.
 - If the first search misses, try the other common name ("dialog" for "modal", "log" for "console") and then
   `categories`. Search is keyword-based with a small synonym table, so paraphrases with no shared words can miss.
-- `--level` (primitive, composite, layout, template), `--category`, `--state` (loading, empty, error...) and `--platform` narrow
-  results. `--json` gives machine-readable output. Components rank above templates when they match equally; a broad
-  query can still put a template first, so add `--level composite` when you want a single component.
+- Search without a level first: the best match can be a primitive or a layout. `--level` (primitive, composite, layout,
+  template), `--category`, `--state` (loading, empty, error...) and `--platform` narrow results when there are too many.
+  `--json` gives machine-readable output. Components rank above templates when they match equally; a broad query can still
+  put a template first, so read past it when you want a single component.
+- Look at what is installed first (the names in `src/registry` and `src/components/ui`). The starter's own items are not in
+  `personal-ui.manifest.json`, so `report` does not list them.
+- Search shows approved items and names experimental ones that also match. Add `--include-experimental` when no approved item
+  suits, and say so in the plan and the report.
 - A miss is information: if no item fits, say so in the report rather than building a parallel version.
+
+## Checking a screen
+
+Open it (`pnpm run web`, or the real app for native features) and check in proportion to the change:
+
+| Change | Check |
+|---|---|
+| Wording, an icon, spacing in one place | that place, light and dark |
+| A component | also each state it has (populated, loading, empty, error, disabled), compact and comfortable density, a narrow width, long content, keyboard and focus |
+| A screen or a flow | also what stands out first and whether that is the main action or fact, alignment, resizing the window, scrolling, and the main task from start to finish, with the mouse and with the keyboard alone |
+
+`pnpm run review` measures part of this (contrast, cut-off text, keyboard) for the screens listed in the app's
+`screens.json`; it does not judge whether the screen serves the task. Whatever you could not check goes under "Not checked" in
+the report. Never report a check as passed that you did not run.
 
 ## Output contract
 
@@ -43,11 +62,11 @@ Finish every task with this report:
 ```
 ## Plan
 - Layout: <the pattern you started from and what you changed, or "custom", and why it suits the workflow>
-- <registry id>: <why it fits>      (one line per item; say if any is experimental and why that is allowed)
+- <registry id>: <why it fits>      (one line per item; say if any is experimental, and why no approved item suited)
 - Not covered by the registry: <what you had to write>
 
 ## Installed
-<ids, from the install output>
+<ids, from the install output; mark the experimental ones>
 
 ## New code
 <files and line counts, from: node scripts/ui.mjs report --only src/features/<feature>>
@@ -56,11 +75,15 @@ Finish every task with this report:
 <anything that departs from the design system or an item's intended use, and why; "none" if none>
 
 ## Tests
-<commands run and results: typecheck, unit, e2e; what you looked at in the browser>
+<commands run and results: typecheck, lint, unit, e2e; what you looked at in the browser>
+
+## Not checked
+<what you could not check, and why; "none" if none>
 
 ## Catalog candidates
 <new reusable UI you had to write because search found nothing: path, one line on why it is general, and the searches
-you ran; "none" if none. Do not add it to the catalog yourself; the owner decides (see docs/contributing.md)>
+you ran; "none" if none. Do not add it to the catalog yourself; the owner decides.
+In an app with a PLAN.md, also list them there under "Catalog gaps">
 ```
 
 ## Worked example
@@ -68,15 +91,14 @@ you ran; "none" if none. Do not add it to the catalog yourself; the owner decide
 Request: "Create a CSV explorer page. The user picks a file; show it in a searchable, sortable table with a row
 count. Handle malformed files and empty data."
 
-1. Needs: file picker (host), table with search and sort, a summary number, empty state, error state.
-2. `search "searchable sortable table" --level composite` finds `data-table` and `filter-bar`; `search "open file
-   dialog"` finds `desktop-adapter`; `search "empty state error retry" --level composite` finds `empty-state` and
-   `error-panel`. (Without `--level`, the `data-view-01` template ranks first for this query because it contains all
-   of those parts; take it only if you want the whole screen.)
+1. Needs: file picker (host), table with search and sort, a summary number, empty state, error state. The starter already has
+   `desktop-adapter`, `empty-state` and `error-panel`.
+2. `search "searchable sortable table"` finds `data-table` and `filter-bar`; `filter-bar` also shows the row count. (The
+   template `data-view-01` ranks first because it contains all the parts; take it only if you want the whole screen.)
 3. `info data-table`, `info filter-bar` and `info desktop-adapter` for the props and examples.
-4. `install data-table filter-bar desktop-adapter empty-state error-panel` (dependencies such as `menu-actions`
-   come with them), or save the picks as a collection in the catalog and `install --manifest <file>`.
+4. `install data-table filter-bar` (dependencies such as `menu-actions` come with them), or save the picks as a collection in
+   the catalog and `install --manifest <file>`. If it stops because files differ: `README.md`, "Update the design system".
 5. Write `src/features/csv-explorer/`: a CSV parser (pure function with tests) and a page that calls
-   `useDesktop().openFile()`, parses, and passes rows and column definitions to `DataView`, showing `ErrorPanel` for
-   malformed input and `DataView`'s empty state for no rows.
-6. Typecheck, unit-test the parser, run the page in `pnpm run web` with a good file, a malformed file and an empty file.
+   `useDesktop().openFile()`, parses, and passes rows and column definitions to `DataTable`, with `FilterBar` above it,
+   `ErrorPanel` for malformed input and `EmptyState` for no rows.
+6. Typecheck, lint, unit-test the parser, run the page in `pnpm run web` with a good file, a malformed file and an empty file.
