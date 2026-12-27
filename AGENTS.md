@@ -50,6 +50,8 @@ its parts. Add no wrapper, abstraction, option or dependency the task does not n
 
 ## Commands
 
+- The CLI is `npm run ui -- <command>`, always with the `--`. Without it npm keeps every flag for itself:
+  `npm run ui install button --dry-run` is a real install. Correct: `npm run ui -- install button --dry-run`.
 - `npm run dev` serves the catalog at http://localhost:5173 and rebuilds the registry beside it, printing any failure.
 - **Before you finish:** `npm run lint`, `npm test`, `npm run build`. The build runs the registry build and `tsc -b` first, so
   neither needs a run of its own. `npm test` covers the tooling, the docs and search quality, not rendered UI.

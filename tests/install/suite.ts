@@ -4,7 +4,7 @@ import path from "node:path"
 import { beforeAll, describe, expect, inject, it } from "vitest"
 
 import { launch } from "../browser/browser.ts"
-import { attempt, type Manager, REPO, serve, sh, SHADCN } from "./apps.ts"
+import { attempt, type Kind, type Manager, REPO, serve, sh, SHADCN } from "./apps.ts"
 
 const { items } = JSON.parse(fs.readFileSync(path.join(REPO, "public/r/index.json"), "utf8")) as { items: { id: string; level: string }[] }
 const components = items.filter((i) => i.level !== "primitive").map((i) => i.id)
@@ -13,18 +13,18 @@ export const templates = items.filter((i) => i.level === "template").map((i) => 
 const KNOWN_LINT_ERRORS = ["src/hooks/use-mobile.ts"]
 
 /** The app that setup.ts prepared. */
-const readyApp = (manager: Manager) => path.join(inject("work"), manager, "new")
+const readyApp = (kind: Kind) => path.join(inject("work"), kind, "new")
 /** A copy of it with its own node_modules, so that a package an install forgot is really missing. */
-export async function newApp(manager: Manager, name: string) {
-  const app = path.join(inject("work"), manager, name)
-  await fs.promises.cp(readyApp(manager), app, { recursive: true, verbatimSymlinks: true })
+export async function newApp(kind: Kind, name: string) {
+  const app = path.join(inject("work"), kind, name)
+  await fs.promises.cp(readyApp(kind), app, { recursive: true, verbatimSymlinks: true })
   return app
 }
 export function write(app: string, file: string, text: string) {
   fs.mkdirSync(path.dirname(path.join(app, file)), { recursive: true })
   fs.writeFileSync(path.join(app, file), text)
 }
-const css = (app: string) => fs.readFileSync(path.join(app, "src/index.css"), "utf8")
+export const css = (app: string) => fs.readFileSync(path.join(app, "src/index.css"), "utf8")
 /** The app's own copy of the CLI, as an agent runs it. */
 export const ui = (app: string, ...args: string[]) => sh(app, "node", "scripts/ui.mjs", ...args)
 /** The example that `info` prints: what an agent starts from. */

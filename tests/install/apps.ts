@@ -7,6 +7,8 @@ import path from "node:path"
 
 export const REPO = path.resolve(import.meta.dirname, "../..")
 export type Manager = "npm" | "pnpm"
+/** The prepared apps: a new one per package manager, and a copy of the Electron starter (pnpm). */
+export type Kind = Manager | "starter"
 /** The version the registry is built with. Read from the lockfile, not from the CLI, whose pin is being tested. */
 export const SHADCN = `shadcn@${JSON.parse(fs.readFileSync(path.join(REPO, "package-lock.json"), "utf8")).packages["node_modules/shadcn"].version}`
 
@@ -17,19 +19,27 @@ declare module "vitest" {
 }
 
 /** What `npm run` sets would tell the tools below that npm started them, also in the pnpm app. */
-const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(npm_|INIT_CWD$)/i.test(name)))
+const env = {
+  ...Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(npm_|INIT_CWD$)/i.test(name))),
+  // The starter's tests here never start Electron.
+  ELECTRON_SKIP_BINARY_DOWNLOAD: "1",
+}
 
-export type Result = { code: number; output: string }
-export function attempt(cwd: string, command: string, ...args: string[]): Promise<Result> {
-  return new Promise((resolve, reject) => {
+/** `signal` is set when the command did not end by itself. */
+export type Result = { code: number; signal: NodeJS.Signals | null; output: string }
+/** Starts a command: `end` is its result, `child` is for signals. `detached` gives it a process group of its own. */
+export function start(cwd: string, options: { env?: Record<string, string>; detached?: boolean }, command: string, ...args: string[]) {
+  const child = spawn(command, args, { cwd, env: { ...env, ...options.env }, detached: options.detached, stdio: ["ignore", "pipe", "pipe"], shell: process.platform === "win32" })
+  const end = new Promise<Result>((resolve, reject) => {
     let output = ""
-    const child = spawn(command, args, { cwd, env, stdio: ["ignore", "pipe", "pipe"], shell: process.platform === "win32" })
     child.stdout.on("data", (data) => (output += data))
     child.stderr.on("data", (data) => (output += data))
     child.on("error", reject)
-    child.on("close", (code) => resolve({ code: code ?? 1, output }))
+    child.on("close", (code, signal) => resolve({ code: code ?? 1, signal, output }))
   })
+  return { child, end }
 }
+export const attempt = (cwd: string, command: string, ...args: string[]) => start(cwd, {}, command, ...args).end
 export async function sh(cwd: string, command: string, ...args: string[]): Promise<string> {
   const { code, output } = await attempt(cwd, command, ...args)
   if (code !== 0) throw new Error(`${command} ${args.join(" ").slice(0, 200)} failed (${code}) in ${cwd}:\n${output.trim().split("\n").slice(0, 60).join("\n")}`)

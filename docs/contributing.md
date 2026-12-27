@@ -79,12 +79,10 @@ Theme comes from `src/components/theme-provider.tsx`. Base UI uses a `render` pr
 **In the starter and in apps (pnpm)**
 
 - Leave `cn` alone: `src/lib/utils.ts` there is a re-export of that package. The steps above do not apply.
-- With the catalog served, `node scripts/ui.mjs install <id> --dry-run` names the files it would overwrite. Check those with
+- With the catalog served, `node scripts/ui.mjs install <id> --dry-run` names the files that differ. Check those with
   `git status` and `git log`: if one has local changes, ask before going on. Other uncommitted work is no obstacle.
-  For a primitive or `app-providers` it names none, and `app-providers` replaces its files even without `--overwrite`: preview
-  those with `npx shadcn@4.24.1 add <name> --dry-run` (`@personal-ui/app-providers` for the latter).
-- Then `node scripts/ui.mjs install <id> --overwrite`, and read `git diff`. Without `--overwrite` it refuses to replace files
-  that differ.
+- Then `node scripts/ui.mjs install <id> --overwrite`, and read `git diff`. What it keeps, replaces and can undo:
+  "What an install changes" in `docs/ai-integration.md`.
 - Items that use `use-mobile` (the sidebar and `data-table`, for example) bring shadcn's version of it, so the dry run
   names that file. If it had no uncommitted changes, put ours back with
   `git checkout -- src/hooks/use-mobile.ts`; shadcn's fails the starter's lint.
@@ -98,6 +96,10 @@ To move to another version: update `shadcn` here and in `starters/electron`, cha
 starter, replace the version in the guides and in `licenses/THIRD_PARTY.md` (a test in `npm test` names what you missed), run
 `npm run registry:build`, then `npm run test:install`. Run that last one also when nothing changed here but a primitive may have
 upstream.
+
+`scripts/ui.mjs` also holds two hashes of what shadcn gives a new project: the template's `theme-provider.tsx` and the default
+colours. `install` replaces only these unasked. `npm run test:install` checks that a new app still gets Calm and our provider: if a new
+version makes that fail, update the hash, in the starter's copy too.
 
 ## Search quality
 

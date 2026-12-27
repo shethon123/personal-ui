@@ -106,25 +106,34 @@ return `AppError` for things the user should hear about and let everything else 
 
 ```bash
 # with the registry served (run `npm run dev` in the personal-ui repo; it serves /r/*.json on port 5173)
-node scripts/ui.mjs install <item> --dry-run        # names the files it would overwrite; writes nothing
+node scripts/ui.mjs install <item> --dry-run        # names the files it would add and those that differ; writes nothing
 git status                                          # do any of those have uncommitted changes?
 git log --oneline -- <those files>                  # or changes made in this app?
 node scripts/ui.mjs install <item> --overwrite      # add --include-experimental for an experimental item
 git diff
 ```
 
-If a file it would overwrite has local changes, ask the owner before going on. Other uncommitted work is no obstacle, and
-nothing has to be committed first. For a primitive or `app-providers` the dry run names no files, and `app-providers` replaces
-its files even without `--overwrite`: preview those with `npx shadcn@4.24.1 add <name> --dry-run`
-(`@personal-ui/app-providers` for the latter).
+Without `--overwrite`, `install` changes nothing when existing files differ, and names them. If one of them has local changes, ask
+the owner before going on. Other uncommitted work is no obstacle, and nothing has to be committed first.
 
-Without `--overwrite`, `install` stops before writing anything when existing files differ. That also happens the first time you
-install an item that uses shadcn's `use-mobile` hook, such as `data-table` or anything with a sidebar, because this starter
-comes with an improved copy. If that file has no uncommitted changes, run it with `--overwrite`, then put ours back:
+The app's colours are kept, also with `--overwrite`: an install only adds missing tokens. `install calm-theme --overwrite` resets
+them, and the density and `color-scheme` rules, to the design system's.
 
-```bash
-git checkout -- src/hooks/use-mobile.ts             # shadcn's version fails `pnpm run lint`
-```
+If an install fails, it puts its files back and names any it could not. `node_modules` can still differ: run `pnpm install`. If it
+says that another install is running and none is, delete the lock file it names. If it warns that an earlier install was cut off,
+look at `git status` and `git diff` first.
+
+Some files stop an install although nobody edited them, because the starter's copy is not the registry's:
+
+- `src/hooks/use-mobile.ts` comes with shadcn's version when you install `data-table` or anything with a sidebar; ours is
+  better. If the file has no uncommitted changes, install with `--overwrite`, then put ours back:
+
+  ```bash
+  git checkout -- src/hooks/use-mobile.ts           # shadcn's version fails `pnpm run lint`
+  ```
+
+- `theme-provider.tsx` and `density-provider.tsx` in `src/components`, and the installed `command-palette` and `desktop-adapter`,
+  are older than the registry's. If the app did not change them, use `--overwrite`.
 
 Read the rest of the diff, `src/components/ui/` above all. Keep the `cn` package: `src/lib/utils.ts` uses it.
 For toasts install `app-providers`, which brings the themed `sonner`; `slider` and `command` come with the items that use them.

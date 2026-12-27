@@ -194,9 +194,10 @@ primitives are not reported unless an item ships the file.
 2. Apply the theme once: `npx shadcn@4.24.1 add @personal-ui/calm-theme --overwrite`. Without `--overwrite`
    the CLI only adds new tokens (success, warning, info) and keeps the project's existing colours.
 3. Optional providers: `npx shadcn@4.24.1 add @personal-ui/app-providers --overwrite` replaces the template's
-   `theme-provider.tsx` and adds density. Copy the pre-paint script from this project's `index.html`.
+   `theme-provider.tsx`, or the app's own, and adds density. Copy the pre-paint script from this project's `index.html`.
 4. Install items: `npx shadcn@4.24.1 add @personal-ui/<id>`. Dependencies resolve automatically. `ui install <id>` does steps 1,
-   2 and 4 with checks (section 10); prefer it where the CLI is available.
+   2 and 4 and protects the app's files and colours (section 10), which plain shadcn does not; prefer it where the CLI is
+   available.
 
 `npm run test:install` checks this with the real shadcn CLI, in new npm and pnpm apps: each template alone, then every item with
 its documented example, through the app's own type check, lint and build, and native controls in light and dark. It needs a
@@ -249,7 +250,7 @@ ships through the registry itself (`shadcn add @personal-ui/ui-cli`), so any pro
 | `categories` | categories with ids, plus counts by level | small |
 | `search "<words>"` | top matches across primitives, composites, layouts and templates; `--level`, `--category`, `--state`, `--platform`; approved only unless `--include-experimental`; says what it holds back | 70 to 110 tokens |
 | `info <id>` | level, purpose, scenarios, states, import path, typed props, exported types, dependencies, type-checked example | 580 to 1,150 tokens |
-| `install <id...>` / `install --manifest <file>` | primitives through plain shadcn; components through the registry (theme once, registry in `components.json`, preview, install, verify, record) | about 60 tokens |
+| `install <id...>` / `install --manifest <file>` | primitives, components and setup items in one step: check, build in a temporary folder, compare, apply, record | about 60 tokens |
 | `manifest create <id...>` / `manifest check <file>` | write or validate a collection (`personal-ui/collection@1`) | small |
 | `report [--only <dir>]` | registry items installed; lines reused vs written; items a feature imports | about 270 tokens |
 
@@ -258,10 +259,18 @@ is component-level: it ranks composites and layouts above the primitives they ar
 on equal matches, so an agent can find one component without reading a template. A broad query can still put a template
 first (it contains all the parts); add `--level composite` for a single component.
 
-**Install is safe by construction.** It previews with `shadcn add --dry-run` and refuses before writing anything if
-existing files would be overwritten (the shadcn CLI otherwise writes new files, then stops at a prompt and still exits 0,
-leaving a half install). After installing it checks that every file the item declares exists, and only then writes the
-manifest. Unapproved items, and approved items that depend on unapproved ones, are refused.
+**Install checks first and changes last.** What it keeps, replaces and can undo is in `docs/ai-integration.md`, "What an install
+changes". How it works:
+
+1. Check the arguments, take the lock, and only then read `components.json`, the manifest and the registry. So no install acts
+   on what another one was still changing.
+2. Resolve all ids at once. Unapproved items, and approved items that depend on unapproved ones, are refused.
+3. Run shadcn once in a temporary staging folder, with stand-ins that record the package commands instead of running them.
+   shadcn itself cannot be asked: its dry run reports conflicts that are only a `"use client"` line, and on a real one it writes
+   the new files, stops at a prompt and still exits 0.
+4. Compare each staged file with the app's, and merge the stylesheet so that the app's values win. A conflict stops here.
+5. Apply: packages first, so a failed download has touched no source file; then the files, each compared again just before it is
+   written; the manifest last. A failure undoes this, but only where a file still holds what the install wrote.
 
 **Data it reads** (built by `npm run registry:build`, served next to the items): `r/index.json` (the search index, about
 5 KB for the whole catalog), `r/patterns.json` and `r/docs/<id>.json` (props, types, example, files). Props and types
@@ -304,10 +313,11 @@ savings. Running a blind trial and measuring tokens against a no-catalog baselin
 - The CLI needs Node 20 or later (this repository and the starter need the versions in `engines`) and network access to run the shadcn CLI.
 - The desktop starter is verified on Linux only. No code signing, notarization, installers or auto-update yet.
 - The registry is served from the dev server on localhost. Hosting it elsewhere, with access control, is untested.
-- Open installation and distribution issues (overwrite protection, dry runs, the manifest) are listed in
+- Open installation and distribution issues (customized primitives, the manifest, the starter) are listed in
   `docs/issues/install-reliability.md`.
 - `npm test` covers the install flow against a stubbed shadcn CLI. The real one is covered by `npm run test:install`, on Linux
-  only, and without failed or conflicting installs.
+  only, with npm and pnpm. `install` handles Windows in code that is **unverified**: it has never run on native Windows. Yarn
+  and bun are untested, workspaces only tried with pnpm, and registries that need a login are not supported.
 - UI is verified by hand in a browser; `npm test` covers the registry tooling and the catalog's pure logic.
   `npm run test:browser` repeats, in headless Chromium, the behaviours that broke before (`tests/browser/`); it needs
   `pnpm install` in `starters/electron` and `npx playwright-core install chromium-headless-shell`.

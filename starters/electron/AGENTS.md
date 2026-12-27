@@ -41,8 +41,10 @@ dialogs) with the owner's other apps. It does not share their layout: it should 
 3. **Read only what you chose:** `node scripts/ui.mjs info <id>` prints the import path, typed props, dependencies
    and a working example. Do not read the item's source files to learn its API.
 4. **Install** with the CLI, not by copying code: `node scripts/ui.mjs install <id> [<id>...]`
-   (add `--dry-run` first if unsure). It applies the theme once and records items in `personal-ui.manifest.json`. If it stops
-   because existing files differ, follow "Update the design system" in `README.md`.
+   (add `--dry-run` first if unsure). It keeps this app's colours and records items in `personal-ui.manifest.json`. If it stops
+   because existing files differ, it has changed nothing: follow "Update the design system" in `README.md`.
+   Run it as shown. With npm it would be `npm run ui -- install <id> --dry-run`: without the `--`, npm keeps the flag and the
+   dry run becomes a real install.
 5. **Implement** your logic in `src/features/<feature>/`, composing the items through their typed props and callbacks.
    Keep data and rules out of UI items; pass them in. Compose directly: no wrapper, option or dependency the requirement
    does not need, and no unrelated refactoring.

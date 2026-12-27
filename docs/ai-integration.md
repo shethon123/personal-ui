@@ -19,8 +19,10 @@ UI comes from the personal-ui registry (`@personal-ui`). Full rules: <path or UR
 2. Search before writing, one piece at a time and without a level first: `node scripts/ui.mjs search "<2-4 words>"`. When no
    approved item suits, repeat with `--include-experimental` and name the experimental items you use in the plan and the
    report. `node scripts/ui.mjs info <id>` for props and an example, `node scripts/ui.mjs install <id>` to add it.
-3. Install only what you need. Never install a template for one of its parts. Before you overwrite or refresh a file, check it
-   with `git status` and `git log`: if it has local changes, committed or not, ask first. `app-providers` overwrites unasked.
+3. Install only what you need. Never install a template for one of its parts. When an install stops because files differ, it
+   has changed nothing. Before you add `--overwrite`, check each file it names with `git status` and `git log`: if it has local
+   changes, committed or not, ask first. Run the CLI as `node scripts/ui.mjs`, or as `npm run ui -- <command>`: without the
+   `--`, npm keeps flags like `--dry-run` for itself, and the dry run becomes a real install.
 4. Compose installed components in feature code. Layout, sizing, alignment, supported variants and responsive behavior are
    yours; `className` may place and size a component, not change its colours, radius, focus ring or states. Do not copy or
    fork components, edit `src/registry/*` or `src/components/ui/*`, or override design tokens.
@@ -44,11 +46,9 @@ own at the top of it, outside backticks and code blocks.
    `components.json`, with the address it has for you:
    `"registries": { "@personal-ui": "http://localhost:5173/r/{name}.json" }`
 3. **CLI.** `npx shadcn@4.24.1 add @personal-ui/ui-cli` adds `scripts/ui.mjs`. It has no dependencies.
-4. **Theme and providers.** `node scripts/ui.mjs install app-providers`. **This replaces the colour tokens in the app's
-   stylesheet with Calm's, and `src/components/theme-provider.tsx`, without asking.** In an app that has its own, check those
-   files and ask first. Any first install applies the theme, and so does a later one if the app changed Calm's accent colour
-   (`--primary`) for light and dark: pass `--skip-theme` there. The first install also adds the registry to `components.json` if
-   step 2 was skipped.
+4. **Theme and providers.** `node scripts/ui.mjs install app-providers`. A new project gets Calm's colours, and our
+   `src/components/theme-provider.tsx` in place of the template's. An app with colours or a provider of its own keeps them: see
+   "What an install changes". The first install also adds the registry to `components.json` if step 2 was skipped.
 5. **Wire them up.** Wrap the app in `ThemeProvider` and `DensityProvider`, and in `TooltipProvider` if you use tooltips or the
    sidebar. Render `<Toaster />` from `@/components/ui/sonner` once, then call `toast()` from `sonner`. Copy the pre-paint
    script from personal-ui's `index.html` into the app's, so the saved theme and density apply before the first paint.
@@ -58,13 +58,15 @@ own at the top of it, outside backticks and code blocks.
 The commands name one shadcn version, the one the registry is built and tested with, and `ui.mjs` runs the same. That does not
 pin shadcn's own primitives: they are downloaded as they are upstream on the day you install them.
 
-**Where the CLI looks:** `--registry`, then `$PERSONAL_UI_REGISTRY`, then `components.json`.
+**Where the CLI looks:** `--registry`, then `$PERSONAL_UI_REGISTRY`, then `components.json`. One install uses one address
+throughout.
 
 | Source | Search, `info`, `patterns` | Install |
 |---|---|---|
 | URL in `components.json`, ending in `/r/{name}.json` | yes | yes; this is what files are installed from |
 | `--registry http://localhost:5173/r` (with the `/r`) | yes | yes; becomes the `components.json` entry if there is none |
-| `--registry <personal-ui>/public/r`, a folder | yes, with no server running | no: installing needs a served URL in `components.json` |
+| `--registry <personal-ui>/public/r`, a folder | yes, with no server running | no: installing needs an http(s) address |
+| A private registry: an entry with `headers` or `params`, or a token from `.env` | not supported | no |
 
 ## Workflow
 
@@ -88,31 +90,58 @@ The block above holds the rules; this adds what helps to follow them.
 6. **Create** a UI component only when search finds nothing: small, typed, in the feature that uses it. Add no wrapper, option
    or dependency the requirement does not need, and no other UI framework (Material, Chakra, Ant...).
 
-## Installing over existing files
+## What an install changes
 
-What protects a file that is already there depends on what you install:
+`install` checks everything before it changes anything: the arguments, `components.json`, the manifest, every id, and the exact
+files, which it first builds in a temporary folder. If something is wrong it says what and changes nothing.
 
-| `install` of | `--dry-run` names the files | Without `--overwrite` |
-|---|---|---|
-| A catalog item | yes | stops before replacing or adding its files. On a first install the theme and `components.json` have changed by then |
-| A primitive (`button`) | no | stops at a file that differs; other files may already be written |
-| `app-providers`, `calm-theme` | no | **replaces files and colour tokens anyway** |
+`--dry-run` does the same checks and lists what would be created, replaced or in conflict, in files, stylesheet and packages.
+It does not try the packages themselves.
 
-So before you refresh or overwrite anything:
+- Correct: `npm run ui -- install button --dry-run`, or `node scripts/ui.mjs install button --dry-run`.
+- **Wrong: `npm run ui install button --dry-run`. This is a real install:** npm keeps the flag for itself, so the CLI never sees
+  it and cannot warn you. The same goes for every other flag.
 
-1. Preview with shadcn itself, which names the files in every case and writes nothing:
-   `npx shadcn@4.24.1 add button --dry-run`, or `npx shadcn@4.24.1 add @personal-ui/<id> --dry-run`. Add `--diff <file>`
-   to see one file's changes. For `calm-theme` it only counts the colour variables; check the stylesheet yourself.
-2. Check each file it would overwrite: `git status` for uncommitted changes and `git log --oneline -- <file>` for committed ones.
-   Differences can be a newer catalog version or this app's own edits. **If there are local changes, committed or not, or you
-   cannot tell, ask before going on.** Unrelated uncommitted work is no obstacle, and neither is a difference of only a
-   `"use client"` line: shadcn is not consistent about it, so an install can stop on a primitive nobody edited.
-3. `node scripts/ui.mjs install <id> --overwrite`, then read `git diff`.
+**Files that differ.** Without `--overwrite` the install stops and names them. Line endings, blank space around the file and a
+leading `"use client"` do not count as a difference (the last does in an app with `"rsc": true`). A difference can be a newer
+catalog version or this app's own edits, and the CLI cannot tell which:
+
+1. Check each named file: `git status` for uncommitted changes, `git log --oneline -- <file>` for committed ones. To see the
+   differences: `npx shadcn@4.24.1 add <name> --diff <file>`, where `<name>` is `button` or `@personal-ui/<id>`.
+2. **If there are local changes, committed or not, or you cannot tell, ask before going on.** Unrelated uncommitted work is no
+   obstacle.
+3. `node scripts/ui.mjs install <id> --overwrite` replaces all the named files. Then read `git diff`.
+
+**The stylesheet.** Calm's colours are applied unasked only over shadcn's untouched defaults. In any other app an install adds
+the tokens that are missing (`--success`, `--warning`, `--info`...) and keeps every value the app has, also with `--overwrite`.
+
+- To reset the app's colours to Calm's, with its density and `color-scheme` rules: `install calm-theme --overwrite`. Nothing else
+  replaces them. It is refused unless every colour is in one plain `:root` and one plain `.dark` rule of the stylesheet: change
+  others by hand.
+- An app that sets `--spacing` for the whole page keeps it, so the density setting has no effect there.
+- `--skip-theme` leaves the stylesheet alone. Then `bg-success` and the like have no colour, and density has no effect, until you
+  add by hand what is missing from `cssVars` and `css` in `<registry address>/calm-theme.json`.
+
+**When an install fails** or is interrupted (Ctrl+C), it puts back the files it changed and removes those it added. It does not
+use git, so staged and uncommitted work stays as it was. It leaves alone, and names, any file that something else changed
+meanwhile. It cannot undo:
+
+- `node_modules`, and what package scripts did. Run the package manager's `install` to bring `node_modules` back in line;
+- a killed process (SIGKILL) or a power cut: nothing is put back, and a package manager it started may still be running. The next
+  install warns about it: look at `git status` and `git diff` first.
+
+**One install at a time** per app, or per workspace. `.personal-ui-install.lock`, beside the lockfile, makes a second install stop.
+A lock left by a process that died on this machine is taken over, with a warning. One from another machine or container is not:
+delete the file that the message names once you are sure that no install is running. Never commit it.
+
+**Not tested:** Windows (it is handled in the code, but has never run on native Windows), yarn and bun. Workspaces were only tried
+with pnpm. An app whose `tsconfig` paths lead outside its own folder may be refused; the message says what to change.
 
 `slider`, `command` and `sonner` are refused by name because the catalog has its own versions: install an item that uses them, or
 `app-providers` for `sonner`. To refresh the CLI: `npx shadcn@4.24.1 add @personal-ui/ui-cli --overwrite`.
 
 **`personal-ui.manifest.json`** records what `ui.mjs install` added: id, version, status, date and files. Keep it in git.
+If it is damaged, `install` and `report` stop rather than replace it: repair it, or restore it from git.
 `node scripts/ui.mjs report` reads it, and comparing its version with `info <id>` shows whether a catalog item is out of date.
 It does not record `app-providers`, `calm-theme`, the CLI, primitives that came along with an item, or anything added with
 `npx shadcn` directly, and it does not know whether you edited a file. To know what is

@@ -13,12 +13,8 @@ import {
   loadJson,
   normalizeRegistry,
   parseArgs,
-  findConflicts,
-  parseDryRun,
-  planInstall,
   run,
   search,
-  themeApplied,
   tokenize,
   withRegistry,
 } from "../../scripts/ui.mjs"
@@ -54,6 +50,34 @@ const indexItem = (id: string, status = "approved", over: Record<string, unknown
   ...over,
 })
 
+/** The stylesheet as `shadcn init` writes it, and the real theme. */
+const FRESH_CSS = readFileSync(join(import.meta.dirname, "fixtures", "template-index.css"), "utf8")
+const CALM = JSON.parse(readFileSync(join(import.meta.dirname, "../../registry.json"), "utf8")).items.find((i: { name: string }) => i.name === "calm-theme")
+/** An app with every token, and colours of its own. */
+const OWN_CSS = `:root {\n${Object.keys(CALM.cssVars.light).map((t) => `  --${t}: red;\n`).join("")}}\n.dark {\n${Object.keys(CALM.cssVars.dark).map((t) => `  --${t}: blue;\n`).join("")}}\n`
+
+/** Stands in for the shadcn CLI: records its arguments and puts the files of every item in the staging folder. Its theme sets every token: what the real one does is in install-safety.test.ts. */
+function fakeShadcn(status = 0, extra: Record<string, string> = {}) {
+  const calls: string[][] = []
+  const write = (file: string, text: string) => {
+    mkdirSync(join(file, ".."), { recursive: true })
+    writeFileSync(file, text)
+  }
+  const runShadcn = (args: string[], dir: string) => {
+    calls.push(args)
+    if (status) return { status, output: "boom\nsomething failed", commands: [] }
+    for (const a of args.slice(1).filter((x) => !x.startsWith("-"))) {
+      // The setup items have no docs in the fixture; only components do.
+      const docs = join(registryDir, "docs", `${a.replace("@personal-ui/", "")}.json`)
+      if (existsSync(docs)) for (const f of JSON.parse(readFileSync(docs, "utf8")).files) write(join(dir, f.path), "export {}\n")
+    }
+    if (args.includes("@personal-ui/calm-theme")) write(join(dir, "src/index.css"), OWN_CSS)
+    for (const [f, text] of Object.entries(extra)) write(join(dir, f), text)
+    return { status: 0, output: "✔ Done\n", commands: [] }
+  }
+  return { calls, runShadcn }
+}
+
 let root: string
 let registryDir: string
 let project: string
@@ -64,6 +88,7 @@ function writeRegistry(items: { id: string; status?: string; requires?: string[]
     join(registryDir, "index.json"),
     JSON.stringify({ version: 1, namespace: "@personal-ui", themeItem: "calm-theme", categories: [{ category: "data", count: items.length }], items: items.map((i) => indexItem(i.id, i.status ?? "approved")) }),
   )
+  writeFileSync(join(registryDir, "calm-theme.json"), JSON.stringify(CALM))
   for (const i of items) writeFileSync(join(registryDir, "docs", `${i.id}.json`), JSON.stringify(doc(i.id, { status: i.status ?? "approved", dependencies: { npm: [], shadcn: ["button"], requires: i.requires ?? [], ships: [] } })))
 }
 
@@ -84,9 +109,6 @@ async function ui(argv: string[], over: Parameters<typeof run>[1] = {}) {
 }
 
 // ---------------------------------------------------------------- pure helpers
-/** A stylesheet the Calm theme has been applied to: the status tokens plus Calm's accent. */
-const CALM_CSS = ":root { --success: green; --primary: oklch(55% .2 262); }"
-
 describe("parseArgs", () => {
   it("handles positionals, --flag, --flag=value and --flag value", () => {
     expect(parseArgs(["search", "a", "b", "--limit", "3", "--category=data", "--json"])).toEqual({ _: ["search", "a", "b"], flags: { limit: "3", category: "data", json: true } })
@@ -190,43 +212,11 @@ describe("formatInfo", () => {
   })
 })
 
-describe("planInstall", () => {
-  const docs: Record<string, ReturnType<typeof doc>> = {
-    app: doc("app", { dependencies: { npm: [], shadcn: [], requires: ["lib", "ui"], ships: [] } }),
-    lib: doc("lib", { dependencies: { npm: [], shadcn: [], requires: ["base"], ships: [] } }),
-    ui: doc("ui", { dependencies: { npm: [], shadcn: [], requires: ["base"], ships: [] } }),
-    base: doc("base"),
-  }
-  const get = async (id: string) => docs[id] as never
-  it("lists dependencies first, once each, and marks what was asked for", async () => {
-    expect(await planInstall(["app"], get)).toEqual([{ id: "base", requested: false }, { id: "lib", requested: false }, { id: "ui", requested: false }, { id: "app", requested: true }])
-  })
-  it("does not repeat an item asked for twice or already pulled in", async () => {
-    const plan = await planInstall(["base", "app"], get)
-    expect(plan.filter((p) => p.id === "base")).toEqual([{ id: "base", requested: true }])
-  })
-  it("survives a dependency cycle", async () => {
-    docs.a = doc("a", { dependencies: { npm: [], shadcn: [], requires: ["b"], ships: [] } })
-    docs.b = doc("b", { dependencies: { npm: [], shadcn: [], requires: ["a"], ships: [] } })
-    expect((await planInstall(["a"], get)).map((p) => p.id).sort()).toEqual(["a", "b"])
-  })
-})
-
-describe("shadcn output and project checks", () => {
+describe("project checks", () => {
   it("adds the registry only when it is missing", () => {
     expect(withRegistry({ registries: {} }, "http://h/{name}.json")).toEqual({ config: { registries: { "@personal-ui": "http://h/{name}.json" } }, changed: true })
     expect(withRegistry({ registries: { "@personal-ui": "x" } }, "y").changed).toBe(false)
     expect(withRegistry({}, "y").config.registries).toEqual({ "@personal-ui": "y" })
-  })
-  it("detects an applied theme by its status tokens and Calm accent, not by the status tokens alone", () => {
-    writeFileSync(join(project, "src", "index.css"), ":root { --primary: red; }")
-    expect(themeApplied(project, {})).toBe(false)
-    writeFileSync(join(project, "src", "index.css"), CALM_CSS)
-    expect(themeApplied(project, {})).toBe(true)
-    // A plain shadcn add of something that depends on the theme leaves the project's own accent and adds only the status tokens.
-    writeFileSync(join(project, "src", "index.css"), ":root { --success: green; --primary: oklch(0.205 0 0); }")
-    expect(themeApplied(project, {})).toBe(false)
-    expect(themeApplied(project, { tailwind: { css: "missing.css" } })).toBe(false)
   })
 })
 
@@ -318,7 +308,11 @@ describe("commands", () => {
   describe("install", () => {
     const setupProject = () => {
       writeFileSync(join(project, "components.json"), JSON.stringify({ tailwind: { css: "src/index.css" }, registries: {} }))
-      writeFileSync(join(project, "src", "index.css"), ":root { --primary: red; }")
+      writeFileSync(join(project, "src", "index.css"), FRESH_CSS)
+    }
+    const put = (file: string, text: string) => {
+      mkdirSync(join(project, file, ".."), { recursive: true })
+      writeFileSync(join(project, file), text)
     }
     const url = () => ({ env: { PERSONAL_UI_REGISTRY: "http://registry.test/r/" } })
     // Serve the fixture registry over a stubbed fetch, so these tests never touch the network or a dev server.
@@ -330,29 +324,6 @@ describe("commands", () => {
       })
     })
     afterEach(() => vi.unstubAllGlobals())
-    // Stands in for the shadcn CLI: records its arguments and, like the real theme item, adds the status tokens.
-    const fakeShadcn = (status = 0, dryRunOverwrites: string[] = []) => {
-      const calls: string[][] = []
-      const runShadcn = (args: string[], cwd: string) => {
-        calls.push(args)
-        if (args.includes("--dry-run")) return { status: 0, output: dryRunOverwrites.map((f) => `│ ~ ${f}   overwrite`).join("\n") }
-        if (args.some((a) => a.endsWith("/calm-theme"))) writeFileSync(join(cwd, "src", "index.css"), CALM_CSS)
-        // Like the real CLI, put each requested item's files on disk.
-        if (!status) {
-          // Setup items (calm-theme, app-providers) have no docs file in the fixture; only components do.
-          for (const a of args.filter((x) => x.startsWith("@personal-ui/") && !x.endsWith("/calm-theme") && existsSync(join(registryDir, "docs", `${x.replace("@personal-ui/", "")}.json`)))) {
-            const d = JSON.parse(readFileSync(join(registryDir, "docs", `${a.replace("@personal-ui/", "")}.json`), "utf8"))
-            for (const f of d.files) {
-              mkdirSync(join(cwd, f.path, ".."), { recursive: true })
-              writeFileSync(join(cwd, f.path), "export {}\n")
-            }
-          }
-        }
-        return { status, output: status ? "boom\nsomething failed" : "✔ Created 2 files:\n  - src/a.tsx\n  - src/b.tsx\nℹ Updated 1 file:\n  - src/index.css\n" }
-      }
-      return { calls, runShadcn }
-    }
-
     it("refuses an unapproved item, and an approved one that would pull in an unapproved dependency", async () => {
       setupProject()
       const f = fakeShadcn()
@@ -369,8 +340,8 @@ describe("commands", () => {
       const f = fakeShadcn()
       const r = await ui(["install", "gamma-layout", "--include-experimental", "--dry-run"], { ...url(), runShadcn: f.runShadcn })
       expect(r.out).toContain("beta-form (dependency), gamma-layout")
-      expect(r.out).toContain("apply the theme")
-      expect(f.calls).toEqual([])
+      expect(r.out).toContain("Calm theme")
+      expect(r.out).toContain("Nothing was changed.")
       expect(JSON.parse(readFileSync(join(project, "components.json"), "utf8")).registries).toEqual({})
       expect(existsSync(join(project, "personal-ui.manifest.json"))).toBe(false)
     })
@@ -382,31 +353,43 @@ describe("commands", () => {
       expect(info.out).toContain("ThemeProvider")
       expect(info.out).toContain("Toaster")
       const dry = await ui(["install", "app-providers", "--dry-run"], { ...url(), runShadcn: f.runShadcn })
-      expect(dry.out).toContain("@personal-ui/calm-theme @personal-ui/app-providers --overwrite")
-      expect(f.calls).toEqual([])
+      expect(dry.out).toContain("app-providers")
+      expect(dry.out).toContain("Calm theme")
+      f.calls.length = 0
       const r = await ui(["install", "app-providers"], { ...url(), runShadcn: f.runShadcn })
       expect(r.code).toBe(0)
-      // The providers are built on the Calm tokens, so the theme is applied (overwriting) in the same call.
+      // The template's colours are untouched, so the theme comes along, first and in the same call.
       expect(f.calls).toEqual([["add", "@personal-ui/calm-theme", "@personal-ui/app-providers", "--overwrite", "-y"]])
       expect(JSON.parse(readFileSync(join(project, "components.json"), "utf8")).registries["@personal-ui"]).toBe("http://registry.test/r/{name}.json")
       expect((await ui(["search", "app providers"], url())).out).not.toContain("app-providers  ")
     })
+    it("lists dependencies first, once each, and survives a cycle", async () => {
+      writeRegistry([{ id: "app", requires: ["lib", "kit"] }, { id: "lib", requires: ["base"] }, { id: "kit", requires: ["base"] }, { id: "base" }, { id: "ring-a", requires: ["ring-b"] }, { id: "ring-b", requires: ["ring-a"] }])
+      setupProject()
+      const f = fakeShadcn()
+      const r = await ui(["install", "app", "--skip-theme"], { ...url(), runShadcn: f.runShadcn })
+      expect(r.out).toContain("Installed base (dependency), lib (dependency), kit (dependency), app.")
+      await ui(["install", "base", "app", "--skip-theme"], { ...url(), runShadcn: f.runShadcn })
+      await ui(["install", "ring-a", "--skip-theme"], { ...url(), runShadcn: f.runShadcn })
+      const names = f.calls.map((c) => c.filter((a) => a.startsWith("@")).map((a) => a.replace("@personal-ui/", "")))
+      expect(names).toEqual([["base", "lib", "kit", "app"], ["base", "lib", "kit", "app"], ["ring-b", "ring-a"]])
+    })
     it("tells the agent exactly what to re-run when existing files differ from the registry's", async () => {
       setupProject()
-      const f = fakeShadcn(0, ["src/components/ui/tooltip.tsx"])
+      put("src/components/ui/tooltip.tsx", "mine\n")
+      const f = fakeShadcn(0, { "src/components/ui/tooltip.tsx": "theirs\n" })
       const r = await ui(["install", "gamma-layout", "--include-experimental"], { ...url(), runShadcn: f.runShadcn })
       expect(r.code).toBe(1)
       expect(r.err).toContain("tooltip.tsx")
-      expect(r.err).toMatch(/re-run: .*install gamma-layout --overwrite --include-experimental/)
+      expect(r.err).toMatch(/install gamma-layout --overwrite --include-experimental/)
     })
     it("applies the theme first, installs dependencies in order, configures the registry and writes the manifest", async () => {
       setupProject()
       const f = fakeShadcn()
       const r = await ui(["install", "gamma-layout", "--include-experimental"], { ...url(), runShadcn: f.runShadcn })
+      expect(r.err).toBe("")
       expect(r.code).toBe(0)
-      expect(f.calls[0]).toEqual(["add", "@personal-ui/calm-theme", "--overwrite", "-y"])
-      expect(f.calls[1]).toEqual(["add", "@personal-ui/beta-form", "@personal-ui/gamma-layout", "--dry-run"])
-      expect(f.calls[2]).toEqual(["add", "@personal-ui/beta-form", "@personal-ui/gamma-layout", "-y"])
+      expect(f.calls).toEqual([["add", "@personal-ui/calm-theme", "@personal-ui/beta-form", "@personal-ui/gamma-layout", "--overwrite", "-y"]])
       expect(JSON.parse(readFileSync(join(project, "components.json"), "utf8")).registries["@personal-ui"]).toBe("http://registry.test/r/{name}.json")
       const manifest = JSON.parse(readFileSync(join(project, "personal-ui.manifest.json"), "utf8"))
       expect(Object.keys(manifest.items)).toEqual(["beta-form", "gamma-layout"])
@@ -414,77 +397,57 @@ describe("commands", () => {
       expect(manifest.items["gamma-layout"].files).toContain("src/registry/blocks/gamma-layout/thing.tsx")
       expect(r.out).toContain("Applied the Calm theme")
     })
-    it("does not re-apply the theme, and --overwrite is passed only when asked", async () => {
+    it("does not apply the theme over the app's own colours, with or without --overwrite", async () => {
       setupProject()
-      writeFileSync(join(project, "src", "index.css"), CALM_CSS)
+      put("src/index.css", OWN_CSS)
       const f = fakeShadcn()
-      await ui(["install", "alpha-table"], { ...url(), runShadcn: f.runShadcn })
-      expect(f.calls).toEqual([["add", "@personal-ui/alpha-table", "--dry-run"], ["add", "@personal-ui/alpha-table", "-y"]])
-      await ui(["install", "alpha-table", "--overwrite"], { ...url(), runShadcn: f.runShadcn })
-      expect(f.calls.slice(2)).toEqual([["add", "@personal-ui/alpha-table", "--dry-run"], ["add", "@personal-ui/alpha-table", "--overwrite", "-y"]])
+      for (const flags of [[], ["--overwrite"]]) expect((await ui(["install", "alpha-table", ...flags], { ...url(), runShadcn: f.runShadcn })).out).not.toContain("Calm theme")
+      expect(f.calls).toEqual(Array(2).fill(["add", "@personal-ui/alpha-table", "--overwrite", "-y"]))
     })
-    it("reports what changed from the preview, not from the install's own output", async () => {
+    it("reports what changed from the files, not from shadcn's own output", async () => {
       setupProject()
-      writeFileSync(join(project, "src", "index.css"), CALM_CSS)
-      const f = fakeShadcn()
-      const runShadcn = (args: string[], cwd: string) =>
-        args.includes("--dry-run")
-          ? { status: 0, output: "│ ~ src/components/ui/select.tsx   overwrite\n│ + src/registry/blocks/alpha-table/index.ts   create\n│ = src/components/ui/button.tsx   skip (identical)\n" }
-          : { ...f.runShadcn(args, cwd), output: "(unrecognised output format)" }
+      put("src/components/ui/select.tsx", "mine\n")
+      put("src/components/ui/button.tsx", "same\n")
+      put("src/registry/blocks/alpha-table/index.ts", "export {}\n")
+      const f = fakeShadcn(0, { "src/components/ui/select.tsx": "theirs\n", "src/components/ui/button.tsx": "same\n" })
+      const runShadcn = (args: string[], dir: string) => ({ ...f.runShadcn(args, dir), output: "(unrecognised output format)" })
       const r = await ui(["install", "alpha-table", "--overwrite"], { ...url(), runShadcn })
       expect(r.err).toBe("")
-      expect(r.out).toContain("1 files created, 1 replaced")
+      expect(r.out).toMatch(/1 files? created, 1 replaced/)
       expect(r.out).not.toContain("No files changed")
-    })
-    it("parses a shadcn dry run into files to create and files to overwrite", () => {
-      const sample = "┌ shadcn add x (dry run)\n├ Files (3)\n│ = src/a.tsx                skip (identical)\n│ ~ src/components/ui/select.tsx    overwrite\n│ + src/registry/x/index.ts         create\n"
-      expect(parseDryRun(sample)).toEqual({ overwrite: ["src/components/ui/select.tsx"], create: ["src/registry/x/index.ts"] })
     })
     it("--dry-run reports which existing files would be overwritten", async () => {
       setupProject()
-      writeFileSync(join(project, "components.json"), JSON.stringify({ tailwind: { css: "src/index.css" }, registries: { "@personal-ui": "http://registry.test/r/{name}.json" } }))
-      writeFileSync(join(project, "src", "index.css"), CALM_CSS)
-      const runShadcn = (args: string[]) => ({ status: 0, output: args.includes("--dry-run") ? "│ ~ src/components/ui/select.tsx   overwrite\n│ + src/registry/blocks/alpha-table/index.ts   create\n" : "" })
-      const r = await ui(["install", "alpha-table", "--dry-run"], { ...url(), runShadcn })
-      expect(r.out).toContain("1 new, 1 would be overwritten")
-      expect(r.out).toContain("overwritten: src/components/ui/select.tsx")
+      put("src/components/ui/select.tsx", "mine\n")
+      const f = fakeShadcn(0, { "src/components/ui/select.tsx": "theirs\n" })
+      const r = await ui(["install", "alpha-table", "--dry-run"], { ...url(), runShadcn: f.runShadcn })
+      expect(r.code).toBe(0)
+      for (const file of ["src/components/ui/select.tsx", "src/registry/blocks/alpha-table/index.ts", "src/registry/blocks/alpha-table/thing.tsx"]) expect(r.out).toContain(file)
+      expect(r.out).toContain("--overwrite")
     })
-    it("recognises the overwrite prompts the shadcn CLI prints", () => {
-      expect(findConflicts("\u001b[1mThe file toggle.tsx already exists. Would you like to overwrite?\u001b[22m\nThe file label.tsx already exists. Would you like to overwrite?")).toEqual(["toggle.tsx", "label.tsx"])
-      expect(findConflicts("✔ Created 2 files")).toEqual([])
-    })
-    it("refuses before writing anything when the preview shows conflicts, so a refusal never leaves a half install", async () => {
+    it("refuses before writing anything when there are conflicts, so a refusal never leaves a half install", async () => {
       setupProject()
-      const f = fakeShadcn(0, ["src/components/ui/toggle.tsx"])
+      put("src/components/ui/toggle.tsx", "mine\n")
+      const f = fakeShadcn(0, { "src/components/ui/toggle.tsx": "theirs\n" })
       const r = await ui(["install", "alpha-table"], { ...url(), runShadcn: f.runShadcn })
       expect(r.code).toBe(1)
       expect(r.err).toContain("Nothing was installed")
       expect(r.err).toContain("src/components/ui/toggle.tsx")
-      expect(f.calls.some((c) => !c.includes("--dry-run") && c.some((a) => a.includes("alpha-table")))).toBe(false)
       expect(existsSync(join(project, "src", "registry", "blocks", "alpha-table"))).toBe(false)
       // With --overwrite the same install goes through.
       const again = await ui(["install", "alpha-table", "--overwrite"], { ...url(), runShadcn: f.runShadcn })
       expect(again.code).toBe(0)
+      expect(readFileSync(join(project, "src/components/ui/toggle.tsx"), "utf8")).toBe("theirs\n")
     })
-    it("does not claim success when shadcn stopped at an overwrite prompt (it exits 0), and says how to resolve it", async () => {
+    it("fails when the files an item declares were not written, whatever shadcn said (it exits 0 at a prompt too)", async () => {
       setupProject()
-      const runShadcn = () => ({ status: 0, output: "? The file toggle.tsx already exists. Would you like to overwrite? (y/N)- Updating files.\n" })
-      const r = await ui(["install", "alpha-table"], { ...url(), runShadcn })
-      expect(r.code).toBe(1)
-      expect(r.err).toContain("overwrite prompt")
-      expect(r.err).toContain("may be partial")
-      expect(r.err).toContain("toggle.tsx")
-      expect(r.err).toContain("--overwrite")
-      expect(existsSync(join(project, "personal-ui.manifest.json"))).toBe(false)
-    })
-    it("fails when the files an item declares are not on disk afterwards, even if shadcn said nothing", async () => {
-      setupProject()
-      const runShadcn = () => ({ status: 0, output: "✔ Done\n" })
-      const r = await ui(["install", "alpha-table"], { ...url(), runShadcn })
-      expect(r.code).toBe(1)
-      expect(r.err).toContain("Install incomplete")
-      expect(r.err).toContain("src/registry/blocks/alpha-table/index.ts (alpha-table)")
-      expect(existsSync(join(project, "personal-ui.manifest.json"))).toBe(false)
+      for (const output of ["✔ Done\n", "? The file toggle.tsx already exists. Would you like to overwrite? (y/N)- Updating files.\n"]) {
+        const r = await ui(["install", "alpha-table"], { ...url(), runShadcn: () => ({ status: 0, output, commands: [] }) })
+        expect(r.code).toBe(1)
+        expect(r.err).toContain("Install incomplete")
+        expect(r.err).toContain("src/registry/blocks/alpha-table/index.ts (alpha-table)")
+        expect(existsSync(join(project, "personal-ui.manifest.json"))).toBe(false)
+      }
     })
     it("reports a failed shadcn run and does not record the install", async () => {
       setupProject()
@@ -495,12 +458,12 @@ describe("commands", () => {
       expect(r.err).toContain("something failed")
       expect(existsSync(join(project, "personal-ui.manifest.json"))).toBe(false)
     })
-    it("needs a shadcn project, and a served (not folder) registry when the namespace is missing", async () => {
-      expect((await ui(["install", "alpha-table"], reg())).err).toContain("No components.json")
+    it("needs a shadcn project, and a served (not folder) registry", async () => {
+      expect((await ui(["install", "alpha-table"], url())).err).toContain("No components.json")
       setupProject()
       const r = await ui(["install", "alpha-table"], { ...reg(), runShadcn: fakeShadcn().runShadcn })
       expect(r.code).toBe(1)
-      expect(r.err).toContain("registry here is a folder")
+      expect(r.err).toContain("folder")
     })
   })
 
@@ -553,7 +516,8 @@ describe("components, primitives and collections", () => {
       writeFileSync(join(registryDir, "docs", `${i.id}.json`), JSON.stringify(doc(i.id, { ...i, api: {}, customized: Boolean((i as Record<string, unknown>).customized), install: { command: primitive ? `npx shadcn@latest add ${i.id}` : `npx shadcn@latest add @personal-ui/${i.id}` }, files: [{ path: primitive ? `src/components/ui/${i.id}.tsx` : `src/registry/components/${i.id}/index.ts`, lines: 5 }] })))
     }
     writeFileSync(join(project, "components.json"), JSON.stringify({ tailwind: { css: "src/index.css" }, registries: { "@personal-ui": "http://registry.test/r/{name}.json" } }))
-    writeFileSync(join(project, "src", "index.css"), CALM_CSS)
+    writeFileSync(join(registryDir, "calm-theme.json"), JSON.stringify(CALM))
+    writeFileSync(join(project, "src", "index.css"), OWN_CSS)
   })
   const reg = () => ({ env: { PERSONAL_UI_REGISTRY: registryDir } })
 
@@ -614,37 +578,17 @@ describe("components, primitives and collections", () => {
     })
     afterEach(() => vi.unstubAllGlobals())
     const url = () => ({ env: { PERSONAL_UI_REGISTRY: "http://registry.test/r/" } })
-    const shadcn = () => {
-      const calls: string[][] = []
-      const runShadcn = (args: string[], cwd: string) => {
-        calls.push(args)
-        if (args.includes("--dry-run")) return { status: 0, output: "" }
-        for (const a of args.filter((x) => !x.startsWith("-"))) {
-          if (a === "add") continue
-          const id = a.replace("@personal-ui/", "")
-          const file = join(registryDir, "docs", `${id}.json`)
-          if (!existsSync(file)) continue
-          for (const f of JSON.parse(readFileSync(file, "utf8")).files) {
-            mkdirSync(join(cwd, f.path, ".."), { recursive: true })
-            writeFileSync(join(cwd, f.path), "export {}\n")
-          }
-        }
-        return { status: 0, output: "✔ Done\n" }
-      }
-      return { calls, runShadcn }
-    }
-
     it("installs a primitive with plain shadcn and records it", async () => {
-      const f = shadcn()
+      const f = fakeShadcn()
       const r = await ui(["install", "button"], { ...url(), runShadcn: f.runShadcn })
       expect(r.err).toBe("")
-      expect(f.calls[0]).toEqual(["add", "button", "-y"])
-      expect(r.out).toContain("Installed primitives button")
+      expect(f.calls).toEqual([["add", "button", "--overwrite", "-y"]])
+      expect(r.out).toContain("Installed button.")
       expect(JSON.parse(readFileSync(join(project, "personal-ui.manifest.json"), "utf8")).items.button.files).toEqual(["src/components/ui/button.tsx"])
     })
 
     it("refuses to run shadcn add for a customised primitive", async () => {
-      const f = shadcn()
+      const f = fakeShadcn()
       const r = await ui(["install", "slider"], { ...url(), runShadcn: f.runShadcn })
       expect(r.code).toBe(1)
       expect(r.err).toContain("customised primitive")
@@ -654,18 +598,17 @@ describe("components, primitives and collections", () => {
     it("installs a saved collection: primitives with shadcn, components through the registry", async () => {
       const file = join(project, "c.json")
       writeFileSync(file, JSON.stringify(buildCollection({ items: ITEMS } as never, ["fancy-table", "button"], { name: "demo" })))
-      const f = shadcn()
+      const f = fakeShadcn()
       const r = await ui(["install", "--manifest", "c.json"], { ...url(), runShadcn: f.runShadcn })
       expect(r.err).toBe("")
-      expect(f.calls.some((c) => c[0] === "add" && c.includes("button") && !c.some((a) => a.startsWith("@personal-ui/")))).toBe(true)
-      expect(f.calls.some((c) => c.includes("@personal-ui/fancy-table") && !c.includes("--dry-run"))).toBe(true)
+      expect(f.calls).toEqual([["add", "button", "@personal-ui/fancy-table", "--overwrite", "-y"]])
       const record = JSON.parse(readFileSync(join(project, "personal-ui.manifest.json"), "utf8"))
       expect(Object.keys(record.items).sort()).toEqual(["button", "fancy-table"])
     })
 
     it("rejects an invalid collection before installing anything", async () => {
       writeFileSync(join(project, "c.json"), JSON.stringify({ schema: "personal-ui/collection@1", items: [{ id: "ghost" }] }))
-      const f = shadcn()
+      const f = fakeShadcn()
       const r = await ui(["install", "--manifest", "c.json"], { ...url(), runShadcn: f.runShadcn })
       expect(r.code).toBe(1)
       expect(r.err).toContain("ghost is not in the registry")
