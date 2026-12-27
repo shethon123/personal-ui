@@ -171,13 +171,13 @@ and line counts, and the "added" date from git.
 
 **Outputs.** `registry.json` (shadcn schema, validated by `shadcn registry validate`), `public/r/*.json` (from
 `shadcn build`, git-ignored) and `src/catalog/registry-index.generated.json` (the compact index and health report).
-Primitives are catalogued in the index but are not emitted as registry items, so their source is not duplicated.
-Two customised primitives, `slider` and `command`, ship inside the items that use them, along with the packages and
-primitives they import, and `sonner` ships with `app-providers`, so consumers get our version. Our other changes to shadcn's
-files stay in this repository. The full list, and how to refresh one safely: `docs/contributing.md`, "shadcn files".
+Primitives are catalogued in the index, but shadcn's unchanged ones are not emitted as registry items: apps get them from shadcn.
+Each file that we changed, and each hook of ours, is delivered by exactly one item, its owner, and whatever uses it depends on
+that item. The full list, and how to refresh a file safely: `docs/contributing.md`, "shadcn files".
 Files install to the same `src/registry/...` paths, so imports between items need no rewriting.
 
 **Health checks** (a failure stops `npm run build`, and is printed by `npm run dev`): metadata complete and valid, unique ids,
+no file delivered by two items, an owner for every customised primitive and every hook,
 id matches folder, level valid for its folder, preview routes registered, a story for every component and primitive,
 every `src/components/ui` file catalogued, exports exist, imports resolve, items only import primitives,
 hooks, utils and other items (and other items by file, never by bare folder, and re-exported only by a relative path: the
@@ -214,12 +214,7 @@ Heads-up: before 2026-12-21 the theme item wrote the density rules without the `
 run `ui install calm-theme` again and delete the two leftover `spacing: ...;` lines in its stylesheet (they are
 harmless but invalid; the shadcn CLI merges rather than replaces).
 
-Heads-up: shadcn's own `scroll-area.tsx` has an unused `React` import that fails a fresh Vite project's strict build
-(this repo patches its copy; see `licenses/THIRD_PARTY.md`). Registry items therefore avoid `ScrollArea`; use a div with
-`overflow-auto`. Our other changes to upstream files are listed under "shadcn files" in `docs/contributing.md`.
-
-Heads-up: `forms-01` replaces `src/components/ui/slider.tsx` with our accessible version; wrap the app in
-`TooltipProvider` when installing anything that uses the sidebar.
+Heads-up: wrap the app in `TooltipProvider` when installing anything that uses the sidebar.
 
 ## 9. Desktop starter (`starters/electron`)
 
@@ -313,7 +308,7 @@ savings. Running a blind trial and measuring tokens against a no-catalog baselin
 - The CLI needs Node 20 or later (this repository and the starter need the versions in `engines`) and network access to run the shadcn CLI.
 - The desktop starter is verified on Linux only. No code signing, notarization, installers or auto-update yet.
 - The registry is served from the dev server on localhost. Hosting it elsewhere, with access control, is untested.
-- Open installation and distribution issues (customized primitives, the manifest, the starter) are listed in
+- Open installation and distribution issues (the manifest, the starter) are listed in
   `docs/issues/install-reliability.md`.
 - `npm test` covers the install flow against a stubbed shadcn CLI. The real one is covered by `npm run test:install`, on Linux
   only, with npm and pnpm. `install` handles Windows in code that is **unverified**: it has never run on native Windows. Yarn

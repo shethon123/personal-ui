@@ -57,10 +57,15 @@ fixes that a refresh would silently undo (what and why: `licenses/THIRD_PARTY.md
 
 | File | Our change | What apps get |
 |---|---|---|
-| `slider.tsx`, `command.tsx` | accessible name on the thumb; heading inside the dialog | our file, with the items that use it |
-| `sonner.tsx` | our theme provider instead of next-themes | our file, with `app-providers` |
-| `tabs.tsx`, `scroll-area.tsx` | contrast of inactive tabs; an unused import | shadcn's file |
-| `src/hooks/use-mobile.ts` | right from the first render | shadcn's file; the starter comes with ours |
+| `slider.tsx`, `command.tsx` | accessible name on the thumb; heading inside the dialog | our file, from `@personal-ui/<name>` |
+| `tabs.tsx`, `scroll-area.tsx` | contrast of inactive tabs; an unused import | our file, from `@personal-ui/<name>` |
+| `sonner.tsx` | our theme provider instead of next-themes | our file, from `@personal-ui/app-providers` |
+| `src/hooks/use-mobile.ts` | right from the first render | our file, from `@personal-ui/use-mobile` |
+
+Each file of ours, our own hooks included, is delivered by exactly one registry item, its owner; whatever uses the file depends on
+that item. When you change another shadcn file or add a hook, give it an owner in `scripts/build-registry.ts`. The `use-mobile`
+item depends on shadcn's own `use-mobile` because shadcn's `sidebar` brings that one to the same path, and the item that comes
+last in dependency order wins.
 
 Theme comes from `src/components/theme-provider.tsx`. Base UI uses a `render` prop, not `asChild`.
 
@@ -83,10 +88,7 @@ Theme comes from `src/components/theme-provider.tsx`. Base UI uses a `render` pr
   `git status` and `git log`: if one has local changes, ask before going on. Other uncommitted work is no obstacle.
 - Then `node scripts/ui.mjs install <id> --overwrite`, and read `git diff`. What it keeps, replaces and can undo:
   "What an install changes" in `docs/ai-integration.md`.
-- Items that use `use-mobile` (the sidebar and `data-table`, for example) bring shadcn's version of it, so the dry run
-  names that file. If it had no uncommitted changes, put ours back with
-  `git checkout -- src/hooks/use-mobile.ts`; shadcn's fails the starter's lint.
-- `slider`, `command` and `sonner` are refused by name. Install an item that uses them, or `app-providers` for `sonner`.
+- `sonner` is refused by name: install `app-providers`.
 
 **The shadcn version is pinned** to the one in `package-lock.json`: `SHADCN` in `scripts/ui.mjs` runs it, the registry and the
 catalog print it, and every guide names it. This does not pin shadcn's own primitives. The CLI downloads those from

@@ -28,7 +28,8 @@ export type CatalogItem = {
   api: Record<string, PropInfo[]>
   dependencies: { npm: string[]; shadcn: string[]; requires: string[]; ships: string[] }
   files: { path: string; type: string; lines: number }[]
-  install: { command: string; url: string }
+  /** `names`: primitives only, what the command gives shadcn. */
+  install: { names?: string[]; command: string; url: string }
 }
 
 export type HealthCheck = {
@@ -71,7 +72,7 @@ type RegistryIndex = {
 }
 
 export const registry = raw as unknown as RegistryIndex
-/** Registry items (composites, layouts, templates). Primitives are listed separately: they are shadcn/ui, not copied. */
+/** Registry items (composites, layouts, templates). Primitives are listed separately: they are shadcn/ui, some of them customized. */
 export const items = registry.items
 export const primitives = registry.primitives
 export const patterns = registry.patterns

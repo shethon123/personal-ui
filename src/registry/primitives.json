@@ -278,14 +278,15 @@
   },
   "scroll-area": {
     "category": "panels-containers",
-    "purpose": "Scrollable region with themed scrollbars.",
+    "purpose": "Scrollable region with themed scrollbars (customized).",
     "scenarios": [
       "long lists",
       "log panels"
     ],
     "states": [
       "default"
-    ]
+    ],
+    "customized": true
   },
   "select": {
     "category": "selection",
@@ -400,7 +401,7 @@
   },
   "tabs": {
     "category": "navigation",
-    "purpose": "Switch between related views in place.",
+    "purpose": "Switch between related views in place (customized).",
     "scenarios": [
       "settings sections",
       "detail views"
@@ -409,7 +410,8 @@
       "default",
       "disabled",
       "selected"
-    ]
+    ],
+    "customized": true
   },
   "textarea": {
     "category": "inputs",

@@ -19,10 +19,12 @@ const CALM = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "../../re
 const TOKENS = [...new Set([...Object.keys(CALM.cssVars.light), ...Object.keys(CALM.cssVars.dark)])].map((t) => `--${t}`)
 
 // ---------------------------------------------------------------- the registry
-type Item = { files: Vars; deps?: string[]; level?: string; status?: string; requires?: string[]; setup?: boolean; customized?: boolean }
+type Item = { files: Vars; deps?: string[]; level?: string; status?: string; requires?: string[]; setup?: boolean; customized?: boolean; names?: unknown }
 const ONE = "src/registry/components/one/one.tsx"
 const TWO = "src/registry/components/two/two.tsx"
 const BUTTON = "src/components/ui/button.tsx"
+const TABS = "src/components/ui/tabs.tsx"
+const HOOK = "src/hooks/use-mobile.ts"
 const PROVIDER = "src/components/theme-provider.tsx"
 const MANIFEST = "personal-ui.manifest.json"
 const LOCK = ".personal-ui-install.lock"
@@ -35,6 +37,15 @@ const ITEMS: Record<string, Item> = {
   card: { files: { "src/components/ui/card.tsx": "card\n" }, level: "primitive" },
   button: { files: { [BUTTON]: "button\n" }, level: "primitive" },
   slider: { files: { "src/components/ui/slider.tsx": "slider\n" }, level: "primitive", customized: true },
+  tabs: { files: { [TABS]: "our tabs\n" }, level: "primitive", customized: true, names: ["@personal-ui/tabs"] },
+  sidebar: { files: { "src/components/ui/sidebar.tsx": "sidebar\n", [HOOK]: "our hook\n" }, level: "primitive", names: ["sidebar", "@personal-ui/use-mobile"] },
+  sheet: { files: { "src/components/ui/sheet.tsx": "sheet\n", [HOOK]: "our hook\n" }, level: "primitive", names: ["sheet", "@personal-ui/use-mobile"] },
+  sonner: { files: { "src/components/ui/sonner.tsx": "our sonner\n" }, level: "primitive", customized: true, names: ["@personal-ui/app-providers"] },
+  "flag-name": { files: {}, level: "primitive", names: ["card", "--cwd"] },
+  "path-name": { files: {}, level: "primitive", names: ["../x"] },
+  "other-name": { files: {}, level: "primitive", names: ["@other/card"] },
+  "no-name": { files: {}, level: "primitive", names: [] },
+  "text-name": { files: {}, level: "primitive", names: "card" },
   ranged: { files: { "src/registry/components/ranged/ranged.tsx": "ranged\n" }, deps: ["@scope/pkg@^1.2.0"] },
   secret: { files: { ".env": "KEY=theirs\n" } },
   sneaky: { files: { "src/registry/components/sneaky/a.tsx": "a\n" }, requires: ["../../x"] },
@@ -52,7 +63,7 @@ function answer(name: string): unknown {
   const id = name.replace(/^docs\//, "")
   if (id === name || !Object.hasOwn(ITEMS, id) || ITEMS[id].setup) return undefined
   const i = ITEMS[id]
-  return { id, title: id, level: i.level ?? "composite", customized: i.customized, version: "1.0.0", status: i.status ?? "approved", summary: id, platforms: ["web"], exports: [], api: {}, example: null, previews: [], files: Object.keys(i.files).map((p) => ({ path: p, lines: 1 })), dependencies: { npm: i.deps ?? [], shadcn: [], requires: i.requires ?? [], ships: [] }, install: { command: "" } }
+  return { id, title: id, level: i.level ?? "composite", customized: i.customized, version: "1.0.0", status: i.status ?? "approved", summary: id, platforms: ["web"], exports: [], api: {}, example: null, previews: [], files: Object.keys(i.files).map((p) => ({ path: p, lines: 1 })), dependencies: { npm: i.deps ?? [], shadcn: [], requires: i.requires ?? [], ships: [] }, install: { command: "", names: i.names } }
 }
 let fetched: string[]
 const serve = (respond: (url: string) => Response | undefined = () => undefined) =>
@@ -117,12 +128,14 @@ function applyTheme(css: string, named: boolean) {
 function fakeShadcn(args: string[], dir: string) {
   const names = args.slice(1).filter((a) => !a.startsWith("-"))
   const ids = names.map((n) => n.replace("@personal-ui/", ""))
-  for (const id of ids) for (const [f, text] of Object.entries(ITEMS[id].files)) put(f, text, dir)
+  for (const id of ids) for (const [f, text] of Object.entries(ITEMS[id]?.files ?? {})) put(f, f === HOOK ? "shadcn's hook\n" : text, dir)
+  // shadcn's sidebar brings shadcn's hook. Our item depends on that one, so the real CLI writes ours after it, in any order of names.
+  if (ids.includes("use-mobile")) put(HOOK, "our hook\n", dir)
   const css = path.join(dir, "src/index.css")
-  const usesTheme = names.some((n) => n.startsWith("@personal-ui/"))
+  const usesTheme = names.some((n) => n.startsWith("@personal-ui/") && ITEMS[n.slice(13)] && ITEMS[n.slice(13)].level !== "primitive")
   if (usesTheme && !fs.existsSync(css)) return { status: 1, output: `ENOENT: no such file or directory, open '${css}'`, commands: [] }
   if (usesTheme) fs.writeFileSync(css, applyTheme(fs.readFileSync(css, "utf8"), ids.includes("calm-theme")))
-  const deps = [...new Set(ids.flatMap((id) => ITEMS[id].deps ?? []))]
+  const deps = [...new Set(ids.flatMap((id) => ITEMS[id]?.deps ?? []))]
   return { status: 0, output: "✔ Done\n", commands: deps.length ? [["npm", "install", "--", ...deps]] : [] }
 }
 function fakePackages(command: string[], cwd: string) {
@@ -292,6 +305,45 @@ describe("the whole request is checked before the first change", () => {
     await refused(["install", "sneaky"], "../../x")
     expect(fetched.filter((u) => u.includes(".."))).toEqual([])
     expect(staged).toEqual([])
+  })
+})
+
+describe("primitives that come with files of ours", () => {
+  const names = () => staged.map((s) => s.args.slice(1, -2))
+  it("a customised one is installed through the registry, and leaves the stylesheet alone", async () => {
+    const before = tree()
+    await installs(["install", "tabs"])
+    expect(names()).toEqual([["@personal-ui/tabs"]])
+    expect(get(TABS)).toBe("our tabs\n")
+    expect(json(MANIFEST).items.tabs.files).toEqual([TABS])
+    expect(changedFiles(before)).toEqual([MANIFEST, "components.json", TABS].sort())
+  })
+  it("shadcn gets every name once, and our file is the one that arrives", async () => {
+    await installs(["install", "sidebar", "sheet", "card"])
+    expect(names()).toEqual([["sidebar", "@personal-ui/use-mobile", "sheet", "card"]])
+    expect(get(HOOK)).toBe("our hook\n")
+    expect(json(MANIFEST).items.sidebar.files).toContain(HOOK)
+  })
+  it("one without an item of its own is refused, with what to install instead", async () => {
+    await refused(["install", "card", "sonner"], "sonner is a customised primitive", "app-providers")
+    expect(staged).toEqual([])
+  })
+  it("a registry from before the names: a plain one installs as it did, a customised one is refused", async () => {
+    await refused(["install", "slider"], "slider is a customised primitive", "install an item that uses it")
+    expect(staged).toEqual([])
+    await installs(["install", "card"])
+    expect(names()).toEqual([["card"]])
+  })
+  it.each(["flag-name", "path-name", "other-name", "no-name", "text-name"])("a damaged list of names is refused before shadcn runs: %s", async (id) => {
+    await refused(["install", "card", id], id, "damaged")
+    expect(staged).toEqual([])
+  })
+  it("the app's own copy of such a file is a conflict: kept, and named by the dry run", async () => {
+    put(HOOK, "shadcn's hook\n")
+    const before = tree()
+    expect(await installs(["install", "sidebar", "--dry-run"])).toContain(`in conflict: ${HOOK}`)
+    expect(changes(before)).toEqual([])
+    await refused(["install", "sidebar"], "Nothing was installed.", HOOK)
   })
 })
 

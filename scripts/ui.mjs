@@ -40,7 +40,7 @@ export const SHADCN = "shadcn@4.24.1"
 /** @typedef {{ version: number, namespace: string, themeItem: string, categories: { category: string, count: number }[], levels?: { level: string, count: number }[], items: IndexItem[] }} RegistryIndex */
 /** @typedef {{ name: string, type: string, required: boolean, description: string }} Prop */
 /** @typedef {{ name: string, kind: string, text: string | null, members: { name: string, type: string, optional: boolean, description: string }[] }} TypeDoc */
-/** @typedef {{ id: string, title: string, level?: string, purpose?: string, scenarios?: string[], states?: string[], customized?: boolean, status: string, version: string, summary: string, platforms: string[], exports: string[], api: Record<string, Prop[]>, types?: TypeDoc[], example: string | null, dependencies: { npm: string[], shadcn: string[], requires: string[], ships: string[] }, previews: { label: string, route: string }[], files: { path: string, lines: number }[], install: { command: string } }} ItemDocs */
+/** @typedef {{ id: string, title: string, level?: string, purpose?: string, scenarios?: string[], states?: string[], customized?: boolean, status: string, version: string, summary: string, platforms: string[], exports: string[], api: Record<string, Prop[]>, types?: TypeDoc[], example: string | null, dependencies: { npm: string[], shadcn: string[], requires: string[], ships: string[] }, previews: { label: string, route: string }[], files: { path: string, lines: number }[], install: { command: string, names?: string[] } }} ItemDocs */
 /** @typedef {{ registry: string, items: Record<string, { version: string, status: string, installedAt: string, files: string[] }> }} Manifest */
 /** @typedef {{ _: string[], flags: Record<string, string | boolean> }} Args */
 
@@ -393,6 +393,10 @@ export const importPath = (/** @type {ItemDocs} */ docs) => {
   return index ? `@/${index.path.replace(/^src\//, "").replace(/\/index\.ts$/, "")}` : null
 }
 
+/** What to install to get a customised primitive that has no registry item of its own; undefined when it has one, or is shadcn's. */
+const insteadOf = (/** @type {ItemDocs} */ docs) =>
+  docs.customized && !docs.install.names?.includes(`${NAMESPACE}/${docs.id}`) ? (docs.install.names ?? []).map((n) => n.replace(`${NAMESPACE}/`, "")).join(" ") : undefined
+
 // ------------------------------------------------------------------ formatting
 
 /**
@@ -432,13 +436,13 @@ export function formatInfo(docs, options = {}) {
   if (docs.scenarios?.length) lines.push(`Use for: ${docs.scenarios.join("; ")}`)
   if (docs.states?.length) lines.push(`States: ${docs.states.join(", ")}`)
   lines.push("")
-  lines.push(`Install: ${CMD} install ${docs.id}   (= ${docs.install.command})`)
+  lines.push(`Install: ${CMD} install ${insteadOf(docs) || docs.id}   (= ${docs.install.command})`)
   const imp = docs.level === "primitive" ? `@/components/ui/${docs.id}` : importPath(docs)
   if (imp) lines.push(`Import:  import { ${docs.exports.slice(0, 4).join(", ")}${docs.exports.length > 4 ? ", ..." : ""} } from "${imp}"`)
   if (d.requires.length) lines.push(`Also installs: ${d.requires.join(", ")}`)
   if (d.shadcn.length) lines.push(`shadcn primitives: ${d.shadcn.join(", ")}`)
   if (d.npm.length) lines.push(`npm packages: ${d.npm.join(", ")}`)
-  if (d.ships.length) lines.push(`Replaces: ${d.ships.join(", ")} (customised version)`)
+  if (d.ships.length) lines.push(`Includes our version of: ${d.ships.join(", ")}`)
   lines.push("", "API (* = required):")
   for (const name of docs.exports) {
     const props = docs.api[name]
@@ -901,6 +905,8 @@ function journal(app) {
 // ------------------------------------------------------------------ install: what is asked for
 
 const ITEM_ID = /^[a-z0-9][a-z0-9-]*$/
+/** They become arguments of the shadcn CLI. A registry built before there were any has none. @param {unknown} names */
+const validNames = (names) => names === undefined || (Array.isArray(names) && names.length > 0 && names.every((n) => typeof n === "string" && /^(@personal-ui\/)?[a-z0-9][a-z0-9-]*$/.test(n)))
 
 /**
  * Every id resolved, dependencies first, or every problem listed. Reads the registry only.
@@ -931,12 +937,13 @@ export async function resolveRequest(ids, { index, getDocs, experimental = false
     let docs
     try {
       docs = await getDocs(id)
-      if (!Array.isArray(docs?.files) || !Array.isArray(docs.dependencies?.requires)) throw new Error("its documentation in the registry is damaged")
+      if (!Array.isArray(docs?.files) || !Array.isArray(docs.dependencies?.requires) || !validNames(docs.install?.names)) throw new Error("its documentation in the registry is damaged")
     } catch (e) {
       return void errors.push(`${id}${from}: ${messageOf(e)}`)
     }
     if (item.level === "primitive") {
-      if (docs.customized) errors.push(`${id} is a customised primitive: install an item that uses it (the item ships our version), do not run shadcn add for it.`)
+      const instead = insteadOf(docs)
+      if (instead !== undefined) errors.push(`${id} is a customised primitive: ${instead ? `it comes with ${instead}, so install that` : "install an item that uses it (the item ships our version)"}. Do not run shadcn add for it.`)
       return void primitives.push(docs)
     }
     for (const dep of docs.dependencies.requires) await visit(dep, id)
@@ -1410,10 +1417,10 @@ async function install(io, { ids, flags, print, watch, registry, getIndex, getDo
   const names = [
     ...(fresh || wantsTheme ? [`${NAMESPACE}/${index.themeItem}`] : []),
     ...setup.filter((id) => id !== "calm-theme").map((id) => `${NAMESPACE}/${id}`),
-    ...primitives.map((d) => d.id),
+    ...primitives.flatMap((d) => d.install.names ?? [d.id]),
     ...items.map((i) => `${NAMESPACE}/${i.docs.id}`),
   ]
-  const result = await stage(io, { app, css, skipTheme, names, verbose: Boolean(flags.verbose), watch, config: { ...config, registries: { ...config.registries, [NAMESPACE]: registry.template } } })
+  const result = await stage(io, { app, css, skipTheme, names: [...new Set(names)], verbose: Boolean(flags.verbose), watch, config: { ...config, registries: { ...config.registries, [NAMESPACE]: registry.template } } })
 
   // Every file an item declares must have come out.
   const allDocs = [...primitives, ...items.map((i) => i.docs)]

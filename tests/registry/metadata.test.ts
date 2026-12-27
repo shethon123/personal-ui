@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 
 const index = JSON.parse(fs.readFileSync("src/catalog/registry-index.generated.json", "utf8")) as {
   items: { id: string; level: string; dependencies: { requires: string[] }; purpose: string; scenarios: string[]; states: string[] }[]
-  primitives: { id: string; level: string; states: string[]; install: { command: string } }[]
+  primitives: { id: string; level: string; states: string[]; customized: boolean; dependencies: { ships: string[] }; files: { path: string }[]; install: { names: string[]; command: string } }[]
   levels: { level: string; count: number }[]
 }
 
@@ -17,24 +17,26 @@ describe("component metadata", () => {
     }
   })
 
-  it("catalogues every shadcn primitive without copying its source", () => {
+  it("catalogues every shadcn primitive, and delivers only those we changed", () => {
     const files = fs.readdirSync("src/components/ui").filter((f) => f.endsWith(".tsx")).map((f) => f.replace(".tsx", "")).sort()
     expect(index.primitives.map((p) => p.id).sort()).toEqual(files)
     expect(index.primitives.every((p) => p.level === "primitive" && p.states.length > 0)).toBe(true)
     const registry = JSON.parse(fs.readFileSync("registry.json", "utf8")) as { items: { name: string }[] }
-    for (const p of index.primitives) expect(registry.items.map((i) => i.name), p.id).not.toContain(p.id)
+    const delivered = index.primitives.filter((p) => registry.items.some((i) => i.name === p.id)).map((p) => p.id)
+    expect(delivered).toEqual(["command", "scroll-area", "slider", "tabs"])
+    // Our sonner needs our theme provider, so app-providers delivers it.
+    expect(index.primitives.filter((p) => p.customized).map((p) => p.id)).toEqual([...delivered.slice(0, 3), "sonner", "tabs"])
   })
 
-  it("ships our customized command primitive, with what it imports, to the items that use it", () => {
-    type Item = { name: string; dependencies: string[]; registryDependencies: string[]; files: { path: string }[] }
-    const { items } = JSON.parse(fs.readFileSync("registry.json", "utf8")) as { items: Item[] }
-    for (const id of ["command-palette", "command-stage-01"]) {
-      const item = items.find((i) => i.name === id)!
-      expect(item.files.map((f) => f.path), id).toContain("src/components/ui/command.tsx")
-      expect(item.registryDependencies, id).toEqual(expect.arrayContaining(["dialog", "input-group"]))
-      expect(item.registryDependencies, id).not.toContain("command")
-      expect(item.dependencies.some((d) => d.startsWith("cmdk@")), id).toBe(true)
+  it("says what to give shadcn for a primitive, and which files of ours come with it", () => {
+    const primitive = (id: string) => index.primitives.find((p) => p.id === id)!
+    const names = { badge: ["badge"], tabs: ["@personal-ui/tabs"], sidebar: ["sidebar", "@personal-ui/use-mobile"], sonner: ["@personal-ui/app-providers"] }
+    for (const [id, expected] of Object.entries(names)) {
+      expect(primitive(id).install.names, id).toEqual(expected)
+      expect(primitive(id).install.command, id).toMatch(new RegExp(`^npx shadcn@\\S+ add ${expected.join(" ")}$`))
     }
+    expect(primitive("sidebar").dependencies.ships).toEqual(["src/hooks/use-mobile.ts"])
+    expect(primitive("sidebar").files.map((f) => f.path)).toEqual(["src/components/ui/sidebar.tsx", "src/hooks/use-mobile.ts"])
   })
 
   it("reports a count per level", () => {

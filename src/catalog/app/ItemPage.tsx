@@ -146,7 +146,7 @@ function OverviewTab({ item }: { item: CatalogItem }) {
             )}
             {d.ships.length > 0 && (
               <li>
-                <span className="text-muted-foreground">customised primitive: </span>
+                <span className="text-muted-foreground">our own files: </span>
                 <span className="font-mono text-xs">{d.ships.join(", ")}</span>
               </li>
             )}
@@ -234,7 +234,7 @@ function ApiTab({ item }: { item: CatalogItem }) {
 }
 
 // Source is loaded on demand from the files themselves, so the catalog never carries a second copy of it.
-const sources = import.meta.glob(["/src/registry/**/*.{ts,tsx}", "/src/components/ui/*.tsx"], { query: "?raw", import: "default" }) as Record<string, () => Promise<string>>
+const sources = import.meta.glob(["/src/registry/**/*.{ts,tsx}", "/src/components/ui/*.tsx", "/src/hooks/*.ts"], { query: "?raw", import: "default" }) as Record<string, () => Promise<string>>
 
 function SourceTab({ item }: { item: CatalogItem }) {
   const [path, setPath] = useState(item.files[0]?.path ?? "")
@@ -252,7 +252,9 @@ function SourceTab({ item }: { item: CatalogItem }) {
     <div className="flex flex-col gap-3">
       <p className="text-sm text-muted-foreground">
         {item.level === "primitive"
-          ? "The shadcn/ui source this project uses. It is not copied into the registry; installing runs the shadcn CLI."
+          ? item.customized
+            ? "Our customised version of the shadcn/ui source. The registry delivers it."
+            : "The shadcn/ui source this project uses. It is not copied into the registry; installing runs the shadcn CLI."
           : "These files install to the same paths in your project."}{" "}
         {item.source.startsWith("shadcn") && item.level !== "primitive" ? "Imported item: see licenses/THIRD_PARTY.md for provenance and the license text." : ""}
       </p>
@@ -279,14 +281,20 @@ function SourceTab({ item }: { item: CatalogItem }) {
 }
 
 function InstallTab({ item }: { item: CatalogItem }) {
-  const cli = `node scripts/ui.mjs install ${item.id}`
+  // A customised primitive comes from the registry item that owns it, which can have another name (sonner: app-providers).
+  const owner = item.customized ? item.install.names?.[0].split("/").pop() : undefined
+  const cli = `node scripts/ui.mjs install ${owner ?? item.id}`
+  const ships = item.dependencies.ships.length > 0 && ` It also brings our own version of ${item.dependencies.ships.join(", ")}.`
   if (item.level === "primitive") {
     return (
       <div className="flex flex-col gap-5">
         <CodeBlock label="Install with shadcn" code={item.install.command} />
         <CodeBlock label="Or with the agent CLI" code={cli} />
         <p className="text-sm text-muted-foreground">
-          {item.customized ? "This primitive is customised in personal-ui. Do not overwrite it with `shadcn add`; install an item that uses it and the customised version comes with it." : "Primitives are the standard shadcn/ui source for your project's style. They are not duplicated in the personal-ui registry."}
+          {owner
+            ? `This primitive is customised in personal-ui. The command installs our version${owner === item.id ? "" : `, which comes with ${owner}`}; shadcn's own name for it would install the standard one.`
+            : "Primitives are the standard shadcn/ui source for your project's style. They are not duplicated in the personal-ui registry."}
+          {ships}
         </p>
       </div>
     )
@@ -297,7 +305,7 @@ function InstallTab({ item }: { item: CatalogItem }) {
       <CodeBlock label="Or with the agent CLI" code={cli} />
       <p className="text-sm text-muted-foreground">
         This also installs the items and shadcn primitives it depends on, and adds its npm packages ({item.dependencies.npm.length || "none"}).
-        {item.dependencies.ships.length > 0 && ` It replaces ${item.dependencies.ships.join(", ")} with a customised version.`}
+        {ships}
       </p>
       <details className="rounded-lg border p-3 text-sm">
         <summary className="cursor-pointer font-medium">First time in this project?</summary>

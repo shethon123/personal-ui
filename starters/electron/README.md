@@ -123,20 +123,11 @@ If an install fails, it puts its files back and names any it could not. `node_mo
 says that another install is running and none is, delete the lock file it names. If it warns that an earlier install was cut off,
 look at `git status` and `git diff` first.
 
-Some files stop an install although nobody edited them, because the starter's copy is not the registry's:
-
-- `src/hooks/use-mobile.ts` comes with shadcn's version when you install `data-table` or anything with a sidebar; ours is
-  better. If the file has no uncommitted changes, install with `--overwrite`, then put ours back:
-
-  ```bash
-  git checkout -- src/hooks/use-mobile.ts           # shadcn's version fails `pnpm run lint`
-  ```
-
-- `theme-provider.tsx` and `density-provider.tsx` in `src/components`, and the installed `command-palette` and `desktop-adapter`,
-  are older than the registry's. If the app did not change them, use `--overwrite`.
+Some files stop an install although nobody edited them: `theme-provider.tsx` and `density-provider.tsx` in `src/components`, and the
+installed `command-palette` and `desktop-adapter`, are older than the registry's. If the app did not change them, use `--overwrite`.
 
 Read the rest of the diff, `src/components/ui/` above all. Keep the `cn` package: `src/lib/utils.ts` uses it.
-For toasts install `app-providers`, which brings the themed `sonner`; `slider` and `command` come with the items that use them.
+For toasts install `app-providers`, which brings the themed `sonner`; `sonner` itself is refused by name.
 
 `components.json` already points `@personal-ui` at `http://127.0.0.1:5173/r/{name}.json`. Change that URL when the
 registry is hosted elsewhere.

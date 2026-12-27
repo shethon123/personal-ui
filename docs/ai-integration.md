@@ -137,8 +137,16 @@ delete the file that the message names once you are sure that no install is runn
 **Not tested:** Windows (it is handled in the code, but has never run on native Windows), yarn and bun. Workspaces were only tried
 with pnpm. An app whose `tsconfig` paths lead outside its own folder may be refused; the message says what to change.
 
-`slider`, `command` and `sonner` are refused by name because the catalog has its own versions: install an item that uses them, or
-`app-providers` for `sonner`. To refresh the CLI: `npx shadcn@4.24.1 add @personal-ui/ui-cli --overwrite`.
+**Our versions of shadcn files.** `install` gives the catalog's own `slider`, `command`, `tabs` and `scroll-area`, by name or
+with an item that needs them. Our `use-mobile` hook comes only with what needs it. An app that already has shadcn's version of
+one gets a conflict the next time an install brings ours: handle it like any other file that differs. `npx shadcn@4.24.1 add tabs`
+directly still gives shadcn's file. `sonner` is refused by name: install `app-providers`, which brings it.
+
+Known limit: our files always go to `src/hooks` and `src/components/ui`. An app whose `components.json` gives `hooks` another folder
+gets shadcn's `use-mobile` there as well, and its components use that one. It works, but fails the lint rules of shadcn's Vite template.
+
+To refresh the CLI: `npx shadcn@4.24.1 add @personal-ui/ui-cli --overwrite`. Do that when `install tabs` or `install scroll-area`
+is refused as a customised primitive: the app's copy is older than these versions of ours.
 
 **`personal-ui.manifest.json`** records what `ui.mjs install` added: id, version, status, date and files. Keep it in git.
 If it is damaged, `install` and `report` stop rather than replace it: repair it, or restore it from git.
@@ -151,7 +159,6 @@ installed, look in `src/registry` and `src/components/ui`.
 
 1. **Run the app's own scripts**, with its own package manager: see `package.json`, usually build, lint and test. In a project
    from shadcn's Vite template `npm run typecheck` checks nothing and always passes; `npm run build` does check types.
-   Lint may fail on `src/hooks/use-mobile.ts`, which is shadcn's file: report that, do not edit it.
 2. **Use the app.** Start it and complete its main task from start to finish, with the mouse and then with the keyboard alone,
    including what happens with no data, wrong input and a cancelled action. A component's catalog preview does not show that
    the app works.

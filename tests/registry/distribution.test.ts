@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest"
 import { brokenOnInstall, itemOf, moduleUses } from "../../scripts/import-rules.ts"
 
 // What an app receives, checked without a network. `npm run test:install` repeats it with real installs.
-type RegistryItem = { name: string; files?: { path: string }[]; registryDependencies?: string[]; css?: Record<string, Record<string, unknown>> }
+type RegistryItem = { name: string; type: string; dependencies?: string[]; files?: { path: string }[]; registryDependencies?: string[]; css?: Record<string, Record<string, unknown>> }
 const read = (file: string) => fs.readFileSync(file, "utf8")
 const registry = JSON.parse(read("registry.json")) as { items: RegistryItem[] }
 const items = new Map(registry.items.map((i) => [i.name, i]))
@@ -26,6 +26,14 @@ function modules(file: string) {
   return found
 }
 
+/** The item, and everything of ours that shadcn installs with it. */
+function closure(name: string, seen = new Set<string>()): Set<string> {
+  if (seen.has(name)) return seen
+  seen.add(name)
+  for (const dep of items.get(name)?.registryDependencies ?? []) if (dep.startsWith("@personal-ui/")) closure(dep.replace("@personal-ui/", ""), seen)
+  return seen
+}
+
 describe("the files an app receives", () => {
   it("name another item by its alias only in an import: the shadcn CLI breaks that path in a re-export", () => {
     const broken = registry.items.flatMap((item) => sources(item).flatMap((file) => modules(file).filter((m) => !m.plainImport && m.spec.startsWith("@/registry/")).map((m) => `${file}: ${m.spec}`)))
@@ -33,13 +41,6 @@ describe("the files an app receives", () => {
   })
 
   it("arrive with every file they import, also through a relative path", () => {
-    /** The item, and everything of ours that shadcn installs with it. */
-    const closure = (name: string, seen = new Set<string>()): Set<string> => {
-      if (seen.has(name)) return seen
-      seen.add(name)
-      for (const dep of items.get(name)?.registryDependencies ?? []) if (dep.startsWith("@personal-ui/")) closure(dep.replace("@personal-ui/", ""), seen)
-      return seen
-    }
     const missing: string[] = []
     for (const item of registry.items) {
       const arrives = new Set([...closure(item.name)].flatMap((name) => sources(items.get(name)!)))
@@ -51,6 +52,55 @@ describe("the files an app receives", () => {
       }
     }
     expect(missing).toEqual([])
+  })
+})
+
+describe("our own shared files", () => {
+  const owners = registry.items.filter((i) => i.type === "registry:ui" || i.type === "registry:hook")
+
+  it("are each delivered by one item, and no file by two", () => {
+    const files = registry.items.flatMap((i) => (i.files ?? []).map((f) => f.path))
+    expect(files.filter((f, n) => files.indexOf(f) !== n)).toEqual([])
+    expect(owners.map((i) => i.name)).toEqual(["command", "scroll-area", "slider", "tabs", "use-element-width", "use-mobile", "use-modal-guard"])
+    expect(items.get("app-providers")?.files?.map((f) => f.path)).toContain("src/components/ui/sonner.tsx")
+    expect(files.filter((f) => f.startsWith("src/hooks/")).sort()).toEqual(fs.readdirSync("src/hooks").map((f) => `src/hooks/${f}`).sort())
+  })
+
+  it("arrive as they are here, in public/r too", () => {
+    for (const { name, files } of owners) {
+      expect(files, name).toHaveLength(1)
+      const built = `public/r/${name}.json` // Not tracked: there only after a registry build.
+      if (fs.existsSync(built)) expect((JSON.parse(read(built)) as { files: { content: string }[] }).files[0].content, name).toBe(read(files![0].path))
+    }
+  })
+
+  it("come with every item that uses them, also through a primitive such as sidebar", () => {
+    const missing: string[] = []
+    /** Follows primitives and hooks the way an app's imports do. */
+    const needs = (file: string, seen = new Set<string>()): Set<string> => {
+      for (const { spec } of modules(file)) {
+        const target = [".ts", ".tsx"].map((end) => spec.replace("@/", "src/") + end).find((f) => /^src\/(hooks|components\/ui)\//.test(f) && fs.existsSync(f))
+        if (target && !seen.has(target)) needs(target, seen.add(target))
+      }
+      return seen
+    }
+    const ownerOf = new Map(registry.items.flatMap((i) => (i.files ?? []).map((f) => [f.path, i.name] as const)))
+    for (const item of registry.items) {
+      const arrives = closure(item.name)
+      for (const file of sources(item).filter((f) => f.startsWith("src/"))) for (const need of needs(file)) if (ownerOf.has(need) && !arrives.has(ownerOf.get(need)!)) missing.push(`${item.name}: ${need}`)
+    }
+    expect(missing).toEqual([])
+    for (const id of ["site-header", "sidebar-07", "data-table"]) expect([...closure(id)], id).toContain("use-mobile")
+  })
+
+  it("bring what they import, and never the theme: a primitive leaves the app's stylesheet alone", () => {
+    for (const { name } of owners) expect([...closure(name)], name).not.toContain("calm-theme")
+    expect(items.get("command")?.registryDependencies).toEqual(expect.arrayContaining(["dialog", "input-group"]))
+    expect(items.get("command")?.dependencies?.some((d) => d.startsWith("cmdk@"))).toBe(true)
+  })
+
+  it("depend on shadcn's use-mobile, which its sidebar brings to the same path: so ours is written last", () => {
+    expect(items.get("use-mobile")?.registryDependencies).toEqual(["use-mobile"])
   })
 })
 

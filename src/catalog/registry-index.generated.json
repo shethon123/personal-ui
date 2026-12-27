@@ -241,6 +241,7 @@
         "requires": [],
         "ships": [
           "src/hooks/use-element-width.ts",
+          "src/hooks/use-mobile.ts",
           "src/hooks/use-modal-guard.ts"
         ]
       },
@@ -259,6 +260,11 @@
           "path": "src/hooks/use-element-width.ts",
           "type": "registry:hook",
           "lines": 18
+        },
+        {
+          "path": "src/hooks/use-mobile.ts",
+          "type": "registry:hook",
+          "lines": 19
         },
         {
           "path": "src/hooks/use-modal-guard.ts",
@@ -626,11 +632,12 @@
           "chart",
           "select",
           "skeleton",
-          "toggle-group",
-          "use-mobile"
+          "toggle-group"
         ],
         "requires": [],
-        "ships": []
+        "ships": [
+          "src/hooks/use-mobile.ts"
+        ]
       },
       "files": [
         {
@@ -647,6 +654,11 @@
           "path": "src/registry/components/chart-area-interactive/index.ts",
           "type": "registry:component",
           "lines": 3
+        },
+        {
+          "path": "src/hooks/use-mobile.ts",
+          "type": "registry:hook",
+          "lines": 19
         }
       ],
       "install": {
@@ -2427,7 +2439,9 @@
           "sidebar-nav",
           "site-header"
         ],
-        "ships": []
+        "ships": [
+          "src/hooks/use-mobile.ts"
+        ]
       },
       "files": [
         {
@@ -2449,6 +2463,11 @@
           "path": "src/registry/blocks/dashboard-01/index.ts",
           "type": "registry:component",
           "lines": 15
+        },
+        {
+          "path": "src/hooks/use-mobile.ts",
+          "type": "registry:hook",
+          "lines": 19
         }
       ],
       "install": {
@@ -2901,13 +2920,14 @@
           "label",
           "select",
           "skeleton",
-          "table",
-          "use-mobile"
+          "table"
         ],
         "requires": [
           "menu-actions"
         ],
-        "ships": []
+        "ships": [
+          "src/hooks/use-mobile.ts"
+        ]
       },
       "files": [
         {
@@ -2919,6 +2939,11 @@
           "path": "src/registry/components/data-table/index.ts",
           "type": "registry:component",
           "lines": 2
+        },
+        {
+          "path": "src/hooks/use-mobile.ts",
+          "type": "registry:hook",
+          "lines": 19
         }
       ],
       "install": {
@@ -7176,7 +7201,9 @@
           "sidebar"
         ],
         "requires": [],
-        "ships": []
+        "ships": [
+          "src/hooks/use-mobile.ts"
+        ]
       },
       "files": [
         {
@@ -7193,6 +7220,11 @@
           "path": "src/registry/components/nav-collapsible/nav-collapsible.tsx",
           "type": "registry:component",
           "lines": 64
+        },
+        {
+          "path": "src/hooks/use-mobile.ts",
+          "type": "registry:hook",
+          "lines": 19
         }
       ],
       "install": {
@@ -7327,7 +7359,9 @@
         "requires": [
           "menu-actions"
         ],
-        "ships": []
+        "ships": [
+          "src/hooks/use-mobile.ts"
+        ]
       },
       "files": [
         {
@@ -7339,6 +7373,11 @@
           "path": "src/registry/components/nav-documents/nav-documents.tsx",
           "type": "registry:component",
           "lines": 85
+        },
+        {
+          "path": "src/hooks/use-mobile.ts",
+          "type": "registry:hook",
+          "lines": 19
         }
       ],
       "install": {
@@ -7445,7 +7484,9 @@
         "requires": [
           "menu-actions"
         ],
-        "ships": []
+        "ships": [
+          "src/hooks/use-mobile.ts"
+        ]
       },
       "files": [
         {
@@ -7457,6 +7498,11 @@
           "path": "src/registry/components/nav-user/nav-user.tsx",
           "type": "registry:component",
           "lines": 89
+        },
+        {
+          "path": "src/hooks/use-mobile.ts",
+          "type": "registry:hook",
+          "lines": 19
         }
       ],
       "install": {
@@ -8833,7 +8879,9 @@
           "nav-user",
           "team-switcher"
         ],
-        "ships": []
+        "ships": [
+          "src/hooks/use-mobile.ts"
+        ]
       },
       "files": [
         {
@@ -8855,6 +8903,11 @@
           "path": "src/registry/blocks/sidebar-07/sidebar-layout.tsx",
           "type": "registry:component",
           "lines": 64
+        },
+        {
+          "path": "src/hooks/use-mobile.ts",
+          "type": "registry:hook",
+          "lines": 19
         }
       ],
       "install": {
@@ -9022,7 +9075,9 @@
           "sidebar"
         ],
         "requires": [],
-        "ships": []
+        "ships": [
+          "src/hooks/use-mobile.ts"
+        ]
       },
       "files": [
         {
@@ -9049,6 +9104,11 @@
           "path": "src/registry/components/sidebar-nav/sidebar-nav-types.ts",
           "type": "registry:component",
           "lines": 11
+        },
+        {
+          "path": "src/hooks/use-mobile.ts",
+          "type": "registry:hook",
+          "lines": 19
         }
       ],
       "install": {
@@ -9123,7 +9183,9 @@
           "sidebar"
         ],
         "requires": [],
-        "ships": []
+        "ships": [
+          "src/hooks/use-mobile.ts"
+        ]
       },
       "files": [
         {
@@ -9135,6 +9197,11 @@
           "path": "src/registry/components/site-header/site-header.tsx",
           "type": "registry:component",
           "lines": 28
+        },
+        {
+          "path": "src/hooks/use-mobile.ts",
+          "type": "registry:hook",
+          "lines": 19
         }
       ],
       "install": {
@@ -10306,7 +10373,9 @@
           "sidebar"
         ],
         "requires": [],
-        "ships": []
+        "ships": [
+          "src/hooks/use-mobile.ts"
+        ]
       },
       "files": [
         {
@@ -10323,6 +10392,11 @@
           "path": "src/registry/components/team-switcher/team-switcher.tsx",
           "type": "registry:component",
           "lines": 107
+        },
+        {
+          "path": "src/hooks/use-mobile.ts",
+          "type": "registry:hook",
+          "lines": 19
         }
       ],
       "install": {
@@ -10952,11 +11026,12 @@
         ],
         "shadcn": [
           "button",
-          "resizable",
-          "use-mobile"
+          "resizable"
         ],
         "requires": [],
-        "ships": []
+        "ships": [
+          "src/hooks/use-mobile.ts"
+        ]
       },
       "files": [
         {
@@ -10973,6 +11048,11 @@
           "path": "src/registry/layouts/workspace-split-01/workspace-split.tsx",
           "type": "registry:component",
           "lines": 147
+        },
+        {
+          "path": "src/hooks/use-mobile.ts",
+          "type": "registry:hook",
+          "lines": 19
         }
       ],
       "install": {
@@ -11051,6 +11131,9 @@
         }
       ],
       "install": {
+        "names": [
+          "alert-dialog"
+        ],
         "command": "npx shadcn@4.24.1 add alert-dialog",
         "url": ""
       }
@@ -11118,6 +11201,9 @@
         }
       ],
       "install": {
+        "names": [
+          "avatar"
+        ],
         "command": "npx shadcn@4.24.1 add avatar",
         "url": ""
       }
@@ -11180,6 +11266,9 @@
         }
       ],
       "install": {
+        "names": [
+          "badge"
+        ],
         "command": "npx shadcn@4.24.1 add badge",
         "url": ""
       }
@@ -11245,6 +11334,9 @@
         }
       ],
       "install": {
+        "names": [
+          "breadcrumb"
+        ],
         "command": "npx shadcn@4.24.1 add breadcrumb",
         "url": ""
       }
@@ -11309,6 +11401,9 @@
         }
       ],
       "install": {
+        "names": [
+          "button"
+        ],
         "command": "npx shadcn@4.24.1 add button",
         "url": ""
       }
@@ -11376,6 +11471,9 @@
         }
       ],
       "install": {
+        "names": [
+          "card"
+        ],
         "command": "npx shadcn@4.24.1 add card",
         "url": ""
       }
@@ -11445,6 +11543,9 @@
         }
       ],
       "install": {
+        "names": [
+          "chart"
+        ],
         "command": "npx shadcn@4.24.1 add chart",
         "url": ""
       }
@@ -11507,6 +11608,9 @@
         }
       ],
       "install": {
+        "names": [
+          "checkbox"
+        ],
         "command": "npx shadcn@4.24.1 add checkbox",
         "url": ""
       }
@@ -11569,6 +11673,9 @@
         }
       ],
       "install": {
+        "names": [
+          "collapsible"
+        ],
         "command": "npx shadcn@4.24.1 add collapsible",
         "url": ""
       }
@@ -11643,7 +11750,10 @@
         }
       ],
       "install": {
-        "command": "Already in this project: customized, do not overwrite with `shadcn add`",
+        "names": [
+          "@personal-ui/command"
+        ],
+        "command": "npx shadcn@4.24.1 add @personal-ui/command",
         "url": ""
       }
     },
@@ -11717,6 +11827,9 @@
         }
       ],
       "install": {
+        "names": [
+          "context-menu"
+        ],
         "command": "npx shadcn@4.24.1 add context-menu",
         "url": ""
       }
@@ -11788,6 +11901,9 @@
         }
       ],
       "install": {
+        "names": [
+          "dialog"
+        ],
         "command": "npx shadcn@4.24.1 add dialog",
         "url": ""
       }
@@ -11858,6 +11974,9 @@
         }
       ],
       "install": {
+        "names": [
+          "drawer"
+        ],
         "command": "npx shadcn@4.24.1 add drawer",
         "url": ""
       }
@@ -11934,6 +12053,9 @@
         }
       ],
       "install": {
+        "names": [
+          "dropdown-menu"
+        ],
         "command": "npx shadcn@4.24.1 add dropdown-menu",
         "url": ""
       }
@@ -12007,6 +12129,9 @@
         }
       ],
       "install": {
+        "names": [
+          "field"
+        ],
         "command": "npx shadcn@4.24.1 add field",
         "url": ""
       }
@@ -12070,6 +12195,9 @@
         }
       ],
       "install": {
+        "names": [
+          "input"
+        ],
         "command": "npx shadcn@4.24.1 add input",
         "url": ""
       }
@@ -12142,6 +12270,9 @@
         }
       ],
       "install": {
+        "names": [
+          "input-group"
+        ],
         "command": "npx shadcn@4.24.1 add input-group",
         "url": ""
       }
@@ -12199,6 +12330,9 @@
         }
       ],
       "install": {
+        "names": [
+          "label"
+        ],
         "command": "npx shadcn@4.24.1 add label",
         "url": ""
       }
@@ -12266,6 +12400,9 @@
         }
       ],
       "install": {
+        "names": [
+          "popover"
+        ],
         "command": "npx shadcn@4.24.1 add popover",
         "url": ""
       }
@@ -12330,6 +12467,9 @@
         }
       ],
       "install": {
+        "names": [
+          "progress"
+        ],
         "command": "npx shadcn@4.24.1 add progress",
         "url": ""
       }
@@ -12393,6 +12533,9 @@
         }
       ],
       "install": {
+        "names": [
+          "radio-group"
+        ],
         "command": "npx shadcn@4.24.1 add radio-group",
         "url": ""
       }
@@ -12456,6 +12599,9 @@
         }
       ],
       "install": {
+        "names": [
+          "resizable"
+        ],
         "command": "npx shadcn@4.24.1 add resizable",
         "url": ""
       }
@@ -12466,7 +12612,7 @@
       "category": "panels-containers",
       "kind": "primitive",
       "level": "primitive",
-      "purpose": "Scrollable region with themed scrollbars.",
+      "purpose": "Scrollable region with themed scrollbars (customized).",
       "scenarios": [
         "long lists",
         "log panels"
@@ -12474,7 +12620,7 @@
       "states": [
         "default"
       ],
-      "summary": "Scrollable region with themed scrollbars.",
+      "summary": "Scrollable region with themed scrollbars (customized).",
       "previews": [
         {
           "label": "Default",
@@ -12495,9 +12641,9 @@
       ],
       "status": "approved",
       "version": "base-nova",
-      "source": "shadcn/ui",
+      "source": "shadcn/ui (customized)",
       "license": "MIT",
-      "customized": false,
+      "customized": true,
       "exports": [
         "ScrollArea",
         "ScrollBar"
@@ -12516,7 +12662,10 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@4.24.1 add scroll-area",
+        "names": [
+          "@personal-ui/scroll-area"
+        ],
+        "command": "npx shadcn@4.24.1 add @personal-ui/scroll-area",
         "url": ""
       }
     },
@@ -12587,6 +12736,9 @@
         }
       ],
       "install": {
+        "names": [
+          "select"
+        ],
         "command": "npx shadcn@4.24.1 add select",
         "url": ""
       }
@@ -12646,6 +12798,9 @@
         }
       ],
       "install": {
+        "names": [
+          "separator"
+        ],
         "command": "npx shadcn@4.24.1 add separator",
         "url": ""
       }
@@ -12715,6 +12870,9 @@
         }
       ],
       "install": {
+        "names": [
+          "sheet"
+        ],
         "command": "npx shadcn@4.24.1 add sheet",
         "url": ""
       }
@@ -12793,21 +12951,31 @@
           "separator",
           "sheet",
           "skeleton",
-          "tooltip",
-          "use-mobile"
+          "tooltip"
         ],
         "requires": [],
-        "ships": []
+        "ships": [
+          "src/hooks/use-mobile.ts"
+        ]
       },
       "files": [
         {
           "path": "src/components/ui/sidebar.tsx",
           "type": "registry:ui",
           "lines": 722
+        },
+        {
+          "path": "src/hooks/use-mobile.ts",
+          "type": "registry:hook",
+          "lines": 19
         }
       ],
       "install": {
-        "command": "npx shadcn@4.24.1 add sidebar",
+        "names": [
+          "sidebar",
+          "@personal-ui/use-mobile"
+        ],
+        "command": "npx shadcn@4.24.1 add sidebar @personal-ui/use-mobile",
         "url": ""
       }
     },
@@ -12866,6 +13034,9 @@
         }
       ],
       "install": {
+        "names": [
+          "skeleton"
+        ],
         "command": "npx shadcn@4.24.1 add skeleton",
         "url": ""
       }
@@ -12926,7 +13097,10 @@
         }
       ],
       "install": {
-        "command": "Already in this project: customized, do not overwrite with `shadcn add`",
+        "names": [
+          "@personal-ui/slider"
+        ],
+        "command": "npx shadcn@4.24.1 add @personal-ui/slider",
         "url": ""
       }
     },
@@ -12987,7 +13161,10 @@
         }
       ],
       "install": {
-        "command": "Already in this project: customized, do not overwrite with `shadcn add`",
+        "names": [
+          "@personal-ui/app-providers"
+        ],
+        "command": "npx shadcn@4.24.1 add @personal-ui/app-providers",
         "url": ""
       }
     },
@@ -13048,6 +13225,9 @@
         }
       ],
       "install": {
+        "names": [
+          "switch"
+        ],
         "command": "npx shadcn@4.24.1 add switch",
         "url": ""
       }
@@ -13115,6 +13295,9 @@
         }
       ],
       "install": {
+        "names": [
+          "table"
+        ],
         "command": "npx shadcn@4.24.1 add table",
         "url": ""
       }
@@ -13125,7 +13308,7 @@
       "category": "navigation",
       "kind": "primitive",
       "level": "primitive",
-      "purpose": "Switch between related views in place.",
+      "purpose": "Switch between related views in place (customized).",
       "scenarios": [
         "settings sections",
         "detail views"
@@ -13135,7 +13318,7 @@
         "disabled",
         "selected"
       ],
-      "summary": "Switch between related views in place.",
+      "summary": "Switch between related views in place (customized).",
       "previews": [
         {
           "label": "Default",
@@ -13156,9 +13339,9 @@
       ],
       "status": "approved",
       "version": "base-nova",
-      "source": "shadcn/ui",
+      "source": "shadcn/ui (customized)",
       "license": "MIT",
-      "customized": false,
+      "customized": true,
       "exports": [
         "Tabs",
         "TabsContent",
@@ -13180,7 +13363,10 @@
         }
       ],
       "install": {
-        "command": "npx shadcn@4.24.1 add tabs",
+        "names": [
+          "@personal-ui/tabs"
+        ],
+        "command": "npx shadcn@4.24.1 add @personal-ui/tabs",
         "url": ""
       }
     },
@@ -13241,6 +13427,9 @@
         }
       ],
       "install": {
+        "names": [
+          "textarea"
+        ],
         "command": "npx shadcn@4.24.1 add textarea",
         "url": ""
       }
@@ -13303,6 +13492,9 @@
         }
       ],
       "install": {
+        "names": [
+          "toggle"
+        ],
         "command": "npx shadcn@4.24.1 add toggle",
         "url": ""
       }
@@ -13367,6 +13559,9 @@
         }
       ],
       "install": {
+        "names": [
+          "toggle-group"
+        ],
         "command": "npx shadcn@4.24.1 add toggle-group",
         "url": ""
       }
@@ -13430,6 +13625,9 @@
         }
       ],
       "install": {
+        "names": [
+          "tooltip"
+        ],
         "command": "npx shadcn@4.24.1 add tooltip",
         "url": ""
       }
@@ -16544,7 +16742,7 @@
     {
       "key": 429,
       "id": "semantic-tokens",
-      "item": "parameter-panel",
+      "item": "slider",
       "status": "warn",
       "detail": "src/components/ui/slider.tsx: hardcoded colour \"bg-white\"; use semantic tokens"
     },
@@ -17145,1497 +17343,1504 @@
     },
     {
       "key": 515,
-      "id": "imports-resolve",
-      "item": "path-input",
+      "id": "semantic-tokens",
+      "item": "parameter-panel",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 516,
+      "id": "imports-resolve",
+      "item": "path-input",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 517,
       "id": "semantic-tokens",
       "item": "path-input",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 517,
+      "key": 518,
       "id": "imports-resolve",
       "item": "section-cards",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 518,
-      "id": "semantic-tokens",
-      "item": "section-cards",
-      "status": "pass",
-      "detail": "no hardcoded colours"
     },
     {
       "key": 519,
-      "id": "imports-resolve",
-      "item": "segmented-control",
+      "id": "semantic-tokens",
+      "item": "section-cards",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 520,
+      "id": "imports-resolve",
+      "item": "segmented-control",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 521,
       "id": "semantic-tokens",
       "item": "segmented-control",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 521,
+      "key": 522,
       "id": "imports-resolve",
       "item": "settings-section",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 522,
-      "id": "semantic-tokens",
-      "item": "settings-section",
-      "status": "pass",
-      "detail": "no hardcoded colours"
     },
     {
       "key": 523,
-      "id": "imports-resolve",
-      "item": "sidebar-07",
+      "id": "semantic-tokens",
+      "item": "settings-section",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 524,
+      "id": "imports-resolve",
+      "item": "sidebar-07",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 525,
       "id": "semantic-tokens",
       "item": "sidebar-07",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 525,
+      "key": 526,
       "id": "imports-resolve",
       "item": "sidebar-nav",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 526,
-      "id": "semantic-tokens",
-      "item": "sidebar-nav",
-      "status": "pass",
-      "detail": "no hardcoded colours"
     },
     {
       "key": 527,
-      "id": "imports-resolve",
-      "item": "site-header",
+      "id": "semantic-tokens",
+      "item": "sidebar-nav",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 528,
+      "id": "imports-resolve",
+      "item": "site-header",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 529,
       "id": "semantic-tokens",
       "item": "site-header",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 529,
+      "key": 530,
       "id": "imports-resolve",
       "item": "sort-selector",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 530,
-      "id": "semantic-tokens",
-      "item": "sort-selector",
-      "status": "pass",
-      "detail": "no hardcoded colours"
     },
     {
       "key": 531,
-      "id": "imports-resolve",
-      "item": "sortable-header",
+      "id": "semantic-tokens",
+      "item": "sort-selector",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 532,
+      "id": "imports-resolve",
+      "item": "sortable-header",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 533,
       "id": "semantic-tokens",
       "item": "sortable-header",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 533,
+      "key": 534,
       "id": "imports-resolve",
       "item": "sparkline",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 534,
-      "id": "semantic-tokens",
-      "item": "sparkline",
-      "status": "pass",
-      "detail": "no hardcoded colours"
     },
     {
       "key": 535,
-      "id": "imports-resolve",
-      "item": "status-bar",
+      "id": "semantic-tokens",
+      "item": "sparkline",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 536,
+      "id": "imports-resolve",
+      "item": "status-bar",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 537,
       "id": "semantic-tokens",
       "item": "status-bar",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 537,
+      "key": 538,
       "id": "imports-resolve",
       "item": "status-indicator",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 538,
-      "id": "semantic-tokens",
-      "item": "status-indicator",
-      "status": "pass",
-      "detail": "no hardcoded colours"
     },
     {
       "key": 539,
-      "id": "imports-resolve",
-      "item": "table-pagination",
+      "id": "semantic-tokens",
+      "item": "status-indicator",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 540,
+      "id": "imports-resolve",
+      "item": "table-pagination",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 541,
       "id": "semantic-tokens",
       "item": "table-pagination",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 541,
+      "key": 542,
       "id": "imports-resolve",
       "item": "tag-input",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 542,
-      "id": "semantic-tokens",
-      "item": "tag-input",
-      "status": "pass",
-      "detail": "no hardcoded colours"
     },
     {
       "key": 543,
-      "id": "imports-resolve",
-      "item": "task-progress",
+      "id": "semantic-tokens",
+      "item": "tag-input",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 544,
+      "id": "imports-resolve",
+      "item": "task-progress",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 545,
       "id": "semantic-tokens",
       "item": "task-progress",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 545,
+      "key": 546,
       "id": "imports-resolve",
       "item": "team-switcher",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 546,
-      "id": "semantic-tokens",
-      "item": "team-switcher",
-      "status": "pass",
-      "detail": "no hardcoded colours"
     },
     {
       "key": 547,
-      "id": "imports-resolve",
-      "item": "tree-view",
+      "id": "semantic-tokens",
+      "item": "team-switcher",
       "status": "pass",
-      "detail": "all imports resolve; renderer-compatible and self-contained"
+      "detail": "no hardcoded colours"
     },
     {
       "key": 548,
+      "id": "imports-resolve",
+      "item": "tree-view",
+      "status": "pass",
+      "detail": "all imports resolve; renderer-compatible and self-contained"
+    },
+    {
+      "key": 549,
       "id": "semantic-tokens",
       "item": "tree-view",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 549,
+      "key": 550,
       "id": "imports-resolve",
       "item": "workspace-frame-01",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
-    },
-    {
-      "key": 550,
-      "id": "semantic-tokens",
-      "item": "workspace-frame-01",
-      "status": "pass",
-      "detail": "no hardcoded colours"
     },
     {
       "key": 551,
+      "id": "semantic-tokens",
+      "item": "workspace-frame-01",
+      "status": "pass",
+      "detail": "no hardcoded colours"
+    },
+    {
+      "key": 552,
       "id": "imports-resolve",
       "item": "workspace-split-01",
       "status": "pass",
       "detail": "all imports resolve; renderer-compatible and self-contained"
     },
     {
-      "key": 552,
+      "key": 553,
       "id": "semantic-tokens",
       "item": "workspace-split-01",
       "status": "pass",
       "detail": "no hardcoded colours"
     },
     {
-      "key": 553,
+      "key": 554,
       "id": "unique-filenames",
       "item": "app-frame-01",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 554,
+      "key": 555,
       "id": "unique-filenames",
       "item": "app-toolbar",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 555,
+      "key": 556,
       "id": "unique-filenames",
       "item": "chart-area-interactive",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 556,
+      "key": 557,
       "id": "unique-filenames",
       "item": "code-viewer",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 557,
+      "key": 558,
       "id": "unique-filenames",
       "item": "column-visibility",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 558,
+      "key": 559,
       "id": "unique-filenames",
       "item": "command-palette",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 559,
+      "key": 560,
       "id": "unique-filenames",
       "item": "command-stage-01",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 560,
+      "key": 561,
       "id": "unique-filenames",
       "item": "confirm-dialog",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 561,
+      "key": 562,
       "id": "unique-filenames",
       "item": "copy-button",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 562,
+      "key": 563,
       "id": "unique-filenames",
       "item": "create-combobox",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 563,
+      "key": 564,
       "id": "unique-filenames",
       "item": "dashboard-01",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 564,
+      "key": 565,
       "id": "unique-filenames",
       "item": "data-chart",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 565,
+      "key": 566,
       "id": "unique-filenames",
       "item": "data-table",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 566,
+      "key": 567,
       "id": "unique-filenames",
       "item": "data-view-01",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 567,
+      "key": 568,
       "id": "unique-filenames",
       "item": "date-field",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 568,
+      "key": 569,
       "id": "unique-filenames",
       "item": "date-range-field",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 569,
+      "key": 570,
       "id": "unique-filenames",
       "item": "desktop-01",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 570,
+      "key": 571,
       "id": "unique-filenames",
       "item": "desktop-adapter",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 571,
+      "key": 572,
       "id": "unique-filenames",
       "item": "editable-table",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 572,
+      "key": 573,
       "id": "unique-filenames",
       "item": "empty-state",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 573,
+      "key": 574,
       "id": "unique-filenames",
       "item": "error-panel",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 574,
+      "key": 575,
       "id": "unique-filenames",
       "item": "feedback-01",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 575,
+      "key": 576,
       "id": "unique-filenames",
       "item": "file-upload",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 576,
+      "key": 577,
       "id": "unique-filenames",
       "item": "filter-bar",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 577,
+      "key": 578,
       "id": "unique-filenames",
       "item": "filter-chips",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 578,
+      "key": 579,
       "id": "unique-filenames",
       "item": "forms-01",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 579,
+      "key": 580,
       "id": "unique-filenames",
       "item": "highlighted-text",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 580,
+      "key": 581,
       "id": "unique-filenames",
       "item": "inline-message",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 581,
+      "key": 582,
       "id": "unique-filenames",
       "item": "inspector-panel",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 582,
+      "key": 583,
       "id": "unique-filenames",
       "item": "key-value-editor",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 583,
+      "key": 584,
       "id": "unique-filenames",
       "item": "key-value-list",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 584,
+      "key": 585,
       "id": "unique-filenames",
       "item": "log-panel",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 585,
+      "key": 586,
       "id": "unique-filenames",
       "item": "long-text",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 586,
+      "key": 587,
       "id": "unique-filenames",
       "item": "master-detail-01",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 587,
+      "key": 588,
       "id": "unique-filenames",
       "item": "menu-actions",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 588,
+      "key": 589,
       "id": "unique-filenames",
       "item": "metric-comparison",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 589,
+      "key": 590,
       "id": "unique-filenames",
       "item": "metric-strip",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 590,
+      "key": 591,
       "id": "unique-filenames",
       "item": "nav-collapsible",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 591,
+      "key": 592,
       "id": "unique-filenames",
       "item": "nav-documents",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 592,
+      "key": 593,
       "id": "unique-filenames",
       "item": "nav-user",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 593,
+      "key": 594,
       "id": "unique-filenames",
       "item": "number-input",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 594,
+      "key": 595,
       "id": "unique-filenames",
       "item": "page-header",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 595,
+      "key": 596,
       "id": "unique-filenames",
       "item": "parameter-panel",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 596,
+      "key": 597,
       "id": "unique-filenames",
       "item": "path-input",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 597,
+      "key": 598,
       "id": "unique-filenames",
       "item": "section-cards",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 598,
+      "key": 599,
       "id": "unique-filenames",
       "item": "segmented-control",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 599,
+      "key": 600,
       "id": "unique-filenames",
       "item": "settings-section",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 600,
+      "key": 601,
       "id": "unique-filenames",
       "item": "sidebar-07",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 601,
+      "key": 602,
       "id": "unique-filenames",
       "item": "sidebar-nav",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 602,
+      "key": 603,
       "id": "unique-filenames",
       "item": "site-header",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 603,
+      "key": 604,
       "id": "unique-filenames",
       "item": "sort-selector",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 604,
+      "key": 605,
       "id": "unique-filenames",
       "item": "sortable-header",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 605,
+      "key": 606,
       "id": "unique-filenames",
       "item": "sparkline",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 606,
+      "key": 607,
       "id": "unique-filenames",
       "item": "status-bar",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 607,
+      "key": 608,
       "id": "unique-filenames",
       "item": "status-indicator",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 608,
+      "key": 609,
       "id": "unique-filenames",
       "item": "table-pagination",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 609,
+      "key": 610,
       "id": "unique-filenames",
       "item": "tag-input",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 610,
+      "key": 611,
       "id": "unique-filenames",
       "item": "task-progress",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 611,
+      "key": 612,
       "id": "unique-filenames",
       "item": "team-switcher",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 612,
+      "key": 613,
       "id": "unique-filenames",
       "item": "tree-view",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 613,
+      "key": 614,
       "id": "unique-filenames",
       "item": "workspace-frame-01",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 614,
+      "key": 615,
       "id": "unique-filenames",
       "item": "workspace-split-01",
       "status": "pass",
       "detail": "file names are unique across items"
     },
     {
-      "key": 615,
+      "key": 616,
       "id": "tests",
       "item": null,
       "status": "warn",
       "detail": "the registry tooling has unit tests (npm test); UI components are verified by hand in a browser, not by an automated suite (see docs/design/system.md)"
     },
     {
-      "key": 616,
+      "key": 617,
       "id": "category-valid",
       "item": "alert-dialog",
       "status": "pass",
       "detail": "category \"overlays\""
     },
     {
-      "key": 617,
+      "key": 618,
       "id": "primitive-metadata",
       "item": "alert-dialog",
       "status": "pass",
       "detail": "catalogued"
-    },
-    {
-      "key": 618,
-      "id": "story-coverage",
-      "item": "alert-dialog",
-      "status": "pass",
-      "detail": "has a preview story"
     },
     {
       "key": 619,
-      "id": "category-valid",
-      "item": "avatar",
+      "id": "story-coverage",
+      "item": "alert-dialog",
       "status": "pass",
-      "detail": "category \"data-display\""
+      "detail": "has a preview story"
     },
     {
       "key": 620,
+      "id": "category-valid",
+      "item": "avatar",
+      "status": "pass",
+      "detail": "category \"data-display\""
+    },
+    {
+      "key": 621,
       "id": "primitive-metadata",
       "item": "avatar",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 621,
+      "key": 622,
       "id": "story-coverage",
       "item": "avatar",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 622,
+      "key": 623,
       "id": "category-valid",
       "item": "badge",
       "status": "pass",
       "detail": "category \"data-display\""
     },
     {
-      "key": 623,
+      "key": 624,
       "id": "primitive-metadata",
       "item": "badge",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 624,
+      "key": 625,
       "id": "story-coverage",
       "item": "badge",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 625,
+      "key": 626,
       "id": "category-valid",
       "item": "breadcrumb",
       "status": "pass",
       "detail": "category \"navigation\""
     },
     {
-      "key": 626,
+      "key": 627,
       "id": "primitive-metadata",
       "item": "breadcrumb",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 627,
+      "key": 628,
       "id": "story-coverage",
       "item": "breadcrumb",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 628,
+      "key": 629,
       "id": "category-valid",
       "item": "button",
       "status": "pass",
       "detail": "category \"actions\""
     },
     {
-      "key": 629,
+      "key": 630,
       "id": "primitive-metadata",
       "item": "button",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 630,
+      "key": 631,
       "id": "story-coverage",
       "item": "button",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 631,
+      "key": 632,
       "id": "category-valid",
       "item": "card",
       "status": "pass",
       "detail": "category \"panels-containers\""
     },
     {
-      "key": 632,
+      "key": 633,
       "id": "primitive-metadata",
       "item": "card",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 633,
+      "key": 634,
       "id": "story-coverage",
       "item": "card",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 634,
+      "key": 635,
       "id": "category-valid",
       "item": "chart",
       "status": "pass",
       "detail": "category \"charts\""
     },
     {
-      "key": 635,
+      "key": 636,
       "id": "primitive-metadata",
       "item": "chart",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 636,
+      "key": 637,
       "id": "story-coverage",
       "item": "chart",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 637,
+      "key": 638,
       "id": "category-valid",
       "item": "checkbox",
       "status": "pass",
       "detail": "category \"selection\""
     },
     {
-      "key": 638,
+      "key": 639,
       "id": "primitive-metadata",
       "item": "checkbox",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 639,
+      "key": 640,
       "id": "story-coverage",
       "item": "checkbox",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 640,
+      "key": 641,
       "id": "category-valid",
       "item": "collapsible",
       "status": "pass",
       "detail": "category \"panels-containers\""
     },
     {
-      "key": 641,
+      "key": 642,
       "id": "primitive-metadata",
       "item": "collapsible",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 642,
+      "key": 643,
       "id": "story-coverage",
       "item": "collapsible",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 643,
+      "key": 644,
       "id": "category-valid",
       "item": "command",
       "status": "pass",
       "detail": "category \"search-filtering\""
     },
     {
-      "key": 644,
+      "key": 645,
       "id": "primitive-metadata",
       "item": "command",
       "status": "pass",
       "detail": "catalogued"
-    },
-    {
-      "key": 645,
-      "id": "story-coverage",
-      "item": "command",
-      "status": "pass",
-      "detail": "has a preview story"
     },
     {
       "key": 646,
-      "id": "category-valid",
-      "item": "context-menu",
+      "id": "story-coverage",
+      "item": "command",
       "status": "pass",
-      "detail": "category \"overlays\""
+      "detail": "has a preview story"
     },
     {
       "key": 647,
-      "id": "primitive-metadata",
+      "id": "category-valid",
       "item": "context-menu",
       "status": "pass",
-      "detail": "catalogued"
+      "detail": "category \"overlays\""
     },
     {
       "key": 648,
+      "id": "primitive-metadata",
+      "item": "context-menu",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 649,
       "id": "story-coverage",
       "item": "context-menu",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 649,
+      "key": 650,
       "id": "category-valid",
       "item": "dialog",
       "status": "pass",
       "detail": "category \"overlays\""
-    },
-    {
-      "key": 650,
-      "id": "primitive-metadata",
-      "item": "dialog",
-      "status": "pass",
-      "detail": "catalogued"
     },
     {
       "key": 651,
+      "id": "primitive-metadata",
+      "item": "dialog",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 652,
       "id": "story-coverage",
       "item": "dialog",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 652,
+      "key": 653,
       "id": "category-valid",
       "item": "drawer",
       "status": "pass",
       "detail": "category \"overlays\""
-    },
-    {
-      "key": 653,
-      "id": "primitive-metadata",
-      "item": "drawer",
-      "status": "pass",
-      "detail": "catalogued"
     },
     {
       "key": 654,
+      "id": "primitive-metadata",
+      "item": "drawer",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 655,
       "id": "story-coverage",
       "item": "drawer",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 655,
+      "key": 656,
       "id": "category-valid",
       "item": "dropdown-menu",
       "status": "pass",
       "detail": "category \"overlays\""
-    },
-    {
-      "key": 656,
-      "id": "primitive-metadata",
-      "item": "dropdown-menu",
-      "status": "pass",
-      "detail": "catalogued"
     },
     {
       "key": 657,
+      "id": "primitive-metadata",
+      "item": "dropdown-menu",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 658,
       "id": "story-coverage",
       "item": "dropdown-menu",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 658,
+      "key": 659,
       "id": "category-valid",
       "item": "field",
       "status": "pass",
       "detail": "category \"forms-settings\""
-    },
-    {
-      "key": 659,
-      "id": "primitive-metadata",
-      "item": "field",
-      "status": "pass",
-      "detail": "catalogued"
     },
     {
       "key": 660,
+      "id": "primitive-metadata",
+      "item": "field",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 661,
       "id": "story-coverage",
       "item": "field",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 661,
+      "key": 662,
       "id": "category-valid",
       "item": "input",
       "status": "pass",
       "detail": "category \"inputs\""
     },
     {
-      "key": 662,
+      "key": 663,
       "id": "primitive-metadata",
       "item": "input",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 663,
+      "key": 664,
       "id": "story-coverage",
       "item": "input",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 664,
+      "key": 665,
       "id": "category-valid",
       "item": "input-group",
       "status": "pass",
       "detail": "category \"forms-settings\""
     },
     {
-      "key": 665,
+      "key": 666,
       "id": "primitive-metadata",
       "item": "input-group",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 666,
+      "key": 667,
       "id": "story-coverage",
       "item": "input-group",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 667,
+      "key": 668,
       "id": "category-valid",
       "item": "label",
       "status": "pass",
       "detail": "category \"inputs\""
     },
     {
-      "key": 668,
+      "key": 669,
       "id": "primitive-metadata",
       "item": "label",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 669,
+      "key": 670,
       "id": "story-coverage",
       "item": "label",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 670,
+      "key": 671,
       "id": "category-valid",
       "item": "popover",
       "status": "pass",
       "detail": "category \"overlays\""
     },
     {
-      "key": 671,
+      "key": 672,
       "id": "primitive-metadata",
       "item": "popover",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 672,
+      "key": 673,
       "id": "story-coverage",
       "item": "popover",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 673,
+      "key": 674,
       "id": "category-valid",
       "item": "progress",
       "status": "pass",
       "detail": "category \"feedback-status\""
     },
     {
-      "key": 674,
+      "key": 675,
       "id": "primitive-metadata",
       "item": "progress",
       "status": "pass",
       "detail": "catalogued"
-    },
-    {
-      "key": 675,
-      "id": "story-coverage",
-      "item": "progress",
-      "status": "pass",
-      "detail": "has a preview story"
     },
     {
       "key": 676,
-      "id": "category-valid",
-      "item": "radio-group",
+      "id": "story-coverage",
+      "item": "progress",
       "status": "pass",
-      "detail": "category \"selection\""
+      "detail": "has a preview story"
     },
     {
       "key": 677,
-      "id": "primitive-metadata",
+      "id": "category-valid",
       "item": "radio-group",
       "status": "pass",
-      "detail": "catalogued"
+      "detail": "category \"selection\""
     },
     {
       "key": 678,
+      "id": "primitive-metadata",
+      "item": "radio-group",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 679,
       "id": "story-coverage",
       "item": "radio-group",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 679,
+      "key": 680,
       "id": "category-valid",
       "item": "resizable",
       "status": "pass",
       "detail": "category \"panels-containers\""
-    },
-    {
-      "key": 680,
-      "id": "primitive-metadata",
-      "item": "resizable",
-      "status": "pass",
-      "detail": "catalogued"
     },
     {
       "key": 681,
+      "id": "primitive-metadata",
+      "item": "resizable",
+      "status": "pass",
+      "detail": "catalogued"
+    },
+    {
+      "key": 682,
       "id": "story-coverage",
       "item": "resizable",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 682,
+      "key": 683,
       "id": "category-valid",
       "item": "scroll-area",
       "status": "pass",
       "detail": "category \"panels-containers\""
     },
     {
-      "key": 683,
+      "key": 684,
       "id": "primitive-metadata",
       "item": "scroll-area",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 684,
+      "key": 685,
       "id": "story-coverage",
       "item": "scroll-area",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 685,
+      "key": 686,
       "id": "category-valid",
       "item": "select",
       "status": "pass",
       "detail": "category \"selection\""
     },
     {
-      "key": 686,
+      "key": 687,
       "id": "primitive-metadata",
       "item": "select",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 687,
+      "key": 688,
       "id": "story-coverage",
       "item": "select",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 688,
+      "key": 689,
       "id": "category-valid",
       "item": "separator",
       "status": "pass",
       "detail": "category \"panels-containers\""
     },
     {
-      "key": 689,
+      "key": 690,
       "id": "primitive-metadata",
       "item": "separator",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 690,
+      "key": 691,
       "id": "story-coverage",
       "item": "separator",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 691,
+      "key": 692,
       "id": "category-valid",
       "item": "sheet",
       "status": "pass",
       "detail": "category \"overlays\""
     },
     {
-      "key": 692,
+      "key": 693,
       "id": "primitive-metadata",
       "item": "sheet",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 693,
+      "key": 694,
       "id": "story-coverage",
       "item": "sheet",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 694,
+      "key": 695,
       "id": "category-valid",
       "item": "sidebar",
       "status": "pass",
       "detail": "category \"navigation\""
     },
     {
-      "key": 695,
+      "key": 696,
       "id": "primitive-metadata",
       "item": "sidebar",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 696,
+      "key": 697,
       "id": "story-coverage",
       "item": "sidebar",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 697,
+      "key": 698,
       "id": "category-valid",
       "item": "skeleton",
       "status": "pass",
       "detail": "category \"feedback-status\""
     },
     {
-      "key": 698,
+      "key": 699,
       "id": "primitive-metadata",
       "item": "skeleton",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 699,
+      "key": 700,
       "id": "story-coverage",
       "item": "skeleton",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 700,
+      "key": 701,
       "id": "category-valid",
       "item": "slider",
       "status": "pass",
       "detail": "category \"inputs\""
     },
     {
-      "key": 701,
+      "key": 702,
       "id": "primitive-metadata",
       "item": "slider",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 702,
+      "key": 703,
       "id": "story-coverage",
       "item": "slider",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 703,
+      "key": 704,
       "id": "category-valid",
       "item": "sonner",
       "status": "pass",
       "detail": "category \"feedback-status\""
     },
     {
-      "key": 704,
+      "key": 705,
       "id": "primitive-metadata",
       "item": "sonner",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 705,
+      "key": 706,
       "id": "story-coverage",
       "item": "sonner",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 706,
+      "key": 707,
       "id": "category-valid",
       "item": "switch",
       "status": "pass",
       "detail": "category \"selection\""
     },
     {
-      "key": 707,
+      "key": 708,
       "id": "primitive-metadata",
       "item": "switch",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 708,
+      "key": 709,
       "id": "story-coverage",
       "item": "switch",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 709,
+      "key": 710,
       "id": "category-valid",
       "item": "table",
       "status": "pass",
       "detail": "category \"data-display\""
     },
     {
-      "key": 710,
+      "key": 711,
       "id": "primitive-metadata",
       "item": "table",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 711,
+      "key": 712,
       "id": "story-coverage",
       "item": "table",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 712,
+      "key": 713,
       "id": "category-valid",
       "item": "tabs",
       "status": "pass",
       "detail": "category \"navigation\""
     },
     {
-      "key": 713,
+      "key": 714,
       "id": "primitive-metadata",
       "item": "tabs",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 714,
+      "key": 715,
       "id": "story-coverage",
       "item": "tabs",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 715,
+      "key": 716,
       "id": "category-valid",
       "item": "textarea",
       "status": "pass",
       "detail": "category \"inputs\""
     },
     {
-      "key": 716,
+      "key": 717,
       "id": "primitive-metadata",
       "item": "textarea",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 717,
+      "key": 718,
       "id": "story-coverage",
       "item": "textarea",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 718,
+      "key": 719,
       "id": "category-valid",
       "item": "toggle",
       "status": "pass",
       "detail": "category \"actions\""
     },
     {
-      "key": 719,
+      "key": 720,
       "id": "primitive-metadata",
       "item": "toggle",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 720,
+      "key": 721,
       "id": "story-coverage",
       "item": "toggle",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 721,
+      "key": 722,
       "id": "category-valid",
       "item": "toggle-group",
       "status": "pass",
       "detail": "category \"selection\""
     },
     {
-      "key": 722,
+      "key": 723,
       "id": "primitive-metadata",
       "item": "toggle-group",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 723,
+      "key": 724,
       "id": "story-coverage",
       "item": "toggle-group",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 724,
+      "key": 725,
       "id": "category-valid",
       "item": "tooltip",
       "status": "pass",
       "detail": "category \"overlays\""
     },
     {
-      "key": 725,
+      "key": 726,
       "id": "primitive-metadata",
       "item": "tooltip",
       "status": "pass",
       "detail": "catalogued"
     },
     {
-      "key": 726,
+      "key": 727,
       "id": "story-coverage",
       "item": "tooltip",
       "status": "pass",
       "detail": "has a preview story"
     },
     {
-      "key": 727,
+      "key": 728,
       "id": "pattern",
       "item": "master-detail",
       "status": "pass",
       "detail": "complete, previewed, and made only of approved items"
     },
     {
-      "key": 728,
+      "key": 729,
       "id": "pattern",
       "item": "task-focused",
       "status": "pass",

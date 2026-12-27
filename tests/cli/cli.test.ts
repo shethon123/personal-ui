@@ -544,6 +544,14 @@ describe("components, primitives and collections", () => {
     expect(r.out).toContain("npx shadcn@latest add button")
   })
 
+  it("info names an install that works, and the files of ours that come along", () => {
+    const info = (id: string, customized: boolean, names: string[], ships: string[]) =>
+      formatInfo(doc(id, { level: "primitive", customized, api: {}, dependencies: { npm: [], shadcn: [], requires: [], ships }, install: { command: `npx shadcn add ${names.join(" ")}`, names } }) as never)
+    expect(info("tabs", true, ["@personal-ui/tabs"], [])).toContain(" install tabs   (= npx shadcn add @personal-ui/tabs)")
+    expect(info("sidebar", false, ["sidebar", "@personal-ui/use-mobile"], ["src/hooks/use-mobile.ts"])).toMatch(/ install sidebar {3}\(= npx shadcn add sidebar @personal-ui\/use-mobile\)[^]*Includes our version of: src\/hooks\/use-mobile\.ts\n/)
+    expect(info("sonner", true, ["@personal-ui/app-providers"], [])).toContain(" install app-providers   (= npx shadcn add @personal-ui/app-providers)")
+  })
+
   it("categories reports counts by level", async () => {
     expect((await ui(["categories"], reg())).out).toContain("By level: primitive (2), composite (1)")
   })

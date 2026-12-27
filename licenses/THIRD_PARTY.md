@@ -38,10 +38,10 @@ Modifications applied to every generated file:
   Upstream puts it beside the popup, so the hidden heading stays in the page while the dialog is closed. Also in
   `starters/electron`.
 - `tabs.tsx` (2026-12-23): inactive tabs use `text-muted-foreground` in light too (upstream: `text-foreground/60`, which is
-  4.37:1 on our `muted`, below the 4.5:1 minimum).
+  4.37:1 on our `muted`, below the 4.5:1 minimum). Measured with our colours only: an app with its own must check its own.
 - `src/hooks/use-mobile.ts` (2026-12-23; installed with `sidebar`): reads the media query with `useSyncExternalStore` instead
   of setting state in an effect, so the first render is already right. Same breakpoint and return value. Also in
-  `starters/electron`. Items still install upstream's hook, which works the same after its first render.
+  `starters/electron`.
 
 ---
 

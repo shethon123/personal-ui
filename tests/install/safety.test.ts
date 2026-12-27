@@ -8,17 +8,16 @@ import os from "node:os"
 import path from "node:path"
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest"
 
-import { type Kind, REPO, type Result, serve, sh, start } from "./apps.ts"
-import { css, newApp, write } from "./suite.ts"
+import { type Kind, REPO, type Result, serve, sh, SHADCN, start } from "./apps.ts"
+import { css, isOurs, newApp, USE_MOBILE, write } from "./suite.ts"
 
 const LOCK = ".personal-ui-install.lock"
 const MANIFEST = "personal-ui.manifest.json"
 const windows = process.platform === "win32"
 /** Tests of one group share an app, so they run one after the other; the groups run side by side. */
 const inTurn = { concurrent: false }
-/** Two items with packages of their own. The starter's older use-mobile.ts differs from the catalog's, so data-table replaces it. */
+/** An item with packages of its own. data-table is another. */
 const CHART = ["data-chart"]
-const table = (kind: Kind) => (kind === "starter" ? ["data-table", "--overwrite"] : ["data-table"])
 const pm = (kind: Kind) => (kind === "npm" ? "npm" : "pnpm")
 
 /** A copy of the registry with items that cannot be installed, or that bring one small package each that no app has. */
@@ -103,8 +102,13 @@ async function installed(app: string, ...args: string[]) {
 /** An item is complete when it is recorded, its files exist, and its packages are both asked for and there. */
 function expectComplete(app: string, id: string, registry = path.join(REPO, "public/r")) {
   const item = JSON.parse(fs.readFileSync(path.join(registry, `${id}.json`), "utf8")) as { dependencies?: string[]; files: { target: string }[] }
-  if (id !== "app-providers") expect(Object.keys(json(app, MANIFEST).items)).toContain(id)
   expect(item.files.filter((f) => !has(app, f.target))).toEqual([])
+  if (id !== "app-providers") {
+    expect(Object.keys(json(app, MANIFEST).items)).toContain(id)
+    // Its docs also list the files of ours that come from other items.
+    const docs = JSON.parse(fs.readFileSync(path.join(registry, `docs/${id}.json`), "utf8")) as { files: { path: string }[] }
+    expect(docs.files.filter((f) => !has(app, f.path))).toEqual([])
+  }
   const names = (item.dependencies ?? []).map((d) => d.replace(/(.)@.*$/, "$1"))
   expect(Object.keys(json(app, "package.json").dependencies)).toEqual(expect.arrayContaining(names))
   expect(names.filter((name) => !has(app, `node_modules/${name}/package.json`))).toEqual([])
@@ -190,7 +194,7 @@ describe.concurrent.each<Kind>(["npm", "pnpm", "starter"])("%s app", (kind) => {
         { args: CHART, code: 1, says: [MANIFEST], edit: place(MANIFEST, '{ "items": {,} }') },
         { args: CHART, code: 1, says: ["Another install is running", LOCK], edit: place(LOCK, live) },
         { args: [...CHART, "--dry-run"], code: 0, says: ["src/registry/components/data-chart/", "package.json", "Nothing was changed."] },
-        { args: [...table(kind), "--dry-run"], code: 0, says: ["src/components/ui/table.tsx", "Nothing was changed."] },
+        { args: ["data-table", "--dry-run"], code: 0, says: ["src/components/ui/table.tsx", "Nothing was changed."] },
       ]
       for (const { args, code, says, edit } of cases) {
         const undo = edit?.()
@@ -203,15 +207,13 @@ describe.concurrent.each<Kind>(["npm", "pnpm", "starter"])("%s app", (kind) => {
       }
     })
 
-    it.skipIf(kind !== "starter")("the starter's older files are reported and stay (Phase 3 brings them up to date)", inTurn, async () => {
+    it.skipIf(kind !== "starter")("the starter's older theme provider is reported and stays (Phase 4 brings it up to date)", inTurn, async () => {
       const before = await snapshot(at.app)
-      for (const [id, file] of [["app-providers", "src/components/theme-provider.tsx"], ["data-table", "src/hooks/use-mobile.ts"]]) {
-        const { code, output } = await install(at.app, id)
-        expect(code, output).toBe(1)
-        expect(output).toContain("Nothing was installed")
-        expect(output).toContain(file)
-        expect(await snapshot(at.app)).toEqual(before)
-      }
+      const { code, output } = await install(at.app, "app-providers")
+      expect(code, output).toBe(1)
+      expect(output).toContain("Nothing was installed")
+      expect(output).toContain("src/components/theme-provider.tsx")
+      expect(await snapshot(at.app)).toEqual(before)
     })
 
     it("a package that cannot be installed leaves the files as they were", inTurn, async () => {
@@ -328,17 +330,24 @@ describe.concurrent.each<Kind>(["npm", "pnpm", "starter"])("%s app", (kind) => {
 
     it("changes the files that the dry run lists, and nothing the second time", inTurn, async () => {
       const { app } = at
-      const dry = await installed(app, ...table(kind), "--dry-run")
+      // In the starter one of them is replaced: its hook, which is ours, with an edit.
+      const replaces = kind === "starter"
+      if (replaces) append(app, USE_MOBILE, "// mine\n")
+      const args = ["data-table", ...(replaces ? ["--overwrite"] : [])]
+      const dry = await installed(app, ...args, "--dry-run")
       const listed = [...new Set(dry.match(/[\w@./-]+\.(?:tsx?|css|json|yaml)\b/g))].sort()
       const before = await snapshot(app)
-      const output = await installed(app, ...table(kind))
+      const output = await installed(app, ...args)
       const after = await snapshot(app)
       expect(listed, dry).toEqual(changes(before, after))
       expect(output).toContain("Installed ")
       expect([after["git index"], after["git staged"]]).toEqual([before["git index"], before["git staged"]])
       expectComplete(app, "data-table")
+      expect(listed).toContain(USE_MOBILE)
+      expect(isOurs(app, USE_MOBILE)).toBe(true)
 
-      expect(await installed(app, ...table(kind))).toContain("No files changed")
+      // Without --overwrite: nothing differs any more.
+      expect(await installed(app, "data-table")).toContain("No files changed")
       expect(await snapshot(app)).toEqual(after)
     })
 
@@ -395,7 +404,7 @@ describe.concurrent.each<Kind>(["npm", "pnpm", "starter"])("%s app", (kind) => {
 
     it("nothing is lost, whichever comes first", inTurn, async () => {
       const { app } = at
-      const asked = [table(kind), ["app-providers", "--overwrite"]]
+      const asked = [["data-table"], ["app-providers", "--overwrite"]]
       const results = await Promise.all(asked.map((args) => install(app, ...args)))
       expect(results.some((r) => r.code === 0), results.map((r) => r.output).join("\n")).toBe(true)
       for (const [i, { code, output }] of results.entries()) {
@@ -489,6 +498,26 @@ describe.concurrent.each<Kind>(["npm", "pnpm", "starter"])("%s app", (kind) => {
       await build(at.app)
     })
   })
+})
+
+it("our use-mobile comes with plain shadcn too, and replaces shadcn's only when told to", { concurrent: true }, async () => {
+  const app = await workingApp("npm", "use-mobile")
+  // sidebar-nav uses shadcn's sidebar, which brings shadcn's hook to the same path.
+  await sh(app, "npx", "--yes", SHADCN, "add", "@personal-ui/sidebar-nav", "-y")
+  expect(has(app, "src/components/ui/sidebar.tsx")).toBe(true)
+  expect(isOurs(app, USE_MOBILE)).toBe(true)
+
+  await sh(app, "npx", "--yes", SHADCN, "add", "use-mobile", "-y", "--overwrite")
+  expect(isOurs(app, USE_MOBILE)).toBe(false)
+  const before = await snapshot(app)
+  const { code, output } = await install(app, "data-table")
+  expect(code, output).toBe(1)
+  expect(output).toContain("Nothing was installed")
+  expect(output).toContain(`These existing files differ from the registry's version: ${USE_MOBILE}.`)
+  expect(await snapshot(app)).toEqual(before)
+  await installed(app, "data-table", "--overwrite")
+  expect(isOurs(app, USE_MOBILE)).toBe(true)
+  expectComplete(app, "data-table")
 })
 
 it.skipIf(windows)("a failed install in one app of a pnpm workspace keeps what another app got in the shared lockfile", { concurrent: true }, async () => {

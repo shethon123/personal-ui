@@ -169,6 +169,139 @@
       }
     },
     {
+      "name": "command",
+      "type": "registry:ui",
+      "title": "command",
+      "description": "Searchable command list; the base of the command palette and comboboxes (customized).",
+      "dependencies": [
+        "cmdk@^1.1.1"
+      ],
+      "registryDependencies": [
+        "dialog",
+        "input-group"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/command.tsx",
+          "type": "registry:ui",
+          "target": "src/components/ui/command.tsx"
+        }
+      ],
+      "meta": {
+        "kind": "primitive"
+      }
+    },
+    {
+      "name": "scroll-area",
+      "type": "registry:ui",
+      "title": "scroll-area",
+      "description": "Scrollable region with themed scrollbars (customized).",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/scroll-area.tsx",
+          "type": "registry:ui",
+          "target": "src/components/ui/scroll-area.tsx"
+        }
+      ],
+      "meta": {
+        "kind": "primitive"
+      }
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "slider",
+      "description": "Range input with accessible thumb labels (customized).",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/slider.tsx",
+          "type": "registry:ui",
+          "target": "src/components/ui/slider.tsx"
+        }
+      ],
+      "meta": {
+        "kind": "primitive"
+      }
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "tabs",
+      "description": "Switch between related views in place (customized).",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/tabs.tsx",
+          "type": "registry:ui",
+          "target": "src/components/ui/tabs.tsx"
+        }
+      ],
+      "meta": {
+        "kind": "primitive"
+      }
+    },
+    {
+      "name": "use-element-width",
+      "type": "registry:hook",
+      "title": "use-element-width",
+      "description": "A hook that items of this registry share.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/hooks/use-element-width.ts",
+          "type": "registry:hook",
+          "target": "src/hooks/use-element-width.ts"
+        }
+      ],
+      "meta": {
+        "kind": "hook"
+      }
+    },
+    {
+      "name": "use-mobile",
+      "type": "registry:hook",
+      "title": "use-mobile",
+      "description": "A hook that items of this registry share.",
+      "dependencies": [],
+      "registryDependencies": [
+        "use-mobile"
+      ],
+      "files": [
+        {
+          "path": "src/hooks/use-mobile.ts",
+          "type": "registry:hook",
+          "target": "src/hooks/use-mobile.ts"
+        }
+      ],
+      "meta": {
+        "kind": "hook"
+      }
+    },
+    {
+      "name": "use-modal-guard",
+      "type": "registry:hook",
+      "title": "use-modal-guard",
+      "description": "A hook that items of this registry share.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/hooks/use-modal-guard.ts",
+          "type": "registry:hook",
+          "target": "src/hooks/use-modal-guard.ts"
+        }
+      ],
+      "meta": {
+        "kind": "hook"
+      }
+    },
+    {
       "name": "app-frame-01",
       "type": "registry:block",
       "title": "App frame",
@@ -182,7 +315,10 @@
         "dropdown-menu",
         "sheet",
         "sidebar",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/use-element-width",
+        "@personal-ui/use-mobile",
+        "@personal-ui/use-modal-guard"
       ],
       "files": [
         {
@@ -194,16 +330,6 @@
           "path": "src/registry/layouts/app-frame-01/index.ts",
           "type": "registry:component",
           "target": "src/registry/layouts/app-frame-01/index.ts"
-        },
-        {
-          "path": "src/hooks/use-element-width.ts",
-          "type": "registry:hook",
-          "target": "src/hooks/use-element-width.ts"
-        },
-        {
-          "path": "src/hooks/use-modal-guard.ts",
-          "type": "registry:hook",
-          "target": "src/hooks/use-modal-guard.ts"
         }
       ],
       "meta": {
@@ -272,8 +398,8 @@
         "select",
         "skeleton",
         "toggle-group",
-        "use-mobile",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/use-mobile"
       ],
       "files": [
         {
@@ -384,13 +510,11 @@
       "categories": [
         "application-controls"
       ],
-      "dependencies": [
-        "cmdk@^1.1.1"
-      ],
+      "dependencies": [],
       "registryDependencies": [
-        "dialog",
-        "input-group",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/command",
+        "@personal-ui/use-modal-guard"
       ],
       "files": [
         {
@@ -402,16 +526,6 @@
           "path": "src/registry/components/command-palette/index.ts",
           "type": "registry:component",
           "target": "src/registry/components/command-palette/index.ts"
-        },
-        {
-          "path": "src/components/ui/command.tsx",
-          "type": "registry:ui",
-          "target": "src/components/ui/command.tsx"
-        },
-        {
-          "path": "src/hooks/use-modal-guard.ts",
-          "type": "registry:hook",
-          "target": "src/hooks/use-modal-guard.ts"
         }
       ],
       "meta": {
@@ -434,16 +548,16 @@
         "layouts"
       ],
       "dependencies": [
-        "cmdk@^1.1.1",
         "react-resizable-panels@^4.27.6"
       ],
       "registryDependencies": [
         "button",
-        "dialog",
         "dropdown-menu",
-        "input-group",
         "resizable",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/command",
+        "@personal-ui/use-element-width",
+        "@personal-ui/use-modal-guard"
       ],
       "files": [
         {
@@ -465,21 +579,6 @@
           "path": "src/registry/layouts/command-stage-01/stage-shortcuts.ts",
           "type": "registry:component",
           "target": "src/registry/layouts/command-stage-01/stage-shortcuts.ts"
-        },
-        {
-          "path": "src/components/ui/command.tsx",
-          "type": "registry:ui",
-          "target": "src/components/ui/command.tsx"
-        },
-        {
-          "path": "src/hooks/use-element-width.ts",
-          "type": "registry:hook",
-          "target": "src/hooks/use-element-width.ts"
-        },
-        {
-          "path": "src/hooks/use-modal-guard.ts",
-          "type": "registry:hook",
-          "target": "src/hooks/use-modal-guard.ts"
         }
       ],
       "meta": {
@@ -573,15 +672,12 @@
       "categories": [
         "selection"
       ],
-      "dependencies": [
-        "cmdk@^1.1.1"
-      ],
+      "dependencies": [],
       "registryDependencies": [
         "button",
-        "dialog",
-        "input-group",
         "popover",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/command"
       ],
       "files": [
         {
@@ -593,11 +689,6 @@
           "path": "src/registry/components/create-combobox/index.ts",
           "type": "registry:component",
           "target": "src/registry/components/create-combobox/index.ts"
-        },
-        {
-          "path": "src/components/ui/command.tsx",
-          "type": "registry:ui",
-          "target": "src/components/ui/command.tsx"
         }
       ],
       "meta": {
@@ -623,6 +714,7 @@
       "registryDependencies": [
         "sidebar",
         "@personal-ui/calm-theme",
+        "@personal-ui/use-mobile",
         "@personal-ui/chart-area-interactive",
         "@personal-ui/data-table",
         "@personal-ui/menu-actions",
@@ -728,8 +820,8 @@
         "select",
         "skeleton",
         "table",
-        "use-mobile",
         "@personal-ui/calm-theme",
+        "@personal-ui/use-mobile",
         "@personal-ui/menu-actions"
       ],
       "files": [
@@ -1529,7 +1621,8 @@
       "dependencies": [],
       "registryDependencies": [
         "button",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/use-element-width"
       ],
       "files": [
         {
@@ -1541,11 +1634,6 @@
           "path": "src/registry/layouts/master-detail-01/master-detail.tsx",
           "type": "registry:component",
           "target": "src/registry/layouts/master-detail-01/master-detail.tsx"
-        },
-        {
-          "path": "src/hooks/use-element-width.ts",
-          "type": "registry:hook",
-          "target": "src/hooks/use-element-width.ts"
         }
       ],
       "meta": {
@@ -1684,7 +1772,8 @@
       "registryDependencies": [
         "collapsible",
         "sidebar",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/use-mobile"
       ],
       "files": [
         {
@@ -1727,6 +1816,7 @@
         "dropdown-menu",
         "sidebar",
         "@personal-ui/calm-theme",
+        "@personal-ui/use-mobile",
         "@personal-ui/menu-actions"
       ],
       "files": [
@@ -1766,6 +1856,7 @@
         "dropdown-menu",
         "sidebar",
         "@personal-ui/calm-theme",
+        "@personal-ui/use-mobile",
         "@personal-ui/menu-actions"
       ],
       "files": [
@@ -1878,7 +1969,8 @@
         "input",
         "select",
         "switch",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/slider"
       ],
       "files": [
         {
@@ -1890,11 +1982,6 @@
           "path": "src/registry/components/parameter-panel/parameter-panel.tsx",
           "type": "registry:component",
           "target": "src/registry/components/parameter-panel/parameter-panel.tsx"
-        },
-        {
-          "path": "src/components/ui/slider.tsx",
-          "type": "registry:ui",
-          "target": "src/components/ui/slider.tsx"
         }
       ],
       "meta": {
@@ -2068,6 +2155,7 @@
         "separator",
         "sidebar",
         "@personal-ui/calm-theme",
+        "@personal-ui/use-mobile",
         "@personal-ui/nav-collapsible",
         "@personal-ui/nav-documents",
         "@personal-ui/nav-user",
@@ -2118,7 +2206,8 @@
       "registryDependencies": [
         "button",
         "sidebar",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/use-mobile"
       ],
       "files": [
         {
@@ -2170,7 +2259,8 @@
       "registryDependencies": [
         "separator",
         "sidebar",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/use-mobile"
       ],
       "files": [
         {
@@ -2495,7 +2585,8 @@
       "registryDependencies": [
         "dropdown-menu",
         "sidebar",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/use-mobile"
       ],
       "files": [
         {
@@ -2577,6 +2668,7 @@
         "sheet",
         "tooltip",
         "@personal-ui/calm-theme",
+        "@personal-ui/use-element-width",
         "@personal-ui/app-toolbar",
         "@personal-ui/workspace-split-01"
       ],
@@ -2590,11 +2682,6 @@
           "path": "src/registry/layouts/workspace-frame-01/workspace-frame.tsx",
           "type": "registry:component",
           "target": "src/registry/layouts/workspace-frame-01/workspace-frame.tsx"
-        },
-        {
-          "path": "src/hooks/use-element-width.ts",
-          "type": "registry:hook",
-          "target": "src/hooks/use-element-width.ts"
         }
       ],
       "meta": {
@@ -2622,8 +2709,8 @@
       "registryDependencies": [
         "button",
         "resizable",
-        "use-mobile",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/use-mobile"
       ],
       "files": [
         {

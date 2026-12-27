@@ -32,15 +32,19 @@ const BASE_URL = process.env.REGISTRY_BASE_URL ?? "http://localhost:5173/r"
 const THEME_ITEM = "calm-theme"
 const PROVIDERS_ITEM = "app-providers"
 
-/** Primitives we have modified. Items ship our file instead of depending on upstream's. */
-const CUSTOMIZED_PRIMITIVES: Record<string, string> = {
-  slider: "src/components/ui/slider.tsx",
-  command: "src/components/ui/command.tsx",
-}
-/** Our own hooks. Items ship the file; any other hook is taken to be one shadcn installs (`use-mobile`). */
-const OWN_HOOKS: Record<string, string> = {
-  "use-element-width": "src/hooks/use-element-width.ts",
-  "use-modal-guard": "src/hooks/use-modal-guard.ts",
+/**
+ * Our own files that items share, each with the one registry item that delivers it: what uses the file depends on that item.
+ * Every hook of ours is here, and every primitive we changed (`customized` in PRIMITIVES_FILE).
+ */
+const OWNERS: Record<string, string> = {
+  "src/components/ui/command.tsx": "command",
+  "src/components/ui/scroll-area.tsx": "scroll-area",
+  "src/components/ui/slider.tsx": "slider",
+  "src/components/ui/sonner.tsx": PROVIDERS_ITEM, // It needs our theme provider.
+  "src/components/ui/tabs.tsx": "tabs",
+  "src/hooks/use-element-width.ts": "use-element-width",
+  "src/hooks/use-mobile.ts": "use-mobile",
+  "src/hooks/use-modal-guard.ts": "use-modal-guard",
 }
 /** Packages every shadcn project already has, so items need not declare them. */
 const TEMPLATE_PACKAGES = new Set(["react", "react-dom", "lucide-react", "class-variance-authority", "clsx", "tailwind-merge", "@base-ui/react"])
@@ -210,8 +214,25 @@ type Analysis = {
   npm: Map<string, string>
   shadcn: Set<string>
   requires: Set<string>
+  /** Files of ours (OWNERS) that arrive with it, also through a primitive. */
   ships: Set<string>
 }
+/** The file behind an import of a ui primitive or a hook. */
+const sharedFile = (spec: string) => (/^@\/components\/ui\/[a-z0-9-]+$/.test(spec) ? `src/${spec.slice(2)}.tsx` : /^@\/hooks\/[a-z0-9-]+$/.test(spec) ? `src/${spec.slice(2)}.ts` : null)
+/** This file and every primitive and hook it needs. */
+function reach(file: string, found = new Set<string>()): Set<string> {
+  if (found.has(file) || !exists(file)) return found
+  found.add(file)
+  for (const { spec } of moduleUses(file, read(file))) {
+    const next = sharedFile(spec)
+    if (next) reach(next, found)
+  }
+  return found
+}
+const sharedType = (file: string) => (file.startsWith("src/hooks/") ? "registry:hook" : "registry:ui")
+const ownersOf = (files: Iterable<string>) => [...new Set([...files].map((f) => `${NAMESPACE}/${OWNERS[f]}`))].sort()
+const npmList = (a: Analysis) => [...a.npm].map(([n, v]) => `${n}@${v}`).sort()
+
 const COLOR_PATTERNS = [
   /#[0-9a-fA-F]{3,8}\b/,
   /\b(?:oklch|rgba?|hsla?)\(/,
@@ -221,9 +242,7 @@ const COLOR_PATTERNS = [
 function analyse(item: Item): Analysis {
   const a: Analysis = { npm: new Map(), shadcn: new Set(), requires: new Set(), ships: new Set() }
   const id = item.meta.id
-  // A shipped primitive's own imports are the item's dependencies too, so it is analysed like the item's files.
-  const files = [...item.sources]
-  for (const file of files) {
+  for (const file of item.sources) {
     const text = read(file)
     for (const use of moduleUses(file, text)) {
       const { spec } = use
@@ -235,18 +254,12 @@ function analyse(item: Item): Analysis {
         const base = path.posix.join(path.posix.dirname(file), spec)
         if (![base, `${base}.ts`, `${base}.tsx`, `${base}/index.ts`, `${base}/index.tsx`].some(exists)) record("imports-resolve", id, "fail", `${file}: cannot resolve "${spec}"`)
       } else if (spec.startsWith("@/")) {
-        const m = spec.match(/^@\/components\/ui\/([a-z0-9-]+)$/)
-        const hook = spec.match(/^@\/hooks\/([a-z0-9-]+)$/)
-        if (m) {
-          if (!exists(`src/components/ui/${m[1]}.tsx`)) record("imports-resolve", id, "fail", `${file}: ui primitive "${m[1]}" does not exist`)
-          else if (CUSTOMIZED_PRIMITIVES[m[1]]) {
-            a.ships.add(CUSTOMIZED_PRIMITIVES[m[1]])
-            if (!files.includes(CUSTOMIZED_PRIMITIVES[m[1]])) files.push(CUSTOMIZED_PRIMITIVES[m[1]])
-          }
-          else a.shadcn.add(m[1])
-        } else if (hook) {
-          if (OWN_HOOKS[hook[1]]) a.ships.add(OWN_HOOKS[hook[1]])
-          else a.shadcn.add(hook[1])
+        const shared = sharedFile(spec)
+        if (shared) {
+          if (!exists(shared)) record("imports-resolve", id, "fail", `${file}: ${shared} does not exist`)
+          else if (shared.startsWith("src/hooks/") && !OWNERS[shared]) record("imports-resolve", id, "fail", `${file}: ${shared} has no owner in OWNERS (scripts/build-registry.ts), so no item would deliver it`)
+          else if (!OWNERS[shared]) a.shadcn.add(path.basename(shared, ".tsx"))
+          for (const f of reach(shared)) if (OWNERS[f]) a.ships.add(f)
         } else if (!owner && spec !== "@/lib/utils") {
           record("self-contained", id, "fail", `${file}: imports app-level module "${spec}"; registry items may only use ui primitives, hooks, utils and other items`)
         }
@@ -319,6 +332,8 @@ for (const item of items) {
 const ids = new Set(items.map((i) => i.meta.id))
 
 const analyses = new Map(items.map((i) => [i.meta.id, analyse(i)]))
+/** The shared files that have an item of their own, by path. */
+const shared = new Map(Object.entries(OWNERS).filter(([, name]) => name !== PROVIDERS_ITEM).map(([file, name]) => [file, analyse({ dir: path.dirname(file), kind: "component", meta: { id: name } as Meta, sources: [file] })]))
 for (const [id, a] of analyses) {
   for (const r of a.requires) if (!ids.has(r)) record("requires-exist", id, "fail", `requires unknown item "${r}"`)
   const bad = [...checks].filter((c) => c.item === id && c.status !== "pass" && ["imports-resolve", "self-contained", "renderer-compatible"].includes(c.id))
@@ -344,7 +359,7 @@ for (const item of items) {
 }
 record("tests", null, "warn", "the registry tooling has unit tests (npm test); UI components are verified by hand in a browser, not by an automated suite (see docs/design/system.md)")
 
-// ---------------------------------------------------------------- primitives (shadcn/ui elements, catalogued but never copied)
+// ---------------------------------------------------------------- primitives (shadcn/ui elements; only those we changed are delivered from here)
 type PrimitiveMeta = { category: string; purpose: string; scenarios: string[]; states: string[]; customized?: boolean }
 const primitiveMeta = JSON.parse(read(PRIMITIVES_FILE)) as Record<string, PrimitiveMeta>
 const uiFiles = fs.readdirSync(path.join(ROOT, "src/components/ui")).filter((f) => f.endsWith(".tsx")).map((f) => f.replace(/\.tsx$/, "")).sort()
@@ -364,6 +379,11 @@ for (const name of uiFiles.filter((n) => primitiveMeta[n])) {
   const before = checks.length
   const a = analyse({ dir: "src/components/ui", kind: "component", meta: { id: name } as Meta, sources: [file] })
   checks.splice(before)
+  const ships = [...a.ships].sort()
+  const owner = OWNERS[file]
+  if (Boolean(m.customized) !== Boolean(owner)) record("primitive-metadata", name, "fail", owner ? `has an owner in OWNERS but is not marked "customized" in ${PRIMITIVES_FILE}` : `is marked "customized" but has no owner in OWNERS (scripts/build-registry.ts)`)
+  /** What to give shadcn to get this primitive as it is here. */
+  const names = owner ? ownersOf([file]) : [name, ...ownersOf(ships)]
   primitiveIndex.push({
     id: name,
     title: name.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" "),
@@ -384,9 +404,9 @@ for (const name of uiFiles.filter((n) => primitiveMeta[n])) {
     license: "MIT",
     customized: Boolean(m.customized),
     exports: exportsOf(file).map((s) => s.name).sort(),
-    dependencies: { npm: [...a.npm].map(([n, v]) => `${n}@${v}`).sort(), shadcn: [...a.shadcn].filter((d) => d !== name).sort(), requires: [], ships: [] },
-    files: [{ path: file, type: "registry:ui", lines: read(file).split("\n").length }],
-    install: { command: m.customized ? "Already in this project: customized, do not overwrite with `shadcn add`" : `npx ${SHADCN} add ${name}`, url: "" },
+    dependencies: { npm: npmList(a), shadcn: [...a.shadcn].filter((d) => d !== name).sort(), requires: [], ships },
+    files: [file, ...ships].map((f) => ({ path: f, type: sharedType(f), lines: read(f).split("\n").length })),
+    install: { names, command: `npx ${SHADCN} add ${names.join(" ")}`, url: "" },
   })
 }
 
@@ -490,22 +510,38 @@ if (exists("scripts/ui.mjs")) {
   })
 }
 
+// One item for each shared file of ours. Without the theme: a primitive must not touch an app's stylesheet.
+for (const [file, a] of shared) {
+  const name = OWNERS[file]
+  const hook = file.startsWith("src/hooks/")
+  registryItems.push({
+    name,
+    type: sharedType(file),
+    title: name,
+    description: hook ? "A hook that items of this registry share." : primitiveMeta[name]?.purpose,
+    dependencies: npmList(a),
+    // shadcn's sidebar brings shadcn's use-mobile to the same path, and the last one written stays. Depending on it puts ours last.
+    registryDependencies: [...(name === "use-mobile" ? ["use-mobile"] : []), ...[...a.shadcn].sort(), ...ownersOf(a.ships)],
+    files: [fileEntry(file, sharedType(file))],
+    meta: { kind: hook ? "hook" : "primitive" },
+  })
+}
+
 const indexItems: Record<string, unknown>[] = []
 for (const item of items) {
   const { meta } = item
   const a = analyses.get(meta.id)!
   const requires = [...a.requires].sort()
-  const shadcn = [...a.shadcn].sort()
-  const npm = [...a.npm].sort(([x], [y]) => x.localeCompare(y)).map(([n, v]) => `${n}@${v}`)
-  const files = [...item.sources.map((f) => fileEntry(f, "registry:component")), ...[...a.ships].sort().map((f) => fileEntry(f, f.startsWith("src/hooks/") ? "registry:hook" : "registry:ui"))]
+  const ships = [...a.ships].sort()
+  const files = item.sources.map((f) => fileEntry(f, "registry:component"))
   registryItems.push({
     name: meta.id,
     type: "registry:block",
     title: meta.title,
     description: meta.summary,
     categories: [meta.category],
-    dependencies: npm,
-    registryDependencies: [...shadcn, `${NAMESPACE}/${THEME_ITEM}`, ...requires.map((r) => `${NAMESPACE}/${r}`)],
+    dependencies: npmList(a),
+    registryDependencies: [...[...a.shadcn].sort(), `${NAMESPACE}/${THEME_ITEM}`, ...ownersOf(ships), ...requires.map((r) => `${NAMESPACE}/${r}`)],
     files,
     meta: { status: meta.status, version: meta.version, platforms: meta.platforms, source: meta.source, license: meta.license },
   })
@@ -517,6 +553,8 @@ for (const item of items) {
     }
   })()
   const api = Object.fromEntries(meta.exports.map((e) => [e, propsFor(item, e)]).filter(([, p]) => (p as PropInfo[]).length > 0))
+  // Described with what its shared files need, although their own items install that.
+  const all = [a, ...ships.flatMap((f) => shared.get(f) ?? [])]
   indexItems.push({
     id: meta.id,
     title: meta.title,
@@ -540,13 +578,22 @@ for (const item of items) {
     exports: meta.exports,
     api,
     types: typesFor(item),
-    dependencies: { npm, shadcn, requires, ships: [...a.ships].sort() },
-    files: files.map((f) => ({ path: f.path, type: f.type, lines: read(f.path).split("\n").length })),
+    dependencies: { npm: [...new Set(all.flatMap(npmList))].sort(), shadcn: [...new Set(all.flatMap((x) => [...x.shadcn]))].sort(), requires, ships },
+    files: [...files, ...ships.map((f) => fileEntry(f, sharedType(f)))].map((f) => ({ path: f.path, type: f.type, lines: read(f.path).split("\n").length })),
     install: {
       command: `npx ${SHADCN} add ${NAMESPACE}/${meta.id}`,
       url: `${BASE_URL}/${meta.id}.json`,
     },
   })
+}
+
+// When two items write one file, the order of installing decides whose version stays.
+const deliveredBy = new Map<string, string>()
+for (const { name, files } of registryItems as { name: string; files?: { path: string }[] }[]) {
+  for (const { path: file } of files ?? []) {
+    if (deliveredBy.has(file)) record("one-owner", name, "fail", `${file} is also delivered by "${deliveredBy.get(file)}"; depend on that item instead`)
+    deliveredBy.set(file, name)
+  }
 }
 
 const registry = {

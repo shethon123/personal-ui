@@ -3,14 +3,16 @@ import fs from "node:fs"
 import path from "node:path"
 import { beforeAll, describe, expect, inject, it } from "vitest"
 
+import { sameSource } from "../../scripts/ui.mjs"
 import { launch } from "../browser/browser.ts"
 import { attempt, type Kind, type Manager, REPO, serve, sh, SHADCN } from "./apps.ts"
 
 const { items } = JSON.parse(fs.readFileSync(path.join(REPO, "public/r/index.json"), "utf8")) as { items: { id: string; level: string }[] }
 const components = items.filter((i) => i.level !== "primitive").map((i) => i.id)
 export const templates = items.filter((i) => i.level === "template").map((i) => i.id)
-/** Issue 7 in docs/issues/install-reliability.md: apps still get shadcn's hook. Empty this list when they get ours. */
-const KNOWN_LINT_ERRORS = ["src/hooks/use-mobile.ts"]
+/** The primitives that an app gets from us and not from shadcn, by the same name. */
+const OWN_PRIMITIVES = ["tabs", "scroll-area", "slider", "command"]
+export const USE_MOBILE = "src/hooks/use-mobile.ts"
 
 /** The app that setup.ts prepared. */
 const readyApp = (kind: Kind) => path.join(inject("work"), kind, "new")
@@ -27,6 +29,17 @@ export function write(app: string, file: string, text: string) {
 export const css = (app: string) => fs.readFileSync(path.join(app, "src/index.css"), "utf8")
 /** The app's own copy of the CLI, as an agent runs it. */
 export const ui = (app: string, ...args: string[]) => sh(app, "node", "scripts/ui.mjs", ...args)
+/** Is this file of the app the one in this repository? shadcn writes the import of `cn` its own way. */
+export function isOurs(app: string, file: string) {
+  const [theirs, ours] = [app, REPO].map((root) => fs.readFileSync(path.join(root, file), "utf8").replace(/^import \{ cn \} from .*$/m, ""))
+  return sameSource(theirs, ours)
+}
+/** The files in these folders that have a lint error, by the app's own rules, and how many were checked. */
+async function lint(app: string, ...folders: string[]) {
+  const { output } = await attempt(app, "npx", "eslint", ...folders, "--format", "json")
+  const results = JSON.parse(output.slice(output.indexOf("[{"))) as { filePath: string; errorCount: number }[]
+  return { checked: results.length, errors: results.filter((r) => r.errorCount > 0).map((r) => path.relative(app, r.filePath)) }
+}
 /** The example that `info` prints: what an agent starts from. */
 export const example = async (app: string, id: string) => (JSON.parse(await ui(app, "info", id, "--json")) as { example: string }).example
 
@@ -57,11 +70,11 @@ export function installTests(manager: Manager) {
       await build(app)
     })
 
-    it("has no lint errors in what was installed, but for the known ones", async () => {
-      const { output } = await attempt(app, "npx", "eslint", "src/registry", "src/components", "src/hooks", "--format", "json")
-      const results = JSON.parse(output.slice(output.indexOf("[{"))) as { filePath: string; errorCount: number }[]
-      expect(results.length).toBeGreaterThan(components.length)
-      expect(results.filter((r) => r.errorCount > 0).map((r) => path.relative(app, r.filePath).split(path.sep).join("/"))).toEqual(KNOWN_LINT_ERRORS)
+    it("has no lint errors in what was installed, and our hook", async () => {
+      const { checked, errors } = await lint(app, "src/registry", "src/components", "src/hooks")
+      expect(checked).toBeGreaterThan(components.length)
+      expect(errors).toEqual([])
+      expect(isOurs(app, USE_MOBILE)).toBe(true)
     })
 
     it("changes nothing when it is installed again", async () => {
@@ -90,7 +103,38 @@ export function installTests(manager: Manager) {
     })
   })
 
-  it("an app's own color-scheme stays as it was when an item is installed", async () => {
+  it.concurrent("primitives asked for by name are ours, compile and lint, and leave the stylesheet alone", async () => {
+    const app = await newApp(manager, "primitives")
+    const before = css(app)
+    // sidebar is shadcn's own, but it uses our hook.
+    await ui(app, "install", ...OWN_PRIMITIVES, "sidebar")
+    const files = [...OWN_PRIMITIVES.map((id) => `src/components/ui/${id}.tsx`), USE_MOBILE]
+    expect(files.filter((file) => !isOurs(app, file))).toEqual([])
+    // A new app has the sidebar's colours already.
+    expect(css(app)).toBe(before)
+    write(app, "src/App.tsx", `import { Command, CommandInput } from "@/components/ui/command"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import { Sidebar, SidebarProvider } from "@/components/ui/sidebar"
+import { Slider } from "@/components/ui/slider"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+
+export default function App() {
+  return (
+    <SidebarProvider>
+      <Sidebar />
+      <Tabs defaultValue="a"><TabsList><TabsTrigger value="a">A</TabsTrigger></TabsList></Tabs>
+      <ScrollArea><Slider aria-label="Size" /></ScrollArea>
+      <Command><CommandInput /></Command>
+    </SidebarProvider>
+  )
+}
+`)
+    // The type check covers every file in src, and is strict: shadcn's own scroll-area has an unused import and fails it.
+    const [, { errors }] = await Promise.all([build(app), lint(app, "src/components/ui", "src/hooks")])
+    expect(errors).toEqual([])
+  })
+
+  it.concurrent("an app's own color-scheme stays as it was when an item is installed", async () => {
     const app = await newApp(manager, "own-scheme")
     write(app, "src/index.css", css(app).replace(/^:root \{/m, ":root {\n    color-scheme: only light;"))
     await ui(app, "install", "empty-state")
