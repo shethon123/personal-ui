@@ -2024,7 +2024,7 @@
         "electron"
       ],
       "status": "experimental",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "source": "original",
       "license": "private project terms",
       "example": "import { useState } from \"react\"\n\nimport { CreateCombobox } from \"@/registry/components/create-combobox/create-combobox\"\n\n/** Pick a project, or type a new name and create it. */\nexport function Example() {\n  const [projects, setProjects] = useState([\n    { id: \"1\", label: \"Website\", description: \"Design and content\" },\n    { id: \"2\", label: \"Mobile app\" },\n  ])\n  const [value, setValue] = useState<string | null>(null)\n  return (\n    <CreateCombobox\n      ariaLabel=\"Project\"\n      options={projects}\n      value={value}\n      onSelect={(project) => setValue(project.id)}\n      onCreate={(label) => {\n        const id = crypto.randomUUID()\n        setProjects((all) => [...all, { id, label }])\n        setValue(id)\n      }}\n    />\n  )\n}\n",

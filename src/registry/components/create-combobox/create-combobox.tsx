@@ -111,7 +111,7 @@ export function CreateCombobox<T extends CreateComboboxOption>({
           <CommandInput
             placeholder={searchPlaceholder}
             value={search}
-            onValueChange={(next) => {
+            onValueChange={(next: string) => {
               setSearch(next)
               setError(null)
             }}
