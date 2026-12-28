@@ -319,7 +319,7 @@ export function CommandStage({
         shouldFilter={false}
         disablePointerSelection
         value={current}
-        onValueChange={(v) => highlight(v ?? "")}
+        onValueChange={(v: string) => highlight(v ?? "")}
         onKeyDown={onPage}
         className={cn("group/stage h-auto min-h-0 rounded-none! bg-card p-0", fits ? "flex-initial" : "flex-1")}
       >
@@ -358,7 +358,7 @@ export function CommandStage({
                           // Captured, so the primitive does not take the first click as choosing the row.
                           onClickCapture={
                             twoClicks
-                              ? (e) => {
+                              ? (e: React.MouseEvent) => {
                                   e.stopPropagation()
                                   setCurrent(i.id)
                                   focusResults()

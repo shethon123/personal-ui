@@ -6,15 +6,13 @@ import fs from "node:fs"
 import path from "node:path"
 import { beforeAll, describe, expect, it } from "vitest"
 
-import { attempt, REPO, sh } from "./apps.ts"
+import { REPO, sh } from "./apps.ts"
 import { example, newApp, ui, write } from "./suite.ts"
 
 const { items } = JSON.parse(fs.readFileSync(path.join(REPO, "public/r/index.json"), "utf8")) as { items: { id: string; level: string }[] }
 const components = items.filter((i) => i.level !== "primitive").map((i) => i.id)
 /** `sonner` comes with app-providers, and the CLI refuses it by name. */
 const primitives = items.filter((i) => i.level === "primitive" && i.id !== "sonner").map((i) => i.id)
-/** Known faults: docs/issues/component-improvements.md. The same list is in tests/registry/cmdk-types.test.ts. */
-const KNOWN = ["src/registry/layouts/command-stage-01/command-stage.tsx"]
 
 describe("every item in an app made from the starter", () => {
   let app: string
@@ -33,10 +31,7 @@ describe("every item in an app made from the starter", () => {
   })
 
   it("passes the type check, with every documented example", async () => {
-    const { output } = await attempt(app, "pnpm", "run", "typecheck")
-    const errors = output.split("\n").filter((line) => /error TS\d+/.test(line))
-    expect(errors.filter((line) => !KNOWN.some((file) => line.startsWith(file)))).toEqual([])
-    expect(KNOWN.filter((file) => !errors.some((line) => line.startsWith(file))), "fixed: take it out of KNOWN").toEqual([])
+    await sh(app, "pnpm", "run", "typecheck")
   })
 
   it("has no lint errors, and builds", async () => {

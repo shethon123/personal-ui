@@ -1316,7 +1316,7 @@
         "electron"
       ],
       "status": "approved",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "source": "original",
       "license": "private project terms",
       "example": "import { FileTextIcon } from \"lucide-react\"\n\nimport { CommandStage } from \"@/registry/layouts/command-stage-01/command-stage\"\n\nconst notes = [\n  { id: \"plan\", title: \"Launch plan\", text: \"Three steps, two owners.\" },\n  { id: \"ideas\", title: \"Ideas\", text: \"Everything that did not fit yet.\" },\n]\n\n/** A floating launcher. Use `presentation=\"window\"` to fill the area, and leave out `renderPreview` for results only. */\nexport function Example() {\n  return (\n    <div className=\"h-svh\">\n      <CommandStage\n        label=\"Search notes\"\n        placeholder=\"Find a note\"\n        presentation=\"panel\"\n        panel={{ width: 720, maxHeight: 440, position: \"top\" }}\n        items={notes.map((n) => ({\n          id: n.id,\n          label: n.title,\n          icon: <FileTextIcon />,\n          group: \"Notes\",\n          // The first action runs on Enter or click; all of them are in the Actions menu.\n          actions: [\n            { id: \"open\", label: \"Open\", onSelect: () => console.log(\"open\", n.id) },\n            { id: \"copy\", label: \"Copy text\", shortcut: \"alt+c\", onSelect: () => void navigator.clipboard.writeText(n.text).catch(() => console.error(\"Could not copy\")) },\n          ],\n        }))}\n        renderPreview={(item) => <p className=\"p-4 text-sm\">{notes.find((n) => n.id === item.id)?.text}</p>}\n        onDismiss={() => console.log(\"hide the launcher\")}\n      />\n    </div>\n  )\n}\n",
