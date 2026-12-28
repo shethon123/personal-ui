@@ -20,6 +20,8 @@ Review; do not fix anything until the owner has seen the result.
 5. Find catalog gaps (the report calls them catalog candidates): `node scripts/ui.mjs report --only src/features` lists UI written here. A gap is a piece another app
    could use as it is. Search for it again in two or three wordings with `--include-experimental` and list it in
    `PLAN.md` with the last column empty. App-specific UI is not a gap.
+   Then run `pnpm run reuse` for the report: Personal UI, shadcn basics and this app's own code stay apart, and installed files
+   that nothing uses are not in the shares.
 6. Give the report from `docs/agent-workflow.md`, starting with the "Done when" results and problems, worst first; what is
    **not checked** goes under its own heading; then the
    usability review under its own heading.

@@ -23,8 +23,9 @@ done. Work until the package is finished and its checks pass.
 - If others work at the same time, ignore errors in files that are not yours, and do not install, build or run e2e
   tests; the main session does that afterwards. If you are alone, also run `pnpm run test:e2e` when you touched
   `electron/`, app start-up or an e2e test.
-- Fix ordinary failures yourself. Return `BLOCKED` when the same failure survives two different fixes, when the brief
-  contradicts the code, or when going on would change scope, security or how the user's data is stored.
+- Fix ordinary failures yourself, within the limits in `AGENTS.md`, "When something does not work". Return `BLOCKED` when a
+  failure is past them, when its cause is outside the app, when the brief contradicts the code, or when going
+  on would change scope, security or how the user's data is stored.
 - Never weaken, skip or delete a test to make it pass.
 
 Return at most 15 lines, no code:

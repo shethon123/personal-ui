@@ -19,6 +19,8 @@
     "package": "pnpm run build && electron-forge package",
     "test:packaged": "vitest run --config vitest.e2e.config.ts tests/e2e/packaged.test.ts",
     "review": "node scripts/review.mjs",
+    "preflight": "node scripts/preflight.mjs",
+    "reuse": "node scripts/reuse.mjs",
     "ui": "node scripts/ui.mjs"
   },
   "dependencies": {

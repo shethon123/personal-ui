@@ -199,9 +199,9 @@ primitives are not reported unless an item ships the file.
    2 and 4 and protects the app's files and colours (section 10), which plain shadcn does not; prefer it where the CLI is
    available.
 
-`npm run test:install` checks this with the real shadcn CLI, in new npm and pnpm apps and, for every item, in the starter: each template alone, then every item with
-its documented example, through the app's own type check, lint and build, and native controls in light and dark. It needs a
-network, so it is not part of `npm test`. How the items look in an app is still checked by hand.
+`npm run test:install` checks this with the real shadcn CLI, in new npm and pnpm apps and, for every item, in the
+starter: each template alone, then every item with its documented example, through the app's own type check, lint and build, and
+native controls in light and dark. It needs a network and takes minutes, so it is not part of `npm test`. How the items look in an app is still checked by hand.
 
 The shadcn CLI is pinned to the version in `package-lock.json` (`SHADCN` in `scripts/ui.mjs`). That does not pin the content of
 shadcn's own primitives, which come from ui.shadcn.com as they are on the day of the install.
@@ -329,6 +329,9 @@ savings. Running a blind trial and measuring tokens against a no-catalog baselin
   `pnpm install` in `starters/electron` and `npx playwright-core install chromium-headless-shell`.
   `npm run qa:previews` (dev server running) automates crashes, console errors and overflow across every preview; there is no
   screenshot-diff visual regression of the catalog yet.
+- Two more tools come with the starter. `scripts/preflight.mjs` installs a plan's items in a throwaway copy of the app and runs the
+  type check, before feature code is written. `scripts/reuse.mjs` follows the imports from the app's entry, so its shares leave out
+  files that nothing uses. Neither has run on Windows. Tests: `tests/cli/preflight.test.ts`, `tests/cli/reuse.test.ts`.
 - Apps are checked by `starters/electron/scripts/review.mjs` (`pnpm run review` there). It serves the app's browser version on
   sample data with a fixed clock, opens each screen in `tests/screens.json` in each view, and measures layout, keyboard and,
   with axe-core, WCAG A and AA. A picture counts as changed only when people could see the difference. How usable a screen

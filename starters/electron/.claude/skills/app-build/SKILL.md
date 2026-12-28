@@ -13,8 +13,11 @@ but nothing, say what is accepted and stop.
    `/app-plan`. If the first 8 characters of `git hash-object APP_SPEC.md` differ from the recorded version, the spec
    changed: say what that means for the plan, update it, and get a new yes before building what is affected.
 3. If there are uncommitted changes or the last step is half done, say so in one line and finish that first.
-4. Build the step in Next, following `AGENTS.md`. Installing needs the catalog server; if it is not reachable, ask the
-   owner to run `npm run dev` in the Catalog folder. Do not copy components by hand instead.
+4. **Preflight, once per plan**, unless `PLAN.md` says it passed or nothing is left to install:
+   `pnpm run preflight <every id under "To install">`, with `--include-experimental` if the plan has such items. It may take a few
+   minutes. `Ready`: write "Preflight passed" and the date under Decisions. `BLOCKED`: write no feature code; give the owner its
+   lines and what it says to do next. Do not copy components by hand instead.
+   Then build the step in Next, following `AGENTS.md`, also its limits under "When something does not work".
 5. If the work shows the plan is wrong, small changes go under Decisions. Anything that changes what the owner gets
    (screens, scope, data, a native feature) needs their yes first.
 6. Verify as in `AGENTS.md` step 6. Tick the step only when its checks pass.

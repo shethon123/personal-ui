@@ -11,6 +11,7 @@ An item's source is thousands of tokens. The CLI returns just what a decision ne
 | Find | `node scripts/ui.mjs search "words"` | 70 to 110 tokens for 1 to 3 matches |
 | Decide how to use it | `node scripts/ui.mjs info <id>` | 580 to 1,150 tokens per item (props, types, example, dependencies) |
 | Get it | `node scripts/ui.mjs install <id>` | about 60 tokens of output; the code is copied by the shadcn CLI, not retyped |
+| Be sure | `pnpm run preflight <id> [<id>...]` | a real install and type check in a throwaway copy; a few lines, 1 to 6 minutes |
 | Report | `node scripts/ui.mjs report --only src/features/<name>` | about 270 tokens |
 
 For scale, the source of `data-view-01` alone is about 4,200 tokens and `dashboard-01` about 11,000. These are
@@ -70,6 +71,10 @@ Finish every task with this report:
 
 ## New code
 <files and line counts, from: node scripts/ui.mjs report --only src/features/<feature>>
+
+## Reuse
+<for a whole app: the table from `pnpm run reuse`, with its unused files on a line of their own. `ui.mjs report` counts every
+installed file, used or not, so do not quote its share>
 
 ## Deviations
 <anything that departs from the design system or an item's intended use, and why; "none" if none>

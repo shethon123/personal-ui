@@ -45,6 +45,8 @@ dialogs) with the owner's other apps. It does not share their layout: it should 
    because existing files differ, it has changed nothing: follow "Update the design system" in `README.md`.
    Run it as shown. With npm it would be `npm run ui -- install <id> --dry-run`: without the `--`, npm keeps the flag and the
    dry run becomes a real install.
+   Before the first feature code of a plan, `pnpm run preflight <every id still to install>` (add `--include-experimental` if the
+   plan has such items) proves in a throwaway copy that they install and pass the type check. Search working proves neither.
 5. **Implement** your logic in `src/features/<feature>/`, composing the items through their typed props and callbacks.
    Keep data and rules out of UI items; pass them in. Compose directly: no wrapper, option or dependency the requirement
    does not need, and no unrelated refactoring.
@@ -54,6 +56,18 @@ dialogs) with the owner's other apps. It does not share their layout: it should 
 7. **Report** in this shape (see the template in `docs/agent-workflow.md`): plan with registry ids and why, what was
    installed, new code (from `node scripts/ui.mjs report --only src/features/<feature>`), deviations, test results, and
    what you could not check.
+
+## When something does not work
+
+Limits for attempts that fail, not for work or checks that make progress. Every test and review still runs in full.
+
+- **One failure:** two different fixes or 10 minutes, whichever comes first. Then report it as a blocker. The same command again
+  without a change is not a fix.
+- **A cause outside this app** (catalog server, an installed item, packages, the machine): 5 minutes to find out what it is, then
+  report. No copying by hand, no edit to an installed file, no workaround that hides it.
+- **A command that hangs:** give each one a time limit of about three times what it normally takes, and stop only what you started.
+- **The report:** what fails, the lines that show it, what you tried, what you think it is, and what you need. Go on with work that
+  does not depend on it.
 
 ## Approval policy
 
@@ -97,4 +111,5 @@ shared with other apps.
 
 `pnpm run dev` (Electron with reload) | `pnpm run web` (browser only) | `pnpm run typecheck` | `pnpm run lint` | `pnpm test` |
 `pnpm run test:e2e` | `pnpm run package` | `pnpm run test:packaged` | `pnpm run review` (pictures and measurements of
-every screen, on sample data) | `node scripts/ui.mjs help`
+every screen, on sample data) | `pnpm run preflight <ids>` (do these items install here?) | `pnpm run reuse` (reused and own
+code) | `node scripts/ui.mjs help`

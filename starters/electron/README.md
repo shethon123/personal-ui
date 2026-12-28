@@ -18,6 +18,8 @@ pnpm test               # unit tests for the main-process logic (no Electron nee
 pnpm run test:e2e       # builds, then drives the real app (hidden window)
 pnpm run package        # build + Electron Forge: unpacked app in out/
 pnpm run test:packaged  # smoke-test the packaged binary (run `package` first)
+pnpm run preflight <id> # can these catalog items be installed and type-checked here? In a throwaway copy, up to 6 minutes
+pnpm run reuse          # lines in use from Personal UI, from shadcn and from this app; unused files apart
 pnpm run review         # pictures of every screen in tests/screens.json, with what is measurably wrong (out/review/report.md)
 ```
 

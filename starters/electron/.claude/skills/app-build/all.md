@@ -15,7 +15,7 @@ accepted and stop.
   package, steps already ticked), check it, finish it and commit it; if not, ask before touching it.
 - Write `--all from <short commit>` after Next in `PLAN.md`, unless a run is being resumed: the last review starts there.
 - Note the catalog's state: `(git -C <Catalog> status --porcelain; git -C <Catalog> diff HEAD) | git hash-object --stdin`.
-- If installs are left and the catalog server does not answer, ask for it now, not halfway.
+- Do the preflight, step 4 of `SKILL.md`, before any groundwork or agent. If it is blocked, stop and ask now, not halfway.
 
 ## 2. Choose the shape
 
@@ -56,6 +56,8 @@ When a wave is back, once for the whole wave:
 
 **Problems.** `BLOCKED`, or a check that fails after integration: answer or explain it to the same agent with
 SendMessage, so it keeps its context. If that does not solve it, take it over yourself. Never send the same request twice.
+The limits in `AGENTS.md`, "When something does not work", count again from the start for you, once. After that it is a
+blocker: section 5.
 
 ## 5. Stop for the owner
 
@@ -66,14 +68,14 @@ Commit what is finished, write the question in Next, and ask, when:
 - a security rule or test in `AGENTS.md` would have to give way;
 - data could be lost, or something outside this folder would change;
 - a step marked `Owner:` is next. First finish everything that does not depend on it;
-- you could not solve a failure yourself.
+- a failure is past the limits, or its cause is outside this app. Say what does not depend on it and was finished.
 
 ## 6. Finish
 
 1. Run every check in `AGENTS.md` under Commands, at the same time where they can: `test:e2e` and `package` both
    write `dist/`, so run those in turn, then `test:packaged`. Fix what fails.
-2. Review `git diff <start commit>` as a whole: how the packages fit together, the Electron boundary, data safety,
-   missing "Done when" lines. Fix what matters, rerun the checks it affects, and commit.
+2. Review `git diff <start commit>` as a whole, yourself, also when every check passed: how the packages fit together, the
+   Electron boundary, data safety, missing "Done when" lines. Fix what matters, rerun the checks it affects, and commit.
 3. Compare the catalog's state with the start. If it differs, tell the owner what changed; do not undo it.
 4. Set State to `in review` and continue with `/app-review` from its step 3 (its checks have just run). The owner still
    decides whether the app is done.

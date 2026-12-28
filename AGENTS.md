@@ -57,9 +57,9 @@ its parts. Add no wrapper, abstraction, option or dependency the task does not n
   neither needs a run of its own. `npm test` covers the tooling, the docs and search quality, not rendered UI.
 - `npm run test:browser` runs the UI regression tests: use it when behavior changed (setup: `docs/design/system.md`, section 11).
 - `npm run test:install` installs the built registry into new npm and pnpm apps and the starter with the real shadcn CLI, then
-  type-checks and builds them, and starts `npm run dev` without a registry. Minutes, not seconds; `-- starter` runs one file. Do
-  not run it beside `test:browser`: use it when a registry item, the theme, the registry build, the CLI's install or the shadcn version changed. It needs a
-  network, pnpm and the Chromium of `test:browser`.
+  type-checks and builds them, and starts `npm run dev` without a registry: use it when a registry item, the theme, the registry
+  build, the dev server, the CLI's install or the shadcn version changed. Minutes, not seconds; `-- starter` runs one file. It needs
+  a network, pnpm and the Chromium of `test:browser`. Never run the two at the same time: they run out of memory.
 - `npm run registry:build` regenerates `registry.json`, the catalog index and `public/r/*.json`, and stops on a failed health
   check. `npm run registry:check` is its first half; it also rewrites the first two. Some checks only warn, hardcoded colours
   among them, so read the output. Both tracked files belong in the commit of a registry change.
