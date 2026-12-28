@@ -47,7 +47,7 @@ npm run dev        # http://localhost:5173 (catalog and previews)
 npm run build      # registry build, type-check, production build
 npm run lint
 npm test           # registry tooling: CLI, install flow, search-quality ratchet (145 tests)
-npm run test:install   # real installs into new npm and pnpm apps: type check, build, dark mode (needs a network and pnpm)
+npm run test:install   # real installs into new npm, pnpm and starter apps: type check, build, dark mode (needs a network and pnpm)
 npm run test:browser   # UI behaviour in headless Chromium (setup in docs/design/system.md)
 ```
 

@@ -1,7 +1,8 @@
 /**
  * `npm run dev` right after a clone, or after new items came in: the registry does not exist yet, the server starts first, and no
  * file event tells Vite about the files that the build then writes. A Windows folder in a dev container is like that, and new
- * items came back as the catalog's page with status 200. Runs the real start script and the real build in a copy.
+ * items came back as the catalog's page with status 200. Runs the real start script and the real build in a copy, which takes a
+ * minute on such a folder; `tests/registry/registry-server.test.ts` checks the answers themselves in a second.
  */
 import { spawn, type ChildProcess } from "node:child_process"
 import fs from "node:fs"

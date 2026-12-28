@@ -199,7 +199,7 @@ primitives are not reported unless an item ships the file.
    2 and 4 and protects the app's files and colours (section 10), which plain shadcn does not; prefer it where the CLI is
    available.
 
-`npm run test:install` checks this with the real shadcn CLI, in new npm and pnpm apps: each template alone, then every item with
+`npm run test:install` checks this with the real shadcn CLI, in new npm and pnpm apps and, for every item, in the starter: each template alone, then every item with
 its documented example, through the app's own type check, lint and build, and native controls in light and dark. It needs a
 network, so it is not part of `npm test`. How the items look in an app is still checked by hand.
 
@@ -313,7 +313,8 @@ savings. Running a blind trial and measuring tokens against a no-catalog baselin
   shadcn changed its pin.
 - The registry is served from the dev server on localhost. Hosting it elsewhere, with access control, is untested. The dev server
   reads `/r/*.json` from the disk for each request, answers 404 for what is not there, and lets requests wait until the build
-  beside it has ended (`scripts/registry-server.ts`, held by `tests/registry/dev-server.test.ts`).
+  beside it has ended (`scripts/registry-server.ts`, held by `tests/registry/registry-server.test.ts`, and for a real start by
+  `tests/install/dev-server.test.ts`).
 - `range-bars` and `async-search-dialog` have not been tried with a real screen reader. Their names, roles, live region and
   highlighted option are covered by browser tests only, which cannot tell what a person hears. Do this before approving them.
 - Improvements that apps asked for in existing components, recorded but not started: `docs/issues/component-improvements.md`.

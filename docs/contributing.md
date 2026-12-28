@@ -33,7 +33,7 @@ agent working here adds an item when the task asks for one, and otherwise propos
 9. **Validate.** `npm run lint`, `npm test`, `npm run build` (runs `registry:build` and the type check). The registry build
    fails on wrong metadata, imports, exports or a missing story. It only **warns** about hardcoded colours, a missing
    `example.tsx`, and missing `purpose`, `scenarios` or `states`: read its output, because a new item must add no warning. New dependencies need a license check and a reason. Prove the install:
-   `npm run test:install` installs every item into new npm and pnpm apps with the real shadcn CLI, then type-checks and builds
+   `npm run test:install` installs every item into new npm and pnpm apps and the starter with the real shadcn CLI, then type-checks and builds
    them.
 10. **Submit for review.** Open a pull request with: what it is for, the search you ran, screenshots (light, dark,
     compact), anything unusual, and what you could not check. Status stays `experimental` until the owner approves.
