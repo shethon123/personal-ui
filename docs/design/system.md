@@ -327,6 +327,8 @@ savings. Running a blind trial and measuring tokens against a no-catalog baselin
   `npm run test:browser` repeats, in headless Chromium, the behaviours that broke before (`tests/browser/`), and opens every item
   page. Do not run it beside `test:install`: on a busy machine its steps run out of time. It needs
   `pnpm install` in `starters/electron` and `npx playwright-core install chromium-headless-shell`.
+  Where memory is short, for example a container with 6 GB, pages fail to load or the run reports `ENOMEM`. Then use
+  `npm run test:browser -- --no-file-parallelism --maxConcurrency=2`: the same tests, one file and two pages at a time.
   `npm run qa:previews` (dev server running) automates crashes, console errors and overflow across every preview; there is no
   screenshot-diff visual regression of the catalog yet.
 - Two more tools come with the starter. `scripts/preflight.mjs` installs a plan's items in a throwaway copy of the app and runs the

@@ -56,6 +56,7 @@ its parts. Add no wrapper, abstraction, option or dependency the task does not n
 - **Before you finish:** `npm run lint`, `npm test`, `npm run build`. The build runs the registry build and `tsc -b` first, so
   neither needs a run of its own. `npm test` covers the tooling, the docs and search quality, not rendered UI.
 - `npm run test:browser` runs the UI regression tests: use it when behavior changed (setup: `docs/design/system.md`, section 11).
+  With little memory (page-load timeouts, `ENOMEM`): `npm run test:browser -- --no-file-parallelism --maxConcurrency=2`.
 - `npm run test:install` installs the built registry into new npm and pnpm apps and the starter with the real shadcn CLI, then
   type-checks and builds them, and starts `npm run dev` without a registry: use it when a registry item, the theme, the registry
   build, the dev server, the CLI's install or the shadcn version changed. Minutes, not seconds; `-- starter` runs one file. It needs

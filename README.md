@@ -49,6 +49,7 @@ npm run lint
 npm test           # registry tooling: CLI, install flow, search-quality ratchet (145 tests)
 npm run test:install   # real installs into new npm, pnpm and starter apps: type check, build, dark mode (needs a network and pnpm)
 npm run test:browser   # UI behaviour in headless Chromium (setup in docs/design/system.md)
+npm run test:browser -- --no-file-parallelism --maxConcurrency=2   # the same tests, fewer pages at once, for little memory
 ```
 
 Template previews are hash routes listed in `src/catalog/routes.ts` (for example `#reference-dashboard`, `#data-view-01`); component previews are `#preview/<id>`, rendered from `src/catalog/stories`.
