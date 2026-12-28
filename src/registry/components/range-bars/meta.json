@@ -1,0 +1,40 @@
+{
+  "id": "range-bars",
+  "title": "Range bars",
+  "category": "charts",
+  "level": "composite",
+  "purpose": "Compare low-to-high ranges on one shared scale.",
+  "scenarios": [
+    "response times per service",
+    "price ranges per product",
+    "salary bands per role"
+  ],
+  "states": [
+    "default",
+    "loading",
+    "empty"
+  ],
+  "summary": "Rows with a label, a bar from low to high and both numbers; rows can be selectable.",
+  "tags": [
+    "range",
+    "min max"
+  ],
+  "keywords": [
+    "minimum and maximum",
+    "low to high",
+    "floating bar",
+    "span chart"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "range-bars",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "RangeBars"
+  ]
+}

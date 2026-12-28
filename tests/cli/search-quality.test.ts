@@ -216,6 +216,16 @@ const HELD_OUT_V14: Case[] = [
   { query: "start and end date", expect: "date-range-field", within: 1 },
 ]
 
+// v15: written together with range-bars and async-search-dialog, before the first run.
+const HELD_OUT_V15: Case[] = [
+  { query: "minimum and maximum per row", expect: "range-bars", within: 1 },
+  { query: "price range bars", expect: "range-bars", within: 1 },
+  { query: "salary band chart", expect: "range-bars", within: 2 },
+  { query: "search an API while typing", expect: "async-search-dialog", within: 1 },
+  { query: "find customer dialog", expect: "async-search-dialog", within: 1 },
+  { query: "remote search with loading and error", expect: "async-search-dialog", within: 2 },
+]
+
 // v12: written together with command-stage-01.
 const HELD_OUT_V12: Case[] = [
   { query: "app launcher", expect: "command-stage-01", within: 2 },
@@ -247,7 +257,7 @@ const HELD_OUT_V10: Case[] = [
  *  - v4 (the current clean estimate, 9/12): "two columns where I can adjust the width" shares no words with
  *    the catalog; "try again" is not linked to "retry"; "empty list" is split between feedback-01 and data-view-01.
  */
-const MIN = { tuning: 28, v1: 11, v2: 13, v3: 13, v4: 11, v5: 23, v6: 6, v7: 3, v8: 8, v9: 3, v10: 8, v11: 6, v12: 4, v13: 6, v14: 4 }
+const MIN = { tuning: 28, v1: 11, v2: 13, v3: 13, v4: 11, v5: 23, v6: 6, v7: 3, v8: 8, v9: 3, v10: 8, v11: 6, v12: 4, v13: 6, v14: 4, v15: 6 }
 
 // A query written for a template is also answered correctly by any component that template is built from
 // ("empty state when there is no data" -> empty-state is a better answer than feedback-01). The MIN values below
@@ -365,6 +375,13 @@ describe("search quality", () => {
     const failed = results.filter((r) => !r.ok)
     console.log(`held-out v14: ${results.length - failed.length}/${results.length}`, failed.map((f) => `\n  "${f.query}" wanted ${f.expect}, got ${f.got.join(", ")}`).join(""))
     expect(results.length - failed.length).toBeGreaterThanOrEqual(MIN.v14)
+  })
+
+  it("held-out set v15 (ranges and remote search)", () => {
+    const results = score(HELD_OUT_V15)
+    const failed = results.filter((r) => !r.ok)
+    console.log(`held-out v15: ${results.length - failed.length}/${results.length}`, failed.map((f) => `\n  "${f.query}" wanted ${f.expect}, got ${f.got.join(", ")}`).join(""))
+    expect(results.length - failed.length).toBeGreaterThanOrEqual(MIN.v15)
   })
 
   it("returns nothing for things the catalog does not have", () => {

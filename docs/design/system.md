@@ -314,6 +314,9 @@ savings. Running a blind trial and measuring tokens against a no-catalog baselin
 - The registry is served from the dev server on localhost. Hosting it elsewhere, with access control, is untested. The dev server
   reads `/r/*.json` from the disk for each request, answers 404 for what is not there, and lets requests wait until the build
   beside it has ended (`scripts/registry-server.ts`, held by `tests/registry/dev-server.test.ts`).
+- `range-bars` and `async-search-dialog` have not been tried with a real screen reader. Their names, roles, live region and
+  highlighted option are covered by browser tests only, which cannot tell what a person hears. Do this before approving them.
+- Improvements that apps asked for in existing components, recorded but not started: `docs/issues/component-improvements.md`.
 - Open installation and distribution issues are listed in `docs/issues/install-reliability.md`. What the finished
   phases had to achieve, and the tests that hold it: `docs/roadmap.md`.
 - `npm test` covers the install flow against a stubbed shadcn CLI. The real one is covered by `npm run test:install`, on Linux

@@ -1,0 +1,42 @@
+{
+  "id": "async-search-dialog",
+  "title": "Async search dialog",
+  "category": "search-filtering",
+  "level": "composite",
+  "purpose": "Find one thing through a search that takes time, such as an API.",
+  "scenarios": [
+    "find a customer",
+    "find an issue or file through an API",
+    "look up an address"
+  ],
+  "states": [
+    "default",
+    "loading",
+    "empty",
+    "error"
+  ],
+  "summary": "Dialog that searches a server while typing, with known entries, late-answer handling and retry.",
+  "tags": [
+    "search",
+    "remote",
+    "dialog"
+  ],
+  "keywords": [
+    "online search",
+    "server search",
+    "remote lookup",
+    "search as you type"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "async-search-dialog",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "AsyncSearchDialog"
+  ]
+}
