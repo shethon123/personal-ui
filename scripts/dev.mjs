@@ -2,7 +2,8 @@
  * `npm run dev`: start Vite at once and rebuild the registry beside it.
  *
  * The registry build takes over a minute on a slow disk (a Windows folder mounted in a dev container). Run first, it keeps
- * port 5173 closed for all that time and the server looks broken. Vite only needs the committed index to start.
+ * port 5173 closed for all that time and the server looks broken. Vite only needs the committed index to start. Requests for
+ * `/r/*.json` wait until the build has ended (`registry-server.ts`), so an install that comes too early gets no old or missing files.
  * Arguments go to Vite: `npm run dev -- --port 5174`.
  */
 import { spawn } from "node:child_process"
@@ -11,7 +12,11 @@ import path from "node:path"
 const ROOT = path.resolve(import.meta.dirname, "..")
 const bin = (/** @type {string} */ file) => path.join(ROOT, "node_modules", file)
 
-const vite = spawn(process.execPath, [bin("vite/bin/vite.js"), ...process.argv.slice(2)], { cwd: ROOT, stdio: "inherit" })
+const vite = spawn(process.execPath, [bin("vite/bin/vite.js"), ...process.argv.slice(2)], {
+  cwd: ROOT,
+  env: { ...process.env, PERSONAL_UI_REGISTRY_BUILDING: "1" },
+  stdio: ["inherit", "inherit", "inherit", "ipc"],
+})
 /** @type {import("node:child_process").ChildProcess | undefined} */
 let building
 let stopping = false
@@ -63,3 +68,5 @@ for (const args of [["scripts/build-registry.ts", "--check"], [bin("shadcn/dist/
   }
   if (args.includes("build")) console.log("[registry] up to date")
 }
+// Also after a failure: the files of the last good build are then all there is.
+if (vite.connected) vite.send("registry build ended")

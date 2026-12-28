@@ -311,7 +311,9 @@ savings. Running a blind trial and measuring tokens against a no-catalog baselin
 - Charts use `recharts` 3.8.0, the version shadcn's `chart` pins, so that the catalog tests what apps get. What that means
   for an app: `docs/ai-integration.md`, "Charts and Recharts". A test keeps the version here in step, but cannot notice that
   shadcn changed its pin.
-- The registry is served from the dev server on localhost. Hosting it elsewhere, with access control, is untested.
+- The registry is served from the dev server on localhost. Hosting it elsewhere, with access control, is untested. The dev server
+  reads `/r/*.json` from the disk for each request, answers 404 for what is not there, and lets requests wait until the build
+  beside it has ended (`scripts/registry-server.ts`, held by `tests/registry/dev-server.test.ts`).
 - Open installation and distribution issues are listed in `docs/issues/install-reliability.md`. What the finished
   phases had to achieve, and the tests that hold it: `docs/roadmap.md`.
 - `npm test` covers the install flow against a stubbed shadcn CLI. The real one is covered by `npm run test:install`, on Linux

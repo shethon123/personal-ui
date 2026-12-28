@@ -3,12 +3,14 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from "@tailwindcss/vite"
 import path from "node:path"
 
+import { registryServer } from "./scripts/registry-server.ts"
+
 // https://vite.dev/config/
 export default defineConfig({
   // Vite DevTools adds a floating overlay and claims Ctrl+K, which our command palette
   // also uses. Opt in with `VITE_DEVTOOLS=1 npm run dev`.
   devtools: process.env.VITE_DEVTOOLS ? { apply: 'serve' } : false,
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), registryServer()],
   // Listen on IPv4. The default, "localhost", can resolve to ::1 only, which VS Code dev container port forwarding cannot reach.
   server: { host: "127.0.0.1" },
   preview: { host: "127.0.0.1" },

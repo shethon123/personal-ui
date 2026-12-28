@@ -43,8 +43,8 @@ own at the top of it, outside backticks and code blocks.
 
 1. **Project.** New: `npx shadcn@4.24.1 init -t vite -b base -p nova`. Existing: its `components.json` must say
    `"style": "base-nova"`.
-2. **Registry.** `npm run dev` in the personal-ui folder serves it at `http://localhost:5173/r`. Add it to the app's
-   `components.json`, with the address it has for you:
+2. **Registry.** `npm run dev` in the personal-ui folder serves it at `http://localhost:5173/r`. Right after the start a command
+   can take a minute: it waits until the registry is built. Add it to the app's `components.json`, with the address it has for you:
    `"registries": { "@personal-ui": "http://localhost:5173/r/{name}.json" }`
 3. **CLI.** `npx shadcn@4.24.1 add @personal-ui/ui-cli` adds `scripts/ui.mjs`. It has no dependencies.
 4. **Theme and providers.** `node scripts/ui.mjs install app-providers`. A new project gets Calm's colours, and our
