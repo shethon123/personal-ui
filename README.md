@@ -29,7 +29,7 @@ Built with React 19, TypeScript, Vite, Tailwind v4 and shadcn/ui (`base-nova` st
 | Level | What | Count |
 |---|---|---|
 | Primitive | shadcn/ui elements (`src/components/ui`), catalogued but never copied | 37 |
-| Composite | one registry item per reusable component, e.g. `data-table`, `filter-bar`, `empty-state`, `confirm-dialog`, `team-switcher`, `log-panel`, `command-palette`, `editable-table` | 51 (30 approved, 21 experimental) |
+| Composite | one registry item per reusable component, e.g. `data-table`, `filter-bar`, `empty-state`, `confirm-dialog`, `team-switcher`, `log-panel`, `command-palette`, `editable-table` | 53 (52 approved, 1 experimental) |
 | Layout | structure, e.g. `workspace-frame-01` | 5 |
 | Template | complete examples assembled from components: `dashboard-01`, `data-view-01`, `forms-01`, `feedback-01`, `sidebar-07`, `desktop-01` | 6 |
 

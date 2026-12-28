@@ -297,7 +297,7 @@ savings. Running a blind trial and measuring tokens against a no-catalog baselin
 
 - Not built yet: pilot apps and token measurements, and an MCP server (add one only if the CLI proves insufficient).
   Catalog cards use icons, not screenshot thumbnails.
-- Many newer components are still `experimental`, so default search omits them and names them as held back; agents use
+- New components start `experimental`, so default search omits them and names them as held back; agents use
   `--include-experimental` when no approved item suits. Approving them is the owner's decision.
 - A "list row with checkbox, title and meta" is a catalog candidate that one app has needed; add it when a second one does.
 - Search is keyword-based. Agents must be ready to try other words or `--level composite`.

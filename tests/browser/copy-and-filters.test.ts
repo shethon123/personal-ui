@@ -67,7 +67,7 @@ describe.concurrent("copy-button", () => {
 
 describe.concurrent("date-range-field", () => {
   it("filters with either side open and explains an end before the start, but not while typing", async ({ expect }) => {
-    const page = await catalog.open(route("date-range-field"))
+    const page = await catalog.open(route("date-range-field", { list: true }))
     const to = page.getByRole("group", { name: "Visited" }).getByLabel("To")
     await page.getByText("4 of 5 visits").waitFor()
     await to.focus()

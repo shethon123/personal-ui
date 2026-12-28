@@ -42,9 +42,10 @@ describe("collection manifest", () => {
     expect(f.primitives).toContain("button")
     const approvedOnly = buildCollection(catalog, [{ id: "button", config: {} }], "a")
     expect(installCommand(catalog, approvedOnly)).toBe("node scripts/ui.mjs install --manifest personal-ui.collection.json")
-    // Needs an item that is still experimental; switch it if metric-comparison is approved later.
-    const withExperimental = buildCollection(catalog, [{ id: "metric-comparison", config: {} }], "a")
-    expect(installCommand(catalog, withExperimental, "c.json")).toBe("node scripts/ui.mjs install --manifest c.json --include-experimental")
+    // Made experimental here, so approving items does not break the test.
+    const mixed = catalog.map((i) => (i.id === "metric-comparison" ? { ...i, status: "experimental" } : i)) as CatalogEntry[]
+    const withExperimental = buildCollection(mixed, [{ id: "metric-comparison", config: {} }], "a")
+    expect(installCommand(mixed, withExperimental, "c.json")).toBe("node scripts/ui.mjs install --manifest c.json --include-experimental")
   })
 })
 

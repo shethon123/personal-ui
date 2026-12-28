@@ -186,8 +186,15 @@ describe.concurrent("date-field", () => {
     await expect.poll(() => input.inputValue()).toBe("2026-04-05")
     expect(await input.getAttribute("aria-invalid")).toBe(null)
   })
+  it("takes any year when no limit is set", async ({ expect }) => {
+    const { input } = await field()
+    await input.fill("1987-06-05")
+    await input.blur()
+    expect(await input.inputValue()).toBe("1987-06-05")
+    expect(await input.getAttribute("aria-invalid")).toBe(null)
+  })
   it("explains a date outside the limits and an unfinished one, but not while typing", async ({ expect }) => {
-    const { page, input } = await field({ initial: "" })
+    const { page, input } = await field({ initial: "", minYear: 2026, maxYear: 2026 })
     await input.focus()
     await page.keyboard.type("04")
     expect(await page.getByRole("alert").count()).toBe(0)
@@ -255,9 +262,12 @@ describe.concurrent("editable-table", () => {
     await page.getByText("Nothing here yet.").waitFor()
     await expect.poll(() => focused(page)).toBe("Add entry")
   })
-  it("needs no sideways scrolling in little room", async ({ expect }) => {
-    const page = await preview("editable-table", {}, "default", 360)
-    await page.getByLabel("Task, entry 1").waitFor()
-    expect(await overflow(page)).toBe(0)
+  it("needs no sideways scrolling in little room, also with more columns", async ({ expect }) => {
+    for (const columnCount of [3, 5]) {
+      const page = await preview("editable-table", { columnCount }, "default", 360)
+      await page.getByLabel("Task, entry 1").waitFor()
+      expect(await page.getByLabel(/, entry 1$/).count()).toBe(columnCount)
+      expect(await overflow(page)).toBe(0)
+    }
   })
 })

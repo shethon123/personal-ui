@@ -307,15 +307,15 @@ export const composites = [
     render: (p) => <LongTextDemo text={p.text} lines={Number(p.lines) as 1 | 2 | 3 | 4} />,
   }),
   story("date-field", {
-    base: { initial: "2026-03-04", limited: true },
-    controls: [{ name: "limited", kind: "boolean", label: "Only 2026" }, { name: "required", kind: "boolean" }, { name: "disabled", kind: "boolean" }],
+    base: { initial: "2026-03-04" },
+    controls: [{ name: "minYear", kind: "number", label: "Earliest year" }, { name: "maxYear", kind: "number", label: "Latest year" }, { name: "required", kind: "boolean" }, { name: "disabled", kind: "boolean" }],
     states: { invalid: { error: "Enter a date before the end of the project." }, disabled: { disabled: true } },
-    render: (p, { state }) => <DateDemo key={state} initial={p.initial} limited={p.limited} required={p.required} disabled={p.disabled} error={p.error} />,
+    render: (p, { state }) => <DateDemo key={state} initial={p.initial} minYear={p.minYear} maxYear={p.maxYear} required={p.required} disabled={p.disabled} error={p.error} />,
   }),
   story("date-range-field", {
-    controls: [{ name: "disabled", kind: "boolean" }],
+    controls: [{ name: "list", kind: "boolean", label: "Filter a list" }, { name: "disabled", kind: "boolean" }],
     states: { invalid: { invalid: true }, disabled: { disabled: true } },
-    render: (p, { state }) => <DateRangeDemo key={state} disabled={p.disabled} invalid={p.invalid} />,
+    render: (p, { state }) => <DateRangeDemo key={state} list={p.list} disabled={p.disabled} invalid={p.invalid} />,
   }),
   story("copy-button", {
     base: { label: "Copy", variant: "outline", size: "default", iconOnly: false, refuse: false },
@@ -337,9 +337,10 @@ export const composites = [
     render: (p, { state }) => <ComboboxDemo key={state} creatable={p.creatable} empty={p.empty} loading={p.loading} disabled={p.disabled} invalid={p.invalid} />,
   }),
   story("editable-table", {
-    controls: [{ name: "disabled", kind: "boolean" }],
+    base: { columnCount: 3 },
+    controls: [{ name: "columnCount", kind: "number", label: "Columns", min: 1, max: 5 }, { name: "disabled", kind: "boolean" }],
     states: { empty: { empty: true }, invalid: { invalid: true }, disabled: { disabled: true } },
-    render: (p, { state }) => <EditableDemo key={state} disabled={p.disabled} empty={p.empty} invalid={p.invalid} />,
+    render: (p, { state }) => <EditableDemo key={state} columnCount={p.columnCount} disabled={p.disabled} empty={p.empty} invalid={p.invalid} />,
   }),
   story("number-input", {
     base: { min: 1, max: 64, step: 1, unit: "workers" },

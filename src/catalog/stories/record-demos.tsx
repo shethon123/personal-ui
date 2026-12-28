@@ -86,9 +86,12 @@ export function LongTextDemo({ text, lines }: { text: string; lines: 1 | 2 | 3 |
   )
 }
 
-export function DateDemo({ disabled, required, limited, initial, error }: { disabled?: boolean; required?: boolean; limited?: boolean; initial: string; error?: string }) {
+/** A year still being typed in the Properties panel is no limit yet. */
+const fullYear = (year?: number) => (year && year >= 1000 && year <= 9999 ? year : undefined)
+export function DateDemo({ disabled, required, minYear, maxYear, initial, error }: { disabled?: boolean; required?: boolean; minYear?: number; maxYear?: number; initial: string; error?: string }) {
   const [date, setDate] = useState(initial)
-  return <DateField ariaLabel="Due date" value={date} onValueChange={setDate} disabled={disabled} required={required} error={error} min={limited ? "2026-01-01" : undefined} max={limited ? "2026-12-31" : undefined} />
+  const [first, last] = [fullYear(minYear), fullYear(maxYear)]
+  return <DateField ariaLabel="Due date" value={date} onValueChange={setDate} disabled={disabled} required={required} error={error} min={first ? `${first}-01-01` : undefined} max={last ? `${last}-12-31` : undefined} />
 }
 
 /** The text can be edited, to see that "Copied" goes away with it. */
@@ -103,14 +106,16 @@ export function CopyDemo({ refuse, ...props }: Omit<CopyButtonProps, "value"> & 
 }
 
 const VISITS = ["2026-03-02", "2026-03-04", "2026-03-04T18:30", "2026-04-11", "2026-05-20"]
-export function DateRangeDemo({ disabled, invalid }: { disabled?: boolean; invalid?: boolean }) {
+export function DateRangeDemo({ disabled, invalid, list }: { disabled?: boolean; invalid?: boolean; list?: boolean }) {
   const [range, setRange] = useState({ from: "2026-03-03", to: invalid ? "2026-02-01" : "" })
   return (
     <div className="flex flex-col gap-3 text-sm">
       <DateRangeField ariaLabel="Visited" value={range} onValueChange={setRange} disabled={disabled} />
-      <p role="status" className="text-muted-foreground">
-        {VISITS.filter((day) => inDateRange(day, range)).length} of {VISITS.length} visits
-      </p>
+      {list && (
+        <p role="status" className="text-muted-foreground">
+          {VISITS.filter((day) => inDateRange(day, range)).length} of {VISITS.length} visits
+        </p>
+      )}
     </div>
   )
 }
@@ -132,19 +137,21 @@ export function ComboboxDemo({ disabled, invalid, loading, empty, creatable = tr
   return <CreateCombobox ariaLabel="Project" options={options} value={value} onSelect={(o) => setValue(o.id)} onCreate={creatable ? create : undefined} disabled={disabled} invalid={invalid} loading={loading} />
 }
 
-type Entry = { id: string; date: string; task: string; hours: string }
+type Entry = { id: string; date: string; task: string; hours: string; project: string; notes: string }
 const ENTRY_COLUMNS: EditableTableColumn<Entry>[] = [
   { id: "date", label: "Date", width: "w-48", render: ({ value, onValueChange, ariaLabel, disabled }) => <DateField className="w-full" value={value} onValueChange={onValueChange} ariaLabel={ariaLabel} disabled={disabled} /> },
   { id: "task", label: "Task", width: "min-w-48", wide: true, placeholder: "What was done" },
   { id: "hours", label: "Hours", width: "w-28", align: "right", inputMode: "decimal" },
+  { id: "project", label: "Project", width: "min-w-28" },
+  { id: "notes", label: "Notes", width: "min-w-28" },
 ]
-export function EditableDemo({ disabled, empty, invalid }: { disabled?: boolean; empty?: boolean; invalid?: boolean }) {
+export function EditableDemo({ columnCount = 3, disabled, empty, invalid }: { columnCount?: number; disabled?: boolean; empty?: boolean; invalid?: boolean }) {
   const [rows, setRows] = useState<Entry[]>(
     empty
       ? []
       : [
-          { id: "1", date: "2026-03-02", task: "Review", hours: "1.5" },
-          { id: "2", date: "2026-03-03", task: "Interviews", hours: invalid ? "two" : "2" },
+          { id: "1", date: "2026-03-02", task: "Review", hours: "1.5", project: "Website", notes: "" },
+          { id: "2", date: "2026-03-03", task: "Interviews", hours: invalid ? "two" : "2", project: "Research", notes: "" },
         ]
   )
   return (
@@ -153,11 +160,11 @@ export function EditableDemo({ disabled, empty, invalid }: { disabled?: boolean;
         ariaLabel="Time entries"
         rowName="entry"
         rows={rows}
-        columns={ENTRY_COLUMNS}
+        columns={ENTRY_COLUMNS.slice(0, Math.max(1, columnCount))}
         onRowsChange={setRows}
-        createRow={() => ({ id: crypto.randomUUID(), date: "", task: "", hours: "" })}
+        createRow={() => ({ id: crypto.randomUUID(), date: "", task: "", hours: "", project: "", notes: "" })}
         getError={(row, column) => (column === "hours" && row.hours && Number.isNaN(Number(row.hours)) ? "Enter a number." : undefined)}
-        footer={<div className="text-right tabular-nums">Total: {rows.reduce((sum, r) => sum + (Number(r.hours) || 0), 0)} hours</div>}
+        footer={columnCount >= 3 && <div className="text-right tabular-nums">Total: {rows.reduce((sum, r) => sum + (Number(r.hours) || 0), 0)} hours</div>}
         disabled={disabled}
       />
     </div>
