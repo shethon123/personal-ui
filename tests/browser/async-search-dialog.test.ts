@@ -211,7 +211,7 @@ describe("async-search-dialog", () => {
     await page.getByText("Chosen: Item 4").waitFor()
   })
 
-  it("keeps its height between states and stays inside a narrow, low window with long text", async () => {
+  it("fits its content without moving the field, and stays inside a narrow, low window with long text", async () => {
     const long = "Unbrokenname".repeat(12)
     const records = Array.from({ length: 12 }, (_, i) => ({ id: String(i), label: `${long} ${i}`, description: `${long} description` }))
     const { page, dialog, input, open, status } = await preview({ records, recent: [], delay: 500 }, "default", { width: 360, height: 640 })
@@ -222,11 +222,14 @@ describe("async-search-dialog", () => {
     }
     const fits = () => dialog.evaluate((el: Element) => [...el.querySelectorAll("*")].filter((e) => !e.closest(".sr-only") && e.getBoundingClientRect().right > el.getBoundingClientRect().right + 1).length)
     const before = await box()
+    const field = await input.boundingBox()
     await input.pressSequentially("unbroken")
     await says(status, "Searching…")
-    expect((await box()).height).toBeCloseTo(before.height, 0)
+    expect((await box()).height).toBeCloseTo(before.height, 0) // one line of text in both
     await expect.poll(() => dialog.getByRole("option").count()).toBe(12)
-    expect((await box()).height).toBeCloseTo(before.height, 0)
+    expect((await box()).height).toBeGreaterThan(before.height + 100)
+    expect((await box()).y).toBeCloseTo(before.y, 0)
+    expect((await input.boundingBox()).y).toBeCloseTo(field.y, 0)
     expect(await fits()).toBe(0)
     expect(before.x).toBeGreaterThanOrEqual(0)
     expect(before.x + before.width).toBeLessThanOrEqual(360)

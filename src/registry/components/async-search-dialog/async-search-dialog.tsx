@@ -155,9 +155,9 @@ function Search<T extends AsyncSearchOption>({
         onSelect(option)
       }}
     >
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="wrap-anywhere">{option.label}</span>
-        {option.description && <span className="text-xs wrap-anywhere text-muted-foreground">{option.description}</span>}
+      <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
+        <span className="font-medium wrap-anywhere">{option.label}</span>
+        {option.description && <span className="wrap-anywhere text-muted-foreground">{option.description}</span>}
       </span>
     </CommandItem>
   )
@@ -174,8 +174,8 @@ function Search<T extends AsyncSearchOption>({
           if (next.trim() !== query) setAnswer(null)
         }}
       />
-      {/* One height for every state, smaller only when the window is low. */}
-      <div className="flex h-72 min-h-0 flex-col">
+      {/* As high as what it shows; the list scrolls from here on, or earlier when the window is low. */}
+      <div className="flex max-h-72 min-h-0 flex-col">
         <CommandList label={resultsHeading} aria-busy={(longEnough && !current) || undefined} className="max-h-none min-h-0">
           {knownShown.length > 0 && <CommandGroup heading={known?.heading}>{knownShown.map(item)}</CommandGroup>}
           {results.length > 0 && <CommandGroup heading={resultsHeading}>{results.map(item)}</CommandGroup>}
