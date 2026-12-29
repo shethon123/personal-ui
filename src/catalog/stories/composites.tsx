@@ -34,7 +34,7 @@ import { CodeViewer } from "@/registry/components/code-viewer/code-viewer"
 import { HighlightedText } from "@/registry/components/highlighted-text/highlighted-text"
 import { ComparisonDemo } from "./control-demos"
 import { PageHeader } from "@/registry/components/page-header/page-header"
-import { MasterDetailDemo, SortDemo, ChipsDemo, TasksDemo, ColumnsDemo, PathDemo, TreeDemo, KeyValueDemo, NumberDemo, PaginationDemo, SegmentedDemo, TagDemo, ToolbarDemo } from "./control-demos"
+import { AudioDemo, MasterDetailDemo, SortDemo, ChipsDemo, TasksDemo, ColumnsDemo, PathDemo, TreeDemo, KeyValueDemo, NumberDemo, PaginationDemo, SegmentedDemo, TagDemo, ToolbarDemo } from "./control-demos"
 import { ComboboxDemo, CopyDemo, DateDemo, DateRangeDemo, EditableDemo, LongTextDemo, ResponsiveTableDemo, SortableDemo, ThreeWayDemo } from "./record-demos"
 import { Launcher, type LauncherProps } from "@/catalog/lab/demos/launcher"
 import { ProjectWorkspace } from "@/catalog/lab/demos/project-workspace"
@@ -341,6 +341,11 @@ export const composites = [
     controls: [{ name: "columnCount", kind: "number", label: "Columns", min: 1, max: 5 }, { name: "disabled", kind: "boolean" }],
     states: { empty: { empty: true }, invalid: { invalid: true }, disabled: { disabled: true } },
     render: (p, { state }) => <EditableDemo key={state} columnCount={p.columnCount} disabled={p.disabled} empty={p.empty} invalid={p.invalid} />,
+  }),
+  story("audio-player", {
+    controls: [],
+    states: { empty: { empty: true }, disabled: { unavailable: true }, error: { broken: true } },
+    render: (p, { state }) => <AudioDemo key={state} empty={p.empty} unavailable={p.unavailable} suspended={p.suspended} broken={p.broken} />,
   }),
   story("number-input", {
     base: { min: 1, max: 64, step: 1, unit: "workers" },

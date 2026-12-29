@@ -155,6 +155,8 @@ const HELD_OUT_V6: Case[] = [
   { query: "row of tool buttons with separators above an editor", expect: "app-toolbar", within: 2 },
   { query: "switch between list grid and table view", expect: "segmented-control", within: 2 },
   { query: "numeric field with plus and minus buttons", expect: "number-input", within: 1 },
+  { query: "play a song with a seek bar and volume", expect: "audio-player", within: 1 },
+  { query: "preview an audio file before editing it", expect: "audio-player", within: 2 },
   { query: "type words and press enter to make removable chips", expect: "tag-input", within: 1 },
   { query: "edit environment variables as name value rows", expect: "key-value-editor", within: 1 },
   { query: "static list of labelled item properties", expect: "key-value-list", within: 2 },
@@ -385,7 +387,7 @@ describe("search quality", () => {
   })
 
   it("returns nothing for things the catalog does not have", () => {
-    for (const query of ["video player", "3d globe visualization", "payment card checkout", "calendar date picker", "rich text editor", "kanban board", "map with markers", "audio waveform", "zzzz qqqq", "", "the and of"]) {
+    for (const query of ["video timeline", "3d globe visualization", "payment card checkout", "calendar date picker", "rich text editor", "kanban board", "map with markers", "waveform", "zzzz qqqq", "", "the and of"]) {
       expect(rank(query), query).toEqual([])
     }
   })

@@ -13,6 +13,7 @@ import { PathInput } from "@/registry/components/path-input/path-input"
 import { TreeView, type TreeNode } from "@/registry/components/tree-view/tree-view"
 import { AppToolbar } from "@/registry/components/app-toolbar/app-toolbar"
 import { KeyValueEditor, type KeyValueEntry } from "@/registry/components/key-value-editor/key-value-editor"
+import { AudioPlayer } from "@/registry/components/audio-player/audio-player"
 import { NumberInput } from "@/registry/components/number-input/number-input"
 import { SegmentedControl } from "@/registry/components/segmented-control/segmented-control"
 import { TablePagination } from "@/registry/components/table-pagination/table-pagination"
@@ -239,6 +240,35 @@ export function ComparisonDemo({ third, noDifference, empty }: { third?: boolean
           { id: "dur", label: "Duration (min)", better: "lower", values: { a: 42, b: 42, c: null } },
           { id: "params", label: "Parameters", better: "none", format: (v) => `${(v / 1e6).toFixed(1)}M`, values: { a: 12_000_000, b: 24_000_000, c: 12_000_000 } },
         ]}
+      />
+    </div>
+  )
+}
+
+/** A 30 second quiet tone built in the browser, so the preview needs no audio file. Catalog-only. */
+function makeToneUrl(): string {
+  const rate = 8000
+  const seconds = 30
+  const n = rate * seconds
+  const buf = new ArrayBuffer(44 + n * 2)
+  const v = new DataView(buf)
+  const text = (o: number, t: string) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)))
+  text(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); text(8, "WAVE"); text(12, "fmt ")
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true)
+  v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); text(36, "data"); v.setUint32(40, n * 2, true)
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.round(Math.sin((2 * Math.PI * 220 * i) / rate) * 3000), true)
+  return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }))
+}
+
+export function AudioDemo({ empty, unavailable, suspended, broken }: { empty?: boolean; unavailable?: boolean; suspended?: boolean; broken?: boolean }) {
+  const [tone] = useState(makeToneUrl)
+  return (
+    <div className="w-[28rem] max-w-full">
+      <AudioPlayer
+        src={empty ? null : broken ? "/missing-audio.mp3" : tone}
+        duration={30}
+        unavailable={unavailable ? "No preview for this format" : undefined}
+        suspended={suspended ? "Playback stopped while saving" : undefined}
       />
     </div>
   )

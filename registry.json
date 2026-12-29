@@ -422,6 +422,43 @@
       }
     },
     {
+      "name": "audio-player",
+      "type": "registry:block",
+      "title": "Audio player",
+      "description": "Compact audio player: play and pause, seek bar with elapsed and total time, volume and mute. Loads on first play and frees the file when playback stops, the source changes or it is suspended.",
+      "categories": [
+        "content"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "button",
+        "@personal-ui/calm-theme",
+        "@personal-ui/slider"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/audio-player/audio-player.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/audio-player/audio-player.tsx"
+        },
+        {
+          "path": "src/registry/components/audio-player/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/audio-player/index.ts"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "0.1.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "adapted from an app (music-tagger), generalised",
+        "license": "private project terms"
+      }
+    },
+    {
       "name": "chart-area-interactive",
       "type": "registry:block",
       "title": "Interactive area chart",

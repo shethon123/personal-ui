@@ -1,0 +1,49 @@
+{
+  "id": "audio-player",
+  "title": "Audio player",
+  "category": "content",
+  "level": "composite",
+  "purpose": "Preview one audio file with play, seek, time and volume, releasing the file when it stops.",
+  "scenarios": [
+    "preview a selected recording",
+    "listen before editing tags",
+    "play a voice note or sample"
+  ],
+  "states": [
+    "default",
+    "empty",
+    "disabled",
+    "error"
+  ],
+  "summary": "Compact audio player: play and pause, seek bar with elapsed and total time, volume and mute. Loads on first play and frees the file when playback stops, the source changes or it is suspended.",
+  "tags": [
+    "audio",
+    "player",
+    "media",
+    "preview"
+  ],
+  "keywords": [
+    "music",
+    "sound",
+    "play",
+    "pause",
+    "seek",
+    "scrub",
+    "volume",
+    "mute",
+    "listen",
+    "media player"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "0.1.0",
+  "registryItem": "audio-player",
+  "source": "adapted from an app (music-tagger), generalised",
+  "license": "private project terms",
+  "exports": [
+    "AudioPlayer"
+  ]
+}
