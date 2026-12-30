@@ -64,3 +64,41 @@ describe.concurrent("data-table reordering", () => {
     expect(await page.locator("[id^=DndLiveRegion]").count()).toBe(0)
   })
 })
+
+describe.concurrent("data-table selection when the host filters the rows", () => {
+  const open = async (syncSelection = true) => {
+    const page = await catalog.open(`preview/data-table?p=${encodeURIComponent(JSON.stringify({ hostFilter: true, syncSelection }))}`)
+    await page.getByRole("checkbox", { name: "Select all rows on this page" }).click()
+    return { page, host: () => page.getByLabel("Host selection").innerText() as Promise<string> }
+  }
+
+  it("reports only the rows it still has, and the hidden ticks again when they return", async ({ expect }) => {
+    const { page, host } = await open()
+    await expect.poll(host).toBe("Ada, Grace, Linus")
+    await page.getByRole("textbox", { name: "Filter names" }).fill("ada")
+    await expect.poll(host).toBe("Ada")
+    await page.getByText("1 of 1 row(s) selected.").waitFor()
+    await page.getByRole("textbox", { name: "Filter names" }).fill("zz")
+    await expect.poll(host).toBe("none")
+    await page.getByRole("textbox", { name: "Filter names" }).fill("")
+    await expect.poll(host).toBe("Ada, Grace, Linus")
+  })
+
+  it("by default reports only ticks, so a host that pages its data keeps what it has", async ({ expect }) => {
+    const { page, host } = await open(false)
+    await expect.poll(host).toBe("Ada, Grace, Linus")
+    await page.getByRole("textbox", { name: "Filter names" }).fill("ada")
+    await page.getByText("1 of 1 row(s) selected.").waitFor()
+    expect(await host()).toBe("Ada, Grace, Linus")
+  })
+
+  it("does not report a change while loading", async ({ expect }) => {
+    const { page, host } = await open()
+    await page.getByRole("button", { name: "Reload" }).click()
+    await page.locator("table[aria-busy=true]").waitFor()
+    expect(await host()).toBe("Ada, Grace, Linus")
+    await page.getByRole("button", { name: "Finish loading" }).click()
+    await page.getByText("3 of 3 row(s) selected.").waitFor()
+    expect(await host()).toBe("Ada, Grace, Linus")
+  })
+})

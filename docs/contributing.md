@@ -57,15 +57,21 @@ fixes that a refresh would silently undo (what and why: `licenses/THIRD_PARTY.md
 
 | File | Our change | What apps get |
 |---|---|---|
-| `slider.tsx`, `command.tsx` | accessible name on the thumb; heading inside the dialog | our file, from `@personal-ui/<name>` |
+| `button.tsx` | no hover or press styles while disabled; a focusable disabled button looks disabled | our file, from `@personal-ui/button` |
+| `checkbox.tsx` | a dash on a filled box while indeterminate | our file, from `@personal-ui/checkbox` |
+| `slider.tsx`, `command.tsx` | accessible name on the thumb; heading inside the dialog, list capped by the window height | our file, from `@personal-ui/<name>` |
 | `tabs.tsx`, `scroll-area.tsx` | contrast of inactive tabs; an unused import | our file, from `@personal-ui/<name>` |
 | `sonner.tsx` | our theme provider instead of next-themes | our file, from `@personal-ui/app-providers` |
 | `src/hooks/use-mobile.ts` | right from the first render | our file, from `@personal-ui/use-mobile` |
 
 Each file of ours, our own hooks included, is delivered by exactly one registry item, its owner; whatever uses the file depends on
 that item. When you change another shadcn file or add a hook, give it an owner in `scripts/build-registry.ts`. The `use-mobile`
-item depends on shadcn's own `use-mobile` because shadcn's `sidebar` brings that one to the same path, and the item that comes
-last in dependency order wins.
+and `button` items depend on shadcn's own file of the same name, because other shadcn items (`sidebar`, `dialog`, `input-group`
+and more) bring that one to the same path, and the item that comes last in dependency order wins. Say what an app must know in
+`changes` (`meta.json` of an item; the entry in `primitives.json`, with the date as `version`).
+
+The props that `ui info` lists for a primitive are those its file declares, its variants among them, and the library's props that
+have a note under `props` in `primitives.json`.
 
 Theme comes from `src/components/theme-provider.tsx`. Base UI uses a `render` prop, not `asChild`.
 

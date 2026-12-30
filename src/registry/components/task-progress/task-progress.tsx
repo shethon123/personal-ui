@@ -83,7 +83,7 @@ export function TaskProgress({ tasks, onCancel, onRetry, onClearFinished, emptyM
                 ) : (
                   <Progress value={t.progress} aria-label={`${t.label} progress`} />
                 ))}
-              {(t.status === "error" ? (t.error ?? t.detail) : t.detail) && <span className={cn("truncate text-xs", t.status === "error" ? "text-destructive" : "text-muted-foreground")}>{t.status === "error" ? (t.error ?? t.detail) : t.detail}</span>}
+              {(t.status === "error" ? (t.error ?? t.detail) : t.detail) && <span className={cn("text-xs", t.status === "error" ? "wrap-anywhere text-destructive" : "truncate text-muted-foreground")}>{t.status === "error" ? (t.error ?? t.detail) : t.detail}</span>}
             </div>
             {onCancel && (t.status === "running" || t.status === "queued") && (
               <Button type="button" variant="ghost" size="icon-sm" aria-label={`Cancel ${t.label}`} title="Cancel" onClick={() => onCancel(t.id)}>

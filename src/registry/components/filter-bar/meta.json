@@ -23,14 +23,18 @@
     "search box",
     "toolbar",
     "results count",
-    "shown count"
+    "shown count",
+    "quick filters",
+    "filter chips with counts",
+    "status filter"
   ],
   "platforms": [
     "web",
     "electron"
   ],
   "status": "approved",
-  "version": "1.1.0",
+  "version": "1.2.0",
+  "changes": [{ "version": "1.2.0", "note": "Fits a narrow pane: the search field shrinks, chips wrap, and the browser's second clear button is gone. Wide layouts are unchanged; remove app overrides of the search width and chip row." }],
   "registryItem": "filter-bar",
   "source": "original",
   "license": "private project terms",

@@ -16,6 +16,10 @@ Plan this app. Write only `PLAN.md` in this skill: no feature code, no installs,
    - **Layout.** The pattern's, another one (`node scripts/ui.mjs search "<words>" --level layout`), or a custom layout from
      catalog components when that serves the work better. Do not add navigation, a dashboard or cards by default, and do
      not copy the arrangement of the owner's other apps for its own sake.
+   - **Actions and data.** For each state, which action is primary? What starts by itself or uses the network, and what
+     happens to the user's input when its result arrives late, empty or not at all? Are changes applied at once or staged
+     and saved? What does an action on several items cover? What can wait behind a menu or section? Follow "Acting on the
+     user's data" in `AGENTS.md`; write the answers that matter, and any exception, into the screen's entry or Decisions.
    - **Components.** Steps 1 to 3 of "Catalog-first workflow" in `AGENTS.md`.
 
    If the registry cannot be reached, add `--registry <Catalog>/public/r` (the path is in `PLAN.md`): searching works

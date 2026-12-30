@@ -22,7 +22,10 @@
     "side panel",
     "properties pane",
     "detail pane",
-    "sidebar details"
+    "sidebar details",
+    "save bar",
+    "sticky footer",
+    "sticky actions"
   ],
   "platforms": [
     "web",

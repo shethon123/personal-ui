@@ -4,15 +4,16 @@
     "alert-dialog": {
       "version": "base-nova",
       "status": "approved",
-      "installedAt": "2026-12-27",
+      "installedAt": "2026-12-30",
       "files": [
-        "src/components/ui/alert-dialog.tsx"
+        "src/components/ui/alert-dialog.tsx",
+        "src/components/ui/button.tsx"
       ]
     },
     "button": {
       "version": "base-nova",
       "status": "approved",
-      "installedAt": "2026-12-27",
+      "installedAt": "2026-12-30",
       "files": [
         "src/components/ui/button.tsx"
       ]
@@ -20,25 +21,28 @@
     "command": {
       "version": "base-nova",
       "status": "approved",
-      "installedAt": "2026-12-27",
+      "installedAt": "2026-12-30",
       "files": [
-        "src/components/ui/command.tsx"
+        "src/components/ui/command.tsx",
+        "src/components/ui/button.tsx"
       ]
     },
     "dialog": {
       "version": "base-nova",
       "status": "approved",
-      "installedAt": "2026-12-27",
+      "installedAt": "2026-12-30",
       "files": [
-        "src/components/ui/dialog.tsx"
+        "src/components/ui/dialog.tsx",
+        "src/components/ui/button.tsx"
       ]
     },
     "input-group": {
       "version": "base-nova",
       "status": "approved",
-      "installedAt": "2026-12-27",
+      "installedAt": "2026-12-30",
       "files": [
-        "src/components/ui/input-group.tsx"
+        "src/components/ui/input-group.tsx",
+        "src/components/ui/button.tsx"
       ]
     },
     "input": {
@@ -84,10 +88,11 @@
     "command-palette": {
       "version": "1.1.0",
       "status": "approved",
-      "installedAt": "2026-12-27",
+      "installedAt": "2026-12-30",
       "files": [
         "src/registry/components/command-palette/command-palette.tsx",
         "src/registry/components/command-palette/index.ts",
+        "src/components/ui/button.tsx",
         "src/components/ui/command.tsx",
         "src/hooks/use-modal-guard.ts"
       ]
@@ -117,38 +122,41 @@
     "error-panel": {
       "version": "1.0.0",
       "status": "approved",
-      "installedAt": "2026-12-27",
+      "installedAt": "2026-12-30",
       "files": [
         "src/registry/components/error-panel/error-panel.tsx",
-        "src/registry/components/error-panel/index.ts"
+        "src/registry/components/error-panel/index.ts",
+        "src/components/ui/button.tsx"
       ]
     },
     "log-panel": {
       "version": "1.0.0",
       "status": "approved",
-      "installedAt": "2026-12-27",
+      "installedAt": "2026-12-30",
       "files": [
         "src/registry/components/log-panel/index.ts",
-        "src/registry/components/log-panel/log-panel.tsx"
+        "src/registry/components/log-panel/log-panel.tsx",
+        "src/components/ui/button.tsx"
       ]
     },
     "status-bar": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
-      "installedAt": "2026-12-27",
+      "installedAt": "2026-12-30",
       "files": [
         "src/registry/components/status-bar/index.ts",
         "src/registry/components/status-bar/status-bar.tsx"
       ]
     },
     "workspace-split-01": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
-      "installedAt": "2026-12-27",
+      "installedAt": "2026-12-30",
       "files": [
         "src/registry/layouts/workspace-split-01/index.ts",
         "src/registry/layouts/workspace-split-01/workspace-pane.tsx",
         "src/registry/layouts/workspace-split-01/workspace-split.tsx",
+        "src/components/ui/button.tsx",
         "src/hooks/use-mobile.ts"
       ]
     },
@@ -170,8 +178,8 @@
   },
   "files": {
     "src/components/ui/alert-dialog.tsx": "a80481971e3ac361",
-    "src/components/ui/button.tsx": "f139a45f684ba64a",
-    "src/components/ui/command.tsx": "d471cc30d467b1bc",
+    "src/components/ui/button.tsx": "d8b63f7ae8e1f5ce",
+    "src/components/ui/command.tsx": "4ee4ff06045ddf0e",
     "src/components/ui/dialog.tsx": "9ab8ea04050812a4",
     "src/components/ui/input-group.tsx": "e36af3421bde7688",
     "src/components/ui/input.tsx": "709bfe918958cb9d",
@@ -196,10 +204,10 @@
     "src/registry/components/log-panel/index.ts": "ed37116426e2e528",
     "src/registry/components/log-panel/log-panel.tsx": "73486ae735b96e4b",
     "src/registry/components/status-bar/index.ts": "afba0cff68679538",
-    "src/registry/components/status-bar/status-bar.tsx": "bdac82a1e0162e63",
+    "src/registry/components/status-bar/status-bar.tsx": "6f82d51c3f709dda",
     "src/registry/layouts/workspace-split-01/index.ts": "44b262a2d3fde4c6",
     "src/registry/layouts/workspace-split-01/workspace-pane.tsx": "61f85e58cfd2bf8c",
-    "src/registry/layouts/workspace-split-01/workspace-split.tsx": "029535e644569bf0",
+    "src/registry/layouts/workspace-split-01/workspace-split.tsx": "ad4488f74309fb26",
     "src/components/density-provider.tsx": "da5ccf2896a0748e",
     "src/components/theme-provider.tsx": "f81ada358e76fd0a"
   }

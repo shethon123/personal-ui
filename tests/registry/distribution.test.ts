@@ -61,7 +61,7 @@ describe("our own shared files", () => {
   it("are each delivered by one item, and no file by two", () => {
     const files = registry.items.flatMap((i) => (i.files ?? []).map((f) => f.path))
     expect(files.filter((f, n) => files.indexOf(f) !== n)).toEqual([])
-    expect(owners.map((i) => i.name)).toEqual(["command", "scroll-area", "slider", "tabs", "use-element-width", "use-mobile", "use-modal-guard"])
+    expect(owners.map((i) => i.name)).toEqual(["button", "checkbox", "command", "scroll-area", "slider", "tabs", "use-element-width", "use-mobile", "use-modal-guard"])
     expect(items.get("app-providers")?.files?.map((f) => f.path)).toContain("src/components/ui/sonner.tsx")
     expect(files.filter((f) => f.startsWith("src/hooks/")).sort()).toEqual(fs.readdirSync("src/hooks").map((f) => `src/hooks/${f}`).sort())
   })
@@ -99,8 +99,14 @@ describe("our own shared files", () => {
     expect(items.get("command")?.dependencies?.some((d) => d.startsWith("cmdk@"))).toBe(true)
   })
 
-  it("depend on shadcn's use-mobile, which its sidebar brings to the same path: so ours is written last", () => {
+  it("depend on shadcn's file of the same name where shadcn's own items bring it to the same path: so ours is written last", () => {
     expect(items.get("use-mobile")?.registryDependencies).toEqual(["use-mobile"])
+    expect(items.get("button")?.registryDependencies).toEqual(["button"])
+  })
+
+  it("bring our button with whatever brings shadcn's: an item that uses it, also through a primitive", () => {
+    for (const id of ["command", "confirm-dialog", "data-table", "sidebar-07", "command-palette", "app-toolbar"]) expect([...closure(id)], id).toContain("button")
+    for (const id of ["data-table"]) expect([...closure(id)], id).toContain("checkbox")
   })
 })
 

@@ -149,7 +149,7 @@ export function WorkspaceFrame({ id, left, right, bottom, children, toolbar = []
   const toolbarRow = (toolbar.length > 0 || toolbarEnd || regions.length > 0) && (
     <div className="flex h-10 shrink-0 items-center border-b bg-card">
       <div className="no-scrollbar min-w-0 flex-1 overflow-x-auto">
-        {toolbar.length > 0 && <AppToolbar ariaLabel={toolbarLabel} groups={toolbar} className="h-9 w-max border-b-0 [&_[data-slot=separator]]:self-center" />}
+        {toolbar.length > 0 && <AppToolbar ariaLabel={toolbarLabel} groups={toolbar} className="h-9 w-max border-b-0" />}
       </div>
       <div className="flex shrink-0 items-center gap-2 px-2">
         {toolbarEnd}

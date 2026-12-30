@@ -26,6 +26,14 @@ function ReportForm({ save, onLeave }: { save: (report: Report) => Promise<void>
   const [asking, setAsking] = React.useState(false)
   const changed = Object.values(report).some((value) => value !== "")
 
+  // Closing or reloading the window would lose what was typed. The browser asks then, and so does the desktop starter.
+  React.useEffect(() => {
+    if (!changed) return
+    const hold = (event: BeforeUnloadEvent) => event.preventDefault()
+    window.addEventListener("beforeunload", hold)
+    return () => window.removeEventListener("beforeunload", hold)
+  }, [changed])
+
   const submit = async (event: { preventDefault: () => void }) => {
     event.preventDefault()
     if (saving) return

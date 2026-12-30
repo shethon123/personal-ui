@@ -25,7 +25,10 @@
     "electron"
   ],
   "status": "approved",
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "changes": [
+    { "version": "1.1.0", "note": "New optional endContent prop: any node at the right end of the bar, such as a popover trigger, kept to the height of the bar. Use it instead of positioning a control over the bar." }
+  ],
   "registryItem": "status-bar",
   "source": "original",
   "license": "private project terms",

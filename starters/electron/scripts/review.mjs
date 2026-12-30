@@ -5,20 +5,27 @@
  *
  *   pnpm run review                                    this app
  *   node scripts/review.mjs <app folder> [--screens <file>] [--out <folder>] [--only <id,id>]
+ *                          [--views <id|WxH:theme[:density],...>] [--baseline <folder>]
  *
+ * --views takes ids from screens.json or sizes such as 1920x1080:light and 720x480:dark:compact. --only and --views make a
+ * partial run, which the report says. --baseline compares with the pictures in that folder instead of those of the last run;
+ * it is only read, and every picture of this run is written to --out, so to start one, copy out/review somewhere.
+ *
+ * A screen may list "inView": texts that must be on the screen as it is, without scrolling. The steps "hover" and "focus"
+ * take a role and a name, like "click". End with a "see" of what they show: a tooltip comes late.
  * It opens the app's browser version (vite.config.ts) on its sample data, with a fixed clock, so nothing real is read or
  * changed. Writes report.md, results.json and the pictures to out/review, which git ignores and packaging leaves out.
  * Exits with 1 when something measurable is wrong and 2 when it could not run.
  */
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
-import { basename, join, resolve } from "node:path"
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
 const require = createRequire(import.meta.url)
 const NOW = new Date("2026-03-10T14:30:00Z")
-const STEPS = { click: 2, fill: 2, press: 1, see: 1 }
+const STEPS = { click: 2, fill: 2, press: 1, see: 1, hover: 2, focus: 2 }
 const CHECKS = ["contrast and names", "keyboard"]
 /** Playwright waits this long for each step. */
 const PATIENCE = 15_000
@@ -41,7 +48,8 @@ export function screensProblems(config) {
   for (const s of config.screens ?? []) {
     if (!s.task) problems.push(`screen "${s.id}" needs a "task": what people come here to do`)
     if (!s.see) problems.push(`screen "${s.id}" needs a "see": text that shows it has loaded`)
-    for (const [verb, ...rest] of s.steps ?? []) if (STEPS[verb] !== rest.length) problems.push(`screen "${s.id}": step ${JSON.stringify([verb, ...rest])} is not one of ["click", role, name], ["fill", label, text], ["press", key], ["see", text]`)
+    for (const [verb, ...rest] of s.steps ?? []) if (STEPS[verb] !== rest.length) problems.push(`screen "${s.id}": step ${JSON.stringify([verb, ...rest])} is not one of ["click", role, name], ["fill", label, text], ["press", key], ["see", text], ["hover", role, name], ["focus", role, name]`)
+    if (s.inView !== undefined && !(Array.isArray(s.inView) && s.inView.every((text) => typeof text === "string" && text.trim()))) problems.push(`screen "${s.id}": "inView" must be a list of texts`)
     for (const [check, why] of Object.entries(s.skip ?? {})) if (!CHECKS.includes(check) || !why) problems.push(`screen "${s.id}": "skip" takes ${CHECKS.map((c) => `"${c}"`).join(" or ")}, with the reason`)
   }
   return problems
@@ -139,6 +147,34 @@ function measureLayout() {
   return found
 }
 
+/** Runs in the page: why the first of these elements that is wholly in view is not, or null when one is. */
+function whyNotInView(elements) {
+  const { shown, visiblePart } = window.__review
+  const reasons = elements.filter(shown).map((el) => {
+    const box = el.getBoundingClientRect()
+    const part = visiblePart(el)
+    if (part.cutBy) return `it is cut off by ${part.cutBy}`
+    if (part.left > box.left + 1 || part.top > box.top + 1 || part.right < box.right - 1 || part.bottom < box.bottom - 1) return "it is scrolled out of sight"
+    if (box.left < -1 || box.top < -1 || box.right > innerWidth + 1 || box.bottom > innerHeight + 1) return "it is outside the window"
+    const style = getComputedStyle(el)
+    return ["hidden", "clip"].includes(style.overflowX) && el.scrollWidth > el.clientWidth + 1 ? "it does not fit" : null
+  })
+  return !reasons.length ? "it is not on the screen" : reasons.includes(null) ? null : reasons[0]
+}
+
+/** A screen's "inView" texts. A text that is something's whole text counts before one that only contains it. */
+async function checkInView(page, texts) {
+  const found = []
+  for (const text of texts) {
+    const matches = (exact) => page.getByText(text, { exact }).filter({ visible: true }).elementHandles()
+    let elements = await matches(true)
+    if (!elements.length) elements = await matches(false)
+    const why = await page.evaluate(whyNotInView, elements)
+    if (why) found.push(["in view", "problem", `"${text}" is not in view: ${why}`])
+  }
+  return found
+}
+
 /** Runs in the page: lists what Tab should reach. */
 function startKeyboard() {
   const { CONTROLS, shown, scope } = window.__review
@@ -231,17 +267,24 @@ async function visit(browser, base, screen, view, axe) {
       Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
     }, view)
     const see = (text) => page.getByText(text).filter({ visible: true }).first().waitFor()
+    const control = (role, name) => page.getByRole(role, { name: startsWith(name) }).filter({ visible: true }).first()
+    const hovering = screen.steps?.findLast(([verb]) => verb !== "see")?.[0] === "hover"
     let reached = true
     try {
       await page.goto(new URL(screen.open ?? "", base).href)
       for (const [verb, a, b] of screen.steps ?? []) {
-        if (verb === "click") await page.getByRole(a, { name: startsWith(b) }).filter({ visible: true }).first().click()
+        if (verb === "click") await control(a, b).click()
+        else if (verb === "hover") await control(a, b).hover()
+        else if (verb === "focus") {
+          await page.keyboard.press("Shift") // after a click, focus would otherwise not count as the keyboard's
+          await control(a, b).focus()
+        }
         else if (verb === "fill") await page.getByLabel(a, { exact: true }).filter({ visible: true }).first().fill(b)
         else if (verb === "press") await page.keyboard.press(a)
         else await see(a)
       }
       await see(screen.see)
-      await page.mouse.move(0, 0) // so that nothing looks hovered
+      if (!hovering) await page.mouse.move(0, 0) // so that nothing looks hovered, unless the picture is of a hover
     } catch (e) {
       reached = false
       found.push(["not reached", "problem", `this screen could not be opened: ${e.message.split("\n").filter((l, i) => i === 0 || l.includes("waiting for")).slice(0, 2).join(" ").replace(/\x1b\[\d+m/g, "").slice(0, 240)}`])
@@ -252,7 +295,9 @@ async function visit(browser, base, screen, view, axe) {
       await page.addStyleTag({ content: "*, ::before, ::after { transition: none !important; animation: none !important }" })
       await page.evaluate(installHelpers)
       found.push(...(await page.evaluate(measureLayout)))
+      found.push(...(await checkInView(page, screen.inView ?? [])))
       if (!screen.skip?.["contrast and names"]) found.push(...(await checkAxe(page, axe)))
+      if (hovering) await page.mouse.move(0, 0)
       if (!screen.skip?.keyboard) found.push(...(await checkKeyboard(page)))
     }
     return { picture, found }
@@ -281,8 +326,24 @@ async function looksDifferent(page, before, after) {
 
 const fileOf = ({ screen, view }) => `${screen.id}.${view.id}.png`
 
-/** Opens every screen in every view. `base` is where the app is served; `out` may hold the pictures of the last run. */
-export async function reviewScreens({ base, config, only, out }) {
+/** The views that `spec` ("--views") names: ids from the screens file, or WxH:theme[:density]. */
+export function selectViews(views, spec) {
+  const chosen = new Map()
+  const problems = []
+  for (const word of spec.split(",")) {
+    const [, width, height, theme, density] = word.match(/^([1-9]\d*)x([1-9]\d*):(light|dark)(?::(comfortable|compact))?$/) ?? []
+    const view = views.find((v) => v.id === word) ?? (width && { id: [`${width}x${height}`, theme, density].filter(Boolean).join("-"), width: Number(width), height: Number(height), theme, ...(density && { density }) })
+    if (view) chosen.set(view.id, view)
+    else problems.push(`--views: there is no view "${word}"; use ${views.map((v) => v.id).join(", ")} or WxH:light|dark[:comfortable|compact]`)
+  }
+  return { views: [...chosen.values()], problems }
+}
+
+/**
+ * Opens every screen in every view. `base` is where the app is served; `out` may hold the pictures of the last run. With
+ * `baseline`, the pictures are compared with the ones there instead.
+ */
+export async function reviewScreens({ base, config, only, out, baseline }) {
   const { chromium } = require("playwright-core")
   const axe = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8")
   const jobs = config.screens.filter((s) => !only || only.includes(s.id)).flatMap((screen) => config.views.map((view) => ({ screen, view })))
@@ -299,7 +360,7 @@ export async function reviewScreens({ base, config, only, out }) {
     }))
     const blank = await browser.newPage()
     for (const job of jobs) {
-      const last = join(out, fileOf(job))
+      const last = join(baseline ?? out, fileOf(job))
       job.state = !existsSync(last) ? "new" : (await looksDifferent(blank, readFileSync(last), job.picture)) ? "changed" : "same"
     }
   } finally {
@@ -322,15 +383,22 @@ export function groupFindings(jobs) {
   return [...groups.values()].sort((a, b) => a.check.localeCompare(b.check) || b.where.length - a.where.length || a.text.localeCompare(b.text))
 }
 
-export function formatReport({ name, config, pictures, findings }) {
+export function formatReport({ name, config, pictures, findings, baseline, partial }) {
   const list = (level) => findings.filter((f) => f.level === level).map((f) => `- **${f.check}**: ${f.text.replace(/[<>|]/g, " ")}\n  ${f.where.slice(0, 6).join(", ")}${f.where.length > 6 ? ` and ${f.where.length - 6} more` : ""}`).join("\n") || "None."
   const screens = config.screens.filter((s) => pictures.some((p) => p.screen === s.id))
   const count = (level) => findings.filter((f) => f.level === level).length
   const skipped = screens.flatMap((s) => Object.entries(s.skip ?? {}).map(([check, why]) => `- ${s.id}, ${check}: ${why}`))
+  const differ = pictures.filter((p) => p.state !== "same").map((p) => `- ${p.state}: ${p.file}`)
   return `# Screen checks: ${name}
-
+${partial ? `\n**Partial run** (\`${partial}\`): only some screens or views were checked, so this is not a full verification.\n` : ""}
 ${pictures.length} pictures of ${screens.length} screens in ${config.views.length} views. ${count("problem")} problems, ${count("look")} to look at.
 Measured by \`scripts/review.mjs\`; nothing here is an opinion.
+
+## New and changed pictures
+
+Compared with ${baseline ? `the baseline \`${baseline}\`` : "the last run"}.
+
+${differ.join("\n") || "None."}
 
 ## Problems
 
@@ -352,16 +420,16 @@ ${screens.map((s) => `### ${s.id}\n\n${s.task}\n\n${pictures.filter((p) => p.scr
 `
 }
 
-/** Writes the pictures and the report. A picture that looks the same is left as it was. */
-export function writeResults({ out, name, config, jobs }) {
+/** Writes the pictures and the report. Without a baseline, a picture that looks the same is left as it was. */
+export function writeResults({ out, name, config, jobs, baseline, partial }) {
   mkdirSync(out, { recursive: true })
   const pictures = jobs.map((job) => {
-    if (job.state !== "same") writeFileSync(join(out, fileOf(job)), job.picture)
+    if (baseline || job.state !== "same") writeFileSync(join(out, fileOf(job)), job.picture)
     return { screen: job.screen.id, view: job.view.id, file: fileOf(job), state: job.state }
   })
   const findings = groupFindings(jobs)
-  writeFileSync(join(out, "results.json"), `${JSON.stringify({ name, pictures, findings }, null, 1)}\n`)
-  writeFileSync(join(out, "report.md"), formatReport({ name, config, pictures, findings }))
+  writeFileSync(join(out, "results.json"), `${JSON.stringify({ name, partial, baseline, pictures, findings }, null, 1)}\n`)
+  writeFileSync(join(out, "report.md"), formatReport({ name, config, pictures, findings, baseline, partial }))
   return { pictures, findings }
 }
 
@@ -380,36 +448,54 @@ async function serve(app) {
   }
 }
 
+/** The folder itself, also when it is reached through a link. A folder that is not there yet keeps its name. */
+const real = (path) => (existsSync(path) ? realpathSync(path) : join(real(dirname(path)), basename(path)))
+
 export async function main(argv) {
   const flags = {}
   const words = []
   for (let i = 0; i < argv.length; i++) argv[i].startsWith("--") ? (flags[argv[i].slice(2)] = argv[++i]) : words.push(argv[i])
-  const unknown = Object.keys(flags).filter((f) => !["screens", "out", "only"].includes(f) || !flags[f])
+  const unknown = Object.keys(flags).filter((f) => !["screens", "out", "only", "views", "baseline"].includes(f) || !flags[f])
   const app = resolve(words[0] ?? ".")
   const screensFile = resolve(flags.screens ?? join(app, "tests", "screens.json"))
   const fail = (message) => (console.error(message), 2)
-  if (unknown.length || words.length > 1) return fail("Usage: node scripts/review.mjs [<app folder>] [--screens <file>] [--out <folder>] [--only <id,id>]")
+  if (unknown.length || words.length > 1) return fail("Usage: node scripts/review.mjs [<app folder>] [--screens <file>] [--out <folder>] [--only <id,id>] [--views <id|WxH:theme[:density],...>] [--baseline <folder>]")
   for (const [file, hint] of [[join(app, "vite.config.ts"), "It needs an app made with personal-ui's new-app."], [screensFile, "List the app's screens there, or name another file with --screens."]]) if (!existsSync(file)) return fail(`No ${file}. ${hint}`)
   const config = JSON.parse(readFileSync(screensFile, "utf8"))
   const problems = screensProblems(config)
   const only = flags.only?.split(",")
   for (const id of only ?? []) if (!config.screens?.some((s) => s.id === id)) problems.push(`--only: there is no screen "${id}"`)
   if (problems.length) return fail(`${screensFile}:\n- ${problems.join("\n- ")}`)
+  const chosen = flags.views && selectViews(config.views, flags.views)
+  if (chosen?.problems.length) return fail(chosen.problems.join("\n"))
+  const run = chosen ? { ...config, views: chosen.views } : config
+  const partial = ["only", "views"].filter((f) => flags[f]).map((f) => `--${f} ${flags[f]}`).join(" ") || undefined
 
   const name = JSON.parse(readFileSync(join(app, "package.json"), "utf8")).name ?? basename(app)
   const out = resolve(flags.out ?? join(app, "out", "review"))
+  const baseline = flags.baseline && resolve(flags.baseline)
+  if (baseline) {
+    if (!existsSync(baseline)) return fail(`No baseline folder ${baseline}. Copy the pictures of an earlier run there.`)
+    const inside = relative(real(baseline), real(out))
+    if (!isAbsolute(inside) && inside.split(sep)[0] !== "..") return fail(`--out (${out}) must not be the baseline or inside it: the baseline is never written to.`)
+  }
   process.chdir(app) // Tailwind and the app's config look from here
   const server = await serve(app)
   let jobs
   try {
-    jobs = await reviewScreens({ base: server.base, config, only, out })
+    jobs = await reviewScreens({ base: server.base, config: run, only, out, baseline })
   } finally {
     await server.close()
   }
-  const { pictures, findings } = writeResults({ out, name, config, jobs })
+  const { pictures, findings } = writeResults({ out, name, config: run, jobs, baseline, partial })
   const wrong = findings.filter((f) => f.level === "problem")
   for (const f of wrong) console.log(`${f.check}: ${f.text}\n    ${f.where.join(", ")}`)
-  console.log(`${pictures.length} pictures (${pictures.filter((p) => p.state === "changed").length} changed since the last run), ${wrong.length} problems, ${findings.length - wrong.length} to look at. Report: ${join(out, "report.md")}`)
+  for (const state of ["new", "changed"]) {
+    const files = pictures.filter((p) => p.state === state).map((p) => p.file)
+    if (files.length) console.log(`${state}: ${files.join(", ")}`)
+  }
+  if (partial) console.log(`Partial run (${partial}): not a full verification.`)
+  console.log(`${pictures.length} pictures (${pictures.filter((p) => p.state === "changed").length} changed ${baseline ? "from the baseline" : "since the last run"}), ${wrong.length} problems, ${findings.length - wrong.length} to look at. Report: ${join(out, "report.md")}`)
   return wrong.length ? 1 : 0
 }
 

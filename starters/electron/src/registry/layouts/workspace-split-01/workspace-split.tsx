@@ -23,8 +23,14 @@ export type WorkspaceSplitProps = {
   secondaryPosition?: "start" | "end"
   /** Initial secondary size in percent. Ignored when `defaultLayout` is given. */
   defaultSecondarySize?: number
-  minPrimarySize?: number
-  minSecondarySize?: number
+  /**
+   * Smallest size of the primary pane along the split: a number is percent (default 30), `"320px"` is pixels. Panes
+   * stacked only because the screen is narrow (`stackOnMobile`), or too small for both minimums together, use the default
+   * instead of a pixel value.
+   */
+  minPrimarySize?: number | `${number}px`
+  /** As `minPrimarySize`, for the secondary pane (default 20). */
+  minSecondarySize?: number | `${number}px`
   /** Allow hiding the secondary pane (toolbar button, or drag past its minimum). Default true. */
   secondaryCollapsible?: boolean
   defaultSecondaryCollapsed?: boolean
@@ -37,8 +43,10 @@ export type WorkspaceSplitProps = {
   /**
    * Called when a resize or collapse finishes. Persist the layout wherever the host
    * app prefers (localStorage, Electron store, ...). The component never touches storage.
+   * `isUserInteraction` is true for a drag, a key on the handle and the collapse button: save only those, so that a
+   * layout the window size forced is not kept. Stacked panes report percentages of the height.
    */
-  onLayoutChanged?: (layout: Layout) => void
+  onLayoutChanged?: (layout: Layout, meta: { isUserInteraction: boolean }) => void
   /** Stack the panes on narrow screens. Default true. */
   stackOnMobile?: boolean
   className?: string
@@ -51,6 +59,8 @@ const TOGGLE_ICON = {
   "vertical-start": PanelTopIcon,
 } as const
 
+const DEFAULT_MIN = { primary: 30, secondary: 20 }
+
 /**
  * Resizable two-pane workspace: a primary pane plus a collapsible secondary pane,
  * separated by a keyboard-accessible, draggable handle. Fills its parent's height.
@@ -62,8 +72,8 @@ export function WorkspaceSplit({
   orientation = "horizontal",
   secondaryPosition = "end",
   defaultSecondarySize = 35,
-  minPrimarySize = 30,
-  minSecondarySize = 20,
+  minPrimarySize = DEFAULT_MIN.primary,
+  minSecondarySize = DEFAULT_MIN.secondary,
   secondaryCollapsible = true,
   defaultSecondaryCollapsed = false,
   secondaryLabel = "details",
@@ -75,6 +85,27 @@ export function WorkspaceSplit({
 }: WorkspaceSplitProps) {
   const isMobile = useIsMobile()
   const effective = stackOnMobile && isMobile ? "vertical" : orientation
+  // A width in pixels means nothing as a height, so panes stacked by the narrow screen fall back to the default.
+  const restacked = effective !== orientation
+  // Pixel minimums that do not fit together would leave a collapsed pane unable to open, so they give way to the default.
+  const groupRef = React.useRef<HTMLDivElement>(null)
+  const [room, setRoom] = React.useState<number>()
+  const inPixels = !restacked && [minPrimarySize, minSecondarySize].some((value) => typeof value === "string")
+  React.useLayoutEffect(() => {
+    const element = groupRef.current
+    if (!element || !inPixels) return
+    const measure = () => setRoom(effective === "horizontal" ? element.clientWidth : element.clientHeight)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [inPixels, effective])
+  const pixels = (value: number | string) => (typeof value === "string" ? parseFloat(value) : (value / 100) * (room ?? 0))
+  const tooSmall = inPixels && room !== undefined && room > 0 && pixels(minPrimarySize) + pixels(minSecondarySize) > room
+  const minSize = (value: number | string, fallback: number) =>
+    typeof value === "string" && !restacked && !tooSmall ? value : `${typeof value === "number" ? value : fallback}%`
+  // The library counts collapse() and expand() as the app's own calls; from the toggle button they are the user's.
+  const toggled = React.useRef(false)
   const secondaryRef = React.useRef<PanelImperativeHandle | null>(null)
   const [collapsed, setCollapsed] = React.useState(
     () => (defaultLayout ? defaultLayout.secondary === 0 : defaultSecondaryCollapsed)
@@ -87,7 +118,7 @@ export function WorkspaceSplit({
   }, [defaultLayout, defaultSecondaryCollapsed, defaultSecondarySize])
 
   const primaryPanel = (
-    <ResizablePanel id="primary" minSize={`${minPrimarySize}%`} defaultSize={`${initialLayout.primary}%`}>
+    <ResizablePanel id="primary" minSize={minSize(minPrimarySize, DEFAULT_MIN.primary)} defaultSize={`${initialLayout.primary}%`}>
       <div className="h-full min-h-0 overflow-hidden">{primary}</div>
     </ResizablePanel>
   )
@@ -97,7 +128,7 @@ export function WorkspaceSplit({
       panelRef={secondaryRef}
       collapsible={secondaryCollapsible}
       collapsedSize="0%"
-      minSize={`${minSecondarySize}%`}
+      minSize={minSize(minSecondarySize, DEFAULT_MIN.secondary)}
       defaultSize={`${initialLayout.secondary}%`}
       onResize={() => setCollapsed(secondaryRef.current?.isCollapsed() ?? false)}
     >
@@ -122,25 +153,32 @@ export function WorkspaceSplit({
               className="size-7"
               aria-pressed={!collapsed}
               aria-label={`${collapsed ? "Show" : "Hide"} ${secondaryLabel}`}
-              onClick={() => (collapsed ? secondaryRef.current?.expand() : secondaryRef.current?.collapse())}
+              onClick={() => {
+                toggled.current = true
+                if (collapsed) secondaryRef.current?.expand()
+                else secondaryRef.current?.collapse()
+                toggled.current = false
+              }}
             >
               <ToggleIcon />
             </Button>
           )}
         </div>
       )}
-      <ResizablePanelGroup
-        key={effective}
-        id={`${id}-${effective}`}
-        orientation={effective}
-        defaultLayout={initialLayout}
-        onLayoutChanged={onLayoutChanged}
-        className="min-h-0 flex-1"
-      >
-        {secondaryPosition === "start" ? secondaryPanel : primaryPanel}
-        <ResizableHandle withHandle aria-label="Resize panes" />
-        {secondaryPosition === "start" ? primaryPanel : secondaryPanel}
-      </ResizablePanelGroup>
+      <div ref={groupRef} className="flex min-h-0 flex-1 flex-col">
+        <ResizablePanelGroup
+          key={effective}
+          id={`${id}-${effective}`}
+          orientation={effective}
+          defaultLayout={initialLayout}
+          onLayoutChanged={(layout, meta) => onLayoutChanged?.(layout, { isUserInteraction: meta.isUserInteraction || toggled.current })}
+          className="min-h-0 flex-1"
+        >
+          {secondaryPosition === "start" ? secondaryPanel : primaryPanel}
+          <ResizableHandle withHandle aria-label="Resize panes" />
+          {secondaryPosition === "start" ? primaryPanel : secondaryPanel}
+        </ResizablePanelGroup>
+      </div>
     </div>
   )
 }

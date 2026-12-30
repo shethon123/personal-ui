@@ -57,8 +57,22 @@
     ],
     "states": [
       "default",
-      "disabled",
-      "loading"
+      "disabled"
+    ],
+    "customized": true,
+    "props": {
+      "Button": {
+        "disabled": "No hover or press styles.",
+        "focusableWhenDisabled": "Stays focusable and hoverable while disabled, for a tooltip.",
+        "render": "Another element with these styles, such as <a href>.",
+        "nativeButton": "false when render is not a <button>."
+      }
+    },
+    "changes": [
+      {
+        "version": "2026-12-29",
+        "note": "Ours now: a disabled button, also a focusable one, is dimmed and has no hover or press styles. Install over shadcn's button.tsx; re-apply your own edits to it."
+      }
     ]
   },
   "card": {
@@ -91,13 +105,32 @@
     "purpose": "Boolean or indeterminate choice.",
     "scenarios": [
       "multi-select lists",
-      "terms and options"
+      "terms and options",
+      "tri-state checkbox",
+      "indeterminate",
+      "select all"
     ],
     "states": [
       "default",
       "disabled",
       "invalid",
       "selected"
+    ],
+    "customized": true,
+    "props": {
+      "Checkbox": {
+        "checked": "Controlled state.",
+        "defaultChecked": "Uncontrolled start.",
+        "indeterminate": "Mixed: shows a dash. Set it yourself, beside checked.",
+        "onCheckedChange": "Called with the new boolean.",
+        "disabled": "Not focusable or clickable."
+      }
+    },
+    "changes": [
+      {
+        "version": "2026-12-29",
+        "note": "Ours now: `indeterminate` shows a filled box with a dash instead of a bare tick. Remove an app's own dash overlay."
+      }
     ]
   },
   "collapsible": {
@@ -124,7 +157,13 @@
       "empty",
       "no-results"
     ],
-    "customized": true
+    "customized": true,
+    "changes": [
+      {
+        "version": "2026-12-29",
+        "note": "CommandList is now also capped by the window height, so a dialog fits a short window. A max-h class of your own still replaces the cap."
+      }
+    ]
   },
   "context-menu": {
     "category": "overlays",
@@ -173,7 +212,23 @@
     "states": [
       "default",
       "open"
-    ]
+    ],
+    "props": {
+      "DropdownMenuTrigger": {
+        "render": "Such as <Button />."
+      },
+      "DropdownMenuContent": {
+        "align": ""
+      },
+      "DropdownMenuCheckboxItem": {
+        "checked": "",
+        "onCheckedChange": ""
+      },
+      "DropdownMenuRadioGroup": {
+        "value": "",
+        "onValueChange": ""
+      }
+    }
   },
   "field": {
     "category": "forms-settings",
@@ -194,7 +249,10 @@
     "scenarios": [
       "search box",
       "unit suffix",
-      "password reveal"
+      "password reveal",
+      "api key",
+      "secret field",
+      "reveal"
     ],
     "states": [
       "default",
@@ -300,7 +358,15 @@
       "disabled",
       "invalid",
       "open"
-    ]
+    ],
+    "props": {
+      "Select": {
+        "value": "Controlled value.",
+        "defaultValue": "Uncontrolled start.",
+        "onValueChange": "Called with the new value.",
+        "items": "Value and label pairs, so the trigger shows the label."
+      }
+    }
   },
   "separator": {
     "category": "panels-containers",
@@ -385,7 +451,14 @@
       "default",
       "disabled",
       "selected"
-    ]
+    ],
+    "props": {
+      "Switch": {
+        "checked": "Controlled state.",
+        "defaultChecked": "Uncontrolled start.",
+        "onCheckedChange": "Called with the new boolean."
+      }
+    }
   },
   "table": {
     "category": "data-display",

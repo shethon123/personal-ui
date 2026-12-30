@@ -21,7 +21,9 @@
     "preferences",
     "group",
     "fieldset",
-    "form section"
+    "form section",
+    "settings dialog",
+    "settings rows"
   ],
   "platforms": [
     "web",

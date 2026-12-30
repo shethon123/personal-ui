@@ -71,6 +71,25 @@ describe.concurrent("task-focused", () => {
     await expect.poll(() => focused(page)).toBe("Report a problem")
   })
 
+  it("holds back closing or reloading the window only while something would be lost", async ({ expect }) => {
+    const page = await preview("pattern-task-focused")
+    /** What the browser, or the desktop starter's main process, goes by: was `beforeunload` cancelled? */
+    const held = (): Promise<boolean> => page.evaluate(() => !window.dispatchEvent(new Event("beforeunload", { cancelable: true })))
+    await page.getByLabel("What is wrong?").waitFor()
+    expect(await held()).toBe(false)
+    await page.getByLabel("Details (optional)").fill("Since Monday")
+    await expect.poll(held).toBe(true)
+    await page.getByLabel("Details (optional)").fill("")
+    await expect.poll(held).toBe(false)
+    // Sending it leaves nothing to lose.
+    await page.getByLabel("What is wrong?").fill("Lamp is broken")
+    await page.getByLabel("Where is it?").fill("Hall")
+    await expect.poll(held).toBe(true)
+    await page.getByRole("button", { name: "Send report" }).press("Enter")
+    await page.getByRole("heading", { name: "Something not working?" }).waitFor()
+    expect(await held()).toBe(false)
+  })
+
   it("keeps the main action in view while the form scrolls, in a small window", async ({ expect }) => {
     const page = await preview("pattern-task-focused", {}, 360, 320)
     const send = page.getByRole("button", { name: "Send report" })
@@ -95,6 +114,17 @@ describe.concurrent("master-detail", () => {
     await list.evaluate((el: Element) => el.scrollTo(0, 200))
     expect(await page.getByRole("heading", { name: "Harbour bells" }).isVisible()).toBe(true)
     expect(await overflows(page)).toBe(false)
+  })
+
+  it("starts a newly opened item at its top", async ({ expect }) => {
+    const page = await preview("pattern-master-detail", {}, 1100, 180)
+    const scrollTop = (name: string): Promise<number> => page.getByRole("article", { name }).evaluate((el: Element) => el.scrollTop)
+    await rows(page).nth(1).press("Enter")
+    await page.getByRole("article", { name: "Harbour bells" }).waitFor()
+    await page.getByRole("article", { name: "Harbour bells" }).evaluate((el: Element) => el.scrollTo(0, el.scrollHeight))
+    expect(await scrollTop("Harbour bells")).toBeGreaterThan(0)
+    await rows(page).nth(2).press("Enter")
+    expect(await scrollTop("Night train")).toBe(0)
   })
 
   it("shows one pane when narrow, and goes back to the same item, scroll position and filter", async ({ expect }) => {

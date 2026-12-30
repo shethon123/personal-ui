@@ -54,6 +54,32 @@ export function ResponsiveTableDemo({ pageSize }: { pageSize: number }) {
   )
 }
 
+const PEOPLE = ["Ada", "Grace", "Linus"].map((name, i) => ({ id: i + 1, name }))
+
+/** A host that filters the rows itself and acts on the reported selection. */
+export function HostFilterDemo({ sync }: { sync: boolean }) {
+  const [query, setQuery] = useState("")
+  const [loading, setLoading] = useState(false)
+  const [selected, setSelected] = useState<typeof PEOPLE>([])
+  return (
+    <div className="flex w-full flex-col gap-2">
+      <div className="flex items-center gap-2 px-6">
+        <Input aria-label="Filter names" className="w-48" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <Button variant="outline" size="sm" onClick={() => setLoading((l) => !l)}>{loading ? "Finish loading" : "Reload"}</Button>
+        <output aria-label="Host selection">{selected.map((p) => p.name).join(", ") || "none"}</output>
+      </div>
+      <DataTable
+        selectable
+        syncSelection={sync}
+        loading={loading}
+        data={loading ? [] : PEOPLE.filter((p) => p.name.toLowerCase().includes(query.toLowerCase()))}
+        columns={[{ id: "name", header: "Name", cell: (p) => p.name }]}
+        onSelectionChange={setSelected}
+      />
+    </div>
+  )
+}
+
 export function SortableDemo({ label, disabled, sorted }: { label: string; disabled?: boolean; sorted?: boolean }) {
   const [direction, setDirection] = useState<SortDirection | "none">(sorted ? "descending" : "none")
   return (

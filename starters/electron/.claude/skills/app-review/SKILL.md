@@ -6,17 +6,22 @@ description: Test the app against APP_SPEC.md, review its quality, and list cata
 Review; do not fix anything until the owner has seen the result.
 
 1. Read `APP_SPEC.md` and `PLAN.md`.
-2. Run every check in `AGENTS.md` under Commands: typecheck, `pnpm run lint`, unit, e2e, then `package` and
-   `test:packaged`. Report failures with their output.
+2. Run the checks in `AGENTS.md` under Commands: typecheck, `pnpm run lint`, unit and e2e. Run `package` and
+   `test:packaged` when `electron/`, packaging or dependencies changed since they last passed, and always before State
+   becomes `done`. Report failures with their output.
    Then the screens: see that `tests/screens.json` lists every screen, dialog and error or empty state the spec describes, add
    what is missing, and run `pnpm run review`. It measures the pictures it takes in `out/review/`. Trace each problem to its
    cause: several often have one, and a cause in an installed item belongs in the catalog, not here.
 3. Go through "Done when" line by line in the running app (`pnpm run web`, or the e2e helpers for native features). Each
    is **met**, **not met** or **not checked**, with what you saw. Then try what people do by accident: empty, huge and
    malformed input, cancelling, closing halfway, keyboard only, light and dark, compact density, a narrow window.
+   Where the app has them, also: edit while background work runs, then let its result arrive late, empty or failed; tick
+   items, filter them out of sight and act (does the count say what is affected?); fail a save and close with unsaved edits.
+   How many pictures to look at: "How much to look" in `docs/agent-workflow.md`.
    Then follow the `usability-review` skill for how clear the screens are. It judges, the checks measure: keep the two apart
    in the report, so the owner can tell a fact from an opinion.
-4. Check the code against "Rules" and "Electron boundary" in `AGENTS.md`, and that nothing under "Not included" was built.
+4. Check the code against "Rules", "Electron boundary" and "Acting on the user's data" in `AGENTS.md`, and that nothing under
+   "Not included" was built. Look hardest where it writes or deletes data, adds IPC or runs background jobs.
 5. Find catalog gaps (the report calls them catalog candidates): `node scripts/ui.mjs report --only src/features` lists UI written here. A gap is a piece another app
    could use as it is. Search for it again in two or three wordings with `--include-experimental` and list it in
    `PLAN.md` with the last column empty. App-specific UI is not a gap.

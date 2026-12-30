@@ -18,7 +18,12 @@
   ],
   "keywords": [
     "dropdown items",
-    "context actions"
+    "context actions",
+    "overflow",
+    "kebab",
+    "three dot",
+    "more actions",
+    "ellipsis"
   ],
   "platforms": [
     "web",

@@ -17,7 +17,7 @@
     "Choosing an item keeps the focus in the list, so people can go on to the next one. The open item is marked with aria-current.",
     "Where there is little room, one pane shows at a time. Back returns to the same item, scroll position and filter.",
     "Deleting asks first, then moves the focus to the item that takes its place.",
-    "Say why a pane is empty: no items yet, no matches, or nothing chosen. Show loading and errors inside the pane they belong to."
+    "Say why a pane is empty: no items yet, no matches, or nothing chosen."
   ],
   "flexible": [
     "The list can be plain rows, cards, thumbnails, a tree-view or a narrow data-table.",

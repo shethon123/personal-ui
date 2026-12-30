@@ -34,6 +34,12 @@ Modifications applied to every generated file:
 - `slider.tsx`: forwards `aria-label` / `aria-labelledby` to each `SliderPrimitive.Thumb`.
   Upstream puts the label only on the wrapper `div`, so the focusable
   `<input type="range">` had no accessible name.
+- `button.tsx` (2026-12-29): a disabled button has no hover or press styles (its `hover:` and `active:` classes are left out),
+  also when `focusableWhenDisabled` or a toolbar or trigger that renders it keeps it focusable; `data-disabled:opacity-50` dims
+  that kind too. Upstream styles only `disabled:`.
+- `checkbox.tsx` (2026-12-29): `indeterminate` has the checked fill and a minus icon. Upstream shows a tick without fill.
+- `command.tsx` (2026-12-29): `CommandList` is capped by the window height too (`min(--spacing(72), 66dvh - 4rem)`), so that a
+  `CommandDialog` fits a 480px window.
 - `command.tsx` (2026-12-23): `CommandDialog` renders its `DialogHeader` (title and description) inside `DialogContent`.
   Upstream puts it beside the popup, so the hidden heading stays in the page while the dialog is closed. Also in
   `starters/electron`.

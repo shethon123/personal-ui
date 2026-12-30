@@ -8,18 +8,19 @@ import os from "node:os"
 import path from "node:path"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { checkArgs, isFreshTheme, run, sameSource } from "../../scripts/ui.mjs"
+import { checkArgs, isFreshTheme, newerChanges, run, sameSource } from "../../scripts/ui.mjs"
 
 const fixture = (name: string) => fs.readFileSync(path.join(import.meta.dirname, "fixtures", name), "utf8")
 /** Both exactly as `shadcn init -t vite` writes them. */
 const FRESH_CSS = fixture("template-index.css")
 const TEMPLATE_PROVIDER = fixture("template-theme-provider.txt")
+const TEMPLATE_BUTTON = fixture("template-button.txt")
 type Vars = Record<string, string>
 const CALM = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "../../registry.json"), "utf8")).items.find((i: { name: string }) => i.name === "calm-theme") as { cssVars: { theme: Vars; light: Vars; dark: Vars } }
 const TOKENS = [...new Set([...Object.keys(CALM.cssVars.light), ...Object.keys(CALM.cssVars.dark)])].map((t) => `--${t}`)
 
 // ---------------------------------------------------------------- the registry
-type Item = { files: Vars; deps?: string[]; level?: string; status?: string; requires?: string[]; setup?: boolean; customized?: boolean; names?: unknown }
+type Item = { files: Vars; deps?: string[]; level?: string; status?: string; requires?: string[]; setup?: boolean; customized?: boolean; names?: unknown; version?: string; changes?: unknown; shadcn?: string[]; ships?: string[] }
 const ONE = "src/registry/components/one/one.tsx"
 const TWO = "src/registry/components/two/two.tsx"
 const BUTTON = "src/components/ui/button.tsx"
@@ -59,13 +60,13 @@ function answer(name: string): unknown {
   if (name === "calm-theme") return { ...CALM, meta: { version: "2.0.0" } }
   if (name === "app-providers") return { name, meta: { version: "1.0.0" }, files: Object.keys(ITEMS[name].files).map((f) => ({ path: f, target: f })) }
   if (name === "index") {
-    const items = Object.entries(ITEMS).filter(([, i]) => !i.setup).map(([id, i]) => ({ id, title: id, category: "data", status: i.status ?? "approved", version: "1.0.0", summary: id, tags: [], keywords: [], platforms: ["web"], states: i.level ? [] : ["loading"], exports: [], level: i.level ?? "composite" }))
+    const items = Object.entries(ITEMS).filter(([, i]) => !i.setup).map(([id, i]) => ({ id, title: id, category: "data", status: i.status ?? "approved", version: i.version ?? "1.0.0", summary: id, tags: [], keywords: [], platforms: ["web"], states: i.level ? [] : ["loading"], exports: [], level: i.level ?? "composite" }))
     return { version: 2, namespace: "@personal-ui", themeItem: "calm-theme", categories: [{ category: "data", count: items.length }], levels: [], items }
   }
   const id = name.replace(/^docs\//, "")
   if (id === name || !Object.hasOwn(ITEMS, id) || ITEMS[id].setup) return undefined
   const i = ITEMS[id]
-  return { id, title: id, level: i.level ?? "composite", customized: i.customized, version: "1.0.0", status: i.status ?? "approved", summary: id, platforms: ["web"], exports: [], api: {}, example: null, previews: [], files: Object.keys(i.files).map((p) => ({ path: p, lines: 1 })), dependencies: { npm: i.deps ?? [], shadcn: [], requires: i.requires ?? [], ships: [] }, install: { command: "", names: i.names } }
+  return { id, title: id, level: i.level ?? "composite", customized: i.customized, version: i.version ?? "1.0.0", changes: i.changes, status: i.status ?? "approved", summary: id, platforms: ["web"], exports: [], api: {}, example: null, previews: [], files: Object.keys(i.files).map((p) => ({ path: p, lines: 1 })), dependencies: { npm: i.deps ?? [], shadcn: i.shadcn ?? [], requires: i.requires ?? [], ships: i.ships ?? [] }, install: { command: "", names: i.names } }
 }
 let fetched: string[]
 const serve = (respond: (url: string) => Response | undefined = () => undefined) =>
@@ -392,6 +393,19 @@ describe("files somebody edited", () => {
     expect(await installs(["install", "one"])).toContain("No files changed")
     await installs(["install", "one", "--overwrite"])
     expect(get(ONE)).toBe(mine)
+  })
+  it.each([
+    ["from the cn package", TEMPLATE_BUTTON],
+    ["from lib/utils", TEMPLATE_BUTTON.replace('from "cn"', 'from "@/lib/utils"')],
+  ])("the button of shadcn init (%s) is replaced freely, an edited one is not", async (_name, template) => {
+    put(BUTTON, template)
+    const plan = await installs(["install", "two", "--dry-run"])
+    expect(plan).toContain(`overwritten: ${BUTTON}`)
+    await installs(["install", "two"])
+    expect(get(BUTTON)).toBe("button\n")
+    put(BUTTON, template.replace("h-8", "h-9"))
+    packaged = []
+    await refused(["install", "two"], BUTTON)
   })
   it("one character is an edit, and so is the directive where server components are on", async () => {
     put(ONE, `"use client"\n\n${ONE_TEXT.replace("1", "2")}`)
@@ -1263,5 +1277,312 @@ describe("the lock", () => {
     // The one that was refused can go now, and builds on what the first one did.
     await installs(["install", both[0].code === 0 ? "card" : "one"])
     expect(Object.keys(json(MANIFEST).items).sort()).toEqual(["calm-theme", "card", "one"])
+  })
+})
+
+// ================================================================ updates
+describe("updating what is installed", () => {
+  const original = structuredClone(ITEMS)
+  afterEach(() => {
+    for (const id of Object.keys(ITEMS)) delete ITEMS[id]
+    Object.assign(ITEMS, structuredClone(original))
+  })
+  const HELPER = "src/registry/components/one/helper.ts"
+  /** A newer registry: `one` gets another file of its own, a note, and a new version. */
+  const release = (extra: Partial<Item> = {}) => {
+    ITEMS.one = { files: { [ONE]: "export const one = 2\n", [HELPER]: "helper\n" }, version: "1.1.0", changes: [{ version: "1.0.0", note: "old news" }, { version: "1.1.0", note: "pass the new prop" }], ...extra }
+  }
+  /** `two` has a file of its own and the shared button. */
+  const releaseTwo = () => {
+    ITEMS.two = { files: { [TWO]: "two, newer\n", [BUTTON]: "button, newer\n" }, deps: ["pkg-two"], version: "1.2.0" }
+    ITEMS.button = { files: { [BUTTON]: "button, newer\n" }, level: "primitive" }
+  }
+
+  it("updates: says what is newer, what was edited and what is missing, and changes nothing", async () => {
+    await installs(["install", "one", "two", "card"])
+    release()
+    put(BUTTON, "my button\n")
+    fs.rmSync(at("src/components/ui/card.tsx"))
+    put(LOCK, "somebody's") // a report does not wait for an install
+    const before = tree()
+    packaged = []
+    const text = await installs(["updates"])
+    expect(changes(before)).toEqual([])
+    expect(packaged).toEqual([])
+    expect(text).toContain("v1.0.0 -> v1.1.0")
+    expect(text).toContain(`${ONE}  not edited here, the registry has a newer one`)
+    expect(text).toContain(`${HELPER}  missing here`)
+    expect(text).toContain(`${BUTTON}  edited here, the registry has not changed it`)
+    expect(text).toMatch(/card[^\n]*\n\s+src\/components\/ui\/card\.tsx {2}missing/)
+    expect(text).toContain("one 1.1.0: pass the new prop")
+    expect(text).not.toContain("old news")
+    expect(text).toContain("update card one --dry-run")
+    expect(text).toContain("Nothing was changed.")
+  })
+
+  it("updates: everything current", async () => {
+    await installs(["install", "one", "two"])
+    const text = await installs(["updates"])
+    expect(text).toContain("Up to date: calm-theme, one, two, button.")
+    expect(text).toContain("Nothing to update.")
+  })
+
+  it("update replaces the files nobody edited, adds the new ones, and records them; a dry run changes nothing", async () => {
+    await installs(["install", "one", "two"])
+    release()
+    put("src/mine.ts", "my app\n")
+    const before = tree()
+    const plan = await installs(["update", "one", "--dry-run"])
+    expect(changes(before)).toEqual([])
+    expect(plan).toContain(`${ONE}  not edited here`)
+    expect(plan).toContain(HELPER)
+    expect(plan).toContain("pass the new prop")
+    const text = await installs(["update", "one"])
+    expect(changedFiles(before)).toEqual([MANIFEST, HELPER, ONE].sort())
+    expect(get(ONE)).toBe("export const one = 2\n")
+    expect(json(MANIFEST).items.one.version).toBe("1.1.0")
+    expect(text).toContain("Updated one")
+    expect(await installs(["updates"])).toContain("Nothing to update.")
+  })
+
+  it("an edited file that the registry did not change is kept, also with --overwrite, and the rest is updated", async () => {
+    await installs(["install", "two"])
+    ITEMS.two = { ...ITEMS.two, files: { [TWO]: "two, newer\n", [BUTTON]: "button\n" }, version: "1.2.0" }
+    put(BUTTON, "my button\n")
+    for (const flags of [[], ["--overwrite"]]) {
+      const text = await installs(["update", "two", ...flags])
+      expect(get(BUTTON)).toBe("my button\n")
+      expect(text).toContain(`${BUTTON}  edited here, the registry has not changed it: kept`)
+    }
+    expect(get(TWO)).toBe("two, newer\n")
+  })
+
+  it("a file edited here and changed there stops the whole update and leaves every byte", async () => {
+    await installs(["install", "one", "two"])
+    release()
+    releaseTwo()
+    put(BUTTON, "my button\n")
+    packaged = []
+    const text = await refused(["update", "one", "two"], "Nothing was updated.", `${BUTTON}  edited here AND changed`, "needed by: two", "--keep " + BUTTON, "--overwrite", "update one")
+    expect(text).not.toContain("Nothing was changed.\nNothing")
+    // The dry run says the same, without failing.
+    const before = tree()
+    expect(await installs(["update", "two", "--dry-run"])).toContain("Not replaced, 1 file")
+    expect(changes(before)).toEqual([])
+    // What does not need the file can be updated alone, and the other stays where it was.
+    await installs(["update", "one"])
+    expect(get(BUTTON)).toBe("my button\n")
+    expect(get(TWO)).toBe("two\n")
+    expect(await installs(["updates"])).toContain(`${BUTTON}  edited here AND changed`)
+  })
+
+  it("an item that only needs the edited file through a dependency is held back too", async () => {
+    ITEMS.three.shadcn = ["button"]
+    await installs(["install", "three", "two"])
+    releaseTwo()
+    put(BUTTON, "my button\n")
+    packaged = []
+    const text = await refused(["update", "three", "two"], "needed by: three, two")
+    expect(text).not.toContain("Update only what does not need them")
+  })
+
+  it("an item that ships the edited file is held back too", async () => {
+    ITEMS.one.ships = [BUTTON]
+    await installs(["install", "one", "two"])
+    releaseTwo()
+    put(BUTTON, "my button\n")
+    packaged = []
+    await refused(["update", "one", "two"], "needed by: one, two")
+  })
+
+  it("--keep leaves that file, updates the rest, and does not ask again", async () => {
+    await installs(["install", "two"])
+    releaseTwo()
+    put(BUTTON, "my merged button\n")
+    await installs(["update", "two", "--keep", BUTTON])
+    expect(get(BUTTON)).toBe("my merged button\n")
+    expect(get(TWO)).toBe("two, newer\n")
+    expect(json(MANIFEST).items.two.version).toBe("1.2.0")
+    expect(await installs(["updates"])).toContain(`${BUTTON}  kept with --keep at an update from v1.0.0`)
+    packaged = []
+    await refused(["update", "two", "--keep", TWO], "--keep", TWO)
+  })
+
+  it("--overwrite takes the registry's version of an edited file", async () => {
+    await installs(["install", "two"])
+    releaseTwo()
+    put(BUTTON, "my button\n")
+    await installs(["update", "two", "--overwrite"])
+    expect(get(BUTTON)).toBe("button, newer\n")
+    expect(get("src/mine.ts")).toBe("mine\n")
+  })
+
+  it("without a recorded hash a differing file counts as possibly edited", async () => {
+    await installs(["install", "one"])
+    const manifest = json(MANIFEST)
+    delete manifest.files
+    put(MANIFEST, JSON.stringify(manifest))
+    release()
+    packaged = []
+    await refused(["update", "one"], "no record of what was installed")
+    expect(await installs(["updates"])).toContain("Need your decision")
+    await installs(["update", "one", "--overwrite"])
+    expect(json(MANIFEST).files[ONE]).toBeDefined()
+    expect(await installs(["updates"])).toContain("Nothing to update.")
+  })
+
+  it("the button of shadcn init counts as not edited, also without a recorded hash", async () => {
+    await installs(["install", "two"])
+    const manifest = json(MANIFEST)
+    delete manifest.files
+    put(MANIFEST, JSON.stringify(manifest))
+    releaseTwo()
+    put(BUTTON, TEMPLATE_BUTTON)
+    expect(await installs(["updates"])).toContain(`${BUTTON}  not edited here`)
+    await installs(["update", "two", "--keep", TWO])
+    expect(get(BUTTON)).toBe("button, newer\n")
+  })
+
+  it("a failed update puts everything back", async () => {
+    await installs(["install", "one", "two"])
+    release()
+    releaseTwo()
+    ITEMS.two.deps = ["pkg-two", "pkg-new"]
+    const before = tree()
+    const r = await ui(["update", "one", "two"], { packages: () => ({ status: 1, output: "npm error" }) })
+    expect(r.code).toBe(1)
+    expect(r.text).toContain("Update failed:")
+    expect(changes(before)).toEqual([])
+    expect(fs.existsSync(at(LOCK))).toBe(false)
+  })
+
+  it("takes only ids that are installed, and needs a record", async () => {
+    await refused(["update", "one"], "Nothing is recorded")
+    await refused(["updates"], "Nothing is recorded")
+    await installs(["install", "one"])
+    packaged = []
+    await refused(["update", "two"], "two is not recorded as installed here")
+    await refused(["update"], "Give the ids")
+    await refused(["update", "one", "--replace"], "Unknown flag")
+  })
+
+  it("an installed item can be updated whatever its status is now, and a removed one is named", async () => {
+    await installs(["install", "draft", "one", "--include-experimental"])
+    ITEMS.draft = { files: { "src/registry/components/draft/draft.tsx": "draft, newer\n" }, status: "deprecated", version: "1.1.0" }
+    await installs(["update", "draft"])
+    delete ITEMS.one
+    expect(await installs(["updates"])).toContain("No longer in the registry, so not checked: one.")
+    await refused(["update", "one"], "no longer in the registry")
+    expect(get(ONE)).toBe(ONE_TEXT)
+  })
+
+  it("never repaints an app", async () => {
+    await installs(["install", "app-providers"])
+    await installs(["install", "calm-theme"])
+    const mine = get("src/index.css").replace(/--primary:[^;]+;/g, "--primary: red;")
+    put("src/index.css", mine)
+    await installs(["update", "calm-theme", "app-providers"])
+    expect(get("src/index.css")).toBe(mine)
+    await installs(["update", "calm-theme", "--overwrite"])
+    expect(get("src/index.css")).toBe(mine)
+  })
+
+  it("an older registry is called older, and replaces nothing without --overwrite", async () => {
+    release()
+    await installs(["install", "one", "two"])
+    ITEMS.one = structuredClone(original.one)
+    const report = await installs(["updates"])
+    expect(report).toContain("OLDER")
+    expect(report).toContain("installed v1.1.0, here v1.0.0")
+    expect(report).not.toContain("has a newer one")
+    expect(report).not.toMatch(/update [^\n]*\bone\b[^\n]*--dry-run/)
+    packaged = []
+    await refused(["update", "one", "two"], "OLDER", "installed v1.1.0, here v1.0.0", "--overwrite", "update two")
+    const before = tree()
+    expect(await installs(["update", "one", "--dry-run"])).toContain("OLDER")
+    expect(changes(before)).toEqual([])
+    await installs(["update", "two"])
+    expect(json(MANIFEST).items.one.version).toBe("1.1.0")
+    expect(await installs(["update", "one", "--overwrite"])).toContain("Downgraded")
+    expect(get(ONE)).toBe(ONE_TEXT)
+    expect(json(MANIFEST).items.one.version).toBe("1.0.0")
+  })
+
+  it("an older version with the very same files is not recorded either", async () => {
+    ITEMS.one.version = "1.1.0"
+    await installs(["install", "one"])
+    ITEMS.one.version = "1.0.0"
+    packaged = []
+    await refused(["update", "one"], "OLDER")
+  })
+
+  it("every suggested command keeps --cwd, --registry and the other flags", async () => {
+    await installs(["install", "one", "two", "draft", "--include-experimental"])
+    release()
+    releaseTwo()
+    put(BUTTON, "my button\n")
+    const flags = ["--cwd", app, "--registry", "http://other.test/r", "--include-experimental"]
+    const commands = (text: string) => text.match(/node \S*ui\.mjs (update|install) [^\n]*/g) ?? []
+    for (const argv of [["updates"], ["update", "one", "two", "--dry-run"], ["install", "two", "--dry-run"]]) {
+      const r = await ui([...argv, ...flags], { cwd: temp })
+      const found = commands(r.text)
+      if (argv[0] !== "install") expect(found.length, r.text).toBeGreaterThan(0)
+      for (const line of found) for (const part of [`--cwd ${app}`, "--registry http://other.test/r", "--include-experimental"]) expect(line).toContain(part)
+    }
+    const r = await ui(["install", "two", ...flags], { cwd: temp })
+    expect(commands(r.text)[0]).toContain(`--cwd ${app}`)
+  })
+
+  it("a kept file stays on record with its change notes, until it matches the registry", async () => {
+    await installs(["install", "one"])
+    release()
+    put(ONE, "my merged one\n")
+    await installs(["update", "one", "--keep", ONE])
+    const report = await installs(["updates"])
+    expect(report).toContain("kept with --keep at an update from v1.0.0")
+    expect(report).toContain("one 1.1.0: pass the new prop")
+    await installs(["update", "one"])
+    expect(await installs(["updates"])).toContain("pass the new prop")
+    put(ONE, "export const one = 2\n")
+    expect(await installs(["updates"])).not.toContain("pass the new prop")
+    await installs(["update", "one"])
+    expect(json(MANIFEST).kept).toBeUndefined()
+  })
+
+  it("a file that is not in the app's record is not added, nor its package, while the item has the same version", async () => {
+    await installs(["install", "app-providers"])
+    const manifest = json(MANIFEST)
+    manifest.items["app-providers"].files = [PROVIDER]
+    delete manifest.files[SONNER]
+    put(MANIFEST, JSON.stringify(manifest))
+    fs.rmSync(at(SONNER))
+    put("package.json", JSON.stringify({ name: "app", dependencies: {} }))
+    ITEMS["app-providers"].files = { [PROVIDER]: "our provider\n", [SONNER]: 'import "pkg-toast"\n' }
+    packaged = []
+    const report = await installs(["updates"])
+    expect(report).toContain("Not in this app's record")
+    expect(report).toContain(SONNER)
+    expect(report).not.toContain("pkg-toast")
+    expect(report).toContain("Nothing to update.")
+    await installs(["update", "app-providers"])
+    expect(fs.existsSync(at(SONNER))).toBe(false)
+    expect(packaged).toEqual([])
+    expect(json(MANIFEST).items["app-providers"].files).toEqual([PROVIDER])
+  })
+
+  it("a new file of a newer version is added with its package", async () => {
+    await installs(["install", "one"])
+    release({ files: { [ONE]: 'import "./helper"\n', [HELPER]: 'import "pkg-new"\n' }, deps: ["pkg-new"] })
+    packaged = []
+    await installs(["update", "one"])
+    expect(fs.existsSync(at(HELPER))).toBe(true)
+    expect(packaged.flat()).toContain("pkg-new")
+  })
+
+  it("a primitive's note counts from the day it was installed", () => {
+    const at = { version: "base-nova", installedAt: "2026-12-10" }
+    expect(newerChanges([{ version: "2026-12-09", note: "a" }, { version: "2026-12-10", note: "b" }], at).map((c) => c.note)).toEqual(["b"])
+    expect(newerChanges([{ version: "1.9.0", note: "a" }, { version: "1.10.0", note: "b" }], { version: "1.9.0", installedAt: "" }).map((c) => c.note)).toEqual(["b"])
+    expect(newerChanges(undefined, at)).toEqual([])
   })
 })

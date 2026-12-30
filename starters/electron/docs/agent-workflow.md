@@ -14,6 +14,9 @@ An item's source is thousands of tokens. The CLI returns just what a decision ne
 | Be sure | `pnpm run preflight <id> [<id>...]` | a real install and type check in a throwaway copy; a few lines, 1 to 6 minutes |
 | Report | `node scripts/ui.mjs report --only src/features/<name>` | about 270 tokens |
 
+Later, `node scripts/ui.mjs updates` lists installed items with a newer version (it changes nothing), and
+`update <ids> --dry-run` shows what an update would do. It never silently overwrites a file the app edited.
+
 For scale, the source of `data-view-01` alone is about 4,200 tokens and `dashboard-01` about 11,000. These are
 estimates of text size, not billed usage; measure real usage before claiming savings.
 
@@ -48,13 +51,41 @@ Open it (`pnpm run web`, or the real app for native features) and check in propo
 
 | Change | Check |
 |---|---|
-| Wording, an icon, spacing in one place | that place, light and dark |
+| Wording, an icon, spacing in one place | that place |
 | A component | also each state it has (populated, loading, empty, error, disabled), compact and comfortable density, a narrow width, long content, keyboard and focus |
 | A screen or a flow | also what stands out first and whether that is the main action or fact, alignment, resizing the window, scrolling, and the main task from start to finish, with the mouse and with the keyboard alone |
 
 `pnpm run review` measures part of this (contrast, cut-off text, keyboard) for the screens listed in the app's
-`screens.json`; it does not judge whether the screen serves the task. Whatever you could not check goes under "Not checked" in
-the report. Never report a check as passed that you did not run.
+`screens.json`; it does not judge whether the screen serves the task. Whatever you could not check goes under "Not
+checked" in the report. Never report a check as passed that you did not run.
+
+### How much to look
+
+Measuring costs no judgement, so `review` may cover every view. The budget is for pictures an agent opens or captures:
+
+| Change | Pictures |
+|---|---|
+| Logic only | 0 to 2 |
+| Minor UI | 2 to 4 |
+| A workflow | 4 to 8 |
+| A major feature | 6 to 12 |
+| A major layout | 12 to 20 |
+| A release | 20 to 30 |
+
+These are guides: go over when the risk calls for it, and say why. Look in a second theme only when colour or state styling
+changed (new UI counts), and at another size only when layout or responsive behavior did. A change to something many screens
+share justifies wider coverage.
+
+- One agent looks at pictures. Implementers run targeted tests and read `out/review/report.md`.
+- Prefer an assertion to a picture: in `screens.json`, `inView` checks that text is on screen, and `hover` and `focus`
+  steps reach states a click does not.
+- Reuse pictures that are still valid. After a fix, recapture only what it affects (`--only`, `--views`), and compare with an
+  earlier set (`--baseline <folder>`) to read only new and changed ones. That folder is outside the run's `--out` (by default
+  `out/review`): copy `out/review` elsewhere first.
+- Review the code more closely, and check the fix again, where a change writes or deletes data, adds IPC or runs background
+  jobs.
+- `package` and `test:packaged` when `electron/`, packaging or dependencies changed, and before the app is called done.
+- Never remove, skip or weaken an existing test to save time.
 
 ## Output contract
 
@@ -80,7 +111,7 @@ installed file, used or not, so do not quote its share>
 <anything that departs from the design system or an item's intended use, and why; "none" if none>
 
 ## Tests
-<commands run and results: typecheck, lint, unit, e2e; what you looked at in the browser>
+<commands run and results: typecheck, lint, unit, e2e; pictures looked at, in which views, and why if over the budget>
 
 ## Not checked
 <what you could not check, and why; "none" if none>

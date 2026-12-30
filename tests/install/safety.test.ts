@@ -556,7 +556,8 @@ describe.concurrent.each<Kind>(["npm", "pnpm", "starter"])("%s app", (kind) => {
 it("our use-mobile comes with plain shadcn too, and replaces shadcn's only when told to", { concurrent: true }, async () => {
   const app = await workingApp("npm", "use-mobile")
   // sidebar-nav uses shadcn's sidebar, which brings shadcn's hook to the same path.
-  await sh(app, "npx", "--yes", SHADCN, "add", "@personal-ui/sidebar-nav", "-y")
+  // --overwrite: the app has shadcn's own button, and this item brings ours.
+  await sh(app, "npx", "--yes", SHADCN, "add", "@personal-ui/sidebar-nav", "-y", "--overwrite")
   expect(has(app, "src/components/ui/sidebar.tsx")).toBe(true)
   expect(isOurs(app, USE_MOBILE)).toBe(true)
 
@@ -573,6 +574,29 @@ it("our use-mobile comes with plain shadcn too, and replaces shadcn's only when 
   await installed(app, "data-table", "--overwrite")
   expect(isOurs(app, USE_MOBILE)).toBe(true)
   expectComplete(app, "data-table")
+})
+
+it("our button comes with shadcn's primitives, replaces the template's unasked and an edited one only when told to", { concurrent: true }, async () => {
+  const BUTTON = "src/components/ui/button.tsx"
+  const app = await workingApp("npm", "button")
+  // `shadcn init` wrote shadcn's own, and shadcn's dialog brings it again: ours has to be written last.
+  expect(isOurs(app, BUTTON)).toBe(false)
+  await installed(app, "dialog")
+  expect(isOurs(app, BUTTON)).toBe(true)
+  // shadcn alone, asked for ours beside primitives that bring theirs, in any order.
+  await sh(app, "npx", "--yes", SHADCN, "add", "@personal-ui/button", "sidebar", "input-group", "-y", "--overwrite")
+  expect(isOurs(app, BUTTON)).toBe(true)
+
+  append(app, BUTTON, "// mine\n")
+  const before = await snapshot(app)
+  const { code, output } = await install(app, "confirm-dialog")
+  expect(code, output).toBe(1)
+  expect(output).toContain("Nothing was installed")
+  expect(output).toContain(BUTTON)
+  expect(await snapshot(app)).toEqual(before)
+  await installed(app, "confirm-dialog", "--overwrite")
+  expect(isOurs(app, BUTTON)).toBe(true)
+  expectComplete(app, "confirm-dialog")
 })
 
 it.skipIf(windows)("a failed install in one app of a pnpm workspace keeps what another app got in the shared lockfile", { concurrent: true }, async () => {

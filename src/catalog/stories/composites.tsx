@@ -19,7 +19,7 @@ import { SettingsSection } from "@/registry/components/settings-section/settings
 import { NavMain } from "@/registry/components/sidebar-nav/nav-main"
 import { NavSecondary } from "@/registry/components/sidebar-nav/nav-secondary"
 import { SiteHeader } from "@/registry/components/site-header/site-header"
-import { StatusBar } from "@/registry/components/status-bar/status-bar"
+import { Example as StatusBarExample } from "@/registry/components/status-bar/example"
 import { TeamSwitcher } from "@/registry/components/team-switcher/team-switcher"
 import { WorkspacePane, WorkspaceSplit } from "@/registry/layouts/workspace-split-01"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -35,7 +35,7 @@ import { HighlightedText } from "@/registry/components/highlighted-text/highligh
 import { ComparisonDemo } from "./control-demos"
 import { PageHeader } from "@/registry/components/page-header/page-header"
 import { AudioDemo, MasterDetailDemo, SortDemo, ChipsDemo, TasksDemo, ColumnsDemo, PathDemo, TreeDemo, KeyValueDemo, NumberDemo, PaginationDemo, SegmentedDemo, TagDemo, ToolbarDemo } from "./control-demos"
-import { ComboboxDemo, CopyDemo, DateDemo, DateRangeDemo, EditableDemo, LongTextDemo, ResponsiveTableDemo, SortableDemo, ThreeWayDemo } from "./record-demos"
+import { ComboboxDemo, CopyDemo, DateDemo, DateRangeDemo, EditableDemo, LongTextDemo, HostFilterDemo, ResponsiveTableDemo, SortableDemo, ThreeWayDemo } from "./record-demos"
 import { Launcher, type LauncherProps } from "@/catalog/lab/demos/launcher"
 import { ProjectWorkspace } from "@/catalog/lab/demos/project-workspace"
 import { SupportDesk } from "@/catalog/lab/demos/support-desk"
@@ -127,10 +127,10 @@ export const composites = [
     ),
   }),
   story("data-table", {
-    controls: [{ name: "selectable", kind: "boolean" }, { name: "initialPageSize", kind: "number", min: 1, max: 20 }, { name: "responsive", kind: "boolean", label: "Responsive example" }],
-    base: { selectable: false, initialPageSize: 10, responsive: false },
+    controls: [{ name: "selectable", kind: "boolean" }, { name: "initialPageSize", kind: "number", min: 1, max: 20 }, { name: "responsive", kind: "boolean", label: "Responsive example" }, { name: "hostFilter", kind: "boolean", label: "Filtered by the host" }, { name: "syncSelection", kind: "boolean" }],
+    base: { selectable: false, initialPageSize: 10, responsive: false, hostFilter: false, syncSelection: false },
     states: { loading: { loading: true }, empty: { data: [], emptyMessage: "No records" }, selected: { selectable: true } },
-    render: (p, { state }) => p.responsive && state === "default" ? <ResponsiveTableDemo key={p.initialPageSize} pageSize={p.initialPageSize} /> : (
+    render: (p, { state }) => p.hostFilter ? <HostFilterDemo sync={Boolean(p.syncSelection)} /> : p.responsive && state === "default" ? <ResponsiveTableDemo key={p.initialPageSize} pageSize={p.initialPageSize} /> : (
       <DataTable<Row>
         data={p.data ?? ROWS}
         columns={COLUMNS}
@@ -143,10 +143,10 @@ export const composites = [
     ),
   }),
   story("filter-bar", {
-    controls: [{ name: "searchPlaceholder", kind: "text" }, { name: "dates", kind: "boolean", label: "With a date range" }],
+    controls: [{ name: "searchPlaceholder", kind: "text" }, { name: "dates", kind: "boolean", label: "With a date range" }, { name: "chips", kind: "boolean", label: "With quick-filter chips" }],
     base: { searchPlaceholder: "Search records", dates: false },
     render: function Render(p) {
-      return <FilterDemo placeholder={p.searchPlaceholder} dates={p.dates} />
+      return <FilterDemo placeholder={p.searchPlaceholder} dates={p.dates} chips={p.chips} />
     },
   }),
   story("metric-strip", {
@@ -251,7 +251,7 @@ export const composites = [
   story("status-bar", {
     render: () => (
       <div className="overflow-hidden rounded-lg border">
-        <StatusBar start={[{ id: "state", label: "Ready", tone: "success" }]} end={[{ id: "rows", label: "1,204 rows" }, { id: "enc", label: "UTF-8" }]} />
+        <StatusBarExample />
       </div>
     ),
   }),
@@ -285,8 +285,9 @@ export const composites = [
   }),
   story("app-toolbar", {
     states: { disabled: { disabled: true } },
-    controls: [{ name: "disabled", kind: "boolean" }],
-    render: (p) => <ToolbarDemo disabled={p.disabled} />,
+    base: { size: "sm", end: false },
+    controls: [{ name: "disabled", kind: "boolean" }, { name: "size", kind: "select", options: ["sm", "default", "lg"] }, { name: "end", kind: "boolean", label: "With a search field" }],
+    render: (p) => <ToolbarDemo disabled={p.disabled} size={p.size} end={p.end} />,
   }),
   story("segmented-control", {
     main: "SegmentedControl",
@@ -423,8 +424,8 @@ export const composites = [
     ),
   }),
   story("status-indicator", {
-    base: { tone: "success", label: "Connected", pulse: false, size: "md" },
-    render: (p) => <StatusIndicator tone={p.tone} label={p.label} pulse={p.pulse} size={p.size} />,
+    base: { tone: "success", label: "Connected", pulse: false, size: "md", live: true },
+    render: (p) => <StatusIndicator tone={p.tone} label={p.label} pulse={p.pulse} size={p.size} live={p.live} />,
   }),
   story("inspector-panel", {
     main: "InspectorPanel",

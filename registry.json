@@ -171,6 +171,44 @@
       }
     },
     {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "button",
+      "description": "Triggers an action; variants and sizes cover primary to destructive.",
+      "dependencies": [],
+      "registryDependencies": [
+        "button"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/button.tsx",
+          "type": "registry:ui",
+          "target": "src/components/ui/button.tsx"
+        }
+      ],
+      "meta": {
+        "kind": "primitive"
+      }
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "checkbox",
+      "description": "Boolean or indeterminate choice.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/checkbox.tsx",
+          "type": "registry:ui",
+          "target": "src/components/ui/checkbox.tsx"
+        }
+      ],
+      "meta": {
+        "kind": "primitive"
+      }
+    },
+    {
       "name": "command",
       "type": "registry:ui",
       "title": "command",
@@ -180,7 +218,8 @@
       ],
       "registryDependencies": [
         "dialog",
-        "input-group"
+        "input-group",
+        "@personal-ui/button"
       ],
       "files": [
         {
@@ -313,11 +352,11 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "button",
         "dropdown-menu",
         "sheet",
         "sidebar",
         "@personal-ui/calm-theme",
+        "@personal-ui/button",
         "@personal-ui/use-element-width",
         "@personal-ui/use-mobile",
         "@personal-ui/use-modal-guard"
@@ -355,10 +394,10 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "button",
         "separator",
         "tooltip",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/button"
       ],
       "files": [
         {
@@ -374,7 +413,7 @@
       ],
       "meta": {
         "status": "approved",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "platforms": [
           "web",
           "electron"
@@ -393,9 +432,9 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "button",
         "dialog",
         "@personal-ui/calm-theme",
+        "@personal-ui/button",
         "@personal-ui/command"
       ],
       "files": [
@@ -431,8 +470,8 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "button",
         "@personal-ui/calm-theme",
+        "@personal-ui/button",
         "@personal-ui/slider"
       ],
       "files": [
@@ -449,12 +488,52 @@
       ],
       "meta": {
         "status": "experimental",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "platforms": [
           "web",
           "electron"
         ],
         "source": "adapted from an app (music-tagger), generalised",
+        "license": "private project terms"
+      }
+    },
+    {
+      "name": "change-review",
+      "type": "registry:block",
+      "title": "Change review",
+      "description": "Table of current and proposed values with an apply checkbox per row, editable proposals and a stacked narrow layout.",
+      "categories": [
+        "data-display"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "input",
+        "table",
+        "@personal-ui/calm-theme",
+        "@personal-ui/button",
+        "@personal-ui/checkbox",
+        "@personal-ui/empty-state"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/change-review/change-review.tsx",
+          "type": "registry:component",
+          "target": "src/registry/components/change-review/change-review.tsx"
+        },
+        {
+          "path": "src/registry/components/change-review/index.ts",
+          "type": "registry:component",
+          "target": "src/registry/components/change-review/index.ts"
+        }
+      ],
+      "meta": {
+        "status": "experimental",
+        "version": "1.0.0",
+        "platforms": [
+          "web",
+          "electron"
+        ],
+        "source": "original",
         "license": "private project terms"
       }
     },
@@ -552,9 +631,9 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "button",
         "dropdown-menu",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/button"
       ],
       "files": [
         {
@@ -590,6 +669,7 @@
       "dependencies": [],
       "registryDependencies": [
         "@personal-ui/calm-theme",
+        "@personal-ui/button",
         "@personal-ui/command",
         "@personal-ui/use-modal-guard"
       ],
@@ -628,10 +708,10 @@
         "react-resizable-panels@^4.27.6"
       ],
       "registryDependencies": [
-        "button",
         "dropdown-menu",
         "resizable",
         "@personal-ui/calm-theme",
+        "@personal-ui/button",
         "@personal-ui/command",
         "@personal-ui/use-element-width",
         "@personal-ui/use-modal-guard"
@@ -680,7 +760,8 @@
       "dependencies": [],
       "registryDependencies": [
         "alert-dialog",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/button"
       ],
       "files": [
         {
@@ -715,8 +796,8 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "button",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/button"
       ],
       "files": [
         {
@@ -751,9 +832,9 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "button",
         "popover",
         "@personal-ui/calm-theme",
+        "@personal-ui/button",
         "@personal-ui/command"
       ],
       "files": [
@@ -791,6 +872,7 @@
       "registryDependencies": [
         "sidebar",
         "@personal-ui/calm-theme",
+        "@personal-ui/button",
         "@personal-ui/use-mobile",
         "@personal-ui/chart-area-interactive",
         "@personal-ui/data-table",
@@ -889,8 +971,6 @@
         "@tanstack/react-table@^9.3.3"
       ],
       "registryDependencies": [
-        "button",
-        "checkbox",
         "drawer",
         "dropdown-menu",
         "label",
@@ -898,6 +978,8 @@
         "skeleton",
         "table",
         "@personal-ui/calm-theme",
+        "@personal-ui/button",
+        "@personal-ui/checkbox",
         "@personal-ui/use-mobile",
         "@personal-ui/menu-actions"
       ],
@@ -915,7 +997,7 @@
       ],
       "meta": {
         "status": "approved",
-        "version": "1.1.0",
+        "version": "1.2.0",
         "platforms": [
           "web",
           "electron"
@@ -934,8 +1016,8 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "button",
         "@personal-ui/calm-theme",
+        "@personal-ui/button",
         "@personal-ui/data-table",
         "@personal-ui/empty-state",
         "@personal-ui/error-panel",
@@ -1148,11 +1230,11 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "button",
         "field",
         "input",
         "table",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/button"
       ],
       "files": [
         {
@@ -1222,8 +1304,8 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "button",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/button"
       ],
       "files": [
         {
@@ -1291,9 +1373,9 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "button",
         "progress",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/button"
       ],
       "files": [
         {
@@ -1333,11 +1415,11 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "button",
         "input-group",
         "select",
         "toggle-group",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/button"
       ],
       "files": [
         {
@@ -1353,7 +1435,7 @@
       ],
       "meta": {
         "status": "approved",
-        "version": "1.1.0",
+        "version": "1.2.0",
         "platforms": [
           "web",
           "electron"
@@ -1373,8 +1455,8 @@
       "dependencies": [],
       "registryDependencies": [
         "badge",
-        "button",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/button"
       ],
       "files": [
         {
@@ -1477,8 +1559,8 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "button",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/button"
       ],
       "files": [
         {
@@ -1513,9 +1595,9 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "button",
         "collapsible",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/button"
       ],
       "files": [
         {
@@ -1550,9 +1632,9 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "button",
         "input",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/button"
       ],
       "files": [
         {
@@ -1622,9 +1704,9 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "button",
         "toggle-group",
         "@personal-ui/calm-theme",
+        "@personal-ui/button",
         "@personal-ui/desktop-adapter",
         "@personal-ui/empty-state"
       ],
@@ -1697,8 +1779,8 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "button",
         "@personal-ui/calm-theme",
+        "@personal-ui/button",
         "@personal-ui/use-element-width"
       ],
       "files": [
@@ -1850,6 +1932,7 @@
         "collapsible",
         "sidebar",
         "@personal-ui/calm-theme",
+        "@personal-ui/button",
         "@personal-ui/use-mobile"
       ],
       "files": [
@@ -1893,6 +1976,7 @@
         "dropdown-menu",
         "sidebar",
         "@personal-ui/calm-theme",
+        "@personal-ui/button",
         "@personal-ui/use-mobile",
         "@personal-ui/menu-actions"
       ],
@@ -1933,6 +2017,7 @@
         "dropdown-menu",
         "sidebar",
         "@personal-ui/calm-theme",
+        "@personal-ui/button",
         "@personal-ui/use-mobile",
         "@personal-ui/menu-actions"
       ],
@@ -1969,9 +2054,9 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "button",
         "input",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/button"
       ],
       "files": [
         {
@@ -2041,12 +2126,12 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "button",
         "field",
         "input",
         "select",
         "switch",
         "@personal-ui/calm-theme",
+        "@personal-ui/button",
         "@personal-ui/slider"
       ],
       "files": [
@@ -2082,9 +2167,9 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "button",
         "input",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/button"
       ],
       "files": [
         {
@@ -2119,9 +2204,9 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "button",
         "skeleton",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/button"
       ],
       "files": [
         {
@@ -2269,6 +2354,7 @@
         "separator",
         "sidebar",
         "@personal-ui/calm-theme",
+        "@personal-ui/button",
         "@personal-ui/use-mobile",
         "@personal-ui/nav-collapsible",
         "@personal-ui/nav-documents",
@@ -2318,9 +2404,9 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "button",
         "sidebar",
         "@personal-ui/calm-theme",
+        "@personal-ui/button",
         "@personal-ui/use-mobile"
       ],
       "files": [
@@ -2374,6 +2460,7 @@
         "separator",
         "sidebar",
         "@personal-ui/calm-theme",
+        "@personal-ui/button",
         "@personal-ui/use-mobile"
       ],
       "files": [
@@ -2409,9 +2496,9 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "button",
         "select",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/button"
       ],
       "files": [
         {
@@ -2446,8 +2533,8 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "button",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/button"
       ],
       "files": [
         {
@@ -2533,7 +2620,7 @@
       ],
       "meta": {
         "status": "approved",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "platforms": [
           "web",
           "electron"
@@ -2568,7 +2655,7 @@
       ],
       "meta": {
         "status": "approved",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "platforms": [
           "web",
           "electron"
@@ -2587,9 +2674,9 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "button",
         "select",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/button"
       ],
       "files": [
         {
@@ -2660,9 +2747,9 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "button",
         "progress",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/button"
       ],
       "files": [
         {
@@ -2678,7 +2765,7 @@
       ],
       "meta": {
         "status": "approved",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "platforms": [
           "web",
           "electron"
@@ -2700,6 +2787,7 @@
         "dropdown-menu",
         "sidebar",
         "@personal-ui/calm-theme",
+        "@personal-ui/button",
         "@personal-ui/use-mobile"
       ],
       "files": [
@@ -2777,11 +2865,11 @@
         "react-resizable-panels@^4.27.6"
       ],
       "registryDependencies": [
-        "button",
         "resizable",
         "sheet",
         "tooltip",
         "@personal-ui/calm-theme",
+        "@personal-ui/button",
         "@personal-ui/use-element-width",
         "@personal-ui/app-toolbar",
         "@personal-ui/workspace-split-01"
@@ -2800,7 +2888,7 @@
       ],
       "meta": {
         "status": "approved",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "platforms": [
           "web",
           "electron"
@@ -2821,9 +2909,9 @@
         "react-resizable-panels@^4.27.6"
       ],
       "registryDependencies": [
-        "button",
         "resizable",
         "@personal-ui/calm-theme",
+        "@personal-ui/button",
         "@personal-ui/use-mobile"
       ],
       "files": [
@@ -2845,7 +2933,7 @@
       ],
       "meta": {
         "status": "approved",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "platforms": [
           "web",
           "electron"

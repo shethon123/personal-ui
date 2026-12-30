@@ -24,6 +24,8 @@ UI comes from the personal-ui registry (`@personal-ui`). Full rules: <path or UR
    Check every other file it names with `git status` and `git log` first: if one has local changes, committed or not, ask.
    Run the CLI as `node scripts/ui.mjs`, or as `npm run ui -- <command>`: without the `--`, npm keeps flags like `--dry-run`
    for itself, and the dry run becomes a real install.
+   To bring installed items up to date, use `node scripts/ui.mjs updates`, then `update <id> --dry-run` and `update <id>`,
+   not `install --overwrite`. If `update` stops at an edited file, ask before `--overwrite`.
 4. Compose installed components in feature code. Layout, sizing, alignment, supported variants and responsive behavior are
    yours; `className` may place and size a component, not change its colours, radius, focus ring or states. Do not copy or
    fork components, edit `src/registry/*` or `src/components/ui/*`, or override design tokens.
@@ -144,10 +146,15 @@ delete the file that the message names once you are sure that no install is runn
 **Not tested:** Windows (it is handled in the code, but has never run on native Windows), yarn and bun. Workspaces were only tried
 with pnpm. An app whose `tsconfig` paths lead outside its own folder may be refused; the message says what to change.
 
-**Our versions of shadcn files.** `install` gives the catalog's own `slider`, `command`, `tabs` and `scroll-area`, by name or
-with an item that needs them. Our `use-mobile` hook comes only with what needs it. An app that already has shadcn's version of
+**Our versions of shadcn files.** `install` gives the catalog's own `button`, `checkbox`, `slider`, `command`, `tabs` and
+`scroll-area`, by name or with an item that needs them. Our `use-mobile` hook comes only with what needs it. An app that already has shadcn's version of
 one gets a conflict the next time an install brings ours: handle it like any other file that differs. `npx shadcn@4.24.1 add tabs`
 directly still gives shadcn's file. `sonner` is refused by name: install `app-providers`, which brings it.
+
+The `button.tsx` that `shadcn init` writes, and the template's theme provider, are replaced without `--overwrite` while nobody
+has edited them. **An app that takes its primitives from shadcn alone** (no `ui.mjs install`) needs
+`npx shadcn@4.24.1 add @personal-ui/button --overwrite` to get the disabled fix: a disabled button, also one that keeps focus,
+is dimmed and has no hover or press styles. Re-apply your own edits to the file afterwards.
 
 Known limit: our files always go to `src/hooks` and `src/components/ui`. An app whose `components.json` gives `hooks` another folder
 gets shadcn's `use-mobile` there as well, and its components use that one. It works, but fails the lint rules of shadcn's Vite template.
@@ -160,16 +167,97 @@ check its charts afterwards. According to its release notes, 3.8.0 lacks later f
 memory leak (3.8.1), stacked bars whose values are all zero (3.9.0), and tooltips on touch screens (3.11). A newer version in an
 app is not tested here, and the next install of a chart item moves it down again.
 
-To refresh the CLI: `npx shadcn@4.24.1 add @personal-ui/ui-cli --overwrite`. Do that when `install tabs` or `install scroll-area`
-is refused as a customised primitive: the app's copy is older than these versions of ours.
+To refresh the CLI: `npx shadcn@4.24.1 add @personal-ui/ui-cli --overwrite`. Do that before updating, and when `install tabs`
+or `install scroll-area` is refused as a customised primitive: the app's copy is older than these versions of ours.
 
 **`personal-ui.manifest.json`** records what `ui.mjs install` added: id, version, status, date and files of each item, of
 `app-providers` and `calm-theme`, and of the primitives that came along, and a hash of each installed file. Keep it in git.
 If it is damaged, `install` and `report` stop rather than replace it: repair it, or restore it from git.
-`node scripts/ui.mjs report` reads it, and comparing its version with `info <id>` shows whether a catalog item is out of date.
+`node scripts/ui.mjs report` reads it, and `updates` shows what is out of date.
 It does not record the CLI, or anything added with `npx shadcn` directly. A manifest from before 2026-12-27 has no hashes, so
 every file that differs counts as edited or not known until an install records it. To know what is installed, look in
 `src/registry` and `src/components/ui`.
+
+## Updating an app
+
+The catalog moves on; an app keeps the files it installed until they are updated. Two commands do that, with the registry
+served as for an install. **Commit the app first:** the commands do not use git or need a clean tree, but after a successful
+`--overwrite` there is no backup of what it replaced.
+
+```bash
+node scripts/ui.mjs updates                          # what is installed, what is newer, what you edited; changes nothing
+node scripts/ui.mjs update data-table --dry-run      # the files it would add, replace and skip, and packages; changes nothing
+node scripts/ui.mjs update data-table filter-bar     # then run the app's build and tests, and read git diff
+```
+
+**An app with an older CLI** answers `Unknown command "updates"`. Get the new one first, which replaces only
+`scripts/ui.mjs` (check `git log -- scripts/ui.mjs` in case the app changed it):
+
+```bash
+npx shadcn@4.24.1 add @personal-ui/ui-cli --overwrite
+```
+
+To only look, without changing the app's copy: `node <personal-ui>/scripts/ui.mjs updates --cwd <app folder>`.
+
+For each file the CLI knows what the registry gives now, what the app has, and (in `personal-ui.manifest.json`) what was
+installed. So it can tell who changed it:
+
+| The file | `update` |
+|---|---|
+| Not edited here, newer in the registry | replaces it |
+| Missing here | adds it |
+| Edited here, unchanged in the registry | keeps it, also with `--overwrite` |
+| Edited here and changed in the registry | stops, with nothing changed |
+| Differs, with no record (manifest from before 2026-12-27) | stops the same way: it may be edited |
+
+When it stops, it names the files and the items that need them. It updates none of the request, because half an item can
+break an app. Choose:
+
+1. **Merge.** See the difference (`npx shadcn@4.24.1 add <name> --diff <file>`, where `<name>` is `button` or
+   `@personal-ui/<id>`), bring what you want into your file, then `update <ids> --keep <file>`. Your file stays, the rest is
+   updated, and it is not asked about again until the registry changes it again. `--keep` takes `<file,file>`. The manifest
+   records that it was kept, so `updates` goes on showing the file and its change notes until it matches the registry's.
+2. **Take the registry's.** `update <ids> --overwrite` replaces every file it stopped at, and loses the edits there. Look at
+   `git status` and `git log --oneline -- <file>` first; if there are local changes, ask before going on.
+3. **Leave that item for later.** The message gives the command for the items that do not need those files.
+
+- Both commands print the **change notes** newer than what is installed: what the app must know or do. Read them; a note can
+  ask for a change in the app's own code, which `update` never touches.
+- Only what the manifest records can be updated. Add new things with `install`. An item installed as experimental can be
+  updated without the flag; a new experimental dependency needs `--include-experimental`.
+- A file that is no longer part of its item is named and not deleted.
+- A file that the app's record does not list for an item (the registry added it, or the app left it out) is named, and not
+  added while the item has the same version; `install <id>` adds it. A newer version adds it, with its packages.
+- **An older registry is not an update.** When it has a lower version than what is installed, `updates` says so and `update`
+  stops; `--overwrite` downgrades, and also replaces edited files that differ. Shadcn primitives have no version: an older
+  copy of one cannot be told from a newer one, so check the registry address first.
+- Updating one item can change a shared file (a primitive, a hook) that other installed items use. The output lists the
+  file, not the other items: build and test the whole app.
+- `--skip-theme` is not remembered: give it again on every update, or missing theme tokens are added.
+- The app's colours stay. Missing tokens and rules are added to the stylesheet; `--skip-theme` leaves it alone.
+- Packages, undo on failure and the lock work as for `install` (above). `updates` needs a moment: it builds the same
+  temporary copy that an install does.
+- Files that are not registry items are not covered: next section.
+
+## Update workflow files
+
+An app made from the Electron starter also has copies of files that no command updates. They are in
+`<personal-ui>/starters/electron` (the app's `PLAN.md` says where personal-ui is). Compare from the app's folder:
+
+```bash
+S=<personal-ui>/starters/electron
+diff -ru .claude "$S/.claude"
+diff -u docs/agent-workflow.md "$S/docs/agent-workflow.md"
+for f in review preflight reuse; do diff -u "scripts/$f.mjs" "$S/scripts/$f.mjs"; done
+diff -u AGENTS.md "$S/AGENTS.md"; diff -ru electron "$S/electron"; diff -u package.json "$S/package.json"
+```
+
+| Files | What to do |
+|---|---|
+| `.claude/skills`, `.claude/agents`; `review.mjs`, `preflight.mjs`, `reuse.mjs` in `scripts`; `agent-workflow.md` in `docs` | Safe to replace after comparing. If `git log -- <file>` shows changes made in this app, merge them instead. Copy only these files, not all of `.claude`: an app's settings there are its own |
+| `AGENTS.md`, `electron/*` | Merge by hand: an app adds its own rules and native code. Run `pnpm run typecheck`, `pnpm run test` and `pnpm run test:e2e` afterwards |
+| `package.json` | Never replace. Add a script or package that a copied file needs |
+| `APP_SPEC.md`, `PLAN.md`; `screens.json` in `tests` | Never copy: they are the app's own |
 
 ## Verify and report
 

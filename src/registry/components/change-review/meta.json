@@ -1,0 +1,44 @@
+{
+  "id": "change-review",
+  "title": "Change review",
+  "category": "data-display",
+  "level": "composite",
+  "purpose": "Compare current and proposed values and choose which changes to apply.",
+  "scenarios": [
+    "configuration changes before saving",
+    "synchronization conflicts",
+    "review a profile or data import"
+  ],
+  "states": [
+    "default",
+    "empty",
+    "readonly"
+  ],
+  "summary": "Table of current and proposed values with an apply checkbox per row, editable proposals and a stacked narrow layout.",
+  "tags": [
+    "compare",
+    "review",
+    "changes"
+  ],
+  "keywords": [
+    "compare current and proposed values",
+    "review proposed changes before applying",
+    "diff",
+    "before and after",
+    "sync conflicts",
+    "import preview",
+    "accept changes"
+  ],
+  "platforms": [
+    "web",
+    "electron"
+  ],
+  "status": "experimental",
+  "version": "1.0.0",
+  "registryItem": "change-review",
+  "source": "original",
+  "license": "private project terms",
+  "exports": [
+    "ChangeReview"
+  ]
+}

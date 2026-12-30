@@ -40,6 +40,24 @@ export async function stubSaveDialog(app: ElectronApplication, filePath: string 
   }, filePath)
 }
 
+/**
+ * Replace the native message box that blocks the main process with one that records its options and answers with button
+ * `choice`. The real one would wait for a person.
+ */
+export async function stubMessageBox(app: ElectronApplication, choice: number) {
+  await app.evaluate(({ dialog }, answer) => {
+    const g = globalThis as { __messageBoxes?: unknown[] }
+    g.__messageBoxes ??= []
+    dialog.showMessageBoxSync = ((...args: unknown[]) => {
+      g.__messageBoxes!.push(args[args.length - 1])
+      return answer
+    }) as typeof dialog.showMessageBoxSync
+  }, choice)
+}
+
+/** The options of every message box since the first `stubMessageBox`. */
+export const messageBoxes = (app: ElectronApplication) => app.evaluate(() => (globalThis as { __messageBoxes?: unknown[] }).__messageBoxes ?? [])
+
 /** The options the page's last save request passed to the save dialog. */
 export const lastSaveOptions = (app: ElectronApplication) => app.evaluate(() => (globalThis as { __saveOptions?: { defaultPath?: string } }).__saveOptions)
 

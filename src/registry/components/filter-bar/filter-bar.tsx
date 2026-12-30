@@ -17,6 +17,9 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 
+/** A label longer than the whole bar wraps inside its chip. */
+const CHIP = "h-auto min-h-7 max-w-full whitespace-normal wrap-anywhere"
+
 /** Sentinel for "no filter". Never appears as a real option value. */
 export const ALL = "__all__"
 
@@ -71,13 +74,15 @@ export function FilterBar({
   const active = otherFiltersActive || search !== "" || facets.some((f) => (facetValues[f.id] ?? ALL) !== ALL)
 
   return (
-    <div role="search" className="flex flex-wrap items-center gap-2">
-      <InputGroup className="w-full sm:w-64">
+    <div role="search" className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
+      <InputGroup className="w-full max-w-full sm:w-64">
         <InputGroupAddon>
           <SearchIcon />
         </InputGroupAddon>
         <InputGroupInput
           type="search"
+          // The bar has its own clear button; without this the browser draws a second one.
+          className="[&::-webkit-search-cancel-button]:appearance-none"
           aria-label={searchLabel}
           placeholder={searchPlaceholder}
           value={search}
@@ -105,10 +110,11 @@ export function FilterBar({
               variant="outline"
               size="sm"
               aria-label={`Filter by ${facet.label}`}
+              className="max-w-full flex-wrap"
             >
-              <ToggleGroupItem value={ALL}>{allLabel}</ToggleGroupItem>
+              <ToggleGroupItem value={ALL} className={CHIP}>{allLabel}</ToggleGroupItem>
               {facet.options.map((o) => (
-                <ToggleGroupItem key={o.value} value={o.value}>
+                <ToggleGroupItem key={o.value} value={o.value} className={CHIP}>
                   {o.label}
                   {o.count !== undefined && <span className="ml-1.5 text-xs text-muted-foreground tabular-nums">{o.count}</span>}
                 </ToggleGroupItem>
@@ -125,7 +131,7 @@ export function FilterBar({
             }}
             items={[{ label: allLabel, value: ALL }, ...facet.options]}
           >
-            <SelectTrigger size="sm" className="w-auto min-w-32" aria-label={`Filter by ${facet.label}`}>
+            <SelectTrigger size="sm" className="w-auto max-w-full min-w-32" aria-label={`Filter by ${facet.label}`}>
               <SelectValue placeholder={facet.label} />
             </SelectTrigger>
             <SelectContent>
@@ -146,7 +152,7 @@ export function FilterBar({
         </Button>
       )}
 
-      <div className="ml-auto flex items-center gap-3">
+      <div className="ml-auto flex max-w-full min-w-0 flex-wrap items-center gap-3">
         {shownCount !== undefined && totalCount !== undefined && (
           <p role="status" className="text-sm text-muted-foreground">
             Showing {shownCount} of {totalCount}

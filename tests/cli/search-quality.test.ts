@@ -251,6 +251,24 @@ const HELD_OUT_V10: Case[] = [
   { query: "compare two items side by side metrics", expect: "metric-comparison", within: 1 },
 ]
 
+// v16: words apps used and did not find (PU-19). Written with the keywords, so a regression set.
+const HELD_OUT_V16: Case[] = [
+  { query: "quick filters", expect: "filter-bar", within: 3 },
+  { query: "filter chips with counts", expect: "filter-bar", within: 3 },
+  { query: "status filter", expect: "filter-bar", within: 3 },
+  { query: "three dot more actions", expect: "menu-actions", within: 3 },
+  { query: "kebab menu", expect: "menu-actions", within: 3 },
+  { query: "overflow ellipsis", expect: "menu-actions", within: 3 },
+  { query: "save bar sticky footer", expect: "inspector-panel", within: 3 },
+  { query: "record detail header", expect: "page-header", within: 3 },
+  { query: "settings dialog rows", expect: "settings-section", within: 3 },
+  { query: "api key secret field", expect: "input-group", within: 3 },
+  { query: "tri-state checkbox", expect: "checkbox", within: 3 },
+  { query: "compare current and proposed values", expect: "change-review", within: 3 },
+  { query: "review proposed changes before applying", expect: "change-review", within: 3 },
+  { query: "resolve sync conflicts", expect: "change-review", within: 3 },
+]
+
 /**
  * Minimum passes per set. These can only go up: a drop means search got worse. Known misses are listed so they are
  * not forgotten:
@@ -259,7 +277,7 @@ const HELD_OUT_V10: Case[] = [
  *  - v4 (the current clean estimate, 9/12): "two columns where I can adjust the width" shares no words with
  *    the catalog; "try again" is not linked to "retry"; "empty list" is split between feedback-01 and data-view-01.
  */
-const MIN = { tuning: 28, v1: 11, v2: 13, v3: 13, v4: 11, v5: 23, v6: 6, v7: 3, v8: 8, v9: 3, v10: 8, v11: 6, v12: 4, v13: 6, v14: 4, v15: 6 }
+const MIN = { tuning: 28, v1: 11, v2: 13, v3: 13, v4: 11, v5: 23, v6: 6, v7: 3, v8: 8, v9: 3, v10: 8, v11: 6, v12: 4, v13: 6, v14: 4, v15: 6, v16: 14 }
 
 // A query written for a template is also answered correctly by any component that template is built from
 // ("empty state when there is no data" -> empty-state is a better answer than feedback-01). The MIN values below
@@ -384,6 +402,13 @@ describe("search quality", () => {
     const failed = results.filter((r) => !r.ok)
     console.log(`held-out v15: ${results.length - failed.length}/${results.length}`, failed.map((f) => `\n  "${f.query}" wanted ${f.expect}, got ${f.got.join(", ")}`).join(""))
     expect(results.length - failed.length).toBeGreaterThanOrEqual(MIN.v15)
+  })
+
+  it("held-out set v16 (PU-19: words apps used)", () => {
+    const results = score(HELD_OUT_V16)
+    const failed = results.filter((r) => !r.ok)
+    console.log(`held-out v16: ${results.length - failed.length}/${results.length}`, failed.map((f) => `\n  "${f.query}" wanted ${f.expect}, got ${f.got.join(", ")}`).join(""))
+    expect(results.length - failed.length).toBeGreaterThanOrEqual(MIN.v16)
   })
 
   it("returns nothing for things the catalog does not have", () => {

@@ -16,6 +16,11 @@ export type StatusBarProps = {
   start?: StatusItem[]
   /** Items on the right (environment, theme, log count). */
   end?: StatusItem[]
+  /**
+   * Anything else at the right end, such as a button that opens a popover. It follows `end` in the Tab order and is
+   * kept to the bar's height, so give it `h-full` or a size that small.
+   */
+  endContent?: React.ReactNode
   className?: string
 }
 
@@ -44,7 +49,7 @@ function Item({ item }: { item: StatusItem }) {
 }
 
 /** Slim bar along the bottom of an app window. */
-export function StatusBar({ start = [], end = [], className }: StatusBarProps) {
+export function StatusBar({ start = [], end = [], endContent, className }: StatusBarProps) {
   return (
     <footer role="contentinfo" className={cn("flex h-6 shrink-0 items-center justify-between border-t bg-card text-xs", className)}>
       <div className="flex h-full items-center">
@@ -56,6 +61,7 @@ export function StatusBar({ start = [], end = [], className }: StatusBarProps) {
         {end.map((i) => (
           <Item key={i.id} item={i} />
         ))}
+        {endContent && <div className="flex h-full items-center *:max-h-full">{endContent}</div>}
       </div>
     </footer>
   )

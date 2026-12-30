@@ -22,7 +22,10 @@
     "page title",
     "section title",
     "toolbar title",
-    "page heading"
+    "page heading",
+    "record header",
+    "detail header",
+    "media header"
   ],
   "platforms": [
     "web",

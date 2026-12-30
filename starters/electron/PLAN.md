@@ -1,6 +1,6 @@
 # <App name>: plan and progress
 
-<!-- Kept by Claude, read at the start of every session. Keep it under about 100 lines: replace, do not append. -->
+<!-- Kept by Claude, read at the start of every session. Keep it under about 100 lines: replace, do not append, and compress a finished round to about 5 lines. -->
 
 - **State:** not planned <!-- not planned | waiting for approval | approved | in review | done -->
 - **Approved:** no <!-- date and spec version, only after the owner says yes -->

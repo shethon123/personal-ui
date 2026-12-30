@@ -111,6 +111,11 @@ proportion to the change, and check the console for errors each time.
 | A component | also each state it has (populated, loading, empty, error, disabled), both densities, a narrow width, long content, keyboard and focus |
 | A screen or a flow | also what stands out first, alignment, resizing, scrolling, and the main task from start to finish, with the mouse and with the keyboard alone |
 
+Look at as few pictures as settle the question: about 0 to 2 for logic, 2 to 4 for a minor UI change, 4 to 8 for a workflow,
+12 to 20 for a major layout; more with a stated reason. One agent looks, implementers run targeted tests, and after a fix only
+what changed is captured again. A change to a shared item, token or theme still gets the full preview sweep and `test:browser`.
+Never remove or weaken a test to save time.
+
 Finish with a short report: what changed and why, items added or affected, checks run with their results, **what you could not
 check**, and catalog candidates if you found any. Never report a check as passed that you did not run. (Apps use the longer
 format in `starters/electron/docs/agent-workflow.md`.)

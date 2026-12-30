@@ -1,5 +1,5 @@
 import { PauseIcon, PlayIcon, Volume1Icon, Volume2Icon, VolumeXIcon } from "lucide-react"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
@@ -20,7 +20,10 @@ export type AudioPlayerProps = {
   errorMessage?: string
   /** Accessible name of the group. */
   ariaLabel?: string
-  /** Called when playback starts or stops. */
+  /**
+   * Called when playback starts or stops, however it stops: pause, the end, another `src`, `suspended`, an error, or
+   * the player being removed. Only changes are reported, after the render.
+   */
   onPlayingChange?: (playing: boolean) => void
   className?: string
 }
@@ -68,13 +71,15 @@ export function AudioPlayer({
   const [muted, setMuted] = useState(false)
   const [failed, setFailed] = useState(false)
 
-  const setPlayingState = useCallback(
-    (value: boolean) => {
-      setPlaying(value)
-      onPlayingChange?.(value)
-    },
-    [onPlayingChange],
-  )
+  // Reported from effects, so every way of stopping is covered and a host is never updated while this component renders.
+  const report = useRef(onPlayingChange)
+  const reported = useRef(false)
+  useEffect(() => {
+    report.current = onPlayingChange
+    if (reported.current === playing) return
+    reported.current = playing
+    onPlayingChange?.(playing)
+  }, [playing, onPlayingChange])
 
   // Another source, none, or suspended: show a stopped player and release the audio.
   const key = `${src}|${suspended ?? ""}`
@@ -89,7 +94,16 @@ export function AudioPlayer({
   useEffect(() => {
     unload(ref.current)
   }, [key])
-  useEffect(() => () => unload(ref.current), [])
+  useEffect(() => {
+    // Held here because React has already cleared the ref when this cleanup runs.
+    const audio = ref.current
+    return () => {
+      unload(audio)
+      if (!reported.current) return
+      reported.current = false
+      report.current?.(false)
+    }
+  }, [])
   useEffect(() => {
     if (ref.current) ref.current.volume = muted ? 0 : volume / 100
   }, [volume, muted])
@@ -121,11 +135,11 @@ export function AudioPlayer({
       <audio
         ref={ref}
         preload="none"
-        onPlay={() => setPlayingState(true)}
-        onPause={() => setPlayingState(false)}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
         onEnded={() => {
           unload(ref.current)
-          setPlayingState(false)
+          setPlaying(false)
           setTime(0)
         }}
         onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}

@@ -23,20 +23,20 @@ describe("component metadata", () => {
     expect(index.primitives.every((p) => p.level === "primitive" && p.states.length > 0)).toBe(true)
     const registry = JSON.parse(fs.readFileSync("registry.json", "utf8")) as { items: { name: string }[] }
     const delivered = index.primitives.filter((p) => registry.items.some((i) => i.name === p.id)).map((p) => p.id)
-    expect(delivered).toEqual(["command", "scroll-area", "slider", "tabs"])
+    expect(delivered).toEqual(["button", "checkbox", "command", "scroll-area", "slider", "tabs"])
     // Our sonner needs our theme provider, so app-providers delivers it.
-    expect(index.primitives.filter((p) => p.customized).map((p) => p.id)).toEqual([...delivered.slice(0, 3), "sonner", "tabs"])
+    expect(index.primitives.filter((p) => p.customized).map((p) => p.id)).toEqual([...delivered.slice(0, 5), "sonner", "tabs"])
   })
 
   it("says what to give shadcn for a primitive, and which files of ours come with it", () => {
     const primitive = (id: string) => index.primitives.find((p) => p.id === id)!
-    const names = { badge: ["badge"], tabs: ["@personal-ui/tabs"], sidebar: ["sidebar", "@personal-ui/use-mobile"], sonner: ["@personal-ui/app-providers"] }
+    const names = { badge: ["badge"], tabs: ["@personal-ui/tabs"], sidebar: ["sidebar", "@personal-ui/button", "@personal-ui/use-mobile"], button: ["@personal-ui/button"], checkbox: ["@personal-ui/checkbox"], sonner: ["@personal-ui/app-providers"] }
     for (const [id, expected] of Object.entries(names)) {
       expect(primitive(id).install.names, id).toEqual(expected)
       expect(primitive(id).install.command, id).toMatch(new RegExp(`^npx shadcn@\\S+ add ${expected.join(" ")}$`))
     }
-    expect(primitive("sidebar").dependencies.ships).toEqual(["src/hooks/use-mobile.ts"])
-    expect(primitive("sidebar").files.map((f) => f.path)).toEqual(["src/components/ui/sidebar.tsx", "src/hooks/use-mobile.ts"])
+    expect(primitive("sidebar").dependencies.ships).toEqual(["src/components/ui/button.tsx", "src/hooks/use-mobile.ts"])
+    expect(primitive("sidebar").files.map((f) => f.path)).toEqual(["src/components/ui/sidebar.tsx", "src/components/ui/button.tsx", "src/hooks/use-mobile.ts"])
   })
 
   it("reports a count per level", () => {

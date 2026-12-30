@@ -37,6 +37,8 @@ const PROVIDERS_ITEM = "app-providers"
  * Every hook of ours is here, and every primitive we changed (`customized` in PRIMITIVES_FILE).
  */
 const OWNERS: Record<string, string> = {
+  "src/components/ui/button.tsx": "button",
+  "src/components/ui/checkbox.tsx": "checkbox",
   "src/components/ui/command.tsx": "command",
   "src/components/ui/scroll-area.tsx": "scroll-area",
   "src/components/ui/slider.tsx": "slider",
@@ -78,7 +80,10 @@ type Meta = {
   /** Template and layout items name a full-page preview route. Components get `preview/<id>` from their story. */
   previews?: { label: string; route: string }[]
   exports: string[]
+  changes?: Change[]
 }
+/** What an app must know or do about one version; a primitive has no version, so its `version` is the date. */
+type Change = { version: string; note: string }
 type Check = { id: string; item: string | null; status: "pass" | "warn" | "fail"; detail: string }
 type PropInfo = { name: string; type: string; required: boolean; description: string }
 
@@ -100,6 +105,10 @@ const taxonomy = JSON.parse(read(CATEGORIES_FILE)) as Taxonomy
 const itemGroups = taxonomy.groups.filter((g) => !g.pages)
 const CATEGORY_IDS = itemGroups.flatMap((g) => g.categories.map((c) => c.id))
 const groupOf = (category: string) => itemGroups.find((g) => g.categories.some((c) => c.id === category))?.id ?? null
+function checkChanges(id: string, changes: unknown, version: RegExp) {
+  const ok = Array.isArray(changes) && changes.every((c) => version.test(c?.version) && typeof c?.note === "string" && c.note.trim())
+  if (changes !== undefined && !ok) record("metadata-valid", id, "fail", `changes must be a list of { version, note }, with a version like ${version.source}`)
+}
 const checkCategory = (id: string, category: string) =>
   CATEGORY_IDS.includes(category)
     ? record("category-valid", id, "pass", `category "${category}"`)
@@ -175,6 +184,59 @@ function propsFor(item: Item, name: string): PropInfo[] {
     })
   }
   return out
+}
+
+/** A prop's type as short as it stays useful: `info` prints one line for it. */
+function briefType(name: string, type: ts.Type, at: ts.Node): string {
+  const text = (t: ts.Type) => checker.typeToString(t, at, ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope)
+  if (name === "render") return "ReactElement | function"
+  const given = checker.getNonNullableType(type)
+  if (given.isUnion() && given.types.every((t) => t.isStringLiteral())) return given.types.map(text).join(" | ")
+  const call = given.getCallSignatures()[0]
+  if (call) {
+    // The first argument is the one a handler is written for; the rest is the library's event details.
+    const [first] = call.parameters
+    const of = first ? text(checker.getTypeOfSymbolAtLocation(first, at)) : ""
+    return `(${first ? `${first.name}${of.length > 20 ? "" : `: ${of}`}` : ""}) => ${text(call.getReturnType())}`
+  }
+  return text(given)
+}
+
+/**
+ * The props of a primitive's components that shadcn's file declares, its variants among them, and those of the library under
+ * it that primitives.json has a note for. Everything else is the DOM's or the library's own.
+ */
+function primitiveProps(name: string, notes: Record<string, Record<string, string>>): Record<string, PropInfo[]> {
+  const file = `src/components/ui/${name}.tsx`
+  const uiDir = path.join(ROOT, "src", "components", "ui") + path.sep
+  const api: Record<string, PropInfo[]> = {}
+  const noted = new Set<string>()
+  for (const symbol of exportsOf(file)) {
+    if (!/^[A-Z]/.test(symbol.name)) continue
+    const resolved = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol
+    const decl = resolved.valueDeclaration
+    const parameter = decl && checker.getTypeOfSymbolAtLocation(resolved, decl).getCallSignatures()[0]?.parameters[0]
+    if (!decl || !parameter) continue
+    const out: PropInfo[] = []
+    for (const prop of checker.getPropertiesOfType(checker.getTypeOfSymbolAtLocation(parameter, decl))) {
+      const note = notes[symbol.name]?.[prop.name]
+      const at = prop.declarations?.[0]
+      if (note !== undefined) noted.add(`${symbol.name}.${prop.name}`)
+      // `inset` only lines a row up with rows that have an icon: not worth a line on every menu part.
+      else if (!at?.getSourceFile().fileName.startsWith(uiDir) || prop.name === "inset") continue
+      out.push({
+        name: prop.name,
+        type: briefType(prop.name, checker.getTypeOfSymbolAtLocation(prop, decl), decl),
+        required: !(prop.flags & ts.SymbolFlags.Optional),
+        description: note ?? ts.displayPartsToString(prop.getDocumentationComment(checker)).replace(/\s+/g, " ").trim(),
+      })
+    }
+    if (out.length) api[symbol.name] = out
+  }
+  for (const [component, props] of Object.entries(notes)) {
+    for (const prop of Object.keys(props)) if (!noted.has(`${component}.${prop}`)) record("primitive-metadata", name, "fail", `${PRIMITIVES_FILE} has a note for ${component}.${prop}, which ${file} does not have`)
+  }
+  return api
 }
 
 /** Exported non-Props types (OpenedFile, DesktopAdapter...): what an agent needs to use the props correctly. */
@@ -307,6 +369,7 @@ for (const item of items) {
   if (meta.scenarios !== undefined && !(Array.isArray(meta.scenarios) && meta.scenarios.every((k) => typeof k === "string" && k.trim()))) record("metadata-valid", id, "fail", "scenarios must be a list of non-empty strings")
   if (meta.platforms?.some((p) => !PLATFORMS.includes(p))) record("metadata-valid", id, "fail", `platforms must be from ${PLATFORMS.join(", ")}`)
   if (!/^\d+\.\d+\.\d+$/.test(meta.version ?? "")) record("metadata-valid", id, "fail", `version "${meta.version}" is not semver`)
+  checkChanges(id, meta.changes, /^\d+\.\d+\.\d+$/)
   const knownRoute = (route: string) => previewRoutes.has(route) || (route.startsWith("preview/") && storyIds.has(route.slice("preview/".length)))
   if (!meta.previews?.length) record("preview-route", id, "fail", "no preview: templates and layouts need a previews route in meta.json; components need a story")
   for (const p of meta.previews ?? []) if (!knownRoute(p.route)) record("preview-route", id, "fail", `preview route "${p.route}" is not registered in src/catalog/routes.ts or has no story in src/catalog/stories`)
@@ -360,7 +423,7 @@ for (const item of items) {
 record("tests", null, "warn", "the registry tooling has unit tests (npm test); UI components are verified by hand in a browser, not by an automated suite (see docs/design/system.md)")
 
 // ---------------------------------------------------------------- primitives (shadcn/ui elements; only those we changed are delivered from here)
-type PrimitiveMeta = { category: string; purpose: string; scenarios: string[]; states: string[]; customized?: boolean }
+type PrimitiveMeta = { category: string; purpose: string; scenarios: string[]; states: string[]; customized?: boolean; props?: Record<string, Record<string, string>>; changes?: Change[] }
 const primitiveMeta = JSON.parse(read(PRIMITIVES_FILE)) as Record<string, PrimitiveMeta>
 const uiFiles = fs.readdirSync(path.join(ROOT, "src/components/ui")).filter((f) => f.endsWith(".tsx")).map((f) => f.replace(/\.tsx$/, "")).sort()
 for (const name of uiFiles) if (!primitiveMeta[name]) record("primitive-metadata", name, "fail", `src/components/ui/${name}.tsx has no entry in ${PRIMITIVES_FILE}`)
@@ -373,6 +436,7 @@ for (const name of uiFiles.filter((n) => primitiveMeta[n])) {
   checkCategory(name, m.category)
   if (bad) record("primitive-metadata", name, "fail", "needs category, purpose, scenarios and states (from the known state list)")
   else record("primitive-metadata", name, "pass", "catalogued")
+  checkChanges(name, m.changes, /^\d{4}-\d{2}-\d{2}$/)
   if (storyIds.has(name)) record("story-coverage", name, "pass", "has a preview story")
   else record("story-coverage", name, "fail", `no story("${name}", ...) in ${STORIES_DIR}; primitives are previewed from stories`)
   // Same analysis as items, run on the one file. Hardcoded-colour warnings are shadcn's own and are not reported for primitives.
@@ -404,6 +468,8 @@ for (const name of uiFiles.filter((n) => primitiveMeta[n])) {
     license: "MIT",
     customized: Boolean(m.customized),
     exports: exportsOf(file).map((s) => s.name).sort(),
+    api: primitiveProps(name, m.props ?? {}),
+    ...(m.changes && { changes: m.changes }),
     dependencies: { npm: npmList(a), shadcn: [...a.shadcn].filter((d) => d !== name).sort(), requires: [], ships },
     files: [file, ...ships].map((f) => ({ path: f, type: sharedType(f), lines: read(f).split("\n").length })),
     install: { names, command: `npx ${SHADCN} add ${names.join(" ")}`, url: "" },
@@ -520,8 +586,9 @@ for (const [file, a] of shared) {
     title: name,
     description: hook ? "A hook that items of this registry share." : primitiveMeta[name]?.purpose,
     dependencies: npmList(a),
-    // shadcn's sidebar brings shadcn's use-mobile to the same path, and the last one written stays. Depending on it puts ours last.
-    registryDependencies: [...(name === "use-mobile" ? ["use-mobile"] : []), ...[...a.shadcn].sort(), ...ownersOf(a.ships)],
+    // shadcn's sidebar brings shadcn's use-mobile to the same path, and many of its primitives bring its button. The last one
+    // written stays, so ours depends on shadcn's, which puts it last.
+    registryDependencies: [...(name === "use-mobile" || name === "button" ? [name] : []), ...[...a.shadcn].sort(), ...ownersOf(a.ships)],
     files: [fileEntry(file, sharedType(file))],
     meta: { kind: hook ? "hook" : "primitive" },
   })
@@ -577,6 +644,7 @@ for (const item of items) {
     previews: meta.previews,
     exports: meta.exports,
     api,
+    ...(meta.changes && { changes: meta.changes }),
     types: typesFor(item),
     dependencies: { npm: [...new Set(all.flatMap(npmList))].sort(), shadcn: [...new Set(all.flatMap((x) => [...x.shadcn]))].sort(), requires, ships },
     files: [...files, ...ships.map((f) => fileEntry(f, sharedType(f)))].map((f) => ({ path: f.path, type: f.type, lines: read(f.path).split("\n").length })),
@@ -666,11 +734,15 @@ fs.writeFileSync(
 )
 // Patterns are not search results: `ui patterns` lists them, so they cannot push an item out of a search.
 fs.writeFileSync(path.join(agentDir, "patterns.json"), `${JSON.stringify({ version: 1, patterns: patternIndex }, null, 1)}\n`)
+// Said in the served docs only, not where search reads: an app's copy of a primitive is not necessarily the one listed here.
+const upstreamNote = "An app's copy may differ."
 for (const i of agentItems) {
   const primitive = field(i, "level") === "primitive"
+  const summary = primitive ? `${i.summary} ${upstreamNote}` : i.summary
+  const changes = field(i, "changes")
   fs.writeFileSync(
     path.join(agentDir, "docs", `${i.id}.json`),
-    `${JSON.stringify({ ...slim(i), api: primitive ? {} : i.api, types: field(i, "types") ?? [], example: field(i, "example") ?? null, dependencies: i.dependencies, previews: field(i, "previews") ?? [], files: (i.files as { path: string; lines: number }[]).map((f) => ({ path: f.path, lines: f.lines })), install: i.install, customized: field(i, "customized") ?? false }, null, 1)}\n`,
+    `${JSON.stringify({ ...slim(i), summary, ...(primitive && { purpose: summary }), ...(changes ? { changes } : {}), api: i.api, types: field(i, "types") ?? [], example: field(i, "example") ?? null, dependencies: i.dependencies, previews: field(i, "previews") ?? [], files: (i.files as { path: string; lines: number }[]).map((f) => ({ path: f.path, lines: f.lines })), install: i.install, customized: field(i, "customized") ?? false }, null, 1)}\n`,
   )
 }
 

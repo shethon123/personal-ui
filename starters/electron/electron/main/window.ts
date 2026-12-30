@@ -1,4 +1,4 @@
-import { BrowserWindow } from "electron"
+import { BrowserWindow, dialog } from "electron"
 import { join } from "node:path"
 
 import { APP_INDEX_URL, type UrlPolicy } from "./security"
@@ -58,6 +58,30 @@ export function createMainWindow({ settings, policy, devServerUrl }: WindowOptio
   // Defence in depth: the page may only ever be our renderer.
   win.webContents.on("will-navigate", (event, url) => {
     if (!policy.isAppUrl(url)) event.preventDefault()
+  })
+
+  // While the question below is open, another close request (the close button again, or quit) still arrives, and unless it
+  // is refused the window closes once the question is answered, whatever the answer.
+  let asking = false
+  win.on("close", (event) => {
+    if (asking) event.preventDefault()
+  })
+
+  // A page with unsaved work cancels `beforeunload`. Electron then keeps the window and says nothing, so ask here.
+  // This runs for closing, quitting and reloading, so the wording fits all of them.
+  win.webContents.on("will-prevent-unload", (event) => {
+    asking = true
+    const choice = dialog.showMessageBoxSync(win, {
+      type: "warning",
+      message: "Discard unsaved changes?",
+      detail: "Changes that are not saved will be lost.",
+      buttons: ["Cancel", "Discard changes"],
+      defaultId: 0,
+      cancelId: 0,
+      noLink: true, // plain buttons on Windows too
+    })
+    asking = false
+    if (choice === 1) event.preventDefault() // here this means: unload anyway
   })
   return win
 }

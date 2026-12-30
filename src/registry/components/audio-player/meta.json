@@ -39,7 +39,10 @@
     "electron"
   ],
   "status": "experimental",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "changes": [
+    { "version": "0.1.1", "note": "onPlayingChange now also reports stops caused by another or no src, suspended, an error, a rejected play() and unmounting, and unmounting releases the audio. Only changes are reported, after the render; remove any workaround that reset the flag yourself." }
+  ],
   "registryItem": "audio-player",
   "source": "adapted from an app (music-tagger), generalised",
   "license": "private project terms",

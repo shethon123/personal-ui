@@ -8,7 +8,7 @@
 export const COLLECTION_SCHEMA = "personal-ui/collection@1"
 export const COLLECTION_FILE = "personal-ui.collection.json"
 
-export type CatalogEntry = { id: string; version: string; level: string; status: string; dependencies: { requires: string[]; shadcn: string[] } }
+export type CatalogEntry = { id: string; version: string; level: string; status: string; dependencies: { requires: string[]; shadcn: string[]; ships: string[] } }
 
 /** One selected component and the configuration chosen for it (property values that differ from the defaults). */
 export type SelectedItem = { id: string; config: Record<string, unknown> }
@@ -72,6 +72,11 @@ export function installFootprint(catalog: CatalogEntry[], ids: string[]) {
     if (!e || items.has(id)) return
     items.add(id)
     e.dependencies.shadcn.forEach((p) => primitives.add(p))
+    // Primitives that are our own files come with the item and not from shadcn: they are installed all the same.
+    e.dependencies.ships.forEach((f) => {
+      const id = /\/ui\/([a-z0-9-]+)\.tsx$/.exec(f)?.[1]
+      if (id) primitives.add(id)
+    })
     e.dependencies.requires.forEach(visit)
   }
   ids.forEach(visit)

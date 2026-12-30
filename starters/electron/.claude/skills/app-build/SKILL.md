@@ -22,6 +22,6 @@ but nothing, say what is accepted and stop.
    (screens, scope, data, a native feature) needs their yes first.
 6. Verify as in `AGENTS.md` step 6. Tick the step only when its checks pass.
 7. Update `PLAN.md` before you finish, or when the session is getting long: the step, Next, decisions, and any reusable
-   UI you wrote under Catalog gaps. A new session must be able to continue from that file alone.
+   UI you wrote under Catalog gaps. Compress a finished round of work to about 5 lines. A new session must be able to continue from that file alone.
 8. Report in a few lines what now works, how to see it, what was checked, and what is next. Go on to the next step only if
    the owner asked for more than one. After the last step, set State to `in review` and suggest `/app-review`.

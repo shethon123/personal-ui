@@ -88,21 +88,23 @@ export function ConfirmDemo({ openNow, destructive }: { openNow: boolean; destru
 
 const NO_DATES: DateRange = { from: "", to: "" }
 
-export function FilterDemo({ placeholder, dates }: { placeholder: string; dates?: boolean }) {
+export function FilterDemo({ placeholder, dates, chips }: { placeholder: string; dates?: boolean; chips?: boolean }) {
   const [search, setSearch] = useState("")
   const [status, setStatus] = useState(ALL)
   const [range, setRange] = useState(NO_DATES)
+  const [kind, setKind] = useState(ALL)
   return (
     <FilterBar
       search={search}
       onSearchChange={setSearch}
       searchPlaceholder={placeholder}
-      facets={[{ id: "status", label: "Status", allLabel: "All statuses", options: [{ value: "active", label: "Active", count: 12 }, { value: "paused", label: "Paused", count: 3 }] }]}
-      facetValues={{ status }}
-      onFacetChange={(_id, v) => setStatus(v)}
+      facets={[{ id: "status", label: "Status", allLabel: "All statuses", options: [{ value: "active", label: "Active", count: 12 }, { value: "paused", label: "Paused", count: 3 }] }, ...(chips ? [{ id: "kind", label: "Kind", allLabel: "All kinds", display: "chips" as const, options: [{ value: "invoice", label: "Invoices", count: 8 }, { value: "contract", label: "Contracts", count: 4 }, { value: "letter", label: "Correspondence waiting for a countersignature", count: 3 }] }] : [])]}
+      facetValues={{ status, kind }}
+      onFacetChange={(id, v) => (id === "kind" ? setKind(v) : setStatus(v))}
       onClear={() => {
         setSearch("")
         setStatus(ALL)
+        setKind(ALL)
         setRange(NO_DATES)
       }}
       otherFiltersActive={range.from !== "" || range.to !== ""}

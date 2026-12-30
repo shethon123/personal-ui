@@ -194,14 +194,16 @@ function UsageTab({ item }: { item: CatalogItem }) {
 }
 
 function ApiTab({ item }: { item: CatalogItem }) {
-  if (!item.api) return <EmptyState title="No documented props" description="Props are not listed for shadcn/ui primitives. The Source tab shows their code." />
-  const entries = Object.entries(item.api)
+  const primitive = item.level === "primitive"
+  const entries = Object.entries(item.api ?? {})
   if (entries.length === 0) {
-    return <EmptyState title="No documented props" description="None of this item's exports declare a *Props type." />
+    return <EmptyState title="No documented props" description={primitive ? "This primitive adds no props of its own to the element or library part it renders. The Source tab shows its code." : "None of this item's exports declare a *Props type."} />
   }
   return (
     <div className="flex flex-col gap-8">
-      <p className="text-sm text-muted-foreground">Generated from the TypeScript props types. Only props declared by this item are listed.</p>
+      <p className="text-sm text-muted-foreground">
+        Generated from the TypeScript props types. {primitive ? "Listed are this file's own props, its variants among them, and the library props most used. An app's copy from shadcn may differ." : "Only props declared by this item are listed."}
+      </p>
       {entries.map(([name, props]) => (
         <section key={name} className="flex flex-col gap-2">
           <h3 className="font-mono text-sm font-semibold">{name}</h3>

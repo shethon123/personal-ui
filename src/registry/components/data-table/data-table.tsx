@@ -128,7 +128,17 @@ export type DataTableProps<T extends DataTableRow> = {
   emptyMessage?: string
   /** Adds a checkbox column. */
   selectable?: boolean
+  /**
+   * The selected rows among `data`: what the footer counts. Called when the user changes the selection, and with
+   * `syncSelection` also when `data` does.
+   */
   onSelectionChange?: (rows: T[]) => void
+  /**
+   * Set when the host filters `data` itself: `onSelectionChange` is then also called when `data` gains or loses selected
+   * rows, so it matches the footer. A hidden row keeps its tick and is reported again when it returns. Not while
+   * `loading`. Leave it off where `data` is one page of many: the earlier pages' rows would be reported as gone.
+   */
+  syncSelection?: boolean
   /** Adds a drag handle column. Reordering is controlled: update `data` in `onReorder`. */
   onReorder?: (rows: T[]) => void
   /** Per-row overflow menu. */
@@ -151,6 +161,9 @@ export type DataTableProps<T extends DataTableRow> = {
    */
   resultKey?: string
 }
+
+/** The same for the same rows in any order. */
+const selectionKey = (rows: DataTableRow[]) => JSON.stringify(rows.map((row) => String(row.id)).sort())
 
 type DragHandleProps = Pick<ReturnType<typeof useSortable>, "attributes" | "listeners" | "setActivatorNodeRef">
 
@@ -318,6 +331,7 @@ export function DataTable<T extends DataTableRow>({
   emptyMessage = "No results.",
   selectable = false,
   onSelectionChange,
+  syncSelection = false,
   onReorder,
   rowActions,
   rowMenuLabel,
@@ -340,6 +354,16 @@ export function DataTable<T extends DataTableRow>({
     setShownResult(resultKey)
     setPagination({ ...requested, pageIndex: 0 })
   }
+  // What the host was last told, so it hears about each change of the selected rows once.
+  const reported = React.useRef(selectionKey([]))
+  React.useEffect(() => {
+    if (!syncSelection || loading || !selectable || !onSelectionChange) return
+    const selected = data.filter((row) => rowSelection[String(row.id)])
+    const key = selectionKey(selected)
+    if (key === reported.current) return
+    reported.current = key
+    onSelectionChange(selected)
+  }, [data, loading, selectable, rowSelection, onSelectionChange, syncSelection])
   const tableId = React.useId()
   const labels = React.useMemo(() => new Map(spec.map((c) => [c.id, c.label ?? c.id])), [spec])
   const byId = React.useMemo(() => new Map(spec.map((c) => [c.id, c])), [spec])
@@ -387,7 +411,9 @@ export function DataTable<T extends DataTableRow>({
     onRowSelectionChange: (updater) => {
       const next = typeof updater === "function" ? updater(rowSelection) : updater
       setRowSelection(next)
-      onSelectionChange?.(data.filter((row) => next[String(row.id)]))
+      const selected = data.filter((row) => next[String(row.id)])
+      reported.current = selectionKey(selected)
+      onSelectionChange?.(selected)
     },
     onPaginationChange: setPagination,
     // New `data` normally means new results, read from the first page. After a reorder it is the same rows, so stay; with

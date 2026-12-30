@@ -1,3 +1,4 @@
+import { Input } from "@/components/ui/input"
 import { useState } from "react"
 import { CopyIcon, LayoutGridIcon, ListIcon, SaveIcon, TableIcon, Trash2Icon, BoldIcon, ItalicIcon } from "lucide-react"
 
@@ -73,7 +74,9 @@ export function PaginationDemo({ loading, total }: { loading?: boolean; total?: 
   )
 }
 
-export function ToolbarDemo({ disabled }: { disabled?: boolean }) {
+export function ToolbarDemo({ disabled, size, end }: { disabled?: boolean; size?: "sm" | "default" | "lg"; end?: boolean }) {
+  // Nothing to save until the formatting changes, so Save disables itself once used.
+  const [saved, setSaved] = useState(false)
   const [bold, setBold] = useState(false)
   const [italic, setItalic] = useState(false)
   return (
@@ -81,9 +84,11 @@ export function ToolbarDemo({ disabled }: { disabled?: boolean }) {
       <div className="w-[40rem] max-w-full overflow-hidden rounded-lg border">
         <AppToolbar
           ariaLabel="Editor tools"
+          size={size}
+          end={end ? <Input aria-label="Find in document" placeholder="Find" className="h-7 w-40" /> : undefined}
           groups={[
-            { id: "file", actions: [{ id: "save", label: "Save", icon: <SaveIcon />, shortcut: "Ctrl+S", showLabel: true, disabled }] },
-            { id: "format", actions: [{ id: "bold", label: "Bold", icon: <BoldIcon />, pressed: bold, onSelect: () => setBold((b) => !b), disabled }, { id: "italic", label: "Italic", icon: <ItalicIcon />, pressed: italic, onSelect: () => setItalic((b) => !b), disabled }] },
+            { id: "file", actions: [{ id: "save", label: "Save", icon: <SaveIcon />, shortcut: "Ctrl+S", showLabel: true, onSelect: () => setSaved(true), disabled: disabled || saved }] },
+            { id: "format", actions: [{ id: "bold", label: "Bold", icon: <BoldIcon />, pressed: bold, onSelect: () => { setBold((b) => !b); setSaved(false) }, disabled }, { id: "italic", label: "Italic", icon: <ItalicIcon />, pressed: italic, onSelect: () => { setItalic((b) => !b); setSaved(false) }, disabled }] },
             { id: "edit", actions: [{ id: "copy", label: "Copy", icon: <CopyIcon />, disabled }, { id: "delete", label: "Delete", icon: <Trash2Icon />, variant: "destructive", disabled }] },
           ]}
         />

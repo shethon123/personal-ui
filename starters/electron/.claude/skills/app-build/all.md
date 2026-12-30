@@ -37,7 +37,8 @@ files to those stubs. Interfaces only, no features. Typecheck and commit. From h
 Start each with the `app-implementer` agent and pass the model explicitly. It gets `AGENTS.md` by itself and reads its
 steps in `PLAN.md`, so do not retype either. Give it only: which steps, the files it owns, the paths of the shared
 interfaces, whether others work at the same time, and what it could not find in those files. A few lines are enough.
-While agents run, wait; do not read along or repeat their work.
+While agents run, wait; do not read along or repeat their work. Implementers run targeted tests and leave pictures to the
+one agent that reviews them.
 
 A short step left over at the end (a keyboard pass, a last look) is not worth a new agent, which has to read everything
 again: do it yourself while finishing.
@@ -50,7 +51,7 @@ When a wave is back, once for the whole wave:
    `pnpm test`, and `pnpm run test:e2e` if `electron/`, app start-up or an e2e test changed. They do not depend on each
    other: start them at the same time, as parallel calls in one message.
 2. Read the diff only where a mistake is expensive: `electron/`, IPC contracts, writing or deleting the user's data,
-   anything the implementer flagged. Do not open the other files: their tests cover them until the last review.
+   background jobs, anything the implementer flagged; check a fix there again. Do not open the other files: their tests cover them until the last review.
 3. Tick the steps, update Next, Decisions and Catalog gaps, and commit code and `PLAN.md` together, one commit per
    package or wave. Start the next wave.
 

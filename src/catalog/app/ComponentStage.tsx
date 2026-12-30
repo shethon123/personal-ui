@@ -22,11 +22,11 @@ type DensityView = Density | "both"
 type Width = "full" | "narrow"
 const NARROW = "24rem"
 
-/** Controls for a story: its own list, or the item's typed props when the story has none. Primitives have no typed props. */
+/** Controls for a story: its own list, or the item's typed props when the story has none. A primitive's stories do not read props. */
 function controlsFor(item: CatalogItem): Control[] {
   const story = findStory(item.id)
   if (story?.controls) return story.controls
-  const api = item.api ?? {}
+  const api = item.level === "primitive" ? {} : (item.api ?? {})
   return deriveControls(api[story?.main ?? Object.keys(api)[0]])
 }
 

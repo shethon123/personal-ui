@@ -7,6 +7,8 @@
  *   node scripts/ui.mjs search "searchable table with filters" [--category data] [--limit 5]
  *   node scripts/ui.mjs info data-view-01
  *   node scripts/ui.mjs install data-view-01
+ *   node scripts/ui.mjs updates
+ *   node scripts/ui.mjs update data-view-01 --dry-run
  *   node scripts/ui.mjs report
  *
  * In package.json as "ui", npm needs a `--`: `npm run ui -- install button --dry-run`. Without it npm keeps the flag for itself, and
@@ -14,7 +16,8 @@
  *
  * It keeps retrieval small on purpose: `search` reads one tiny index and prints a few lines per match, `info`
  * fetches the full props and a usage example for ONE item, and `install` calls the shadcn CLI instead of asking
- * anyone to retype source. Zero dependencies; needs Node 20+.
+ * anyone to retype source. `updates` and `update` use the same staged comparison for what is installed already, and never
+ * replace a file the app edited unless told to. Zero dependencies; needs Node 20+.
  *
  * Where the registry is found, in order: --registry, $PERSONAL_UI_REGISTRY, `registries["@personal-ui"]` in
  * components.json, then ./public/r. A value is a URL template with {name}, a base URL, or a folder.
@@ -24,7 +27,7 @@ import { createHash, randomUUID } from "node:crypto"
 import { accessSync, constants, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, rmdirSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { hostname, tmpdir } from "node:os"
 import { delimiter, dirname, isAbsolute, join, relative, resolve, sep } from "node:path"
-import { pathToFileURL } from "node:url"
+import { fileURLToPath, pathToFileURL } from "node:url"
 
 const NAMESPACE = "@personal-ui"
 const MANIFEST = "personal-ui.manifest.json"
@@ -41,7 +44,9 @@ export const SHADCN = "shadcn@4.24.1"
 /** @typedef {{ name: string, type: string, required: boolean, description: string }} Prop */
 /** @typedef {{ name: string, kind: string, text: string | null, members: { name: string, type: string, optional: boolean, description: string }[] }} TypeDoc */
 /** @typedef {{ id: string, title: string, level?: string, purpose?: string, scenarios?: string[], states?: string[], customized?: boolean, status: string, version: string, summary: string, platforms: string[], exports: string[], api: Record<string, Prop[]>, types?: TypeDoc[], example: string | null, dependencies: { npm: string[], shadcn: string[], requires: string[], ships: string[] }, previews: { label: string, route: string }[], files: { path: string, lines: number }[], install: { command: string, names?: string[] } }} ItemDocs */
-/** @typedef {{ registry: string, items: Record<string, { version: string, status: string, installedAt: string, files: string[] }>, files?: Record<string, string> }} Manifest `files`: a hash of each file as installed, only for what is said about it */
+/** @typedef {{ registry: string, items: Record<string, { version: string, status: string, installedAt: string, files: string[] }>, files?: Record<string, string>, kept?: Record<string, Record<string, { version: string, installedAt: string }>> }} Manifest
+ *   `files`: a hash of each file as installed, only for what is said about it. `kept`: files that `update --keep` left as they
+ *   were, with what each item's record said before, so that the change notes are not lost */
 /** @typedef {{ _: string[], flags: Record<string, string | boolean> }} Args */
 
 // ------------------------------------------------------------------ arguments
@@ -78,6 +83,8 @@ const COMMANDS = /** @type {Record<string, { words: number, flags: Record<string
   search: { words: Infinity, flags: { level: true, category: true, state: true, platform: true, limit: true, "include-experimental": false, json: false } },
   info: { words: 1, flags: { full: false, "no-example": false, json: false } },
   install: { words: Infinity, flags: { manifest: true, "include-experimental": false, "dry-run": false, overwrite: false, "skip-theme": false, verbose: false } },
+  updates: { words: Infinity, flags: { "include-experimental": false, "skip-theme": false, verbose: false } },
+  update: { words: Infinity, flags: { "dry-run": false, overwrite: false, keep: true, "include-experimental": false, "skip-theme": false, verbose: false } },
   manifest: { words: Infinity, flags: { name: true, out: true } },
   report: { words: 0, flags: { only: true, json: false } },
 })
@@ -205,7 +212,7 @@ export const SYNONYMS = Object.fromEntries(
     placeholder: "empty", blank: "empty", nothing: "empty", zero: "empty", none: "empty", friendly: "empty",
     fail: "error", failed: "error", failure: "error", wrong: "error", problem: "error", broken: "error", oops: "error", exception: "error", banner: "error",
     retry: "error", request: "error",
-    launcher: "palette command", shortcut: "command palette", hotkey: "command palette", ctrl: "command palette", cmd: "command palette", quick: "command", action: "command", spotlight: "palette", every: "command",
+    launcher: "palette command", shortcut: "command palette", hotkey: "command palette", ctrl: "command palette", cmd: "command palette", action: "command", spotlight: "palette", every: "command",
     divider: "resizable split", splitter: "split", draggable: "resizable", handle: "resizable", movable: "resizable", resize: "resizable", resized: "resizable", side: "split", areas: "pane panel",
     minimize: "collapsible", minimise: "collapsible", shrink: "collapsible", collapse: "collapsible", fold: "collapsible", folds: "collapsible", away: "collapsible",
     menu: "navigation", nav: "navigation", vertical: "sidebar", switch: "switcher",
@@ -217,6 +224,7 @@ export const SYNONYMS = Object.fromEntries(
     diagnostic: "log", output: "log", console: "log", trace: "log", text: "log", rolling: "log", program: "log", footer: "status", strip: "status", state: "status",
     disk: "file", folder: "file", path: "file", pick: "file",
     org: "team workspace", organization: "team workspace", organisation: "team workspace", company: "team", tenant: "team",
+    diff: "difference", compare: "difference", kebab: "overflow menu", ellipsis: "overflow menu", secret: "password", sticky: "footer",
     total: "metric", count: "metric", sum: "metric", summary: "metric", numbers: "metric", figure: "metric",
   })).map(([k, v]) => [stem(k.toLowerCase()), v.split(" ").map(stem)]),
 )
@@ -558,6 +566,7 @@ export function checkManifest(manifest) {
   const wrong = Object.keys(manifest.items).filter((id) => !Array.isArray(manifest.items[id]?.files) || manifest.items[id].files.some((/** @type {any} */ f) => typeof f !== "string"))
   if (wrong.length) throw new Error(`${MANIFEST} is damaged: wrong entry for ${wrong.join(", ")}. ${MANIFEST_RECOVER}`)
   if (manifest.files !== undefined && !(isObject(manifest.files) && Object.values(manifest.files).every((hash) => typeof hash === "string"))) throw new Error(`${MANIFEST} is damaged: "files" must be an object with a hash for each path. ${MANIFEST_RECOVER}`)
+  if (manifest.kept !== undefined && !(isObject(manifest.kept) && Object.values(manifest.kept).every((entry) => isObject(entry) && Object.values(entry).every((was) => typeof was?.version === "string" && typeof was.installedAt === "string")))) throw new Error(`${MANIFEST} is damaged: wrong "kept". ${MANIFEST_RECOVER}`)
   return manifest
 }
 /** @param {string} cwd @param {Buffer | null} [bytes] @returns {Manifest | null} */
@@ -912,9 +921,10 @@ const validNames = (names) => names === undefined || (Array.isArray(names) && na
 /**
  * Every id resolved, dependencies first, or every problem listed. Reads the registry only.
  * @param {string[]} ids
- * @param {{ index: RegistryIndex, getDocs: (id: string) => Promise<ItemDocs>, experimental?: boolean }} options
+ * @param {{ index: RegistryIndex, getDocs: (id: string) => Promise<ItemDocs>, experimental?: boolean, installed?: Set<string> }} options
+ *   `installed`: what the app has already, which an update may bring up to date whatever its status is now
  */
-export async function resolveRequest(ids, { index, getDocs, experimental = false }) {
+export async function resolveRequest(ids, { index, getDocs, experimental = false, installed = new Set() }) {
   /** @type {string[]} */ const errors = []
   /** @type {string[]} */ const unapproved = []
   const unique = [...new Set(ids)]
@@ -930,7 +940,7 @@ export async function resolveRequest(ids, { index, getDocs, experimental = false
     const from = parent ? ` (needed by ${parent})` : ""
     const item = index.items.find((i) => i.id === id)
     if (!ITEM_ID.test(id) || !item) return void errors.push(`No item called "${id}"${from}.${didYouMean(id, known) || ` Known items: ${known.join(", ")}.`}`)
-    if (item.status !== "approved" && !(experimental && item.status === "experimental")) {
+    if (item.status !== "approved" && !installed.has(id) && !(experimental && item.status === "experimental")) {
       if (parent && item.status === "experimental") unapproved.push(id)
       else errors.push(`${id}${from} is ${item.status}, not approved.${item.status === "experimental" ? " Ask the owner to approve it, or pass --include-experimental if you are allowed to use unreviewed items." : ""}`)
       return
@@ -977,8 +987,15 @@ const bare = (text, rsc) => (rsc ? lf(text).trim() : lf(text).trim().replace(/^(
  */
 export const sameSource = (a, b, rsc = false) => bare(a, rsc) === bare(b, rsc)
 
-/** Two files exactly as shadcn's own template has them, so ours may replace them unasked. Check both when SHADCN changes. */
-const TEMPLATE_THEME_PROVIDER = { file: "src/components/theme-provider.tsx", hash: "49bbd0b1ee191d24" }
+/**
+ * Files exactly as shadcn's own template has them, so ours may replace them unasked. The button imports `cn` from its package or
+ * from lib/utils. Check all of these when SHADCN changes.
+ */
+const TEMPLATE_FILES = /** @type {Record<string, string[]>} */ ({
+  "src/components/theme-provider.tsx": ["49bbd0b1ee191d24"],
+  "src/components/ui/button.tsx": ["f139a45f684ba64a", "b80231474d88fef4"],
+})
+const isTemplate = (/** @type {string} */ file, /** @type {string} */ text) => Object.hasOwn(TEMPLATE_FILES, file) && TEMPLATE_FILES[file].includes(sha(lf(text).trim()))
 const FRESH_PALETTE = "414415556f5f38b3"
 
 // ------------------------------------------------------------------ install: the stylesheet
@@ -1213,6 +1230,58 @@ export function checkCollection(index, collection) {
   return { errors, warnings }
 }
 
+// ------------------------------------------------------------------ updates: what differs, and why
+
+/**
+ * A file of the app beside the registry's. The recorded hash is what the registry gave at the last install or update, so it tells
+ * which side changed since: `update` the registry, `local` the app, `both`; `unknown` when nothing was recorded.
+ * @typedef {"same" | "missing" | "update" | "local" | "both" | "unknown"} FileState
+ */
+/** @param {Buffer | null} now @param {Buffer} next @param {string | undefined} recorded @param {boolean} rsc @returns {FileState} */
+function fileState(now, next, recorded, rsc) {
+  if (now === null) return "missing"
+  const [have, want] = [now, next].map((b) => sha(bare(b.toString("utf8"), rsc)))
+  if (have === want) return "same"
+  if (recorded === want) return "local"
+  if (recorded === have) return "update"
+  return recorded === undefined ? "unknown" : "both"
+}
+const STATE_TEXT = /** @type {Record<FileState, string>} */ ({
+  same: "unchanged",
+  missing: "missing here: would be added",
+  update: "not edited here, the registry has a newer one: safe to replace",
+  local: "edited here, the registry has not changed it: kept",
+  both: "edited here AND changed in the registry",
+  unknown: "differs, and there is no record of what was installed: it may be edited",
+})
+
+/** The names of the packages that source code imports. @param {Buffer} bytes */
+const importedPackages = (bytes) => [...bytes.toString("utf8").matchAll(/(?:\bfrom|\bimport)\s*\(?\s*["'](@[\w.-]+\/[\w.-]+|[a-z0-9][\w.-]*)/g)].map((m) => m[1])
+
+/** A word as a shell takes it. @param {string} word */
+const quote = (word) => (/^[\w@%+=:,./-]+$/.test(word) ? word : `'${word.replaceAll("'", "'\\''")}'`)
+
+/** Is `next` a lower version than `have`? A primitive has no version, so for one there is no telling. @param {string} next @param {string} have */
+const isOlder = (next, have) => /^\d/.test(next) && /^\d/.test(have) && compareVersions(next, have) < 0
+
+/** @param {string} a @param {string} b compares versions such as 1.10.0 and 1.9.0 by their numbers */
+const compareVersions = (a, b) => a.localeCompare(b, "en", { numeric: true })
+
+/**
+ * The change notes that the app has not had: newer than its version, or for a primitive, which has no version, dated on or after
+ * the day it was installed.
+ * @param {unknown} changes `changes` of the item's docs: [{ version, note }]
+ * @param {{ version: string, installedAt: string }} installed
+ * @returns {{ version: string, note: string }[]}
+ */
+export function newerChanges(changes, installed) {
+  if (!Array.isArray(changes)) return []
+  const dated = installed.version === "base-nova"
+  return changes
+    .filter((c) => typeof c?.version === "string" && typeof c.note === "string")
+    .filter((c) => (/^\d{4}-\d\d-\d\d$/.test(c.version) ? !dated || c.version >= installed.installedAt : dated || !/^\d/.test(installed.version) || compareVersions(c.version, installed.version) > 0))
+}
+
 // ------------------------------------------------------------------ report
 
 /**
@@ -1330,6 +1399,11 @@ const HELP = `ui: find and install personal-ui design-system items. Run as: ${CM
                                      (shadcn/ui elements) or registry items; --manifest installs a saved collection
                                      stops, with nothing changed, when a file differs from the registry's: --overwrite replaces
                                      it. An app's own colours stay, except with: install calm-theme --overwrite
+  updates [<id...>]                  what is installed, what the registry has now, which files differ and why; changes nothing
+  update <id...> [--dry-run] [--overwrite] [--keep <file,...>] [--include-experimental] [--skip-theme] [--verbose]
+                                     bring installed items up to date. Replaces only files that nobody edited here; stops, with
+                                     nothing changed, when a file was edited and the registry changed it too. --keep keeps your
+                                     version of those files (after you merged them by hand); --overwrite replaces them
   manifest create <id...> [--name <n>] [--out <file>]
                                      write a collection of chosen components (default file ${COLLECTION_FILE})
   manifest check <file>              validate a collection against the registry
@@ -1388,11 +1462,13 @@ const plural = (/** @type {number} */ n, /** @type {string} */ word) => `${n} ${
 /**
  * Check everything, learn the exact result in a staging folder, compare, and only then change the app: packages first, then the
  * files, the manifest last. Whatever goes wrong after that is undone, as far as it can be.
+ * `update` and `updates` go the same way for what is installed already; `updates` stops before anything is changed.
  * @param {Io} io
- * @param {{ ids: string[], flags: Args["flags"], print: (text: string) => void, watch: ReturnType<typeof watchSignals>,
+ * @param {{ mode: "install" | "update" | "updates", ids: string[], flags: Args["flags"], print: (text: string) => void, watch: ReturnType<typeof watchSignals>,
  *   registry: NonNullable<ReturnType<typeof discoverRegistry>>, getIndex: () => Promise<RegistryIndex>, getDocs: (id: string) => Promise<ItemDocs> }} request
  */
-async function install(io, { ids, flags, print, watch, registry, getIndex, getDocs }) {
+async function install(io, { mode, ids, flags, print, watch, registry, getIndex, getDocs }) {
+  const updating = mode !== "install"
   const app = io.cwd
   const overwrite = Boolean(flags.overwrite)
   const skipTheme = Boolean(flags["skip-theme"])
@@ -1407,7 +1483,34 @@ async function install(io, { ids, flags, print, watch, registry, getIndex, getDo
   const manifestBytes = readBytes(join(app, MANIFEST))
   const manifest = readManifest(app, manifestBytes) ?? { registry: registry.template, items: {} }
   const index = await getIndex()
-  const { errors, setup, primitives, items } = await resolveRequest(ids, { index, getDocs, experimental: Boolean(flags["include-experimental"]) })
+  // For an update the request is what the manifest records.
+  const installed = new Set(Object.keys(manifest.items))
+  /** Recorded, but no longer in the registry. */ const dropped = /** @type {string[]} */ ([])
+  /** Primitives that only come with something else. */ const indirect = /** @type {Map<string, string>} */ (new Map())
+  if (updating) {
+    if (!manifestBytes || installed.size === 0) throw new Error(`Nothing is recorded in ${MANIFEST}, so there is nothing to update. \`${CMD} install <id>\` records what it adds.`)
+    const strangers = ids.filter((id) => !installed.has(id))
+    if (strangers.length) throw new Error(`${list(strangers)} ${strangers.length === 1 ? "is" : "are"} not recorded as installed here. Installed: ${list([...installed])}. To add something: ${CMD} install <id>${typeof flags.cwd === "string" ? ` --cwd ${quote(app)}` : ""}.`)
+    const asked = ids.length ? ids : [...installed]
+    ids = []
+    for (const id of asked) {
+      const item = index.items.find((i) => i.id === id)
+      // With --skip-theme the stylesheet is left alone, so there is nothing of the theme to bring.
+      if (skipTheme && id === "calm-theme") continue
+      if (!item && !Object.hasOwn(SETUP_ITEMS, id)) dropped.push(id)
+      else {
+        const instead = item?.level === "primitive" ? insteadOf(await getDocs(id)) : undefined
+        if (instead === undefined) ids.push(id)
+        else indirect.set(id, instead)
+      }
+    }
+    if (mode === "update") {
+      if (dropped.length) throw new Error(`${list(dropped)} ${dropped.length === 1 ? "is" : "are"} no longer in the registry. The files stay as they are.`)
+      if (indirect.size && flags.overwrite === undefined && ids.length === 0) throw new Error([...indirect].map(([id, instead]) => `${id} comes with ${instead || "the items that use it"}: update that.`).join("\n"))
+    }
+    if (ids.length === 0) throw new Error(`Nothing here can be checked on its own: ${list([...dropped, ...indirect.keys()])}.`)
+  }
+  const { errors, setup, primitives, items } = await resolveRequest(ids, { index, getDocs, experimental: Boolean(flags["include-experimental"]), installed: updating ? installed : undefined })
   if (skipTheme && setup.includes("calm-theme")) errors.push("calm-theme and --skip-theme contradict each other.")
   if (errors.length) throw new Error(errors.join("\n"))
 
@@ -1430,8 +1533,9 @@ async function install(io, { ids, flags, print, watch, registry, getIndex, getDo
     imported = imports.text
     if (!text.trim()) throw new Error(`${css}, the stylesheet named in components.json, is missing or empty, and shadcn needs a stylesheet that imports Tailwind: @import "tailwindcss";`)
     if (imports.unknown.length && !hasPalette(text)) throw new Error(`${css} imports ${list(imports.unknown)}, which this CLI cannot find, and has no colours in a plain :root rule. If they are in there, Calm's would override them. Install with --skip-theme and add the missing tokens by hand.`)
-    fresh = isFreshTheme(text, tokens)
-    const elsewhere = wantsTheme ? colourElsewhere(text, imported, tokens) : undefined
+    // An update never repaints an app: it only adds what is missing.
+    fresh = !updating && isFreshTheme(text, tokens)
+    const elsewhere = wantsTheme && !updating ? colourElsewhere(text, imported, tokens) : undefined
     if (elsewhere) throw new Error(`This app sets ${elsewhere.prop} in "${elsewhere.at}". Calm can only replace colours that are in one plain :root and one plain .dark rule of ${css}, and would be a second palette beside these. Change them by hand.`)
     if (fresh || wantsTheme) setupRecords.push(setupRecord(index.themeItem, theme))
   }
@@ -1455,6 +1559,10 @@ async function install(io, { ids, flags, print, watch, registry, getIndex, getDo
   if (missing.length) throw new Error(`Install incomplete: shadcn did not make ${missing.length === 1 ? "one file" : `${missing.length} files`}, for example ${list(missing.slice(0, 3))}. Run again with --verbose to see its output.`)
 
   // Compare.
+  const rsc = config.rsc === true
+  /** Files whose version here stays on the user's word. */
+  const keep = typeof flags.keep === "string" ? flags.keep.split(",").map((f) => f.trim().replace(/^\.\//, "")).filter(Boolean) : []
+  /** @type {Map<string, FileState>} */ const states = new Map()
   /** @type {{ file: string, bytes: Buffer, now: Buffer | null }[]} */ const created = []
   /** @type {typeof created} */ const replaced = []
   /** @type {typeof created} */ const conflicts = []
@@ -1469,27 +1577,49 @@ async function install(io, { ids, flags, print, watch, registry, getIndex, getDo
     }
     const now = readBytes(join(app, file))
     const text = now?.toString("utf8") ?? ""
+    let state = fileState(now, bytes, manifest.files?.[file], rsc)
+    // Nobody edited a file of shadcn's template, also where nothing records it.
+    const template = isTemplate(file, text)
+    if (template && (state === "unknown" || state === "both")) state = "update"
+    states.set(file, state)
     if (now === null) created.push({ file, bytes, now })
-    else if (now.equals(bytes) || sameSource(text, bytes.toString("utf8"), config.rsc === true)) {
+    else if (state === "same") {
       unchanged++
       continue
-    } else if (overwrite || (file === TEMPLATE_THEME_PROVIDER.file && sha(lf(text).trim()) === TEMPLATE_THEME_PROVIDER.hash)) replaced.push({ file, bytes, now })
+    } else if (template && !updating) replaced.push({ file, bytes, now })
+    // An update has nothing to bring to a file that only the app changed, and leaves it even with --overwrite.
+    else if (updating && (state === "local" || keep.includes(file))) continue
+    else if (updating && state === "update") replaced.push({ file, bytes, now })
+    else if (overwrite) replaced.push({ file, bytes, now })
     else conflicts.push({ file, bytes, now })
     if (problem) refused.push(problem)
   }
+  // A file of an installed item that no record of this app lists: the registry added it, or the app left it out. It is only
+  // added when the item has a newer version, which may need it.
+  /** @type {Set<string>} */ const absent = new Set()
+  if (updating) {
+    const recorded = new Set([...Object.values(manifest.items).flatMap((i) => i.files), ...Object.keys(manifest.files ?? {})])
+    for (const { file } of created) {
+      const listers = records.filter((r) => r.files.includes(file))
+      if (!recorded.has(file) && listers.length && listers.every((r) => manifest.items[r.id] && !isOlder(manifest.items[r.id].version, r.version))) absent.add(file)
+    }
+    for (let i = created.length - 1; i >= 0; i--) if (absent.has(created[i].file)) created.splice(i, 1)
+    for (const file of absent) states.delete(file)
+  }
   const before = result.styles?.toString("utf8") ?? ""
-  const styles = skipTheme || !result.staged ? { css: before, added: [], kept: [], ownSpacing: false } : keepAppStyles(before, result.staged.toString("utf8"), tokens, { applied: fresh, reset: wantsTheme && overwrite, imported })
+  const reset = wantsTheme && overwrite && !updating
+  const styles = skipTheme || !result.staged ? { css: before, added: [], kept: [], ownSpacing: false } : keepAppStyles(before, result.staged.toString("utf8"), tokens, { applied: fresh, reset, imported })
   const stylesChange = styles.css !== before
   if (stylesChange) {
     if (!Buffer.from(before).equals(result.styles ?? Buffer.alloc(0))) refused.push(`${css} is not UTF-8 text`)
     const problem = refuseTarget(app, css)
     if (problem) refused.push(problem)
   }
-  const colours = wantsTheme && !fresh && !overwrite ? styles.kept : []
+  const colours = wantsTheme && !fresh && !overwrite && !updating ? styles.kept : []
   const added = styles.added.filter((name) => tokens.includes(name))
   const themeNote = fresh
-    ? `Applied the Calm theme (this app still had shadcn's default colours).${styles.kept.length && !(wantsTheme && overwrite) ? ` Kept this app's own: ${list(styles.kept)}.` : ""}`
-    : wantsTheme && overwrite
+    ? `Applied the Calm theme (this app still had shadcn's default colours).${styles.kept.length && !reset ? ` Kept this app's own: ${list(styles.kept)}.` : ""}`
+    : reset
       ? stylesChange ? "Applied the Calm theme over this app's colours." : ""
       : added.length ? `Kept this app's colours; added ${plural(added.length, "missing token")}.` : ""
 
@@ -1497,14 +1627,24 @@ async function install(io, { ids, flags, print, watch, registry, getIndex, getDo
   const today = io.today()
   // The shadcn primitives that came along, unless a setup item delivers them.
   for (const file of result.files.keys()) {
-    const id = /(?:^|\/)ui\/([a-z0-9-]+)\.tsx$/.exec(file)?.[1]
+    const id = absent.has(file) ? undefined : /(?:^|\/)ui\/([a-z0-9-]+)\.tsx$/.exec(file)?.[1]
     const item = index.items.find((i) => i.id === id && i.level === "primitive")
     if (item && !records.some((r) => r.id === id) && !setupRecords.some((r) => r.files.includes(file))) records.push({ id: item.id, version: item.version, status: item.status, files: manifest.items[item.id]?.files ?? [file] })
   }
   const hash = (/** @type {Buffer | null} */ bytes) => sha(bare(bytes?.toString("utf8") ?? "", config.rsc === true))
   const record = { ...manifest, items: { ...manifest.items } }
-  if (result.files.size) record.files = { ...manifest.files, ...Object.fromEntries([...result.files].map(([file, bytes]) => [file, hash(bytes)])) }
+  if (result.files.size) record.files = { ...manifest.files, ...Object.fromEntries([...result.files].filter(([file]) => !absent.has(file)).map(([file, bytes]) => [file, hash(bytes)])) }
   const writing = new Set([...created, ...replaced].map((f) => f.file))
+  for (const r of records) r.files = r.files.filter((f) => !absent.has(f))
+  // What was kept stays on record until the app's file is the registry's again.
+  const kept = { ...manifest.kept }
+  for (const [file, state] of states) if (state === "same" || writing.has(file)) delete kept[file]
+  for (const file of keep) {
+    const owners = records.filter((r) => r.files.includes(file) && manifest.items[r.id])
+    kept[file] = { ...Object.fromEntries(owners.map(({ id }) => [id, { version: manifest.items[id].version, installedAt: manifest.items[id].installedAt }])), ...kept[file] }
+  }
+  if (Object.keys(kept).length) record.kept = kept
+  else delete record.kept
   for (const { id, version, status, files } of records) {
     const old = record.items[id]
     // Nothing new to record: keep the entry, with its date and any field a newer version of this CLI wrote.
@@ -1517,8 +1657,177 @@ async function install(io, { ids, flags, print, watch, registry, getIndex, getDo
     if (problem) refused.push(problem)
   }
   if (refused.length) throw new Error(`${list(refused)}.`)
-  const commands = result.commands.filter((command) => !isInstalled(app, command))
+  // Packages that only the files left out would use are not installed.
+  const used = new Set([...result.files].filter(([file]) => !absent.has(file)).flatMap(([, bytes]) => importedPackages(bytes)))
+  const unwanted = new Set([...absent].flatMap((file) => importedPackages(/** @type {Buffer} */ (result.files.get(file)))).filter((name) => !used.has(name)))
+  const commands = result.commands
+    .map((command) => command.filter((arg, i) => i < 2 || arg.startsWith("-") || !unwanted.has(/^(@?[^@]+)/.exec(arg)?.[1] ?? arg)))
+    .filter((command) => packagesOf(command).length && !isInstalled(app, command))
   const manager = result.commands[0]?.[0] ?? "npm"
+  const lockfile = LOCKFILES.find((f) => existsSync(join(lockfileFolder(app), f)))
+  const packageLine = (/** @type {string[]} */ command) => `packages: ${command.join(" ")} (may change package.json, ${lockfile ?? "the lockfile"} and node_modules; not tried here)`
+
+  // A suggested command runs the same way as this one: same app, same registry, same choices.
+  const here = typeof flags.cwd === "string" ? `node ${quote(fileURLToPath(import.meta.url))}` : CMD
+  const suffix = [
+    ...(typeof flags.cwd === "string" ? [` --cwd ${quote(app)}`] : []),
+    ...(typeof flags.registry === "string" ? [` --registry ${quote(flags.registry)}`] : []),
+    ...["include-experimental", "skip-theme"].filter((f) => flags[f]).map((f) => ` --${f}`),
+  ].join("")
+  const downgraded = updating ? records.filter((r) => manifest.items[r.id] && isOlder(r.version, manifest.items[r.id].version)) : []
+  const downgradeLines = downgraded.map((r) => `  ${r.id}  installed v${manifest.items[r.id].version}, here v${r.version}`)
+  const olderFiles = new Set(downgraded.flatMap((r) => r.files))
+  const NO_VERSION = "shadcn primitives have no version, so an older copy of one cannot be told from a newer one."
+  const absentLines = [...absent].map((f) => `  ${f}`)
+  const ABSENT = "Not in this app's record, so not added (the registry may have added them, or the app left them out; `install <id>` adds them):"
+
+  // What an update has to say, item by item.
+  /** @type {string[]} */ const notes = []
+  /** Files that are part of no item any more. */ /** @type {string[]} */ const leftovers = []
+  if (updating) {
+    const unused = keep.filter((f) => !["both", "unknown"].includes(states.get(f) ?? ""))
+    if (unused.length) throw new Error(`--keep names only files that were edited here and differ from the registry's: ${list(unused)} ${unused.length === 1 ? "is" : "are"} not one.`)
+    const docsOf = new Map([...primitives, ...items.map((i) => i.docs)].map((d) => [d.id, d]))
+    const recordedFiles = new Set(records.flatMap((r) => r.files))
+    for (const id of installed) {
+      const next = records.find((r) => r.id === id)
+      if (!next) continue
+      const entry = manifest.items[id]
+      // Only what brings something new has notes to read.
+      if (next.version === entry.version && next.files.every((f) => ["same", "local", undefined].includes(states.get(f)))) continue
+      const docs = /** @type {any} */ (setupRecords.some((r) => r.id === id) ? (await loadJson(registry, id)).meta : (docsOf.get(id) ?? (await getDocs(id))))
+      for (const change of newerChanges(docs?.changes, entry)) notes.push(`${id} ${change.version}: ${change.note}`)
+    }
+    for (const [file, since] of Object.entries(kept)) {
+      if (!states.has(file)) continue
+      for (const [id, was] of Object.entries(since)) {
+        if (!records.some((r) => r.id === id)) continue
+        const docs = /** @type {any} */ (setupRecords.some((r) => r.id === id) ? (await loadJson(registry, id)).meta : (docsOf.get(id) ?? (await getDocs(id))))
+        for (const change of newerChanges(docs?.changes, was)) {
+          const line = `${id} ${change.version}: ${change.note}`
+          if (!notes.includes(line)) notes.push(line)
+        }
+      }
+    }
+    for (const r of records) leftovers.push(...(manifest.items[r.id]?.files ?? []).filter((f) => !recordedFiles.has(f) && !result.files.has(f) && existsSync(join(app, f))))
+  }
+  const stateLine = (/** @type {string} */ file) => {
+    const state = /** @type {FileState} */ (states.get(file))
+    const since = Object.values(kept[file] ?? {})[0]
+    if (state === "local" && since) return `${file}  kept with --keep at an update from ${since.version === "base-nova" ? `the ${since.installedAt} install` : `v${since.version}`}: your version, check the change notes`
+    if (olderFiles.has(file) && state !== "local" && state !== "same") return `${file}  differs from the OLDER version in this registry`
+    return `${file}  ${STATE_TEXT[state]}`
+  }
+
+  if (mode === "updates") {
+    /** @type {Record<"older" | "decide" | "update" | "local" | "current", string[]>} */ const groups = { older: [], decide: [], update: [], local: [], current: [] }
+    /** @type {string[]} */ const updatable = []
+    /** @type {Set<string>} */ const listed = new Set()
+    for (const id of installed) {
+      if (dropped.includes(id)) continue
+      const entry = manifest.items[id]
+      const next = records.find((r) => r.id === id)
+      const own = [...new Set([...(next?.files ?? []), ...entry.files])].filter((f) => states.has(f))
+      for (const f of own) listed.add(f)
+      if (!next && own.length === 0) continue
+      const version = downgraded.some((r) => r.id === id) ? `installed v${entry.version}, here v${next?.version}` : next && next.version !== entry.version ? `v${entry.version} -> v${next.version}` : entry.version === "base-nova" ? "shadcn primitive" : `v${entry.version}`
+      const differing = own.filter((f) => states.get(f) !== "same")
+      const has = (/** @type {FileState[]} */ ...wanted) => differing.some((f) => wanted.includes(/** @type {FileState} */ (states.get(f))))
+      const group = downgraded.some((r) => r.id === id) ? "older" : has("both", "unknown") ? "decide" : has("update", "missing") || (next && next.version !== entry.version) ? "update" : has("local") ? "local" : "current"
+      groups[group].push(group === "current" ? id : [`  ${id}  ${version}`, ...differing.map((f) => `      ${stateLine(f)}`)].join("\n"))
+      if (group === "update" || group === "decide") updatable.push(id)
+    }
+    const others = [...states].filter(([f, state]) => state !== "same" && !listed.has(f)).map(([f]) => f)
+    const added = records.filter((r) => !installed.has(r.id)).map((r) => r.id)
+    const section = (/** @type {string} */ heading, /** @type {string[]} */ lines) => (lines.length ? ["", heading, ...lines] : [])
+    print(
+      [
+        `Compared ${plural(ids.length + indirect.size, "installed item")} with ${registry.template}.`,
+        ...section(`This registry is OLDER than what is installed (check --registry and components.json; ${NO_VERSION})`, groups.older),
+        ...section("Can be updated (nothing edited here would be touched):", groups.update),
+        ...section("Need your decision (edited here, or not known to be unedited):", groups.decide),
+        ...section("Edited here, nothing newer in the registry:", groups.local),
+        ...section("Shared files of no single item:", others.map((f) => `  ${stateLine(f)}`)),
+        ...section("Would be added as well:", [...added.map((id) => `  ${id}`), ...commands.map((c) => `  ${packageLine(c)}`), ...(stylesChange ? [`  ${css}: missing tokens or rules (your colours are kept)`] : [])]),
+        ...section("Change notes to read (newer than what is installed, or than a file you kept):", notes.map((n) => `  ${n}`)),
+        ...section(ABSENT, absentLines),
+        ...section("No longer part of their item (delete them if nothing imports them):", leftovers.map((f) => `  ${f}`)),
+        ...(groups.current.length ? ["", `Up to date: ${list(groups.current)}.`] : []),
+        ...(dropped.length ? ["", `No longer in the registry, so not checked: ${list(dropped)}.`] : []),
+        ...(updatable.length || (!downgraded.length && (others.some((f) => states.get(f) !== "local") || stylesChange || commands.length))
+          ? ["", `Next: ${here} update ${(updatable.length ? updatable : ids).join(" ")} --dry-run${suffix}`]
+          : downgraded.length ? [] : ["", "Nothing to update."]),
+        "Nothing was changed.",
+      ].join("\n"),
+    )
+    return 0
+  }
+
+  if (mode === "update") {
+    // The items that a blocked file is part of, directly or through what they need: these can't be updated without it.
+    const blocked = new Set(conflicts.map((f) => f.file))
+    const docsOf = new Map([...primitives, ...items.map((i) => i.docs)].map((d) => [d.id, d]))
+    const refusedDowngrade = downgraded.length > 0 && !overwrite
+    /** @type {(id: string, seen?: Set<string>) => boolean} */
+    const needsBlocked = (id, seen = new Set()) => {
+      if (seen.has(id)) return false
+      seen.add(id)
+      const docs = docsOf.get(id)
+      const files = [...(records.find((r) => r.id === id)?.files ?? []), ...(manifest.items[id]?.files ?? [])]
+      // `ships` are files of ours that come with an item; the other two are ids.
+      if (refusedDowngrade && downgraded.some((r) => r.id === id)) return true
+      return [...files, ...(docs?.dependencies.ships ?? [])].some((f) => blocked.has(f)) || [...(docs?.dependencies.requires ?? []), ...(docs?.dependencies.shadcn ?? [])].some((d) => [...blocked].some((f) => f.endsWith(`/ui/${d}.tsx`)) || needsBlocked(d, seen))
+    }
+    const stuck = ids.filter((id) => needsBlocked(id))
+    const free = ids.filter((id) => !needsBlocked(id))
+    const skipped = [...states].filter(([f, state]) => state === "local" || keep.includes(f))
+    const skippedLines = skipped.map(([f]) => (keep.includes(f) ? `  ${f}  kept on your word (--keep)` : `  ${stateLine(f)}`))
+    const downgrade = refusedDowngrade
+      ? [
+          "This registry is OLDER than what is installed, so nothing is updated:",
+          ...downgradeLines,
+          `Check the address (--registry, components.json). ${NO_VERSION}`,
+          `To downgrade on purpose: ${here} update ${ids.join(" ")} --overwrite${suffix}  (this also replaces edited files that differ)`,
+          ...(free.length && !conflicts.length ? [`To update only the rest: ${here} update ${free.join(" ")}${suffix}`] : []),
+        ]
+      : []
+    const decide = conflicts.length
+      ? [
+          `Not replaced, ${plural(conflicts.length, "file")}:`,
+          ...conflicts.map((f) => `  ${stateLine(f.file)}`),
+          ...(stuck.length ? [`They are part of, or needed by: ${list(stuck)}.`] : []),
+          "Updating the rest of an item without them could break it, so nothing is updated. Choose:",
+          `  1. Look at the difference: npx ${SHADCN} add <name> --diff <file>. Merge by hand what you want, then keep your file: ${here} update ${ids.join(" ")} --keep ${quote(conflicts.map((f) => f.file).join(","))}${suffix}`,
+          `  2. Take the registry's version and lose the edits (check git log and git status first): ${here} update ${ids.join(" ")} --overwrite${suffix}`,
+          ...(free.length ? [`  3. Update only what does not need them: ${here} update ${free.join(" ")}${suffix}`] : []),
+        ]
+      : []
+    if (flags["dry-run"]) {
+      print(
+        [
+          `Dry run: ${here} update ${ids.join(" ")}${suffix}`,
+          ...downgrade,
+          ...(created.length ? ["Would add:", ...created.map((f) => `  ${f.file}`)] : []),
+          ...(replaced.length && !refusedDowngrade ? ["Would replace:", ...replaced.map((f) => `  ${stateLine(f.file)}`)] : []),
+          ...(downgraded.length && !refusedDowngrade ? ["Would DOWNGRADE:", ...downgradeLines] : []),
+          ...(skippedLines.length ? ["Would skip:", ...skippedLines] : []),
+          ...(absentLines.length ? [ABSENT, ...absentLines] : []),
+          ...decide,
+          ...(stylesChange ? [`Stylesheet ${css}: would add what is missing, and keep your colours.`] : []),
+          ...commands.map(packageLine),
+          ...(recordChanges ? [`Record: ${MANIFEST}`] : []),
+          ...(notes.length ? ["Change notes:", ...notes.map((n) => `  ${n}`)] : []),
+          ...(leftovers.length ? [`No longer part of their item (not deleted): ${list(leftovers)}.`] : []),
+          "Nothing was changed.",
+        ].join("\n"),
+      )
+      return 0
+    }
+    if (conflicts.length || refusedDowngrade) throw new Error(["Nothing was updated.", ...downgrade, ...decide, ...(notes.length ? ["Change notes:", ...notes.map((n) => `  ${n}`)] : [])].join("\n"))
+    if (skippedLines.length) notes.unshift(...skippedLines.map((line) => line.trim()))
+    if (downgraded.length) notes.unshift("Downgraded, because --overwrite was given:", ...downgradeLines.map((line) => line.trim()))
+    if (absentLines.length) notes.push(ABSENT, ...absentLines.map((line) => line.trim()))
+  }
 
   // Only a hint for the reader: what the hash says never decides whether a file is written.
   const older = conflicts.filter((f) => manifest.files?.[f.file] === hash(f.now)).map((f) => f.file)
@@ -1528,10 +1837,9 @@ async function install(io, { ids, flags, print, watch, registry, getIndex, getDo
     ...(edited.length ? [`Edited in this app, or installed before this was recorded: ${list(edited)}.`] : []),
   ]
   const what = [...setup, ...primitives.map((d) => d.id), ...items.map((i) => (i.requested ? i.docs.id : `${i.docs.id} (dependency)`))].join(", ")
-  const again = `${CMD} install ${ids.join(" ")} --overwrite${["include-experimental", "skip-theme"].filter((f) => flags[f]).map((f) => ` --${f}`).join("")}${typeof flags.registry === "string" ? ` --registry ${flags.registry}` : ""}`
+  const again = `${here} install ${ids.join(" ")} --overwrite${suffix}`
   if (flags["dry-run"]) {
     const nameAll = (/** @type {typeof created} */ files) => list(files.map((f) => f.file))
-    const lockfile = LOCKFILES.find((f) => existsSync(join(lockfileFolder(app), f)))
     print(
       [
         `Would install ${what}:`,
@@ -1544,7 +1852,7 @@ async function install(io, { ids, flags, print, watch, registry, getIndex, getDo
         ...(stylesChange && !colours.length ? [`  stylesheet: ${css}. ${fresh ? "Would apply the Calm theme over shadcn's default colours." : wantsTheme && overwrite ? "Would apply the Calm theme over this app's colours." : `Would keep this app's colours and add ${plural(added.length, "missing token")}.`}`] : []),
         ...(configChanges ? [`  components.json: add the ${NAMESPACE} registry (${registry.template})`] : []),
         ...(recordChanges ? [`  record: ${MANIFEST}`] : []),
-        ...commands.map((command) => `  packages: ${command.join(" ")} (may change package.json, ${lockfile ?? "the lockfile"} and node_modules; not tried here)`),
+        ...commands.map((command) => `  ${packageLine(command)}`),
         "Nothing was changed.",
       ].join("\n"),
     )
@@ -1591,7 +1899,7 @@ async function install(io, { ids, flags, print, watch, registry, getIndex, getDo
     const left = changes.undo()
     throw new Error(
       [
-        `Install failed: ${messageOf(e)}`,
+        `${updating ? "Update" : "Install"} failed: ${messageOf(e)}`,
         left.length ? `Not restored, because they changed meanwhile or could not be written: ${list([...new Set(left)])}. Everything else this command changed is back as it was.` : "The files this command changed are back as they were.",
         ...(packagesStarted ? [`node_modules may still differ, and package scripts that ran are not undone: run ${manager} install.`] : []),
       ].join("\n"),
@@ -1601,13 +1909,19 @@ async function install(io, { ids, flags, print, watch, registry, getIndex, getDo
   const changed = created.length + replaced.length > 0 || stylesChange || configChanges || commands.length > 0
   print(
     [
-      `Installed ${what}.`,
-      `${changed ? `${plural(created.length, "file")} created, ${replaced.length} replaced${replaced.length ? ` (${list(replaced.map((f) => f.file))})` : ""}.` : "No files changed (already installed and up to date)."} Recorded in ${MANIFEST}.`,
+      `${updating ? "Updated" : "Installed"} ${what}.`,
+      `${changed ? `${plural(created.length, "file")} created, ${replaced.length} replaced${replaced.length ? ` (${list(replaced.map((f) => f.file))})` : ""}.` : updating ? "No files changed." : "No files changed (already installed and up to date)."} Recorded in ${MANIFEST}.`,
       ...(themeNote ? [themeNote] : []),
       ...(stylesChange && styles.ownSpacing ? ["Added no density rules: this app sets --spacing itself."] : []),
       ...(skipTheme ? [`Left ${css} alone (--skip-theme). Items need Calm's status tokens there: --success, --warning and --info, each with a -foreground.`] : []),
       ...(setup.includes("app-providers") ? ["Render <Toaster /> from @/components/ui/sonner once, and wrap the app in ThemeProvider and DensityProvider."] : []),
-      ...[...primitives.map((d) => d.id), ...items.filter((i) => i.requested).map((i) => i.docs.id)].map((id) => `Next: ${CMD} info ${id}`),
+      ...(updating
+        ? [
+            ...(notes.length ? ["Kept files and change notes:", ...notes.map((n) => `  ${n}`)] : []),
+            ...(leftovers.length ? [`No longer part of their item (not deleted): ${list(leftovers)}.`] : []),
+            "Now run this app's build and tests, and read git diff.",
+          ]
+        : [...primitives.map((d) => d.id), ...items.filter((i) => i.requested).map((i) => i.docs.id)].map((id) => `Next: ${CMD} info ${id}`)),
     ].join("\n"),
   )
   return 0
@@ -1652,11 +1966,11 @@ export async function run(argv, overrides = {}) {
   /** @type {ReturnType<typeof watchSignals> | null} */
   let watch = null
   try {
-    if (command === "install") {
+    if (command === "install" || command === "update" || command === "updates") {
       if (!existsSync(io.cwd)) throw new Error(`No folder ${io.cwd}.`)
       io.cwd = realpathSync(io.cwd)
       watch = watchSignals()
-      if (!args.flags["dry-run"]) {
+      if (command !== "updates" && !args.flags["dry-run"]) {
         const lock = takeLock(io.cwd)
         watch.cleanup.push(lock.release)
         if (lock.takenOver) io.err("warning: an earlier install here was cut off. Its files may be incomplete, and a package manager it started may still be running: look at what changed (git diff, git status).")
@@ -1758,7 +2072,12 @@ export async function run(argv, overrides = {}) {
         requestedIds = [...new Set([...rest, ...collection.items.map((/** @type {{ id: string }} */ i) => i.id)])]
       }
       if (requestedIds.length === 0) throw new Error(`Give at least one item id, e.g. ${CMD} install data-view-01.`)
-      return await install(io, { ids: [...new Set(requestedIds)], flags: args.flags, print, watch: /** @type {ReturnType<typeof watchSignals>} */ (watch), registry, getIndex, getDocs })
+      return await install(io, { mode: "install", ids: [...new Set(requestedIds)], flags: args.flags, print, watch: /** @type {ReturnType<typeof watchSignals>} */ (watch), registry, getIndex, getDocs })
+    }
+
+    if (command === "update" || command === "updates") {
+      if (command === "update" && rest.length === 0) throw new Error(`Give the ids to update, e.g. ${CMD} update data-table. \`${CMD} updates\` lists what can be.`)
+      return await install(io, { mode: command, ids: [...new Set(rest)], flags: args.flags, print, watch: /** @type {ReturnType<typeof watchSignals>} */ (watch), registry, getIndex, getDocs })
     }
 
     if (command === "manifest") {
@@ -1795,7 +2114,7 @@ export async function run(argv, overrides = {}) {
     return 1 // checkArgs knows every command, so nothing gets here.
   } catch (e) {
     const text = messageOf(e)
-    io.err(`ui: ${text}${command === "install" && !/^(Install failed|Nothing was installed)/.test(text) ? "\nNothing was changed." : ""}`)
+    io.err(`ui: ${text}${/^(install|update)$/.test(command) && !/^((Install|Update) failed|Nothing was (installed|updated))/.test(text) ? "\nNothing was changed." : ""}`)
     return 1
   } finally {
     watch?.end()

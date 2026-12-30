@@ -26,11 +26,24 @@ dialogs) with the owner's other apps. It does not share their layout: it should 
 - Make the main action or fact stand out: one primary button per view. Give the frequent task the fewest steps, and put what
   is rarely needed one step away, under a clear label. Use familiar controls and answer every action at once.
 - Let the work set the density and the sizes. Group with space and headings first; a card, border, badge or box inside a box
-  needs a reason.
+  needs a reason. Named actions are comfortable at a component's default size; `sm` suits dense strips and items built with it.
+
+## Acting on the user's data
+
+Defaults, not laws: a screen that needs otherwise says why under Decisions in `PLAN.md`.
+
+- Automatic and background work starts predictably and only suggests: it never replaces what the user typed or chose, and an
+  empty or late result never clears or overwrites a newer one. An explicit re-run may replace.
+- An action on several items says which and how many. Ticked and open are separate; hidden ticked items are counted. "All" is
+  never the fallback for destructive or costly work.
+- Apply at once (settings, sync) or stage and save; do not mix silently. Staged: drafts survive moving around, Save says what it
+  writes, failed and newer edits stay pending, leaving asks first (on closing: `beforeunload`, which the main process confirms).
+- One primary action for the current state, the rest behind a menu or section. Say each fact and offer each control once; a
+  row shows its most urgent status (monitoring may show several). Never hide errors or open decisions, or leave them to a toast.
 
 ## Catalog-first workflow
 
-1. **Understand** the requirement. List the UI pieces it needs (a table, a file picker, an empty state...). First use what is
+1. **Understand** the requirement. List the UI pieces each screen, dialog and background job needs. First use what is
    installed: look at the names in `src/registry` and `src/components/ui`.
 2. **Search** for each piece, one at a time, without a level first:
    `node scripts/ui.mjs search "filter bar with search box"`
@@ -52,14 +65,15 @@ dialogs) with the owner's other apps. It does not share their layout: it should 
    does not need, and no unrelated refactoring.
 6. **Verify:** `pnpm run typecheck`, `pnpm run lint`, `pnpm test`, and for anything touching Electron `pnpm run test:e2e`.
    Then look at what you changed (`pnpm run web` shows the renderer in a browser), in proportion to the change: "Checking a
-   screen" in `docs/agent-workflow.md`.
+   screen" in `docs/agent-workflow.md`. A fixed defect gets a test that fails without the fix, or say why not; fakes copy the
+   shape of real data, never real data.
 7. **Report** in this shape (see the template in `docs/agent-workflow.md`): plan with registry ids and why, what was
    installed, new code (from `node scripts/ui.mjs report --only src/features/<feature>`), deviations, test results, and
    what you could not check.
 
 ## When something does not work
 
-Limits for attempts that fail, not for work or checks that make progress. Every test and review still runs in full.
+Limits for attempts that fail, not for work or checks that make progress. Size checks to the change, not to these limits.
 
 - **One failure:** two different fixes or 10 minutes, whichever comes first. Then report it as a blocker. The same command again
   without a change is not a fix.
@@ -111,5 +125,6 @@ shared with other apps.
 
 `pnpm run dev` (Electron with reload) | `pnpm run web` (browser only) | `pnpm run typecheck` | `pnpm run lint` | `pnpm test` |
 `pnpm run test:e2e` | `pnpm run package` | `pnpm run test:packaged` | `pnpm run review` (pictures and measurements of
-every screen, on sample data) | `pnpm run preflight <ids>` (do these items install here?) | `pnpm run reuse` (reused and own
-code) | `node scripts/ui.mjs help`
+every screen, on sample data; narrow it with `--only <ids> --views <ids|WxH:theme> --baseline <folder>`) |
+`pnpm run preflight <ids>` (do these items install here?) | `pnpm run reuse` (reused and own code) | `node scripts/ui.mjs help` |
+`node scripts/ui.mjs updates`, then `update <ids> --dry-run` (newer catalog items, and what an update would change)

@@ -108,26 +108,44 @@ return `AppError` for things the user should hear about and let everything else 
 
 ```bash
 # with the registry served (run `npm run dev` in the personal-ui repo; it serves /r/*.json on port 5173)
-node scripts/ui.mjs install <item> --dry-run        # names the files it would add and those that differ; writes nothing
-git status                                          # do those it does not list as unedited have uncommitted changes?
-git log --oneline -- <those files>                  # or changes made in this app?
-node scripts/ui.mjs install <item> --overwrite      # add --include-experimental for an experimental item
-git diff
+node scripts/ui.mjs updates                          # what is installed, what is newer, what was edited here; writes nothing
+node scripts/ui.mjs update <item...> --dry-run       # the files it would add, replace and skip; writes nothing
+node scripts/ui.mjs update <item...>
+git diff                                             # then pnpm run typecheck and pnpm run test
 ```
 
-Without `--overwrite`, `install` changes nothing when existing files differ, and names them. Those "Not edited since they
-were installed" hold no edits: replace them with `--overwrite`. Check the others, "Edited in this app, or installed before this
-was recorded", and if one has local changes, ask the owner before going on: `--overwrite` replaces all of them. Other uncommitted
-work is no obstacle, and nothing has to be committed first.
+`update` replaces only files that nobody edited here, and keeps files that only this app changed. When a file was edited
+here and changed in the registry, or nothing records what was installed, it changes nothing and names it. Then look at
+`git status` and `git log --oneline -- <file>`, and if there are local changes, ask the owner. Merge what you want by hand
+and run `update <item...> --keep <file>` (your file stays), or `--overwrite` to take the registry's and lose the edits.
+It also prints the change notes: what the app's own code may need. Commit first: there is no backup after `--overwrite`.
+An update can change a shared file that other items use, and `--skip-theme` must be given each time.
 
-The app's colours are kept, also with `--overwrite`: an install only adds missing tokens. `install calm-theme --overwrite` resets
+`install <item>` adds something new. If `updates` is an unknown command, get the newer CLI first:
+`npx shadcn@4.24.1 add @personal-ui/ui-cli --overwrite`.
+
+**Workflow files** are not registry items, so no command updates them. The newer ones are in the personal-ui repository,
+folder `starters/electron` (`PLAN.md` says where that repository is). Compare before copying. `.claude/skills`,
+`.claude/agents`, `scripts/review.mjs`, `scripts/preflight.mjs`, `scripts/reuse.mjs` and `docs/agent-workflow.md` may be
+replaced if this app did not change them; merge `AGENTS.md` and `electron/*` by hand; never copy `APP_SPEC.md`, `PLAN.md`
+or `tests/screens.json`. Commands: personal-ui's `docs/ai-integration.md`, "Update workflow files".
+
+To add the close guard to an existing app, copy both parts from `electron/main/window.ts`: the `will-prevent-unload` handler,
+and the `close` listener with its `asking` flag. Without the handler, a page that uses `beforeunload` cannot be closed and
+nothing says why. Without the listener, a second close request while the question is open closes the window even on Cancel,
+and the unsaved work is lost.
+
+The review's newer flags (`--views`, `--baseline`) and steps (`inView`, `hover`, `focus`) need the newer
+`scripts/review.mjs`. `--baseline` takes a folder outside `--out`: copy `out/review` elsewhere first.
+
+The app's colours are kept, also with `--overwrite`: an install or update only adds missing tokens. `install calm-theme --overwrite` resets
 them, and the density and `color-scheme` rules, to the design system's.
 
-If an install fails, it puts its files back and names any it could not. `node_modules` can still differ: run `pnpm install`. If it
+If an install or update fails, it puts its files back and names any it could not. `node_modules` can still differ: run `pnpm install`. If it
 says that another install is running and none is, delete the lock file it names. If it warns that an earlier install was cut off,
 look at `git status` and `git diff` first.
 
-Read the rest of the diff, `src/components/ui/` above all. Keep the `cn` package: `src/lib/utils.ts` uses it.
+In the diff, read `src/components/ui/` above all. Keep the `cn` package: `src/lib/utils.ts` uses it.
 For toasts install `app-providers`, which brings the themed `sonner`; `sonner` itself is refused by name.
 
 `components.json` already points `@personal-ui` at `http://127.0.0.1:5173/r/{name}.json`. Change that URL when the
