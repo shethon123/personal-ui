@@ -50,14 +50,14 @@ function Button({
 }: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
   // A toolbar or trigger that renders this button says "disabled" with these attributes, not with the prop.
   const passed = props as { "data-disabled"?: unknown; "aria-disabled"?: unknown }
-  const inherited = passed["data-disabled"] != null || passed["aria-disabled"] === true || passed["aria-disabled"] === "true"
+  const disabled = props.disabled || passed["data-disabled"] != null || passed["aria-disabled"] === true || passed["aria-disabled"] === "true"
+  const base = buttonVariants({ variant, size })
+  const own = disabled ? still(base) : base
   return (
     <ButtonPrimitive
       data-slot="button"
-      className={(state) => {
-        const base = buttonVariants({ variant, size })
-        return cn(state.disabled || inherited ? still(base) : base, typeof className === "function" ? className(state) : className)
-      }}
+      // A function only when the caller gave one: a server component cannot pass it on.
+      className={typeof className === "function" ? (state) => cn(own, className(state)) : cn(own, className)}
       {...props}
     />
   )

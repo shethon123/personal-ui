@@ -25,8 +25,8 @@ const DOT = { success: "bg-success", warning: "bg-warning", error: "bg-destructi
 /** Dot and label for a state: connection (Connected, Reconnecting), saving (Unsaved changes), health. */
 export function StatusIndicator({ tone, label, pulse, size = "md", live = true, icon, className }: StatusIndicatorProps) {
   return (
-    <span role={live ? "status" : undefined} className={cn("inline-flex items-start text-muted-foreground", SIZE[size].text, className)}>
-      {/* One line high, so the dot stays beside the first line of a label that wraps. */}
+    <span role={live ? "status" : undefined} className={cn("inline-grid grid-cols-[auto_auto] content-center items-start justify-start text-muted-foreground", SIZE[size].text, className)}>
+      {/* One line high, so the dot stays beside the first line of a label that wraps. The grid centres both in a taller row. */}
       <span aria-hidden className={cn("flex h-[1lh] shrink-0 items-center", pulse && "animate-pulse motion-reduce:animate-none")}>
         {icon ? <span className={cn("flex [&_svg]:size-[1em]", ICON[tone])}>{icon}</span> : <span className={cn("shrink-0 rounded-full", SIZE[size].dot, DOT[tone])} />}
       </span>

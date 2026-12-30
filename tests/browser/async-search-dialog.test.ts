@@ -17,13 +17,16 @@ const preview = async (props: Record<string, unknown> = {}, state = "default", v
   const opener = page.locator("button", { hasText: /^(Find an? (customer|issue)|Look up an address)$/ })
   const dialog = page.getByRole("dialog")
   const input = dialog.getByRole("combobox")
-  if (state === "default") await opener.waitFor()
-  else await input.waitFor()
-  const open = async () => {
-    await opener.press("Enter")
+  const ready = async () => {
     await input.waitFor()
     // The focus moves a frame or two after the field appears; keys pressed before that are lost.
     await expect.poll(() => input.evaluate((el: Element) => el === document.activeElement)).toBe(true)
+  }
+  if (state === "default") await opener.waitFor()
+  else await ready()
+  const open = async () => {
+    await opener.press("Enter")
+    await ready()
   }
   return { page, opener, dialog, input, open, status: dialog.getByRole("status"), options: dialog.getByRole("option") }
 }

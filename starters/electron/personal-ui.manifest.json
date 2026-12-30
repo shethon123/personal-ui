@@ -178,7 +178,7 @@
   },
   "files": {
     "src/components/ui/alert-dialog.tsx": "a80481971e3ac361",
-    "src/components/ui/button.tsx": "d8b63f7ae8e1f5ce",
+    "src/components/ui/button.tsx": "7c3e2cf9d838ec22",
     "src/components/ui/command.tsx": "4ee4ff06045ddf0e",
     "src/components/ui/dialog.tsx": "9ab8ea04050812a4",
     "src/components/ui/input-group.tsx": "e36af3421bde7688",

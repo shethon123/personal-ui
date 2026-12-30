@@ -93,6 +93,14 @@ describe.concurrent("status-indicator", () => {
     expect(dot.y + dot.height / 2 - all.y).toBeCloseTo(10, 0) // the middle of a 20px line
   })
 
+  it("stays in the middle of a row that is taller than it", async ({ expect }) => {
+    const page = await indicators({ count: 1, className: "h-10" })
+    const dot = await page.locator("#harness .rounded-full").boundingBox()
+    const all = await page.locator("#harness > span").boundingBox()
+    expect(all.height).toBe(40)
+    expect(dot.y + dot.height / 2 - all.y).toBeCloseTo(20, 0)
+  })
+
   it("shows an icon in place of the dot, hidden from assistive technology", async ({ expect }) => {
     const page = await indicators({ count: 1, icon: "!" })
     const root = page.locator("#harness > span")
