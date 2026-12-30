@@ -7,7 +7,8 @@ Remove a row when its fix is verified. Numbers are not used again.
 
 The work from building Music Tagger was approved and done on 2026-12-29: decisions and results are in
 `PERSONAL_UI_IMPROVEMENT_PLAN.md` at the repository root, the report it came from in `docs/issues/music-tagger-feedback.md`.
-C3 is fixed. C7 to C10 are what that work found and left open.
+C3 is fixed. C7 to C9 are what that work found and left open. C10, a browser test that failed once, was the test and is fixed: it
+pressed keys before the opened dialog had taken the focus. C11 and C12 come from the check before the merge, 2026-12-30.
 
 The rows below all come from the app Weather Forecast and the work that followed it, 2026-12-28, and were checked on that day. C5 and C6,
 type faults in `create-combobox` and `command-stage-01`, are fixed.
@@ -20,6 +21,7 @@ type faults in `create-combobox` and `command-stage-01`, are fixed.
 | C7 | `data-view-01` | With no matches it unmounts `DataTable`, so ticks are lost and `onSelectionChange` is not told. Read from source, not reproduced | - | Keep the table mounted and give it the empty state |
 | C8 | `audio-player` | A `play()` still pending when `src` changes may reject afterwards and show the error on the new source. Read from source, not reproduced | - | Ignore a rejection that belongs to an earlier source, before approval |
 | C9 | `button` | The focus ring of a focusable disabled button is dimmed with the button and looks faint. Seen in the visual review; contrast not measured | - | Measure it; dim the content instead of the whole button if it fails |
-| C10 | `async-search-dialog` browser test | "keeps the known entries usable after a failure" failed once in 5 full runs on 2026-12-30: the dialog stayed open after ArrowDown and Enter. Not reproduced in 75 runs at up to 20 times CPU throttling, focus was on the field each time. Cause unknown; the component was not changed | - | If it fails again, record the focused element and the selected option at the failure |
+| C11 | `ui install`, `ui update` | After an install that failed past the package step and was undone, `node_modules` can hold the newer package. A rerun without the package manager's own install then reports success while `package.json` and the lockfile keep the old version. Reproduced; older than `update` | Run `pnpm install` or `npm install` first, as the failure message says | In `isInstalled` (`scripts/ui.mjs`, both copies), also compare the range in `package.json` with the one the item asks for |
+| C12 | `ui updates` | When one installed item gains an experimental dependency, plain `updates` fails for every item, with a message that starts with "Installing". Reproduced | `updates --include-experimental` | Report that item and go on with the others |
 
 C1 and C4 change the same file and are best done together.

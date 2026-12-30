@@ -28,8 +28,8 @@ Built with React 19, TypeScript, Vite, Tailwind v4 and shadcn/ui (`base-nova` st
 
 | Level | What | Count |
 |---|---|---|
-| Primitive | shadcn/ui elements (`src/components/ui`), catalogued but never copied | 37 |
-| Composite | one registry item per reusable component, e.g. `data-table`, `filter-bar`, `empty-state`, `confirm-dialog`, `team-switcher`, `log-panel`, `command-palette`, `editable-table` | 53 (52 approved, 1 experimental) |
+| Primitive | shadcn/ui elements (`src/components/ui`), catalogued; apps get them from shadcn, except the few this catalog changed | 37 |
+| Composite | one registry item per reusable component, e.g. `data-table`, `filter-bar`, `empty-state`, `confirm-dialog`, `team-switcher`, `log-panel`, `command-palette`, `editable-table` | 55 (52 approved, 3 experimental) |
 | Layout | structure, e.g. `workspace-frame-01` | 5 |
 | Template | complete examples assembled from components: `dashboard-01`, `data-view-01`, `forms-01`, `feedback-01`, `sidebar-07`, `desktop-01` | 6 |
 
@@ -46,7 +46,7 @@ npm install
 npm run dev        # http://localhost:5173 (catalog and previews)
 npm run build      # registry build, type-check, production build
 npm run lint
-npm test           # registry tooling: CLI, install flow, search-quality ratchet (145 tests)
+npm test           # registry tooling: CLI, install flow, search-quality ratchet
 npm run test:install   # real installs into new npm, pnpm and starter apps: type check, build, dark mode (needs a network and pnpm)
 npm run test:browser   # UI behaviour in headless Chromium (setup in docs/design/system.md)
 npm run test:browser -- --no-file-parallelism --maxConcurrency=2   # the same tests, fewer pages at once, for little memory
@@ -87,6 +87,8 @@ npm run ui -- patterns                                 # starting points for who
 npm run ui -- search "filter bar" --level composite    # find one component (or --level primitive|layout|template)
 npm run ui -- info filter-bar                          # typed props, states and example for one item
 npm run ui -- install filter-bar                       # install and record in personal-ui.manifest.json
+node scripts/ui.mjs updates                            # in an app: what is newer, and what was edited there
+node scripts/ui.mjs update filter-bar --dry-run        # in an app: what an update would change; without --dry-run it does it
 npm run ui -- manifest create data-table filter-bar --out my.collection.json
 npm run ui -- install --manifest my.collection.json    # install a saved collection
 npm run ui -- report --only src/features/my-app        # what was reused

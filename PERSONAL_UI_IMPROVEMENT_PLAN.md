@@ -1,6 +1,6 @@
 # personal-ui improvement plan (from the Music Tagger feedback)
 
-**Status: approved and implemented on 2026-12-29, verified again on 2026-12-30.** Section 0 says what was done; sections 1 to 6 are the plan
+**Status: approved and implemented on 2026-12-29, verified again on 2026-12-30, with a check before the merge.** Section 0 says what was done; sections 1 to 6 are the plan
 as it was proposed.
 
 Source: `docs/issues/music-tagger-feedback.md`, checked against the catalog at `dc3df73` by six independent reviews (components,
@@ -72,12 +72,77 @@ check, lint (2 earlier warnings), 76 unit, 38 end-to-end and 8 packaged tests; p
   other had one unexplained failure (backlog C10).
 - **Packaged app:** starts, opens and closes the command palette, answers IPC, closes as above.
 
-**Not checked:** clicking "Discard changes" on the real native dialog (covered with a stubbed dialog only), macOS, Windows,
-screen readers, browsers other than Chromium, and whether the new guidance changes what agents do.
+### Check before the merge (2026-12-30)
+On a clean clone with the versions in `package-lock.json`, against `origin/main` at `dc3df73`, with the fixes below applied.
 
-**Manual check of the Discard button** (2 minutes): in `starters/electron` run `pnpm run dev`; in the window's developer tools
-(Ctrl+Shift+I) run `addEventListener("beforeunload", e => e.preventDefault())`, click once in the page, then close the window.
-Expect "Discard unsaved changes?". "Cancel" keeps the window; close again and "Discard changes" closes it.
+| Check | Result |
+|---|---|
+| Lint, type check, build | pass; 769 registry checks, 0 failed, the 2 known warnings |
+| Unit | 469 passed |
+| Browser | 186 passed, in the low-memory mode, as two halves |
+| Preview sweep | 326 previews, 0 findings |
+| Install, with the real shadcn CLI | 93 passed, 3 skipped by design (they do not apply to that kind of app) |
+| Starter | type check; lint, 0 errors and 2 known warnings; 76 unit, 38 end-to-end, 8 packaged tests |
+
+The packaged tests pass here only with `ELECTRON_DISABLE_SANDBOX=1`: the container does not allow Chromium's sandbox.
+With the default settings the browser suite runs out of memory on this 6 GB machine while other work runs, and tests time out.
+
+**Regressions of this branch, found and fixed, each with a test that failed first**
+- `button`: a server component (`"rsc": true`, such as a Next.js page) could not render it, because it always passed a function as
+  `className`. `next build` failed; it passes now, as on `main`. The starter has the same fix.
+- `status-indicator`: stretched by a taller row, it stood at the top instead of in the middle.
+
+**C10, the browser test that failed once: a flaky test, older than this branch.** It pressed keys before the opened dialog had
+taken the focus, which a busy machine can delay. With the focus delayed on purpose the old test failed 5 of 5 times and the
+fixed one 0 of 5. The output of the original failure is gone, so that it had this cause is inferred. The component was not changed.
+
+**Unsaved-changes dialog:** checked on the packaged Linux app with the real dialog and real mouse and key events. Nothing unsaved:
+closes silently. Cancel, Esc, or closing the dialog: the window and its content stay, and it asks again. Discard changes: the
+app exits. The same for quit and reload, and for more close requests while the dialog is open. This replaces the earlier "not checked".
+
+**Update route:** about 40 scenarios on real apps: edited files, downgrades, failing package managers, a full disk, registry errors,
+signals and kills, dependency changes, the old CLI, two runs at once. No data loss, and no defect of this branch.
+
+### Remaining limitations
+- C11, older than this branch: after a failed and undone update, run the package manager's install before trying again, as the
+  message says. Otherwise `package.json` can keep the old version while the rerun reports success.
+- C12: plain `updates` stops when an installed item gained an experimental dependency; add `--include-experimental`.
+- An app with a newer major version of a package than an item asks for is moved down to the item's. The dry run shows the command.
+- A process killed halfway through writing one file leaves that file damaged: restore it from git.
+- Windows sign-out and shutdown: the starter has no handler for them, so unsaved work may be lost without a question. Read from
+  the code, not tested. `main` has no guard at all.
+- Not checked: Windows, macOS, screen readers, browsers other than Chromium, and whether the new guidance changes what agents do.
+
+### Manual checks on Windows (about 10 minutes, PowerShell)
+Use a new clone: the `node_modules` of the development folder is for Linux. It needs Node 22.18 or later, and pnpm. Commit and push
+the fixes above first, or the clone does not have them.
+
+```powershell
+git clone --branch improvement/music-tagger-feedback git@github.com:shethon123/personal-ui.git C:\temp\personal-ui-check
+cd C:\temp\personal-ui-check\starters\electron
+pnpm install
+pnpm run test:e2e        # expect 38 passed
+pnpm run package
+pnpm run test:packaged   # expect 8 passed
+pnpm run build
+pnpm run start
+```
+
+1. Close the window with X. It closes without a question. Run `pnpm run start` again.
+2. Press Ctrl+Shift+I and run `window.marker = "keep"; addEventListener("beforeunload", e => e.preventDefault())` in the Console.
+   Then click once inside the app's page; without that click it does not ask.
+3. Click X. "Discard unsaved changes?" appears. Cancel: the window stays, and `window.marker` is still `"keep"`.
+4. Repeat with Alt+F4, the taskbar's Close window, and quit in the menu. Each asks. Esc keeps the window.
+5. With the question open, use the taskbar's Close window again, then Cancel. There is one question, and the window stays.
+6. Click X, then "Discard changes". The window closes and the command ends.
+7. Optional: save your other work, repeat step 2, and sign out of Windows. Note whether it asks; see the limitation above.
+
+### Untracked files, not part of this branch
+- `pnpm-lock.yaml` (root): do not commit. The catalog uses npm; this came from running pnpm in the root on 2026-12-30, which also put
+  newer packages in `node_modules` than `package-lock.json` has. Stop the dev server, delete the file, run `npm ci`, then `npm run dev`.
+- `benchmarks/` and `tests/bench/`: a harness that compares agents using this catalog with agents using plain shadcn. If kept, commit
+  both together on their own branch, with the `bench` and `test:bench` scripts its `SPEC.md` names and `package.json` lacks. Its 31
+  tests run in `npm test` while the folder is here, so the count is 500 here and 469 in a clean checkout.
 
 ## 1. Summary
 

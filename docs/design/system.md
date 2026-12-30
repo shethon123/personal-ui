@@ -246,6 +246,7 @@ ships through the registry itself (`shadcn add @personal-ui/ui-cli`), so any pro
 | `search "<words>"` | top matches across primitives, composites, layouts and templates; `--level`, `--category`, `--state`, `--platform`; approved only unless `--include-experimental`; says what it holds back | 70 to 110 tokens |
 | `info <id>` | level, purpose, scenarios, states, import path, typed props, exported types, dependencies, type-checked example | 580 to 1,150 tokens |
 | `install <id...>` / `install --manifest <file>` | primitives, components and setup items in one step: check, build in a temporary folder, compare, apply, record | about 60 tokens |
+| `updates [<id...>]` / `update <id...>` | in an app: what is newer and what was edited there / bring items up to date, stopping at edited files | small |
 | `manifest create <id...>` / `manifest check <file>` | write or validate a collection (`personal-ui/collection@1`) | small |
 | `report [--only <dir>]` | registry items installed, and recorded ones whose files are gone; lines reused vs written; items a feature imports | about 270 tokens |
 
@@ -282,7 +283,7 @@ with a synonym table, rarer-word weighting, and a rule that most of the query's 
 | Held-out v1 / v2 / v3 (seen during tuning or used to find a bug) | 11 / 11, 13 / 14, 13 / 13 |
 | Held-out v4 (template-level queries; written before an earlier round of fixes) | 11 / 12 |
 | Held-out v5 (24 component-level queries, written before the first run against the component index; the current clean estimate) | 23 / 24 (96%) |
-| Things the catalog does not have (video player, kanban, ...) | return nothing |
+| Things the catalog does not have (video timeline, kanban, ...) | return nothing |
 
 The clean number is small-sample and the misses are real: paraphrases with no shared words, and queries where a template
 and its component both fit ("workspace picker in the sidebar header" returns `sidebar-07` above `team-switcher`).
