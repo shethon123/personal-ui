@@ -12,6 +12,8 @@ import {
 } from "@/components/ui/card"
 import {
   ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
@@ -30,7 +32,10 @@ import { DEFAULT_RANGES, type ChartRange } from "./chart-ranges"
 export type ChartSeries = {
   key: string
   label: string
-  /** Any CSS color. Defaults to the theme primary. */
+  /**
+   * Any CSS colour, drawn as a solid line. Defaults to the theme's chart colours in order (chart-1 to chart-5); from the
+   * third on the line also gets its own dashes, because chart-3 looks like chart-1 to people with colour blindness.
+   */
   color?: string
 }
 
@@ -48,6 +53,27 @@ export type ChartAreaInteractiveProps = {
   loading?: boolean
   emptyMessage?: string
 }
+
+/** Default look of each series, in order. `chart-1` is the theme's primary colour. */
+const SERIES_STYLES: { color: string; dash?: string }[] = [
+  { color: "var(--chart-1)" },
+  { color: "var(--chart-2)" },
+  { color: "var(--chart-3)", dash: "2 2" },
+  { color: "var(--chart-4)", dash: "6 3" },
+  { color: "var(--chart-5)", dash: "7 2 1 2" },
+]
+
+const styleOf = (s: ChartSeries, index: number) => (s.color ? { color: s.color, dash: undefined } : SERIES_STYLES[index % SERIES_STYLES.length])
+
+/** Shows a dashed line as itself in the legend and tooltip, where a solid one has a square. */
+const dashIcon = (color: string, dash: string) =>
+  function DashIcon() {
+    return (
+      <svg viewBox="0 0 12 12" aria-hidden className="shrink-0">
+        <line x1="0" y1="6" x2="12" y2="6" stroke={color} strokeWidth="3" strokeDasharray={dash} />
+      </svg>
+    )
+  }
 
 const formatDate = (value: string | number) =>
   new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric" })
@@ -82,7 +108,10 @@ export function ChartAreaInteractive({
   const config = React.useMemo(
     () =>
       Object.fromEntries(
-        series.map((s) => [s.key, { label: s.label, color: s.color ?? "var(--primary)" }])
+        series.map((s, i) => {
+          const { color, dash } = styleOf(s, i)
+          return [s.key, { label: s.label, color, icon: dash ? dashIcon(color, dash) : undefined }]
+        })
       ) satisfies ChartConfig,
     [series]
   )
@@ -169,13 +198,15 @@ export function ChartAreaInteractive({
                 cursor={false}
                 content={<ChartTooltipContent labelFormatter={(label) => formatDate(String(label))} indicator="dot" />}
               />
-              {series.map((s) => (
+              {series.length > 1 && <ChartLegend itemSorter={null} content={<ChartLegendContent className="flex-wrap gap-y-1" />} />}
+              {series.map((s, i) => (
                 <Area
                   key={s.key}
                   dataKey={s.key}
                   type="natural"
                   fill={`url(#${uid}-${s.key})`}
                   stroke={`var(--color-${s.key})`}
+                  strokeDasharray={styleOf(s, i).dash}
                   stackId="a"
                 />
               ))}

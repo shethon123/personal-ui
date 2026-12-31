@@ -46,7 +46,7 @@ export function PathInput({ value, onValueChange, kind = "file", onBrowse, ariaL
         <Input
           aria-label={ariaLabel}
           aria-invalid={error ? true : undefined}
-          className="font-mono text-xs"
+          className="font-mono"
           spellCheck={false}
           autoComplete="off"
           value={value}

@@ -28,14 +28,12 @@ and how things behave, not how a screen is arranged.
 
 ## Making a screen usable
 
-- **One thing stands out first:** the main action or the fact people came for. One primary button per view; the others are
-  `outline` or `ghost`.
-- **The frequent task takes the fewest steps.** Good defaults, remembered choices, no question whose answer the app has.
-- **Show what is needed now.** Put the rest one step away in a menu, panel or dialog, with a label that says what is there.
-- **Use controls for what people expect of them,** and answer every action at once: a changed screen, progress or a message.
-- **Let the work set the density.** Tight rows for scanning and comparing, room for reading and filling in. Give each part the
-  size its content and importance ask for, not whatever is left over.
-- **Group with space and headings first.** A card, border, badge or box inside a box needs a reason.
+**How to compose one is in `starters/electron/docs/design-guide.md`,** the only place for that guidance: what stands out,
+primary to tertiary actions, grouping, widths, text, numbers, labels, pictures, empty states, density and personality. It lives
+in the starter so that every new app takes it along. Its sizes and distances are defaults that a screen may depart from with a
+reason. A pattern adds what is special to one kind of screen: its behavior.
+
+Use controls for what people expect of them, and answer every action at once: a changed screen, progress or a message.
 
 ## What an app may adjust
 

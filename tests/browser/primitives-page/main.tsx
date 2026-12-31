@@ -9,6 +9,12 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Field, FieldLabel } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Switch } from "@/components/ui/switch"
+import { Textarea } from "@/components/ui/textarea"
+import { Toggle } from "@/components/ui/toggle"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { CommandPalette } from "@/registry/components/command-palette/command-palette"
 
@@ -67,6 +73,42 @@ function Checkboxes() {
   )
 }
 
+/** The controls whose state is shown by a line or a fill, on each surface they are used on. */
+function Surface({ name, className }: { name: string; className: string }) {
+  const id = (part: string) => `${name}-${part}`
+  return (
+    <section className={`flex flex-wrap items-center gap-6 p-4 ${className}`}>
+      <Checkbox data-testid={id("checkbox")} aria-label="Off" />
+      <Checkbox data-testid={id("checkbox-on")} aria-label="On" defaultChecked />
+      <Checkbox data-testid={id("checkbox-mixed")} aria-label="Mixed" indeterminate />
+      <RadioGroup defaultValue="b" aria-label="Choice" className="w-auto">
+        <RadioGroupItem value="a" data-testid={id("radio")} aria-label="Off" />
+        <RadioGroupItem value="b" data-testid={id("radio-on")} aria-label="On" />
+      </RadioGroup>
+      <Switch data-testid={id("switch")} aria-label="Off" />
+      <Switch data-testid={id("switch-on")} aria-label="On" defaultChecked />
+      <Switch data-testid={id("switch-sm")} size="sm" aria-label="Small off" />
+      {(["default", "outline"] as const).map((variant) => (
+        <span key={variant} className="flex gap-2">
+          <Toggle variant={variant} data-testid={id(`toggle-${variant}`)}>Off</Toggle>
+          <Toggle variant={variant} data-testid={id(`toggle-${variant}-on`)} defaultPressed>On</Toggle>
+        </span>
+      ))}
+      {([2, 0] as const).map((spacing) => (
+        <ToggleGroup key={spacing} spacing={spacing} variant="outline" defaultValue={["b"]} aria-label={`Spacing ${spacing}`}>
+          <ToggleGroupItem value="a" data-testid={id(`group-${spacing}`)}>Off</ToggleGroupItem>
+          <ToggleGroupItem value="b" data-testid={id(`group-${spacing}-on`)}>On</ToggleGroupItem>
+          <ToggleGroupItem value="c">Other</ToggleGroupItem>
+        </ToggleGroup>
+      ))}
+      {/* How a toolbar and a list of rows show a button that is on. */}
+      <Button variant="ghost" data-testid={id("button")} aria-pressed={false}>Off</Button>
+      <Button variant="secondary" data-testid={id("button-on")} aria-pressed>On</Button>
+      {VARIANTS.map((v) => <Button key={v} variant={v} data-testid={id(`text-${v}`)}>Action</Button>)}
+    </section>
+  )
+}
+
 function App() {
   const [open, setOpen] = useState(false)
   return (
@@ -75,6 +117,11 @@ function App() {
       <CommandPalette open={open} onOpenChange={setOpen} commands={commands} />
       <Buttons />
       <Checkboxes />
+      <Input data-testid="input" aria-label="Input" />
+      <Textarea data-testid="textarea" aria-label="Textarea" />
+      <Surface name="canvas" className="bg-background" />
+      <Surface name="card" className="bg-card" />
+      <Surface name="muted" className="bg-muted" />
     </main>
   )
 }

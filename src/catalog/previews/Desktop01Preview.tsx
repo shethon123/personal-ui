@@ -62,7 +62,7 @@ function Shell() {
         <h1 className="text-sm font-medium">desktop-01</h1>
         <div className="ml-auto flex items-center gap-2">
           <Button size="sm" variant="outline" onClick={() => setPaletteOpen(true)}>
-            Commands <kbd className="ml-1 rounded border bg-muted px-1.5 font-mono text-[10px]">Ctrl K</kbd>
+            Commands <kbd className="ml-1 rounded border bg-muted px-1.5 font-mono text-xs">Ctrl K</kbd>
           </Button>
           <DensityToggle />
           <ThemeToggle />

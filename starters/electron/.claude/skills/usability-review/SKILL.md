@@ -25,6 +25,8 @@ screens knows what they are meant to say.
    when, **blocks**, **slows** or **polish**, and a suggestion.
    - Only what you can point at in a picture. What happens after a click, on hover or over time is a question to try, not a
      finding.
+   - The questions behind them are those of `docs/design-guide.md`. Its sizes and distances are defaults: a different value is no
+     finding by itself, only what it does to the person is.
    - Not what the checks measure (contrast, cut-off text, focus), a difference from a pattern or another app, or a choice
      the owner made in `APP_SPEC.md`, unless it stops the task.
    - Finding little is a fine result. Name up to three things that work well, so that a fix does not lose them.

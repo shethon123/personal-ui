@@ -9,13 +9,14 @@ Plan this app. Write only `PLAN.md` in this skill: no feature code, no installs,
    to describe the app in a few sentences. If a plan exists, change it rather than starting over; keep finished steps.
 2. Ask only what the spec leaves open **and** a wrong guess would make expensive, all in one go. Decide the rest and
    list it under Decisions as an assumption.
-3. Design each screen in this order:
+3. Read `docs/design-guide.md`, then design each screen in this order:
    - **Workflow.** What do people do here, how often, and what must they see while doing it?
    - **Pattern.** `node scripts/ui.mjs patterns` lists starting points; read one that comes close with `patterns <id>`. Adapt,
      combine or extend it, or use none. Never bend the workflow to fit one.
    - **Layout.** The pattern's, another one (`node scripts/ui.mjs search "<words>" --level layout`), or a custom layout from
      catalog components when that serves the work better. Do not add navigation, a dashboard or cards by default, and do
-     not copy the arrangement of the owner's other apps for its own sake.
+     not copy the arrangement of the owner's other apps for its own sake. Write down the one thing that stands out first, and
+     what gives way in the smallest window.
    - **Actions and data.** For each state, which action is primary? What starts by itself or uses the network, and what
      happens to the user's input when its result arrives late, empty or not at all? Are changes applied at once or staged
      and saved? What does an action on several items cover? What can wait behind a menu or section? Follow "Acting on the

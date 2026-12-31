@@ -4,7 +4,7 @@
     "alert-dialog": {
       "version": "base-nova",
       "status": "approved",
-      "installedAt": "2026-12-30",
+      "installedAt": "2026-12-31",
       "files": [
         "src/components/ui/alert-dialog.tsx",
         "src/components/ui/button.tsx"
@@ -13,7 +13,7 @@
     "button": {
       "version": "base-nova",
       "status": "approved",
-      "installedAt": "2026-12-30",
+      "installedAt": "2026-12-31",
       "files": [
         "src/components/ui/button.tsx"
       ]
@@ -21,16 +21,18 @@
     "command": {
       "version": "base-nova",
       "status": "approved",
-      "installedAt": "2026-12-30",
+      "installedAt": "2026-12-31",
       "files": [
         "src/components/ui/command.tsx",
-        "src/components/ui/button.tsx"
+        "src/components/ui/button.tsx",
+        "src/components/ui/input.tsx",
+        "src/components/ui/textarea.tsx"
       ]
     },
     "dialog": {
       "version": "base-nova",
       "status": "approved",
-      "installedAt": "2026-12-30",
+      "installedAt": "2026-12-31",
       "files": [
         "src/components/ui/dialog.tsx",
         "src/components/ui/button.tsx"
@@ -39,16 +41,18 @@
     "input-group": {
       "version": "base-nova",
       "status": "approved",
-      "installedAt": "2026-12-30",
+      "installedAt": "2026-12-31",
       "files": [
         "src/components/ui/input-group.tsx",
-        "src/components/ui/button.tsx"
+        "src/components/ui/button.tsx",
+        "src/components/ui/input.tsx",
+        "src/components/ui/textarea.tsx"
       ]
     },
     "input": {
       "version": "base-nova",
       "status": "approved",
-      "installedAt": "2026-12-27",
+      "installedAt": "2026-12-31",
       "files": [
         "src/components/ui/input.tsx"
       ]
@@ -64,7 +68,7 @@
     "textarea": {
       "version": "base-nova",
       "status": "approved",
-      "installedAt": "2026-12-27",
+      "installedAt": "2026-12-31",
       "files": [
         "src/components/ui/textarea.tsx"
       ]
@@ -72,15 +76,16 @@
     "toggle-group": {
       "version": "base-nova",
       "status": "approved",
-      "installedAt": "2026-12-27",
+      "installedAt": "2026-12-31",
       "files": [
-        "src/components/ui/toggle-group.tsx"
+        "src/components/ui/toggle-group.tsx",
+        "src/components/ui/toggle.tsx"
       ]
     },
     "toggle": {
       "version": "base-nova",
       "status": "approved",
-      "installedAt": "2026-12-27",
+      "installedAt": "2026-12-31",
       "files": [
         "src/components/ui/toggle.tsx"
       ]
@@ -88,12 +93,14 @@
     "command-palette": {
       "version": "1.1.0",
       "status": "approved",
-      "installedAt": "2026-12-30",
+      "installedAt": "2026-12-31",
       "files": [
         "src/registry/components/command-palette/command-palette.tsx",
         "src/registry/components/command-palette/index.ts",
         "src/components/ui/button.tsx",
         "src/components/ui/command.tsx",
+        "src/components/ui/input.tsx",
+        "src/components/ui/textarea.tsx",
         "src/hooks/use-modal-guard.ts"
       ]
     },
@@ -122,7 +129,7 @@
     "error-panel": {
       "version": "1.0.0",
       "status": "approved",
-      "installedAt": "2026-12-30",
+      "installedAt": "2026-12-31",
       "files": [
         "src/registry/components/error-panel/error-panel.tsx",
         "src/registry/components/error-panel/index.ts",
@@ -132,11 +139,12 @@
     "log-panel": {
       "version": "1.0.0",
       "status": "approved",
-      "installedAt": "2026-12-30",
+      "installedAt": "2026-12-31",
       "files": [
         "src/registry/components/log-panel/index.ts",
         "src/registry/components/log-panel/log-panel.tsx",
-        "src/components/ui/button.tsx"
+        "src/components/ui/button.tsx",
+        "src/components/ui/toggle.tsx"
       ]
     },
     "status-bar": {
@@ -151,7 +159,7 @@
     "workspace-split-01": {
       "version": "1.1.0",
       "status": "approved",
-      "installedAt": "2026-12-30",
+      "installedAt": "2026-12-31",
       "files": [
         "src/registry/layouts/workspace-split-01/index.ts",
         "src/registry/layouts/workspace-split-01/workspace-pane.tsx",
@@ -178,15 +186,15 @@
   },
   "files": {
     "src/components/ui/alert-dialog.tsx": "a80481971e3ac361",
-    "src/components/ui/button.tsx": "7c3e2cf9d838ec22",
+    "src/components/ui/button.tsx": "794d00c45c4a28ba",
     "src/components/ui/command.tsx": "4ee4ff06045ddf0e",
     "src/components/ui/dialog.tsx": "9ab8ea04050812a4",
     "src/components/ui/input-group.tsx": "e36af3421bde7688",
-    "src/components/ui/input.tsx": "709bfe918958cb9d",
+    "src/components/ui/input.tsx": "02b2324b9b65d936",
     "src/components/ui/resizable.tsx": "bdd52b46b3cb6216",
-    "src/components/ui/textarea.tsx": "185ab3548d354695",
+    "src/components/ui/textarea.tsx": "bb87198aa6b66cdc",
     "src/components/ui/toggle-group.tsx": "3c906bfc648fa4e9",
-    "src/components/ui/toggle.tsx": "bccf340a7035ab55",
+    "src/components/ui/toggle.tsx": "975447178a7c7216",
     "src/hooks/use-mobile.ts": "c1f6d56e37f96da9",
     "src/hooks/use-modal-guard.ts": "00de4b6728c38c32",
     "src/registry/components/command-palette/command-palette.tsx": "9b8efd648e26995c",

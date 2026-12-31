@@ -75,7 +75,7 @@ export function KeyValueEditor({
                       }}
                       aria-label={`${keyLabel} ${i + 1}`}
                       aria-invalid={error ? true : undefined}
-                      className="font-mono text-xs"
+                      className="font-mono"
                       value={entry.key}
                       placeholder={keyPlaceholder}
                       disabled={disabled}
@@ -87,7 +87,7 @@ export function KeyValueEditor({
                       </span>
                     )}
                   </div>
-                  <Input aria-label={`${valueLabel} ${i + 1}`} className="font-mono text-xs" value={entry.value} placeholder={valuePlaceholder} disabled={disabled} onChange={(e) => update(i, { value: e.target.value })} />
+                  <Input aria-label={`${valueLabel} ${i + 1}`} className="font-mono" value={entry.value} placeholder={valuePlaceholder} disabled={disabled} onChange={(e) => update(i, { value: e.target.value })} />
                   <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${entry.key || `row ${i + 1}`}`} title="Remove" disabled={disabled} onClick={() => onValueChange(value.filter((_, j) => j !== i))}>
                     <Trash2Icon />
                   </Button>

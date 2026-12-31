@@ -20,7 +20,8 @@ Review; do not fix anything until the owner has seen the result.
    How many pictures to look at: "How much to look" in `docs/agent-workflow.md`.
    Then follow the `usability-review` skill for how clear the screens are. It judges, the checks measure: keep the two apart
    in the report, so the owner can tell a fact from an opinion.
-4. Check the code against "Rules", "Electron boundary" and "Acting on the user's data" in `AGENTS.md`, and that nothing under
+4. Check the code against "Rules", "Electron boundary" and "Acting on the user's data" in `AGENTS.md`, the screens against
+   "Before you call a screen done" in `docs/design-guide.md`, and that nothing under
    "Not included" was built. Look hardest where it writes or deletes data, adds IPC or runs background jobs.
 5. Find catalog gaps (the report calls them catalog candidates): `node scripts/ui.mjs report --only src/features` lists UI written here. A gap is a piece another app
    could use as it is. Search for it again in two or three wordings with `--include-experimental` and list it in

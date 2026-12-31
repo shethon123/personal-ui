@@ -6,7 +6,10 @@ import { createElement, type ComponentType } from "react"
 import { flushSync } from "react-dom"
 import { createRoot } from "react-dom/client"
 
+import { Button } from "@/components/ui/button"
 import { AudioPlayer } from "@/registry/components/audio-player/audio-player"
+import { DataTable, type DataTableColumn } from "@/registry/components/data-table/data-table"
+import { SortableHeader } from "@/registry/components/sortable-header/sortable-header"
 import { StatusBar } from "@/registry/components/status-bar/status-bar"
 import { StatusIndicator } from "@/registry/components/status-indicator/status-indicator"
 import { TaskProgress } from "@/registry/components/task-progress/task-progress"
@@ -24,7 +27,31 @@ export function silence(): string {
   return URL.createObjectURL(new Blob([v.buffer], { type: "audio/wav" }))
 }
 
+type Item = { id: number; name: string; amount: string }
+/** The ways apps fill a right-aligned column. */
+const RIGHT: DataTableColumn<Item>[] = [
+  { id: "plain", header: "Plain", cell: (r) => r.amount },
+  { id: "sorted", header: <SortableHeader label="Sorted" direction="none" onSort={() => undefined} />, cell: (r) => r.amount },
+  { id: "wrapped", header: "Wrapped", cell: (r) => <div className="text-right tabular-nums">{r.amount}</div> },
+  { id: "pieces", header: "Pieces", cell: (r) => <><b>{r.amount}</b> <span>EUR</span></> },
+  { id: "full", header: "Full", cell: () => <div data-testid="full" className="h-2 w-full bg-muted" /> },
+  { id: "button", header: "Button", cell: () => <Button size="sm">Open</Button> },
+  { id: "flex", header: "Flex", cell: () => <div className="flex gap-1"><Button size="sm">Edit</Button><Button size="sm">Copy</Button></div> },
+  { id: "between", header: "Between", cell: () => <div className="flex justify-between"><i>L</i><i>R</i></div> },
+  { id: "end", header: "End", cell: () => <div className="flex justify-end"><i>End</i></div> },
+]
+const NAME: DataTableColumn<Item> = { id: "name", header: "Name", cell: (r) => r.name }
+
 const COMPONENTS = {
+  table: ({ rows, show, ...props }: { rows: number; show?: string[] }) => {
+    const data = Array.from({ length: rows }, (_, i) => ({ id: i + 1, name: `Item ${i + 1}`, amount: ["1,111.11", "980.00", "7.50"][i % 3] }))
+    const right = RIGHT.filter((c) => show?.includes(c.id)).map((c, i) => ({ ...c, align: "right" as const, width: "w-40", priority: i + 1 }))
+    return <DataTable data={data} columns={[NAME, ...right]} {...props} />
+  },
+  /** A right-aligned column in the first place, with one that can move under it. */
+  rightFirst: () => (
+    <DataTable data={[{ id: 1, name: "A name that takes a good part of the width", amount: "7.50" }]} columns={[{ ...RIGHT[0], align: "right", width: "w-40" }, { ...NAME, priority: 1 }]} />
+  ),
   audio: AudioPlayer,
   statusBar: StatusBar,
   tasks: TaskProgress,

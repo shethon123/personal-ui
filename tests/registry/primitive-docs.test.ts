@@ -57,7 +57,7 @@ describe("the documented props of primitives", () => {
     const docs = (id: string) => JSON.parse(read(`public/r/docs/${id}.json`)) as Parameters<typeof formatInfo>[0] & { changes?: unknown }
     beforeAll(() => expect(fs.existsSync("public/r/docs/button.json"), "run `npm run registry:build` first").toBe(true))
 
-    it.each(["button", "checkbox", "dropdown-menu", "input-group"])("%s fits in 1,200 characters", (id) => {
+    it.each(["button", "checkbox", "dropdown-menu", "input-group", "toggle"])("%s fits in 1,200 characters", (id) => {
       const out = formatInfo(docs(id))
       expect(out.length).toBeLessThan(1200)
       expect(out).toContain("An app's copy may differ.")

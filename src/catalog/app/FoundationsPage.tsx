@@ -43,7 +43,7 @@ const COLOR_GROUPS: { title: string; note: string; tokens: string[] }[] = [
   { title: "Accent", note: "The one saturated colour: primary actions, active navigation, focus.", tokens: ["primary", "primary-foreground", "ring"] },
   { title: "Neutral fills", note: "Tracks, skeletons, hover and selected tints. Muted stays darker than the canvas.", tokens: ["secondary", "muted", "accent"] },
   { title: "Lines", note: "Hairline borders and field outlines.", tokens: ["border", "input", "sidebar-border"] },
-  { title: "Status", note: "Use at /10 to /15 for tinted tiles; solid for dots and icons.", tokens: ["destructive", "success", "warning", "info"] },
+  { title: "Status", note: "Use at /10 to /15 for tinted tiles; solid for dots and icons. Always with a word.", tokens: ["destructive", "success", "warning", "info"] },
   { title: "Data series", note: "chart-1 is the accent; the rest are calm supporting hues.", tokens: ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5"] },
 ]
 
@@ -82,12 +82,13 @@ function Colors() {
 // ------------------------------------------------------------------ typography
 const TYPE_SCALE: { role: string; classes: string; use: string; sample: string }[] = [
   { role: "Page title", classes: "text-lg font-semibold", use: "One per page. Desktop apps avoid larger headings.", sample: "Quarterly report" },
+  { role: "Large figure", classes: "text-xl font-semibold tabular-nums", use: "The number a strip or card is about, up to text-3xl. Not for headings.", sample: "1,284" },
   { role: "Section heading", classes: "text-base font-semibold", use: "Groups within a page.", sample: "Recent activity" },
   { role: "Body", classes: "text-sm", use: "Default text and controls.", sample: "Pick a file to preview its contents." },
   { role: "Label", classes: "text-sm font-medium", use: "Field and column labels.", sample: "Project name" },
   { role: "Caption", classes: "text-xs text-muted-foreground", use: "Hints and helper text under a control.", sample: "Letters, numbers and dashes only." },
   { role: "Metadata", classes: "text-xs text-muted-foreground", use: "Timestamps, counts, secondary details.", sample: "Updated 3 minutes ago" },
-  { role: "Numbers", classes: "text-sm tabular-nums", use: "Columns of figures, counters, metrics. Aligns digits.", sample: "1,284.50  98.2%  42" },
+  { role: "Numbers", classes: "text-sm tabular-nums", use: "Columns of figures, counters. Aligns digits; right-align a column that people compare.", sample: "1,284.50  98.2%  42" },
   { role: "Code and logs", classes: "font-mono text-xs leading-relaxed", use: "Identifiers, paths, command output, log lines.", sample: "npm run ui -- install data-table" },
 ]
 
@@ -100,7 +101,7 @@ function Typography() {
           <span className="text-sm text-muted-foreground">Geist Variable, weights 400, 500 and 600. Avoid 700 and above.</span>
         </Panel>
       </Section>
-      <Section title="Type scale">
+      <Section title="Type scale" description="Where to start, not a limit. How to use it on a screen: starters/electron/docs/design-guide.md.">
         <Panel className="overflow-hidden">
           <ul className="divide-y">
             {TYPE_SCALE.map((t) => (
@@ -188,13 +189,22 @@ function SpacingDensity() {
 }
 
 // ------------------------------------------------------------------ borders & shadows
+function Radius({ className }: { className: string }) {
+  const [value, setValue] = React.useState("")
+  return (
+    <div ref={(el) => { if (el) setValue(getComputedStyle(el).borderRadius) }} className={cn("flex size-16 items-center justify-center border bg-muted font-mono text-xs text-muted-foreground tabular-nums", className)}>
+      {value}
+    </div>
+  )
+}
+
 function BordersShadows() {
   const radii = ["rounded-sm", "rounded-md", "rounded-lg", "rounded-xl"]
   const shadows = [
-    { name: "none", cls: "", use: "Panels, cards, tables: flat with a hairline border." },
-    { name: "shadow-xs", cls: "shadow-xs", use: "Inputs and outline buttons." },
-    { name: "shadow-md", cls: "shadow-md ring-1 ring-foreground/10", use: "Menus, popovers, select lists." },
-    { name: "shadow-lg", cls: "shadow-lg ring-1 ring-foreground/10", use: "Dialogs and sheets. The highest level." },
+    { name: "none", cls: "", use: "Panels, cards, tables, fields and buttons: flat with a hairline border." },
+    { name: "ring", cls: "border-0 ring-1 ring-foreground/10", use: "Dialogs: a hairline ring, with the page dimmed behind them instead of a shadow." },
+    { name: "shadow-md", cls: "border-0 shadow-md ring-1 ring-foreground/10", use: "Menus, popovers, select lists." },
+    { name: "shadow-lg", cls: "border-0 shadow-lg ring-1 ring-foreground/10", use: "Sheets and submenus. Only the tooltip of a chart is higher (shadow-xl)." },
   ]
   return (
     <>
@@ -202,21 +212,20 @@ function BordersShadows() {
         <Panel className="flex flex-wrap gap-4 p-4">
           {radii.map((r) => (
             <div key={r} className="flex flex-col items-center gap-2">
-              <div className={cn("size-16 border bg-muted", r)} />
+              <Radius className={r} />
               <code className="font-mono text-xs">{r}</code>
-              <span className="font-mono text-xs text-muted-foreground tabular-nums">{cssVar(`--radius-${r.replace("rounded-", "")}`) || ""}</span>
             </div>
           ))}
         </Panel>
       </Section>
-      <Section title="Borders" description="One width (1px) and one colour (--border). Field outlines use --input; focus uses a 3px --ring/50 ring.">
+      <Section title="Borders" description="One width (1px) and one colour (--border). Field outlines use --input; checkboxes, radio buttons and the track of a switch that is off use --muted-foreground at 80%, because the line is all there is to see. Focus uses a 3px --ring/50 ring.">
         <Panel className="flex flex-wrap gap-4 p-4">
           <div className="flex h-16 w-40 items-center justify-center rounded-lg border text-xs">border</div>
           <div className="flex h-16 w-40 items-center justify-center rounded-lg border border-input text-xs">border-input</div>
           <div className="flex h-16 w-40 items-center justify-center rounded-lg border border-ring ring-3 ring-ring/50 text-xs">focus ring</div>
         </Panel>
       </Section>
-      <Section title="Elevation" description="Flat by default. Only layers that float above the page get a shadow.">
+      <Section title="Elevation" description="Flat by default. Only layers that float above the page stand out from it.">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {shadows.map((s) => (
             <div key={s.name} className="flex flex-col gap-2 rounded-lg bg-background p-4">
@@ -236,8 +245,7 @@ function Iconography() {
     { cls: "size-3", use: "Extra small buttons and chips (set automatically)." },
     { cls: "size-3.5", use: "Small buttons and toolbars." },
     { cls: "size-4", use: "Default: buttons, menus, table actions, navigation." },
-    { cls: "size-5", use: "Spacious navigation and larger informational icons." },
-    { cls: "size-8", use: "Empty states (inside a muted tile)." },
+    { cls: "size-5", use: "Spacious navigation, and empty states (inside a muted size-10 tile)." },
   ]
   return (
     <>
@@ -288,7 +296,7 @@ function InteractionStates() {
   const [on, setOn] = React.useState(true)
   return (
     <>
-      <Section title="Controls" description="Live samples: hover, press and Tab to them to see hover, active and focus. Focus is a 3px ring; never remove an outline without replacing it.">
+      <Section title="Controls" description="Live samples: hover, press and Tab to them to see hover, active and focus. Selected is the accent tint with an accent outline, unlike hover. Focus is a 3px ring; never remove an outline without replacing it.">
         <Panel className="grid gap-px overflow-hidden bg-border sm:grid-cols-2 xl:grid-cols-3 [&>div]:bg-card [&>div]:p-4">
           <State name="Default and hover"><Button variant="outline">Button</Button></State>
           <State name="Focus"><Button variant="outline" className="border-ring ring-3 ring-ring/50">Focused</Button></State>

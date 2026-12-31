@@ -31,7 +31,8 @@
     "electron"
   ],
   "status": "approved",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "changes": [{ "version": "1.0.1", "note": "Text is 14px at every window width, as in other fields; it was 12px below 768px." }],
   "registryItem": "key-value-editor",
   "source": "original",
   "license": "private project terms",

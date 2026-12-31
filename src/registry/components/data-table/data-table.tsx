@@ -107,6 +107,10 @@ export type DataTableColumn<T> = {
   cell: (row: T) => React.ReactNode
   /** Label in the column-visibility menu. Defaults to `id`. */
   label?: string
+  /**
+   * `right` puts the heading and the cells at the right, with digits of equal width. For numbers that are compared, and for
+   * actions in the last column. Text, dates and codes read best at the default `left`.
+   */
   align?: "left" | "right"
   /** Whether the column can be hidden from the column menu. Default true. */
   hideable?: boolean
@@ -165,6 +169,14 @@ export type DataTableProps<T extends DataTableRow> = {
 /** The same for the same rows in any order. */
 const selectionKey = (rows: DataTableRow[]) => JSON.stringify(rows.map((row) => String(row.id)).sort())
 
+/**
+ * On the cell itself, so it needs no element around the content. What `text-align` does not move is moved with `:where()`,
+ * which any class of the app's own overrules: blocks narrower than the cell, and what is in a flex row.
+ */
+const ALIGN_RIGHT = "text-right tabular-nums [:where(&>*)]:ml-auto [:where(&>.flex)]:justify-end"
+/** A sort button's arrow goes before its label, so the label ends where the numbers do. */
+const ALIGN_RIGHT_HEAD = "[:where(&>button)]:-mr-2 [:where(&>button)]:flex-row-reverse"
+
 type DragHandleProps = Pick<ReturnType<typeof useSortable>, "attributes" | "listeners" | "setActivatorNodeRef">
 
 /** From a draggable row to the handle in one of its cells, so each row registers with dnd-kit once. */
@@ -201,7 +213,7 @@ function SpecCell<T>({ column, row, stacked }: { column: DataTableColumn<T>; row
         {stacked.map((c) => (
           <div key={c.id} className="flex flex-wrap items-center gap-x-1">
             <dt>{c.label ?? (typeof c.header === "string" ? c.header : c.id)}:</dt>
-            <dd className="min-w-0 wrap-anywhere text-foreground">
+            <dd className={cn("min-w-0 wrap-anywhere text-foreground", c.align === "right" && "tabular-nums")}>
               <SpecCell column={c} row={row} />
             </dd>
           </div>
@@ -241,25 +253,25 @@ function PageButton({ label, unavailable, onClick, className, children }: { labe
   )
 }
 
-type DataRowProps<T extends DataTableRow> = { row: Row<typeof features, T>; renderCell: (columnId: string, row: Row<typeof features, T>) => React.ReactNode }
+type DataRowProps<T extends DataTableRow> = { row: Row<typeof features, T>; renderCell: (columnId: string, row: Row<typeof features, T>) => React.ReactNode; cellClass: (columnId: string) => string | undefined }
 
-function DataRow<T extends DataTableRow>({ row, renderCell, ...props }: DataRowProps<T> & React.ComponentProps<typeof TableRow>) {
+function DataRow<T extends DataTableRow>({ row, renderCell, cellClass, ...props }: DataRowProps<T> & React.ComponentProps<typeof TableRow>) {
   return (
     <TableRow data-state={row.getIsSelected() && "selected"} {...props}>
       {row.getVisibleCells().map((cell) => (
-        <TableCell key={cell.id}>{renderCell(cell.column.id, row)}</TableCell>
+        <TableCell key={cell.id} className={cellClass(cell.column.id)}>{renderCell(cell.column.id, row)}</TableCell>
       ))}
     </TableRow>
   )
 }
 
-function DraggableRow<T extends DataTableRow>({ row, renderCell }: DataRowProps<T>) {
+function DraggableRow<T extends DataTableRow>({ row, ...cells }: DataRowProps<T>) {
   const { attributes, listeners, setActivatorNodeRef, transform, transition, setNodeRef, isDragging } = useSortable({ id: row.original.id })
   return (
     <DragHandleContext.Provider value={{ attributes, listeners, setActivatorNodeRef }}>
       <DataRow
         row={row}
-        renderCell={renderCell}
+        {...cells}
         data-dragging={isDragging}
         ref={setNodeRef}
         className="relative z-0 data-[dragging=true]:z-10 data-[dragging=true]:opacity-80"
@@ -387,6 +399,11 @@ export function DataTable<T extends DataTableRow>({
   }, [columnIds, hideableIds])
 
   const isStackedOn = (id: string) => stacked.length > 0 && id === spec[0]?.id
+  /** A first column with others under it reads from the left, whatever its own alignment. The row menu keeps to the edge. */
+  const cellClass = (id: string) => {
+    if (id === "actions" && !byId.has(id)) return cn(ALIGN_RIGHT, "w-px")
+    return byId.get(id)?.align === "right" && !isStackedOn(id) ? ALIGN_RIGHT : undefined
+  }
 
   const renderCell = (id: string, row: Row<typeof features, T>) => {
     const column = byId.get(id)
@@ -423,15 +440,18 @@ export function DataTable<T extends DataTableRow>({
 
   const hideableColumns = table.getAllColumns().filter((column) => column.getCanHide())
   const rows = table.getRowModel().rows
+  // Paging controls only where they do something. The size stays after a larger one leaves one page: it is the way back.
+  const hasPages = table.getPageCount() > 1
+  const sizes = new Set([initialPageSize, ...pageSizeOptions])
+  const hasSizes = sizes.size > 1 && data.length > Math.min(...sizes)
 
   const renderHeader = (id: string) => {
     const column = byId.get(id)
     if (column) {
-      const header = column.align === "right" ? <div className="w-full text-right">{column.header}</div> : column.header
-      if (!isStackedOn(id)) return header
+      if (!isStackedOn(id)) return column.header
       return (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2">
-          {header}
+          {column.header}
           {stacked.map((c) => (
             <React.Fragment key={c.id}>{c.header}</React.Fragment>
           ))}
@@ -463,7 +483,7 @@ export function DataTable<T extends DataTableRow>({
         {table.getHeaderGroups().map((headerGroup) => (
           <TableRow key={headerGroup.id}>
             {headerGroup.headers.map((header) => (
-              <TableHead key={header.id} colSpan={header.colSpan} aria-sort={ariaSortOf(header.column.id)} className={isStackedOn(header.column.id) ? "w-full whitespace-normal" : byId.get(header.column.id)?.width}>
+              <TableHead key={header.id} colSpan={header.colSpan} aria-sort={ariaSortOf(header.column.id)} className={isStackedOn(header.column.id) ? "w-full whitespace-normal" : cn(byId.get(header.column.id)?.width, cellClass(header.column.id), cellClass(header.column.id) && ALIGN_RIGHT_HEAD)}>
                 {header.isPlaceholder ? null : renderHeader(header.column.id)}
               </TableHead>
             ))}
@@ -480,7 +500,7 @@ export function DataTable<T extends DataTableRow>({
             </TableRow>
           ))
         ) : rows.length ? (
-          rows.map((row) => (onReorder ? <DraggableRow key={row.id} row={row} renderCell={renderCell} /> : <DataRow key={row.id} row={row} renderCell={renderCell} />))
+          rows.map((row) => (onReorder ? <DraggableRow key={row.id} row={row} renderCell={renderCell} cellClass={cellClass} /> : <DataRow key={row.id} row={row} renderCell={renderCell} cellClass={cellClass} />))
         ) : (
           <TableRow>
             <TableCell colSpan={table.getVisibleLeafColumns().length} className="h-24 text-center">
@@ -531,58 +551,66 @@ export function DataTable<T extends DataTableRow>({
         )}
       </div>
 
-      <div className="flex items-center justify-between px-4">
-        <div className="hidden flex-1 items-center gap-3 text-sm text-muted-foreground lg:flex">
-          {footerStart}
-          {selectable && (
-            <span>
-              {table.getFilteredSelectedRowModel().rows.length} of {table.getFilteredRowModel().rows.length} row(s) selected.
-            </span>
-          )}
+      {(footerStart || selectable || hasPages || hasSizes) && (
+        <div className={cn("items-center justify-between px-4", hasPages ? "flex" : "hidden lg:flex")}>
+          <div className="hidden flex-1 items-center gap-3 text-sm text-muted-foreground lg:flex">
+            {footerStart}
+            {selectable && (
+              <span>
+                {table.getFilteredSelectedRowModel().rows.length} of {table.getFilteredRowModel().rows.length} row(s) selected.
+              </span>
+            )}
+          </div>
+          <div className="flex w-full items-center gap-8 lg:w-fit">
+            {hasSizes && (
+              <div className="hidden items-center gap-2 lg:flex">
+                <Label htmlFor={`${tableId}-rows-per-page`} className="text-sm font-medium">
+                  Rows per page
+                </Label>
+                <Select
+                  value={`${pagination.pageSize}`}
+                  onValueChange={(value) => table.setPageSize(Number(value))}
+                  items={pageSizeOptions.map((n) => ({ label: `${n}`, value: `${n}` }))}
+                >
+                  <SelectTrigger size="sm" className="w-20" id={`${tableId}-rows-per-page`}>
+                    <SelectValue placeholder={pagination.pageSize} />
+                  </SelectTrigger>
+                  <SelectContent side="top">
+                    <SelectGroup>
+                      {pageSizeOptions.map((n) => (
+                        <SelectItem key={n} value={`${n}`}>
+                          {n}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+            {hasPages && (
+              <>
+                <div className="flex w-fit items-center justify-center text-sm font-medium">
+                  Page {pagination.pageIndex + 1} of {table.getPageCount()}
+                </div>
+                <div className="ml-auto flex items-center gap-2 lg:ml-0">
+                  <PageButton label="Go to first page" className="hidden lg:flex" unavailable={!table.getCanPreviousPage()} onClick={() => table.setPageIndex(0)}>
+                    <ChevronsLeftIcon />
+                  </PageButton>
+                  <PageButton label="Go to previous page" unavailable={!table.getCanPreviousPage()} onClick={() => table.previousPage()}>
+                    <ChevronLeftIcon />
+                  </PageButton>
+                  <PageButton label="Go to next page" unavailable={!table.getCanNextPage()} onClick={() => table.nextPage()}>
+                    <ChevronRightIcon />
+                  </PageButton>
+                  <PageButton label="Go to last page" className="hidden lg:flex" unavailable={!table.getCanNextPage()} onClick={() => table.setPageIndex(table.getPageCount() - 1)}>
+                    <ChevronsRightIcon />
+                  </PageButton>
+                </div>
+              </>
+            )}
+          </div>
         </div>
-        <div className="flex w-full items-center gap-8 lg:w-fit">
-          <div className="hidden items-center gap-2 lg:flex">
-            <Label htmlFor={`${tableId}-rows-per-page`} className="text-sm font-medium">
-              Rows per page
-            </Label>
-            <Select
-              value={`${pagination.pageSize}`}
-              onValueChange={(value) => table.setPageSize(Number(value))}
-              items={pageSizeOptions.map((n) => ({ label: `${n}`, value: `${n}` }))}
-            >
-              <SelectTrigger size="sm" className="w-20" id={`${tableId}-rows-per-page`}>
-                <SelectValue placeholder={pagination.pageSize} />
-              </SelectTrigger>
-              <SelectContent side="top">
-                <SelectGroup>
-                  {pageSizeOptions.map((n) => (
-                    <SelectItem key={n} value={`${n}`}>
-                      {n}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="flex w-fit items-center justify-center text-sm font-medium">
-            Page {pagination.pageIndex + 1} of {Math.max(table.getPageCount(), 1)}
-          </div>
-          <div className="ml-auto flex items-center gap-2 lg:ml-0">
-            <PageButton label="Go to first page" className="hidden lg:flex" unavailable={!table.getCanPreviousPage()} onClick={() => table.setPageIndex(0)}>
-              <ChevronsLeftIcon />
-            </PageButton>
-            <PageButton label="Go to previous page" unavailable={!table.getCanPreviousPage()} onClick={() => table.previousPage()}>
-              <ChevronLeftIcon />
-            </PageButton>
-            <PageButton label="Go to next page" unavailable={!table.getCanNextPage()} onClick={() => table.nextPage()}>
-              <ChevronRightIcon />
-            </PageButton>
-            <PageButton label="Go to last page" className="hidden lg:flex" unavailable={!table.getCanNextPage()} onClick={() => table.setPageIndex(table.getPageCount() - 1)}>
-              <ChevronsRightIcon />
-            </PageButton>
-          </div>
-        </div>
-      </div>
+      )}
     </div>
   )
 }

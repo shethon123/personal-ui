@@ -13,7 +13,8 @@ Run every command below in the app's folder. `node scripts/ui.mjs` is the catalo
 ## UI: personal-ui (component-first)
 UI comes from the personal-ui registry (`@personal-ui`). Full rules: <path or URL to personal-ui>/docs/ai-integration.md.
 0. New screen? Start from what people do there. `node scripts/ui.mjs patterns` lists starting points: adapt, combine or skip
-   them, and design a custom layout from catalog components when none suits.
+   them, and design a custom layout from catalog components when none suits. Before you design or restyle a screen, read
+   <path or URL to personal-ui>/starters/electron/docs/design-guide.md: what stands out, grouping, widths, text, numbers.
 1. List the UI pieces the requirement needs (table, filter bar, empty state, confirm dialog...). Use what is already in
    `src/registry` and `src/components/ui` first.
 2. Search before writing, one piece at a time and without a level first: `node scripts/ui.mjs search "<2-4 words>"`. When no
@@ -76,8 +77,8 @@ throughout.
 The block above holds the rules; this adds what helps to follow them.
 
 1. **Analyze** what people do here, how often, with what in front of them. For a new screen, look at `patterns`, then
-   `patterns <id>`: keep the behavior it describes; the arrangement is yours to change, combine or replace. Make the main action
-   or fact stand out, keep the frequent task to few steps, and put what is rarely needed one step away.
+   `patterns <id>`: keep the behavior it describes; the arrangement is yours to change, combine or replace. How to compose the
+   screen: `starters/electron/docs/design-guide.md`, the one place for that guidance (an app from the starter has it in `docs`).
 2. **Search** with short noun phrases ("status indicator", "sort selector", "path input"). Describe the UI, not the app: words
    the catalog does not know are ignored. Narrow with `--level`, `--category` or `--state` only when that helps. If a query
    finds nothing, try one or two nouns, then `categories`, which lists every item by purpose. `search`, then `info <id>` for one
@@ -146,8 +147,8 @@ delete the file that the message names once you are sure that no install is runn
 **Not tested:** Windows (it is handled in the code, but has never run on native Windows), yarn and bun. Workspaces were only tried
 with pnpm. An app whose `tsconfig` paths lead outside its own folder may be refused; the message says what to change.
 
-**Our versions of shadcn files.** `install` gives the catalog's own `button`, `checkbox`, `slider`, `command`, `tabs` and
-`scroll-area`, by name or with an item that needs them. Our `use-mobile` hook comes only with what needs it. An app that already has shadcn's version of
+**Our versions of shadcn files.** `install` gives the catalog's own `button`, `checkbox`, `radio-group`, `switch`,
+`toggle`, `input`, `textarea`, `slider`, `command`, `tabs` and `scroll-area`, by name or with an item that needs them. Our `use-mobile` hook comes only with what needs it. An app that already has shadcn's version of
 one gets a conflict the next time an install brings ours: handle it like any other file that differs. `npx shadcn@4.24.1 add tabs`
 directly still gives shadcn's file. `sonner` is refused by name: install `app-providers`, which brings it.
 
@@ -247,15 +248,15 @@ An app made from the Electron starter also has copies of files that no command u
 ```bash
 S=<personal-ui>/starters/electron
 diff -ru .claude "$S/.claude"
-diff -u docs/agent-workflow.md "$S/docs/agent-workflow.md"
+for f in agent-workflow design-guide; do diff -Nu "docs/$f.md" "$S/docs/$f.md"; done
 for f in review preflight reuse; do diff -u "scripts/$f.mjs" "$S/scripts/$f.mjs"; done
 diff -u AGENTS.md "$S/AGENTS.md"; diff -ru electron "$S/electron"; diff -u package.json "$S/package.json"
 ```
 
 | Files | What to do |
 |---|---|
-| `.claude/skills`, `.claude/agents`; `review.mjs`, `preflight.mjs`, `reuse.mjs` in `scripts`; `agent-workflow.md` in `docs` | Safe to replace after comparing. If `git log -- <file>` shows changes made in this app, merge them instead. Copy only these files, not all of `.claude`: an app's settings there are its own |
-| `AGENTS.md`, `electron/*` | Merge by hand: an app adds its own rules and native code. Run `pnpm run typecheck`, `pnpm run test` and `pnpm run test:e2e` afterwards |
+| `.claude/skills`, `.claude/agents`; `review.mjs`, `preflight.mjs`, `reuse.mjs` in `scripts`; `agent-workflow.md` and `design-guide.md` in `docs` | Safe to replace after comparing. If `git log -- <file>` shows changes made in this app, merge them instead. Copy only these files, not all of `.claude`: an app's settings there are its own |
+| `AGENTS.md`, `electron/*` | Merge by hand: an app adds its own rules and native code. A new `design-guide.md` is only read when `AGENTS.md` and the skills name it, so take over those lines too. Run `pnpm run typecheck`, `pnpm run test` and `pnpm run test:e2e` afterwards |
 | `package.json` | Never replace. Add a script or package that a copied file needs |
 | `APP_SPEC.md`, `PLAN.md`; `screens.json` in `tests` | Never copy: they are the app's own |
 

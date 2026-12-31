@@ -126,8 +126,8 @@ An update can change a shared file that other items use, and `--skip-theme` must
 
 **Workflow files** are not registry items, so no command updates them. The newer ones are in the personal-ui repository,
 folder `starters/electron` (`PLAN.md` says where that repository is). Compare before copying. `.claude/skills`,
-`.claude/agents`, `scripts/review.mjs`, `scripts/preflight.mjs`, `scripts/reuse.mjs` and `docs/agent-workflow.md` may be
-replaced if this app did not change them; merge `AGENTS.md` and `electron/*` by hand; never copy `APP_SPEC.md`, `PLAN.md`
+`.claude/agents`, `scripts/review.mjs`, `scripts/preflight.mjs`, `scripts/reuse.mjs`, `docs/agent-workflow.md` and
+`docs/design-guide.md` may be replaced if this app did not change them; merge `AGENTS.md` and `electron/*` by hand; never copy `APP_SPEC.md`, `PLAN.md`
 or `tests/screens.json`. Commands: personal-ui's `docs/ai-integration.md`, "Update workflow files".
 
 To add the close guard to an existing app, copy both parts from `electron/main/window.ts`: the `will-prevent-unload` handler,

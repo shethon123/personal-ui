@@ -40,7 +40,7 @@ export function ResponsiveTableDemo({ pageSize }: { pageSize: number }) {
       initialPageSize={pageSize}
       columns={[
         { ...header("name", "Name"), hideable: false, cell: (f) => f.name },
-        { ...header("size", "Size", "descending"), priority: 1, cell: (f) => <span className="tabular-nums">{f.size} KB</span> },
+        { ...header("size", "Size", "descending"), align: "right", priority: 1, cell: (f) => `${f.size} KB` },
         { ...header("changed", "Changed", "descending"), priority: 2, cell: (f) => f.changed },
         { id: "owner", label: "Owner", header: "Owner", priority: 3, cell: (f) => f.owner },
         { id: "status", label: "Status", header: "Status", cell: (f) => <StatusIndicator size="sm" tone={f.done ? "success" : "neutral"} label={f.done ? "Reviewed" : "Open"} /> },

@@ -30,7 +30,8 @@
     "electron"
   ],
   "status": "approved",
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "changes": [{ "version": "1.1.0", "note": "Several series without a `color` are now told apart: they take the theme's chart colours in order instead of all being primary, dashed from the third on, and a legend names them. One series, and any `color` you pass, look as before; remove a legend you added beside the chart." }],
   "registryItem": "chart-area-interactive",
   "source": "original",
   "license": "private project terms",

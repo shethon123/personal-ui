@@ -100,7 +100,7 @@ function ToolbarButton({ action: a, size }: { action: ToolbarAction; size: NonNu
       <TooltipTrigger render={button} />
       <TooltipContent>
         {a.label}
-        {a.shortcut && <kbd className="ml-2 font-mono text-[10px] opacity-70">{a.shortcut}</kbd>}
+        {a.shortcut && <kbd className="ml-2 font-mono text-xs opacity-70">{a.shortcut}</kbd>}
       </TooltipContent>
     </Tooltip>
   )

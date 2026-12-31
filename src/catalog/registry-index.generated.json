@@ -240,6 +240,7 @@
         "requires": [],
         "ships": [
           "src/components/ui/button.tsx",
+          "src/components/ui/input.tsx",
           "src/hooks/use-element-width.ts",
           "src/hooks/use-mobile.ts",
           "src/hooks/use-modal-guard.ts"
@@ -260,6 +261,11 @@
           "path": "src/components/ui/button.tsx",
           "type": "registry:ui",
           "lines": 67
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:ui",
+          "lines": 20
         },
         {
           "path": "src/hooks/use-element-width.ts",
@@ -314,7 +320,7 @@
         "electron"
       ],
       "status": "approved",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "source": "original",
       "license": "private project terms",
       "example": "import { CopyIcon, SaveIcon, Trash2Icon } from \"lucide-react\"\n\nimport { AppToolbar } from \"@/registry/components/app-toolbar/app-toolbar\"\n\n/** Editor toolbar: file actions, then edit actions, with a destructive one at the end. */\nexport function Example() {\n  return (\n    <AppToolbar\n      ariaLabel=\"Editor tools\"\n      groups={[\n        { id: \"file\", actions: [{ id: \"save\", label: \"Save\", icon: <SaveIcon />, shortcut: \"Ctrl+S\", showLabel: true }] },\n        { id: \"edit\", actions: [{ id: \"copy\", label: \"Copy\", icon: <CopyIcon /> }, { id: \"delete\", label: \"Delete\", icon: <Trash2Icon />, variant: \"destructive\" }] },\n      ]}\n    />\n  )\n}\n",
@@ -363,6 +369,10 @@
         ]
       },
       "changes": [
+        {
+          "version": "1.1.1",
+          "note": "Shortcut hints are 12px instead of 10px. An action that is on is outlined, by the current `button`."
+        },
         {
           "version": "1.1.0",
           "note": "The actions are one Tab stop and `end` is outside the element with role=toolbar. A disabled action stays focusable and is marked aria-disabled and data-disabled, not disabled: update selectors and tests that look for `:disabled`. It needs a button that styles data-disabled. New optional `size`."
@@ -646,7 +656,9 @@
         "requires": [],
         "ships": [
           "src/components/ui/button.tsx",
-          "src/components/ui/command.tsx"
+          "src/components/ui/command.tsx",
+          "src/components/ui/input.tsx",
+          "src/components/ui/textarea.tsx"
         ]
       },
       "files": [
@@ -669,6 +681,16 @@
           "path": "src/components/ui/command.tsx",
           "type": "registry:ui",
           "lines": 197
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:ui",
+          "lines": 20
+        },
+        {
+          "path": "src/components/ui/textarea.tsx",
+          "type": "registry:ui",
+          "lines": 18
         }
       ],
       "install": {
@@ -1026,7 +1048,6 @@
       "dependencies": {
         "npm": [],
         "shadcn": [
-          "input",
           "table"
         ],
         "requires": [
@@ -1034,7 +1055,8 @@
         ],
         "ships": [
           "src/components/ui/button.tsx",
-          "src/components/ui/checkbox.tsx"
+          "src/components/ui/checkbox.tsx",
+          "src/components/ui/input.tsx"
         ]
       },
       "files": [
@@ -1057,6 +1079,11 @@
           "path": "src/components/ui/checkbox.tsx",
           "type": "registry:ui",
           "lines": 29
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:ui",
+          "lines": 20
         }
       ],
       "install": {
@@ -1097,7 +1124,7 @@
         "electron"
       ],
       "status": "approved",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "source": "original",
       "license": "private project terms",
       "example": "import { ChartAreaInteractive } from \"@/registry/components/chart-area-interactive/chart-area-interactive\"\n\nconst DATA = Array.from({ length: 30 }, (_, i) => ({ date: `2026-01-${String(i + 1).padStart(2, \"0\")}`, visits: 100 + ((i * 37) % 60) }))\n\n/** Time series with a range selector. */\nexport function Example() {\n  return <ChartAreaInteractive title=\"Visits\" data={DATA} series={[{ key: \"visits\", label: \"Visits\" }]} />\n}\n",
@@ -1175,6 +1202,12 @@
           }
         ]
       },
+      "changes": [
+        {
+          "version": "1.1.0",
+          "note": "Several series without a `color` are now told apart: they take the theme's chart colours in order instead of all being primary, dashed from the third on, and a legend names them. One series, and any `color` you pass, look as before; remove a legend you added beside the chart."
+        }
+      ],
       "types": [
         {
           "name": "ChartSeries",
@@ -1197,7 +1230,7 @@
               "name": "color",
               "type": "string | undefined",
               "optional": true,
-              "description": "Any CSS color. Defaults to the theme primary."
+              "description": "Any CSS colour, drawn as a solid line. Defaults to the theme's chart colours in order (chart-1 to chart-5); from the third on the line also gets its own dashes, because chart-3 looks like chart-1 to people with colour blindness."
             }
           ]
         },
@@ -1240,6 +1273,7 @@
         ],
         "requires": [],
         "ships": [
+          "src/components/ui/toggle.tsx",
           "src/hooks/use-mobile.ts"
         ]
       },
@@ -1247,7 +1281,7 @@
         {
           "path": "src/registry/components/chart-area-interactive/chart-area-interactive.tsx",
           "type": "registry:component",
-          "lines": 189
+          "lines": 220
         },
         {
           "path": "src/registry/components/chart-area-interactive/chart-ranges.ts",
@@ -1258,6 +1292,11 @@
           "path": "src/registry/components/chart-area-interactive/index.ts",
           "type": "registry:component",
           "lines": 3
+        },
+        {
+          "path": "src/components/ui/toggle.tsx",
+          "type": "registry:ui",
+          "lines": 43
         },
         {
           "path": "src/hooks/use-mobile.ts",
@@ -1672,6 +1711,8 @@
         "ships": [
           "src/components/ui/button.tsx",
           "src/components/ui/command.tsx",
+          "src/components/ui/input.tsx",
+          "src/components/ui/textarea.tsx",
           "src/hooks/use-modal-guard.ts"
         ]
       },
@@ -1695,6 +1736,16 @@
           "path": "src/components/ui/command.tsx",
           "type": "registry:ui",
           "lines": 197
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:ui",
+          "lines": 20
+        },
+        {
+          "path": "src/components/ui/textarea.tsx",
+          "type": "registry:ui",
+          "lines": 18
         },
         {
           "path": "src/hooks/use-modal-guard.ts",
@@ -1744,7 +1795,7 @@
         "electron"
       ],
       "status": "approved",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "source": "original",
       "license": "private project terms",
       "example": "import { FileTextIcon } from \"lucide-react\"\n\nimport { CommandStage } from \"@/registry/layouts/command-stage-01/command-stage\"\n\nconst notes = [\n  { id: \"plan\", title: \"Launch plan\", text: \"Three steps, two owners.\" },\n  { id: \"ideas\", title: \"Ideas\", text: \"Everything that did not fit yet.\" },\n]\n\n/** A floating launcher. Use `presentation=\"window\"` to fill the area, and leave out `renderPreview` for results only. */\nexport function Example() {\n  return (\n    <div className=\"h-svh\">\n      <CommandStage\n        label=\"Search notes\"\n        placeholder=\"Find a note\"\n        presentation=\"panel\"\n        panel={{ width: 720, maxHeight: 440, position: \"top\" }}\n        items={notes.map((n) => ({\n          id: n.id,\n          label: n.title,\n          icon: <FileTextIcon />,\n          group: \"Notes\",\n          // The first action runs on Enter or click; all of them are in the Actions menu.\n          actions: [\n            { id: \"open\", label: \"Open\", onSelect: () => console.log(\"open\", n.id) },\n            { id: \"copy\", label: \"Copy text\", shortcut: \"alt+c\", onSelect: () => void navigator.clipboard.writeText(n.text).catch(() => console.error(\"Could not copy\")) },\n          ],\n        }))}\n        renderPreview={(item) => <p className=\"p-4 text-sm\">{notes.find((n) => n.id === item.id)?.text}</p>}\n        onDismiss={() => console.log(\"hide the launcher\")}\n      />\n    </div>\n  )\n}\n",
@@ -1900,6 +1951,12 @@
           }
         ]
       },
+      "changes": [
+        {
+          "version": "1.1.2",
+          "note": "The shortcut hint on the Actions button is 12px instead of 10px."
+        }
+      ],
       "types": [
         {
           "name": "Shortcut",
@@ -2052,6 +2109,8 @@
         "ships": [
           "src/components/ui/button.tsx",
           "src/components/ui/command.tsx",
+          "src/components/ui/input.tsx",
+          "src/components/ui/textarea.tsx",
           "src/hooks/use-element-width.ts",
           "src/hooks/use-modal-guard.ts"
         ]
@@ -2086,6 +2145,16 @@
           "path": "src/components/ui/command.tsx",
           "type": "registry:ui",
           "lines": 197
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:ui",
+          "lines": 20
+        },
+        {
+          "path": "src/components/ui/textarea.tsx",
+          "type": "registry:ui",
+          "lines": 18
         },
         {
           "path": "src/hooks/use-element-width.ts",
@@ -2610,7 +2679,9 @@
         "requires": [],
         "ships": [
           "src/components/ui/button.tsx",
-          "src/components/ui/command.tsx"
+          "src/components/ui/command.tsx",
+          "src/components/ui/input.tsx",
+          "src/components/ui/textarea.tsx"
         ]
       },
       "files": [
@@ -2633,6 +2704,16 @@
           "path": "src/components/ui/command.tsx",
           "type": "registry:ui",
           "lines": 197
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:ui",
+          "lines": 20
+        },
+        {
+          "path": "src/components/ui/textarea.tsx",
+          "type": "registry:ui",
+          "lines": 18
         }
       ],
       "install": {
@@ -3085,6 +3166,7 @@
         ],
         "ships": [
           "src/components/ui/button.tsx",
+          "src/components/ui/input.tsx",
           "src/hooks/use-mobile.ts"
         ]
       },
@@ -3113,6 +3195,11 @@
           "path": "src/components/ui/button.tsx",
           "type": "registry:ui",
           "lines": 67
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:ui",
+          "lines": 20
         },
         {
           "path": "src/hooks/use-mobile.ts",
@@ -3331,10 +3418,10 @@
         "electron"
       ],
       "status": "approved",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "source": "original",
       "license": "private project terms",
-      "example": "import { DataTable, type DataTableColumn } from \"@/registry/components/data-table/data-table\"\n\ntype Row = { id: number; name: string; status: string }\nconst COLUMNS: DataTableColumn<Row>[] = [\n  { id: \"name\", header: \"Name\", cell: (r) => r.name },\n  { id: \"status\", header: \"Status\", cell: (r) => r.status },\n]\n\n/** Typed table with paging; add selectable, rowActions or onReorder as needed. */\nexport function Example() {\n  return <DataTable data={[{ id: 1, name: \"Alpha\", status: \"Active\" }, { id: 2, name: \"Beta\", status: \"Paused\" }]} columns={COLUMNS} />\n}\n",
+      "example": "import { DataTable, type DataTableColumn } from \"@/registry/components/data-table/data-table\"\n\ntype Row = { id: number; name: string; status: string; hours: number }\nconst COLUMNS: DataTableColumn<Row>[] = [\n  { id: \"name\", header: \"Name\", cell: (r) => r.name },\n  { id: \"status\", header: \"Status\", cell: (r) => r.status },\n  { id: \"hours\", header: \"Hours\", align: \"right\", cell: (r) => r.hours.toFixed(1) },\n]\n\n/** Typed table that pages once there are more than ten rows; add selectable, rowActions or onReorder as needed. */\nexport function Example() {\n  return <DataTable data={[{ id: 1, name: \"Alpha\", status: \"Active\", hours: 12.5 }, { id: 2, name: \"Beta\", status: \"Paused\", hours: 4 }]} columns={COLUMNS} />\n}\n",
       "added": "2026-12-20",
       "previews": [
         {
@@ -3486,6 +3573,10 @@
       },
       "changes": [
         {
+          "version": "1.3.0",
+          "note": "`align: \"right\"` now also moves the cells, not only the heading, gives digits equal width, and puts a sort button's arrow before its label; an app's own right-align wrapper is harmless and may be removed. The row menu sits at the right edge, and the other columns share the space it leaves. The rows-per-page control, page text and arrows only show where they do something, so a test that looks for \"Page 1 of 1\" must change."
+        },
+        {
           "version": "1.2.0",
           "note": "New opt-in `syncSelection`: set it when the app filters `data` itself, so `onSelectionChange` also hears rows leaving and returning. Without it nothing changes."
         }
@@ -3537,7 +3628,7 @@
               "name": "align",
               "type": "\"right\" | \"left\" | undefined",
               "optional": true,
-              "description": ""
+              "description": "`right` puts the heading and the cells at the right, with digits of equal width. For numbers that are compared, and for actions in the last column. Text, dates and codes read best at the default `left`."
             },
             {
               "name": "hideable",
@@ -3595,7 +3686,7 @@
         {
           "path": "src/registry/components/data-table/data-table.tsx",
           "type": "registry:component",
-          "lines": 630
+          "lines": 658
         },
         {
           "path": "src/registry/components/data-table/index.ts",
@@ -3913,7 +4004,7 @@
               "name": "align",
               "type": "\"right\" | \"left\" | undefined",
               "optional": true,
-              "description": ""
+              "description": "`right` puts the heading and the cells at the right, with digits of equal width. For numbers that are compared, and for actions in the last column. Text, dates and codes read best at the default `left`."
             },
             {
               "name": "cell",
@@ -4185,11 +4276,12 @@
       "dependencies": {
         "npm": [],
         "shadcn": [
-          "field",
-          "input"
+          "field"
         ],
         "requires": [],
-        "ships": []
+        "ships": [
+          "src/components/ui/input.tsx"
+        ]
       },
       "files": [
         {
@@ -4206,6 +4298,11 @@
           "path": "src/registry/components/date-field/index.ts",
           "type": "registry:component",
           "lines": 3
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:ui",
+          "lines": 20
         }
       ],
       "install": {
@@ -5082,12 +5179,12 @@
         "npm": [],
         "shadcn": [
           "field",
-          "input",
           "table"
         ],
         "requires": [],
         "ships": [
-          "src/components/ui/button.tsx"
+          "src/components/ui/button.tsx",
+          "src/components/ui/input.tsx"
         ]
       },
       "files": [
@@ -5105,6 +5202,11 @@
           "path": "src/components/ui/button.tsx",
           "type": "registry:ui",
           "lines": 67
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:ui",
+          "lines": 20
         }
       ],
       "install": {
@@ -5993,7 +6095,10 @@
         ],
         "requires": [],
         "ships": [
-          "src/components/ui/button.tsx"
+          "src/components/ui/button.tsx",
+          "src/components/ui/input.tsx",
+          "src/components/ui/textarea.tsx",
+          "src/components/ui/toggle.tsx"
         ]
       },
       "files": [
@@ -6011,6 +6116,21 @@
           "path": "src/components/ui/button.tsx",
           "type": "registry:ui",
           "lines": 67
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:ui",
+          "lines": 20
+        },
+        {
+          "path": "src/components/ui/textarea.tsx",
+          "type": "registry:ui",
+          "lines": 18
+        },
+        {
+          "path": "src/components/ui/toggle.tsx",
+          "type": "registry:ui",
+          "lines": 43
         }
       ],
       "install": {
@@ -6772,7 +6892,7 @@
         "electron"
       ],
       "status": "approved",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "source": "original",
       "license": "private project terms",
       "example": "import * as React from \"react\"\n\nimport { KeyValueEditor, type KeyValueEntry } from \"@/registry/components/key-value-editor/key-value-editor\"\n\n/** Environment variables: add, edit and remove rows; duplicate keys are flagged. */\nexport function Example() {\n  const [entries, setEntries] = React.useState<KeyValueEntry[]>([{ key: \"API_URL\", value: \"https://example.test\" }])\n  return <KeyValueEditor value={entries} onValueChange={setEntries} keyLabel=\"Name\" addLabel=\"Add variable\" />\n}\n",
@@ -6856,6 +6976,12 @@
           }
         ]
       },
+      "changes": [
+        {
+          "version": "1.0.1",
+          "note": "Text is 14px at every window width, as in other fields; it was 12px below 768px."
+        }
+      ],
       "types": [
         {
           "name": "KeyValueEntry",
@@ -6879,12 +7005,11 @@
       ],
       "dependencies": {
         "npm": [],
-        "shadcn": [
-          "input"
-        ],
+        "shadcn": [],
         "requires": [],
         "ships": [
-          "src/components/ui/button.tsx"
+          "src/components/ui/button.tsx",
+          "src/components/ui/input.tsx"
         ]
       },
       "files": [
@@ -6902,6 +7027,11 @@
           "path": "src/components/ui/button.tsx",
           "type": "registry:ui",
           "lines": 67
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:ui",
+          "lines": 20
         }
       ],
       "install": {
@@ -7126,7 +7256,8 @@
           "empty-state"
         ],
         "ships": [
-          "src/components/ui/button.tsx"
+          "src/components/ui/button.tsx",
+          "src/components/ui/toggle.tsx"
         ]
       },
       "files": [
@@ -7144,6 +7275,11 @@
           "path": "src/components/ui/button.tsx",
           "type": "registry:ui",
           "lines": 67
+        },
+        {
+          "path": "src/components/ui/toggle.tsx",
+          "type": "registry:ui",
+          "lines": 43
         }
       ],
       "install": {
@@ -7959,6 +8095,7 @@
         "requires": [],
         "ships": [
           "src/components/ui/button.tsx",
+          "src/components/ui/input.tsx",
           "src/hooks/use-mobile.ts"
         ]
       },
@@ -7982,6 +8119,11 @@
           "path": "src/components/ui/button.tsx",
           "type": "registry:ui",
           "lines": 67
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:ui",
+          "lines": 20
         },
         {
           "path": "src/hooks/use-mobile.ts",
@@ -8123,6 +8265,7 @@
         ],
         "ships": [
           "src/components/ui/button.tsx",
+          "src/components/ui/input.tsx",
           "src/hooks/use-mobile.ts"
         ]
       },
@@ -8141,6 +8284,11 @@
           "path": "src/components/ui/button.tsx",
           "type": "registry:ui",
           "lines": 67
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:ui",
+          "lines": 20
         },
         {
           "path": "src/hooks/use-mobile.ts",
@@ -8254,6 +8402,7 @@
         ],
         "ships": [
           "src/components/ui/button.tsx",
+          "src/components/ui/input.tsx",
           "src/hooks/use-mobile.ts"
         ]
       },
@@ -8272,6 +8421,11 @@
           "path": "src/components/ui/button.tsx",
           "type": "registry:ui",
           "lines": 67
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:ui",
+          "lines": 20
         },
         {
           "path": "src/hooks/use-mobile.ts",
@@ -8411,12 +8565,11 @@
       "types": [],
       "dependencies": {
         "npm": [],
-        "shadcn": [
-          "input"
-        ],
+        "shadcn": [],
         "requires": [],
         "ships": [
-          "src/components/ui/button.tsx"
+          "src/components/ui/button.tsx",
+          "src/components/ui/input.tsx"
         ]
       },
       "files": [
@@ -8434,6 +8587,11 @@
           "path": "src/components/ui/button.tsx",
           "type": "registry:ui",
           "lines": 67
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:ui",
+          "lines": 20
         }
       ],
       "install": {
@@ -8869,14 +9027,14 @@
         "npm": [],
         "shadcn": [
           "field",
-          "input",
-          "select",
-          "switch"
+          "select"
         ],
         "requires": [],
         "ships": [
           "src/components/ui/button.tsx",
-          "src/components/ui/slider.tsx"
+          "src/components/ui/input.tsx",
+          "src/components/ui/slider.tsx",
+          "src/components/ui/switch.tsx"
         ]
       },
       "files": [
@@ -8896,9 +9054,19 @@
           "lines": 67
         },
         {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:ui",
+          "lines": 20
+        },
+        {
           "path": "src/components/ui/slider.tsx",
           "type": "registry:ui",
           "lines": 54
+        },
+        {
+          "path": "src/components/ui/switch.tsx",
+          "type": "registry:ui",
+          "lines": 30
         }
       ],
       "install": {
@@ -8941,7 +9109,7 @@
         "electron"
       ],
       "status": "approved",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "source": "original",
       "license": "private project terms",
       "example": "import * as React from \"react\"\n\nimport { PathInput } from \"@/registry/components/path-input/path-input\"\n\n/** An output folder. `onBrowse` is where a native dialog (Electron) or other chooser plugs in. */\nexport function Example() {\n  const [path, setPath] = React.useState(\"\")\n  return <PathInput ariaLabel=\"Output folder\" kind=\"directory\" value={path} onValueChange={setPath} onBrowse={async () => \"/home/ada/exports\"} />\n}\n",
@@ -9019,15 +9187,20 @@
           }
         ]
       },
+      "changes": [
+        {
+          "version": "1.0.1",
+          "note": "Text is 14px at every window width, as in other fields; it was 12px below 768px."
+        }
+      ],
       "types": [],
       "dependencies": {
         "npm": [],
-        "shadcn": [
-          "input"
-        ],
+        "shadcn": [],
         "requires": [],
         "ships": [
-          "src/components/ui/button.tsx"
+          "src/components/ui/button.tsx",
+          "src/components/ui/input.tsx"
         ]
       },
       "files": [
@@ -9045,6 +9218,11 @@
           "path": "src/components/ui/button.tsx",
           "type": "registry:ui",
           "lines": 67
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:ui",
+          "lines": 20
         }
       ],
       "install": {
@@ -9530,7 +9708,9 @@
           "toggle-group"
         ],
         "requires": [],
-        "ships": []
+        "ships": [
+          "src/components/ui/toggle.tsx"
+        ]
       },
       "files": [
         {
@@ -9542,6 +9722,11 @@
           "path": "src/registry/components/segmented-control/segmented-control.tsx",
           "type": "registry:component",
           "lines": 53
+        },
+        {
+          "path": "src/components/ui/toggle.tsx",
+          "type": "registry:ui",
+          "lines": 43
         }
       ],
       "install": {
@@ -9859,6 +10044,7 @@
         ],
         "ships": [
           "src/components/ui/button.tsx",
+          "src/components/ui/input.tsx",
           "src/hooks/use-mobile.ts"
         ]
       },
@@ -9887,6 +10073,11 @@
           "path": "src/components/ui/button.tsx",
           "type": "registry:ui",
           "lines": 67
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:ui",
+          "lines": 20
         },
         {
           "path": "src/hooks/use-mobile.ts",
@@ -10060,6 +10251,7 @@
         "requires": [],
         "ships": [
           "src/components/ui/button.tsx",
+          "src/components/ui/input.tsx",
           "src/hooks/use-mobile.ts"
         ]
       },
@@ -10093,6 +10285,11 @@
           "path": "src/components/ui/button.tsx",
           "type": "registry:ui",
           "lines": 67
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:ui",
+          "lines": 20
         },
         {
           "path": "src/hooks/use-mobile.ts",
@@ -10174,6 +10371,7 @@
         "requires": [],
         "ships": [
           "src/components/ui/button.tsx",
+          "src/components/ui/input.tsx",
           "src/hooks/use-mobile.ts"
         ]
       },
@@ -10192,6 +10390,11 @@
           "path": "src/components/ui/button.tsx",
           "type": "registry:ui",
           "lines": 67
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:ui",
+          "lines": 20
         },
         {
           "path": "src/hooks/use-mobile.ts",
@@ -11429,6 +11632,7 @@
         "requires": [],
         "ships": [
           "src/components/ui/button.tsx",
+          "src/components/ui/input.tsx",
           "src/hooks/use-mobile.ts"
         ]
       },
@@ -11452,6 +11656,11 @@
           "path": "src/components/ui/button.tsx",
           "type": "registry:ui",
           "lines": 67
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:ui",
+          "lines": 20
         },
         {
           "path": "src/hooks/use-mobile.ts",
@@ -12575,6 +12784,10 @@
       },
       "changes": [
         {
+          "version": "2026-12-31",
+          "note": "Hovering no longer makes the text of the main and destructive buttons too faint; a `secondary` button with `aria-pressed` is outlined in the accent, so it looks selected; dark `outline` buttons keep a solid focus outline."
+        },
+        {
           "version": "2026-12-29",
           "note": "Ours now: a disabled button, also a focusable one, is dimmed and has no hover or press styles. Install over shadcn's button.tsx; re-apply your own edits to it."
         }
@@ -12914,6 +13127,10 @@
       },
       "changes": [
         {
+          "version": "2026-12-31",
+          "note": "An unticked box has a darker outline, 3:1 or more on every surface. Remove an app's own outline fix."
+        },
+        {
           "version": "2026-12-29",
           "note": "Ours now: `indeterminate` shows a filled box with a dash instead of a bare tick. Remove an app's own dash overlay."
         }
@@ -13106,7 +13323,9 @@
         ],
         "requires": [],
         "ships": [
-          "src/components/ui/button.tsx"
+          "src/components/ui/button.tsx",
+          "src/components/ui/input.tsx",
+          "src/components/ui/textarea.tsx"
         ]
       },
       "files": [
@@ -13119,6 +13338,16 @@
           "path": "src/components/ui/button.tsx",
           "type": "registry:ui",
           "lines": 67
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:ui",
+          "lines": 20
+        },
+        {
+          "path": "src/components/ui/textarea.tsx",
+          "type": "registry:ui",
+          "lines": 18
         }
       ],
       "install": {
@@ -13671,13 +13900,19 @@
       ],
       "status": "approved",
       "version": "base-nova",
-      "source": "shadcn/ui",
+      "source": "shadcn/ui (customized)",
       "license": "MIT",
-      "customized": false,
+      "customized": true,
       "exports": [
         "Input"
       ],
       "api": {},
+      "changes": [
+        {
+          "version": "2026-12-31",
+          "note": "Ours now: text is 14px at every window width; it was 16px below 768px. A text size of your own in `className` now applies at every width too; before, 14px won from 768px up."
+        }
+      ],
       "dependencies": {
         "npm": [],
         "shadcn": [],
@@ -13693,9 +13928,9 @@
       ],
       "install": {
         "names": [
-          "input"
+          "@personal-ui/input"
         ],
-        "command": "npx shadcn@4.24.1 add input",
+        "command": "npx shadcn@4.24.1 add @personal-ui/input",
         "url": ""
       }
     },
@@ -13787,13 +14022,12 @@
       },
       "dependencies": {
         "npm": [],
-        "shadcn": [
-          "input",
-          "textarea"
-        ],
+        "shadcn": [],
         "requires": [],
         "ships": [
-          "src/components/ui/button.tsx"
+          "src/components/ui/button.tsx",
+          "src/components/ui/input.tsx",
+          "src/components/ui/textarea.tsx"
         ]
       },
       "files": [
@@ -13806,14 +14040,26 @@
           "path": "src/components/ui/button.tsx",
           "type": "registry:ui",
           "lines": 67
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:ui",
+          "lines": 20
+        },
+        {
+          "path": "src/components/ui/textarea.tsx",
+          "type": "registry:ui",
+          "lines": 18
         }
       ],
       "install": {
         "names": [
           "input-group",
-          "@personal-ui/button"
+          "@personal-ui/button",
+          "@personal-ui/input",
+          "@personal-ui/textarea"
         ],
-        "command": "npx shadcn@4.24.1 add input-group @personal-ui/button",
+        "command": "npx shadcn@4.24.1 add input-group @personal-ui/button @personal-ui/input @personal-ui/textarea",
         "url": ""
       }
     },
@@ -14055,14 +14301,20 @@
       ],
       "status": "approved",
       "version": "base-nova",
-      "source": "shadcn/ui",
+      "source": "shadcn/ui (customized)",
       "license": "MIT",
-      "customized": false,
+      "customized": true,
       "exports": [
         "RadioGroup",
         "RadioGroupItem"
       ],
       "api": {},
+      "changes": [
+        {
+          "version": "2026-12-31",
+          "note": "Ours now: an unselected circle has a darker outline, 3:1 or more on every surface."
+        }
+      ],
       "dependencies": {
         "npm": [],
         "shadcn": [],
@@ -14078,9 +14330,9 @@
       ],
       "install": {
         "names": [
-          "radio-group"
+          "@personal-ui/radio-group"
         ],
-        "command": "npx shadcn@4.24.1 add radio-group",
+        "command": "npx shadcn@4.24.1 add @personal-ui/radio-group",
         "url": ""
       }
     },
@@ -14672,7 +14924,6 @@
       "dependencies": {
         "npm": [],
         "shadcn": [
-          "input",
           "separator",
           "sheet",
           "skeleton",
@@ -14681,6 +14932,7 @@
         "requires": [],
         "ships": [
           "src/components/ui/button.tsx",
+          "src/components/ui/input.tsx",
           "src/hooks/use-mobile.ts"
         ]
       },
@@ -14696,6 +14948,11 @@
           "lines": 67
         },
         {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:ui",
+          "lines": 20
+        },
+        {
           "path": "src/hooks/use-mobile.ts",
           "type": "registry:hook",
           "lines": 19
@@ -14705,9 +14962,10 @@
         "names": [
           "sidebar",
           "@personal-ui/button",
+          "@personal-ui/input",
           "@personal-ui/use-mobile"
         ],
-        "command": "npx shadcn@4.24.1 add sidebar @personal-ui/button @personal-ui/use-mobile",
+        "command": "npx shadcn@4.24.1 add sidebar @personal-ui/button @personal-ui/input @personal-ui/use-mobile",
         "url": ""
       }
     },
@@ -14940,9 +15198,9 @@
       ],
       "status": "approved",
       "version": "base-nova",
-      "source": "shadcn/ui",
+      "source": "shadcn/ui (customized)",
       "license": "MIT",
-      "customized": false,
+      "customized": true,
       "exports": [
         "Switch"
       ],
@@ -14974,6 +15232,12 @@
           }
         ]
       },
+      "changes": [
+        {
+          "version": "2026-12-31",
+          "note": "Ours now: a switch that is off has a darker track, 3:1 or more on every surface."
+        }
+      ],
       "dependencies": {
         "npm": [],
         "shadcn": [],
@@ -14989,9 +15253,9 @@
       ],
       "install": {
         "names": [
-          "switch"
+          "@personal-ui/switch"
         ],
-        "command": "npx shadcn@4.24.1 add switch",
+        "command": "npx shadcn@4.24.1 add @personal-ui/switch",
         "url": ""
       }
     },
@@ -15181,13 +15445,19 @@
       ],
       "status": "approved",
       "version": "base-nova",
-      "source": "shadcn/ui",
+      "source": "shadcn/ui (customized)",
       "license": "MIT",
-      "customized": false,
+      "customized": true,
       "exports": [
         "Textarea"
       ],
       "api": {},
+      "changes": [
+        {
+          "version": "2026-12-31",
+          "note": "Ours now: text is 14px at every window width; it was 16px below 768px. A text size of your own in `className` now applies at every width too; before, 14px won from 768px up."
+        }
+      ],
       "dependencies": {
         "npm": [],
         "shadcn": [],
@@ -15203,9 +15473,9 @@
       ],
       "install": {
         "names": [
-          "textarea"
+          "@personal-ui/textarea"
         ],
-        "command": "npx shadcn@4.24.1 add textarea",
+        "command": "npx shadcn@4.24.1 add @personal-ui/textarea",
         "url": ""
       }
     },
@@ -15246,9 +15516,9 @@
       ],
       "status": "approved",
       "version": "base-nova",
-      "source": "shadcn/ui",
+      "source": "shadcn/ui (customized)",
       "license": "MIT",
-      "customized": false,
+      "customized": true,
       "exports": [
         "Toggle",
         "toggleVariants"
@@ -15269,6 +15539,12 @@
           }
         ]
       },
+      "changes": [
+        {
+          "version": "2026-12-31",
+          "note": "Ours now: the selected one has the accent tint and an accent outline; before, it looked as under the pointer. `toggle-group`, filter chips and segmented controls get it too. Remove an app's own tick or colours for the selected one."
+        }
+      ],
       "dependencies": {
         "npm": [],
         "shadcn": [],
@@ -15284,9 +15560,9 @@
       ],
       "install": {
         "names": [
-          "toggle"
+          "@personal-ui/toggle"
         ],
-        "command": "npx shadcn@4.24.1 add toggle",
+        "command": "npx shadcn@4.24.1 add @personal-ui/toggle",
         "url": ""
       }
     },
@@ -15372,24 +15648,30 @@
       },
       "dependencies": {
         "npm": [],
-        "shadcn": [
-          "toggle"
-        ],
+        "shadcn": [],
         "requires": [],
-        "ships": []
+        "ships": [
+          "src/components/ui/toggle.tsx"
+        ]
       },
       "files": [
         {
           "path": "src/components/ui/toggle-group.tsx",
           "type": "registry:ui",
           "lines": 88
+        },
+        {
+          "path": "src/components/ui/toggle.tsx",
+          "type": "registry:ui",
+          "lines": 43
         }
       ],
       "install": {
         "names": [
-          "toggle-group"
+          "toggle-group",
+          "@personal-ui/toggle"
         ],
-        "command": "npx shadcn@4.24.1 add toggle-group",
+        "command": "npx shadcn@4.24.1 add toggle-group @personal-ui/toggle",
         "url": ""
       }
     },

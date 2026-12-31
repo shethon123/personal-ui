@@ -57,17 +57,20 @@ fixes that a refresh would silently undo (what and why: `licenses/THIRD_PARTY.md
 
 | File | Our change | What apps get |
 |---|---|---|
-| `button.tsx` | no hover or press styles while disabled; a focusable disabled button looks disabled | our file, from `@personal-ui/button` |
-| `checkbox.tsx` | a dash on a filled box while indeterminate | our file, from `@personal-ui/checkbox` |
+| `button.tsx` | no hover or press styles while disabled; a focusable disabled button looks disabled; readable text on hover; a pressed `secondary` button looks selected; the solid focus outline of `outline` in dark | our file, from `@personal-ui/button` |
+| `checkbox.tsx`, `radio-group.tsx`, `switch.tsx` | outline, or track, that can be seen while off; a dash on a filled box while indeterminate | our file, from `@personal-ui/<name>` |
+| `toggle.tsx` | the selected one looks selected, unlike hover (`toggle-group` uses it too) | our file, from `@personal-ui/toggle` |
+| `input.tsx`, `textarea.tsx` | 14px text at every width | our file, from `@personal-ui/<name>` |
 | `slider.tsx`, `command.tsx` | accessible name on the thumb; heading inside the dialog, list capped by the window height | our file, from `@personal-ui/<name>` |
 | `tabs.tsx`, `scroll-area.tsx` | contrast of inactive tabs; an unused import | our file, from `@personal-ui/<name>` |
 | `sonner.tsx` | our theme provider instead of next-themes | our file, from `@personal-ui/app-providers` |
 | `src/hooks/use-mobile.ts` | right from the first render | our file, from `@personal-ui/use-mobile` |
 
 Each file of ours, our own hooks included, is delivered by exactly one registry item, its owner; whatever uses the file depends on
-that item. When you change another shadcn file or add a hook, give it an owner in `scripts/build-registry.ts`. The `use-mobile`
-and `button` items depend on shadcn's own file of the same name, because other shadcn items (`sidebar`, `dialog`, `input-group`
-and more) bring that one to the same path, and the item that comes last in dependency order wins. Say what an app must know in
+that item. When you change another shadcn file or add a hook, give it an owner in `scripts/build-registry.ts`. The `use-mobile`,
+`button`, `input`, `textarea` and `toggle` items depend on shadcn's own file of the same name, because other shadcn items (`sidebar`,
+`dialog`, `input-group`, `toggle-group` and more) bring that one to the same path, and the item that comes last in dependency order
+wins (`ALSO_FROM_SHADCN` in `scripts/build-registry.ts`). Say what an app must know in
 `changes` (`meta.json` of an item; the entry in `primitives.json`, with the date as `version`).
 
 The props that `ui info` lists for a primitive are those its file declares, its variants among them, and the library's props that

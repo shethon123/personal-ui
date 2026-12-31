@@ -10,7 +10,7 @@ done. Work until the package is finished and its checks pass.
 
 - Read your steps and the decisions in `PLAN.md`, `APP_SPEC.md`, the files the brief names and what they lead you to. Do not
   survey the repository, and do not search the catalog for what the plan already chose; `node scripts/ui.mjs info <id>`
-  gives an item's props, so leave its source closed.
+  gives an item's props, so leave its source closed. If your steps have a screen, also read `docs/design-guide.md`.
 - Change only files your package owns. If you need a change in a shared file, or an interface does not work, stop and
   return `BLOCKED` with the change you propose.
 - Never edit the catalog folder, commit, push, or edit `PLAN.md` or `APP_SPEC.md`.

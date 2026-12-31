@@ -178,7 +178,7 @@ export const composites = [
     controls: [{ name: "title", kind: "text" }],
     base: { title: "Visits" },
     states: { loading: { loading: true }, empty: { data: [] } },
-    render: (p) => <ChartAreaInteractive title={p.title} loading={p.loading} data={p.data ?? DAYS} series={[{ key: "visits", label: "Visits" }, { key: "signups", label: "Signups", color: "var(--chart-2)" }]} />,
+    render: (p) => <ChartAreaInteractive title={p.title} loading={p.loading} data={p.data ?? DAYS} series={p.series ?? [{ key: "visits", label: "Visits" }, { key: "signups", label: "Signups" }]} />,
   }),
   story("site-header", {
     controls: [{ name: "title", kind: "text" }],

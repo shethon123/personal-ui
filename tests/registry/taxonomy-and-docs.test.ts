@@ -35,7 +35,7 @@ describe("category taxonomy", () => {
 })
 
 describe("agent documentation", () => {
-  const docs = ["AGENTS.md", "CLAUDE.md", "docs/ai-integration.md", "docs/contributing.md", "docs/design/patterns.md", "starters/electron/docs/agent-workflow.md"]
+  const docs = ["AGENTS.md", "CLAUDE.md", "docs/ai-integration.md", "docs/contributing.md", "docs/design/patterns.md", "starters/electron/docs/agent-workflow.md", "starters/electron/docs/design-guide.md"]
 
   it("exists", () => {
     for (const d of docs) expect(fs.existsSync(d), d).toBe(true)
@@ -61,6 +61,15 @@ describe("agent documentation", () => {
     const used = new Set([...guide.matchAll(/(?:ui\.mjs|ui --) (search|info|install|categories|report|manifest|patterns)\b/g)].map((m) => m[1]))
     expect(used.size).toBeGreaterThan(0)
     for (const c of used) expect(help, c).toContain(c)
+  })
+
+  it("gives apps the same type scale as the catalog's Typography page, and sends every agent to the guide", () => {
+    const guide = fs.readFileSync("starters/electron/docs/design-guide.md", "utf8")
+    const scale = [...fs.readFileSync("src/catalog/app/FoundationsPage.tsx", "utf8").matchAll(/\{ role: "([^"]+)", classes: "([^"]+)"/g)]
+    expect(scale.length).toBeGreaterThan(5)
+    for (const [, role, classes] of scale) expect(guide, role).toContain(`\`${classes}\``)
+    const readers = ["AGENTS.md", "docs/ai-integration.md", "docs/design/patterns.md", ...["AGENTS.md", ".claude/skills/app-plan/SKILL.md", ".claude/agents/app-implementer.md"].map((f) => `starters/electron/${f}`)]
+    for (const file of readers) expect(fs.readFileSync(file, "utf8"), file).toContain("docs/design-guide.md")
   })
 
   it("tells agents not to change the catalog unasked and to report catalog candidates", () => {

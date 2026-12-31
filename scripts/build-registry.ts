@@ -40,14 +40,25 @@ const OWNERS: Record<string, string> = {
   "src/components/ui/button.tsx": "button",
   "src/components/ui/checkbox.tsx": "checkbox",
   "src/components/ui/command.tsx": "command",
+  "src/components/ui/input.tsx": "input",
+  "src/components/ui/radio-group.tsx": "radio-group",
   "src/components/ui/scroll-area.tsx": "scroll-area",
   "src/components/ui/slider.tsx": "slider",
   "src/components/ui/sonner.tsx": PROVIDERS_ITEM, // It needs our theme provider.
+  "src/components/ui/switch.tsx": "switch",
   "src/components/ui/tabs.tsx": "tabs",
+  "src/components/ui/textarea.tsx": "textarea",
+  "src/components/ui/toggle.tsx": "toggle",
   "src/hooks/use-element-width.ts": "use-element-width",
   "src/hooks/use-mobile.ts": "use-mobile",
   "src/hooks/use-modal-guard.ts": "use-modal-guard",
 }
+/**
+ * Those that shadcn's own items bring to the same path: its sidebar brings use-mobile and input, input-group brings input and
+ * textarea, toggle-group brings toggle, and many bring button. The last one written stays, so ours depends on shadcn's, which
+ * puts it last.
+ */
+const ALSO_FROM_SHADCN = new Set(["button", "input", "textarea", "toggle", "use-mobile"])
 /** Packages every shadcn project already has, so items need not declare them. */
 const TEMPLATE_PACKAGES = new Set(["react", "react-dom", "lucide-react", "class-variance-authority", "clsx", "tailwind-merge", "@base-ui/react"])
 const STATUSES = ["experimental", "approved", "deprecated"]
@@ -586,9 +597,7 @@ for (const [file, a] of shared) {
     title: name,
     description: hook ? "A hook that items of this registry share." : primitiveMeta[name]?.purpose,
     dependencies: npmList(a),
-    // shadcn's sidebar brings shadcn's use-mobile to the same path, and many of its primitives bring its button. The last one
-    // written stays, so ours depends on shadcn's, which puts it last.
-    registryDependencies: [...(name === "use-mobile" || name === "button" ? [name] : []), ...[...a.shadcn].sort(), ...ownersOf(a.ships)],
+    registryDependencies: [...(ALSO_FROM_SHADCN.has(name) ? [name] : []), ...[...a.shadcn].sort(), ...ownersOf(a.ships)],
     files: [fileEntry(file, sharedType(file))],
     meta: { kind: hook ? "hook" : "primitive" },
   })

@@ -121,7 +121,7 @@ export function CatalogApp() {
             <Button variant="outline" size="sm" className="w-56 justify-start gap-2 font-normal text-muted-foreground" onClick={() => setPaletteOpen(true)}>
               <SearchIcon />
               <span>Search</span>
-              <kbd className="ml-auto rounded border bg-muted px-1.5 font-mono text-[10px]">Ctrl K</kbd>
+              <kbd className="ml-auto rounded border bg-muted px-1.5 font-mono text-xs">Ctrl K</kbd>
             </Button>
             <Button variant="outline" size="sm" onClick={() => setCollectionOpen(true)}>
               <ShoppingBasketIcon /> Collection

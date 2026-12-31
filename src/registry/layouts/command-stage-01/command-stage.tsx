@@ -284,7 +284,7 @@ export function CommandStage({
     <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
       {footer ? (
         <DropdownMenuTrigger render={<Button variant="outline" size="sm" className="shrink-0" />}>
-          Actions <kbd className="rounded border bg-muted px-1.5 font-mono text-[10px]">{shortcutLabel(actionsShortcut)}</kbd>
+          Actions <kbd className="rounded border bg-muted px-1.5 font-mono text-xs">{shortcutLabel(actionsShortcut)}</kbd>
         </DropdownMenuTrigger>
       ) : (
         <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className={cn("shrink-0", !search && "absolute top-1.5 right-2 z-10 bg-card")} />} aria-label="Actions" title={`Actions (${shortcutLabel(actionsShortcut)})`}>

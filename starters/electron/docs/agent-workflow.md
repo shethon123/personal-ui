@@ -27,7 +27,7 @@ Add `--stats` to any command to print a rough token estimate (characters / 4; an
 Components come from searching; a layout comes from the work. `node scripts/ui.mjs patterns` (about 260 tokens) lists starting
 points for whole screens. `patterns <id>` separates the behavior to keep (focus, saving, errors) from what is free
 (navigation, arrangement, sizes). Mix them, change them, or design a custom layout from catalog components: the owner's apps
-share a design language, not a floor plan.
+share a design language, not a floor plan. How to compose the screen, whichever layout it has: `design-guide.md` beside this file.
 
 ## Searching well
 
@@ -56,7 +56,9 @@ Open it (`pnpm run web`, or the real app for native features) and check in propo
 | A screen or a flow | also what stands out first and whether that is the main action or fact, alignment, resizing the window, scrolling, and the main task from start to finish, with the mouse and with the keyboard alone |
 
 `pnpm run review` measures part of this (contrast, cut-off text, keyboard) for the screens listed in the app's
-`screens.json`; it does not judge whether the screen serves the task. Whatever you could not check goes under "Not
+`screens.json`; it does not judge whether the screen serves the task. It measures the contrast of text at rest, not of the lines
+and fills that show a control or its state, nor of hover: catalog components are tested for those, your own parts are for you to
+look at. Whatever you could not check goes under "Not
 checked" in the report. Never report a check as passed that you did not run.
 
 ### How much to look

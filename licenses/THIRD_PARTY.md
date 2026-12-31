@@ -38,6 +38,13 @@ Modifications applied to every generated file:
   also when `focusableWhenDisabled` or a toolbar or trigger that renders it keeps it focusable; `data-disabled:opacity-50` dims
   that kind too. Upstream styles only `disabled:`.
 - `checkbox.tsx` (2026-12-29): `indeterminate` has the checked fill and a minus icon. Upstream shows a tick without fill.
+- `button.tsx` (2026-12-31): hover darkens the fill of the default button instead of fading it, and darkens the text of the
+  destructive one (upstream: 3.5:1 and 4.35:1 with our colours, below 4.5:1); a `secondary` button with `aria-pressed` has the accent
+  tint and outline; `outline` keeps its focus outline in dark, where upstream's `dark:border-input` hides it.
+- `checkbox.tsx`, `radio-group.tsx`, `switch.tsx` (2026-12-31): the outline, or the track, while off is `muted-foreground` at 80%
+  (upstream: `input`, 1.1 to 1.6:1 with our colours; 3:1 is needed). Measured in `tests/browser/contrast.test.ts`.
+- `toggle.tsx` (2026-12-31): the pressed one has the accent tint and an inset accent outline (upstream: the hover colour).
+- `input.tsx`, `textarea.tsx` (2026-12-31): `text-sm` at every width (upstream: `text-base md:text-sm`, against zoom on phones).
 - `command.tsx` (2026-12-29): `CommandList` is capped by the window height too (`min(--spacing(72), 66dvh - 4rem)`), so that a
   `CommandDialog` fits a 480px window.
 - `command.tsx` (2026-12-23): `CommandDialog` renders its `DialogHeader` (title and description) inside `DialogContent`.

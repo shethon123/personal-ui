@@ -70,6 +70,10 @@
     },
     "changes": [
       {
+        "version": "2026-12-31",
+        "note": "Hovering no longer makes the text of the main and destructive buttons too faint; a `secondary` button with `aria-pressed` is outlined in the accent, so it looks selected; dark `outline` buttons keep a solid focus outline."
+      },
+      {
         "version": "2026-12-29",
         "note": "Ours now: a disabled button, also a focusable one, is dimmed and has no hover or press styles. Install over shadcn's button.tsx; re-apply your own edits to it."
       }
@@ -127,6 +131,10 @@
       }
     },
     "changes": [
+      {
+        "version": "2026-12-31",
+        "note": "An unticked box has a darker outline, 3:1 or more on every surface. Remove an app's own outline fix."
+      },
       {
         "version": "2026-12-29",
         "note": "Ours now: `indeterminate` shows a filled box with a dash instead of a bare tick. Remove an app's own dash overlay."
@@ -272,6 +280,13 @@
       "default",
       "disabled",
       "invalid"
+    ],
+    "customized": true,
+    "changes": [
+      {
+        "version": "2026-12-31",
+        "note": "Ours now: text is 14px at every window width; it was 16px below 768px. A text size of your own in `className` now applies at every width too; before, 14px won from 768px up."
+      }
     ]
   },
   "label": {
@@ -321,6 +336,13 @@
       "disabled",
       "invalid",
       "selected"
+    ],
+    "customized": true,
+    "changes": [
+      {
+        "version": "2026-12-31",
+        "note": "Ours now: an unselected circle has a darker outline, 3:1 or more on every surface."
+      }
     ]
   },
   "resizable": {
@@ -452,13 +474,20 @@
       "disabled",
       "selected"
     ],
+    "customized": true,
     "props": {
       "Switch": {
         "checked": "Controlled state.",
         "defaultChecked": "Uncontrolled start.",
         "onCheckedChange": "Called with the new boolean."
       }
-    }
+    },
+    "changes": [
+      {
+        "version": "2026-12-31",
+        "note": "Ours now: a switch that is off has a darker track, 3:1 or more on every surface."
+      }
+    ]
   },
   "table": {
     "category": "data-display",
@@ -497,6 +526,13 @@
       "default",
       "disabled",
       "invalid"
+    ],
+    "customized": true,
+    "changes": [
+      {
+        "version": "2026-12-31",
+        "note": "Ours now: text is 14px at every window width; it was 16px below 768px. A text size of your own in `className` now applies at every width too; before, 14px won from 768px up."
+      }
     ]
   },
   "toggle-group": {
@@ -523,6 +559,13 @@
       "default",
       "disabled",
       "selected"
+    ],
+    "customized": true,
+    "changes": [
+      {
+        "version": "2026-12-31",
+        "note": "Ours now: the selected one has the accent tint and an accent outline; before, it looked as under the pointer. `toggle-group`, filter chips and segmented controls get it too. Remove an app's own tick or colours for the selected one."
+      }
     ]
   },
   "tooltip": {

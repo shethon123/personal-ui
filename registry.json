@@ -219,13 +219,53 @@
       "registryDependencies": [
         "dialog",
         "input-group",
-        "@personal-ui/button"
+        "@personal-ui/button",
+        "@personal-ui/input",
+        "@personal-ui/textarea"
       ],
       "files": [
         {
           "path": "src/components/ui/command.tsx",
           "type": "registry:ui",
           "target": "src/components/ui/command.tsx"
+        }
+      ],
+      "meta": {
+        "kind": "primitive"
+      }
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "input",
+      "description": "Single-line text input.",
+      "dependencies": [],
+      "registryDependencies": [
+        "input"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:ui",
+          "target": "src/components/ui/input.tsx"
+        }
+      ],
+      "meta": {
+        "kind": "primitive"
+      }
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "radio-group",
+      "description": "Choose exactly one of a few options.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/radio-group.tsx",
+          "type": "registry:ui",
+          "target": "src/components/ui/radio-group.tsx"
         }
       ],
       "meta": {
@@ -269,6 +309,24 @@
       }
     },
     {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "switch",
+      "description": "On/off setting that applies immediately.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/switch.tsx",
+          "type": "registry:ui",
+          "target": "src/components/ui/switch.tsx"
+        }
+      ],
+      "meta": {
+        "kind": "primitive"
+      }
+    },
+    {
       "name": "tabs",
       "type": "registry:ui",
       "title": "tabs",
@@ -280,6 +338,46 @@
           "path": "src/components/ui/tabs.tsx",
           "type": "registry:ui",
           "target": "src/components/ui/tabs.tsx"
+        }
+      ],
+      "meta": {
+        "kind": "primitive"
+      }
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "textarea",
+      "description": "Multi-line text input.",
+      "dependencies": [],
+      "registryDependencies": [
+        "textarea"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/textarea.tsx",
+          "type": "registry:ui",
+          "target": "src/components/ui/textarea.tsx"
+        }
+      ],
+      "meta": {
+        "kind": "primitive"
+      }
+    },
+    {
+      "name": "toggle",
+      "type": "registry:ui",
+      "title": "toggle",
+      "description": "Two-state button.",
+      "dependencies": [],
+      "registryDependencies": [
+        "toggle"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/toggle.tsx",
+          "type": "registry:ui",
+          "target": "src/components/ui/toggle.tsx"
         }
       ],
       "meta": {
@@ -357,6 +455,7 @@
         "sidebar",
         "@personal-ui/calm-theme",
         "@personal-ui/button",
+        "@personal-ui/input",
         "@personal-ui/use-element-width",
         "@personal-ui/use-mobile",
         "@personal-ui/use-modal-guard"
@@ -413,7 +512,7 @@
       ],
       "meta": {
         "status": "approved",
-        "version": "1.1.0",
+        "version": "1.1.1",
         "platforms": [
           "web",
           "electron"
@@ -435,7 +534,9 @@
         "dialog",
         "@personal-ui/calm-theme",
         "@personal-ui/button",
-        "@personal-ui/command"
+        "@personal-ui/command",
+        "@personal-ui/input",
+        "@personal-ui/textarea"
       ],
       "files": [
         {
@@ -507,11 +608,11 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "input",
         "table",
         "@personal-ui/calm-theme",
         "@personal-ui/button",
         "@personal-ui/checkbox",
+        "@personal-ui/input",
         "@personal-ui/empty-state"
       ],
       "files": [
@@ -555,6 +656,7 @@
         "skeleton",
         "toggle-group",
         "@personal-ui/calm-theme",
+        "@personal-ui/toggle",
         "@personal-ui/use-mobile"
       ],
       "files": [
@@ -576,7 +678,7 @@
       ],
       "meta": {
         "status": "approved",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "platforms": [
           "web",
           "electron"
@@ -671,6 +773,8 @@
         "@personal-ui/calm-theme",
         "@personal-ui/button",
         "@personal-ui/command",
+        "@personal-ui/input",
+        "@personal-ui/textarea",
         "@personal-ui/use-modal-guard"
       ],
       "files": [
@@ -713,6 +817,8 @@
         "@personal-ui/calm-theme",
         "@personal-ui/button",
         "@personal-ui/command",
+        "@personal-ui/input",
+        "@personal-ui/textarea",
         "@personal-ui/use-element-width",
         "@personal-ui/use-modal-guard"
       ],
@@ -740,7 +846,7 @@
       ],
       "meta": {
         "status": "approved",
-        "version": "1.1.1",
+        "version": "1.1.2",
         "platforms": [
           "web",
           "electron"
@@ -835,7 +941,9 @@
         "popover",
         "@personal-ui/calm-theme",
         "@personal-ui/button",
-        "@personal-ui/command"
+        "@personal-ui/command",
+        "@personal-ui/input",
+        "@personal-ui/textarea"
       ],
       "files": [
         {
@@ -873,6 +981,7 @@
         "sidebar",
         "@personal-ui/calm-theme",
         "@personal-ui/button",
+        "@personal-ui/input",
         "@personal-ui/use-mobile",
         "@personal-ui/chart-area-interactive",
         "@personal-ui/data-table",
@@ -997,7 +1106,7 @@
       ],
       "meta": {
         "status": "approved",
-        "version": "1.2.0",
+        "version": "1.3.0",
         "platforms": [
           "web",
           "electron"
@@ -1058,8 +1167,8 @@
       "dependencies": [],
       "registryDependencies": [
         "field",
-        "input",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/input"
       ],
       "files": [
         {
@@ -1231,10 +1340,10 @@
       "dependencies": [],
       "registryDependencies": [
         "field",
-        "input",
         "table",
         "@personal-ui/calm-theme",
-        "@personal-ui/button"
+        "@personal-ui/button",
+        "@personal-ui/input"
       ],
       "files": [
         {
@@ -1419,7 +1528,10 @@
         "select",
         "toggle-group",
         "@personal-ui/calm-theme",
-        "@personal-ui/button"
+        "@personal-ui/button",
+        "@personal-ui/input",
+        "@personal-ui/textarea",
+        "@personal-ui/toggle"
       ],
       "files": [
         {
@@ -1632,9 +1744,9 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "input",
         "@personal-ui/calm-theme",
-        "@personal-ui/button"
+        "@personal-ui/button",
+        "@personal-ui/input"
       ],
       "files": [
         {
@@ -1650,7 +1762,7 @@
       ],
       "meta": {
         "status": "approved",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "platforms": [
           "web",
           "electron"
@@ -1707,6 +1819,7 @@
         "toggle-group",
         "@personal-ui/calm-theme",
         "@personal-ui/button",
+        "@personal-ui/toggle",
         "@personal-ui/desktop-adapter",
         "@personal-ui/empty-state"
       ],
@@ -1933,6 +2046,7 @@
         "sidebar",
         "@personal-ui/calm-theme",
         "@personal-ui/button",
+        "@personal-ui/input",
         "@personal-ui/use-mobile"
       ],
       "files": [
@@ -1977,6 +2091,7 @@
         "sidebar",
         "@personal-ui/calm-theme",
         "@personal-ui/button",
+        "@personal-ui/input",
         "@personal-ui/use-mobile",
         "@personal-ui/menu-actions"
       ],
@@ -2018,6 +2133,7 @@
         "sidebar",
         "@personal-ui/calm-theme",
         "@personal-ui/button",
+        "@personal-ui/input",
         "@personal-ui/use-mobile",
         "@personal-ui/menu-actions"
       ],
@@ -2054,9 +2170,9 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "input",
         "@personal-ui/calm-theme",
-        "@personal-ui/button"
+        "@personal-ui/button",
+        "@personal-ui/input"
       ],
       "files": [
         {
@@ -2127,12 +2243,12 @@
       "dependencies": [],
       "registryDependencies": [
         "field",
-        "input",
         "select",
-        "switch",
         "@personal-ui/calm-theme",
         "@personal-ui/button",
-        "@personal-ui/slider"
+        "@personal-ui/input",
+        "@personal-ui/slider",
+        "@personal-ui/switch"
       ],
       "files": [
         {
@@ -2167,9 +2283,9 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "input",
         "@personal-ui/calm-theme",
-        "@personal-ui/button"
+        "@personal-ui/button",
+        "@personal-ui/input"
       ],
       "files": [
         {
@@ -2185,7 +2301,7 @@
       ],
       "meta": {
         "status": "approved",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "platforms": [
           "web",
           "electron"
@@ -2280,7 +2396,8 @@
       "dependencies": [],
       "registryDependencies": [
         "toggle-group",
-        "@personal-ui/calm-theme"
+        "@personal-ui/calm-theme",
+        "@personal-ui/toggle"
       ],
       "files": [
         {
@@ -2355,6 +2472,7 @@
         "sidebar",
         "@personal-ui/calm-theme",
         "@personal-ui/button",
+        "@personal-ui/input",
         "@personal-ui/use-mobile",
         "@personal-ui/nav-collapsible",
         "@personal-ui/nav-documents",
@@ -2407,6 +2525,7 @@
         "sidebar",
         "@personal-ui/calm-theme",
         "@personal-ui/button",
+        "@personal-ui/input",
         "@personal-ui/use-mobile"
       ],
       "files": [
@@ -2461,6 +2580,7 @@
         "sidebar",
         "@personal-ui/calm-theme",
         "@personal-ui/button",
+        "@personal-ui/input",
         "@personal-ui/use-mobile"
       ],
       "files": [
@@ -2788,6 +2908,7 @@
         "sidebar",
         "@personal-ui/calm-theme",
         "@personal-ui/button",
+        "@personal-ui/input",
         "@personal-ui/use-mobile"
       ],
       "files": [

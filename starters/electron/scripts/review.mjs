@@ -411,6 +411,7 @@ ${list("look")}
 ## Not checked
 
 - How clear, useful or pleasant the screens are: that is the usability review.
+- The contrast of lines and fills that show a control or its state (3:1), and of text while the pointer is on it.
 - Native windows, menus and files, and real data: the e2e tests.
 ${skipped.join("\n")}
 

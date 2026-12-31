@@ -100,7 +100,8 @@ Comfortable is the default.
 
 **Layout**
 - These rules, the tokens and the components are what apps share. The arrangement of a screen is not: see
-  `docs/design/patterns.md` for the starting points and for what each app decides itself.
+  `docs/design/patterns.md` for the starting points and for what each app decides itself, and
+  `starters/electron/docs/design-guide.md` for how to compose a screen.
 
 ## 6. Component contract
 
@@ -116,11 +117,11 @@ radius, focus ring, states and internals are the component's own.
 
 New registry items are `experimental` and stay so until they have been used in a real app; only the owner promotes an item to
 `approved`. Each item's status is in its `meta.json` and shown by `npm run ui -- search`, `info` and the catalog. shadcn/ui primitives count as `approved` (they are
-upstream code) and are catalogued in `src/registry/primitives.json`.
+upstream code; those we changed are listed in `docs/contributing.md`, "shadcn files") and are catalogued in `src/registry/primitives.json`.
 
 | Level | What | Where |
 |---|---|---|
-| Primitive | every file in `src/components/ui` (shadcn/ui, upstream code) | `src/components/ui`, metadata in `src/registry/primitives.json` |
+| Primitive | every file in `src/components/ui` (shadcn/ui, some with our changes) | `src/components/ui`, metadata in `src/registry/primitives.json` |
 | Composite | independently reusable components built from primitives | `src/registry/components/<id>` |
 | Layout | structural shells and panes (`workspace-split-01`, `master-detail-01`, `app-frame-01`, `workspace-frame-01`, `command-stage-01`) | `src/registry/layouts/<id>` |
 | Template | complete example apps (`dashboard-01`, `sidebar-07` adapted from shadcn; `data-view-01`, `feedback-01`, `forms-01`, `desktop-01` original) | `src/registry/blocks/<id>`; previews are hash routes in `src/catalog/routes.ts` |

@@ -23,10 +23,10 @@ dialogs) with the owner's other apps. It does not share their layout: it should 
 - Navigation, arrangement, sizes and what stands out are yours to choose. No sidebar, dashboard or cards out of habit.
 - Usability comes before following a pattern. When none suits, design a custom layout from catalog components; that is not
   a deviation.
-- Make the main action or fact stand out: one primary button per view. Give the frequent task the fewest steps, and put what
-  is rarely needed one step away, under a clear label. Use familiar controls and answer every action at once.
-- Let the work set the density and the sizes. Group with space and headings first; a card, border, badge or box inside a box
-  needs a reason. Named actions are comfortable at a component's default size; `sm` suits dense strips and items built with it.
+- **Before you design or restyle a screen, read `docs/design-guide.md`:** what stands out, primary to tertiary actions, grouping,
+  widths, text, numbers, labels, pictures, empty states, density. Its values are defaults; depart from one with a reason.
+- In short: one thing stands out first, with one primary button per view, because the rest is quieter. More space between
+  groups than inside them, and a box needs a reason. Widths follow the content. Use familiar controls and answer every action at once.
 
 ## Acting on the user's data
 

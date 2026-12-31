@@ -28,7 +28,8 @@ focus, states, dialogs). They do not share a layout: each keeps its own identity
   and what stands out are free. Do not add a sidebar, dashboard or cards because other apps have them.
 - UX patterns (`npm run ui -- patterns`) are starting points for whole screens, not templates: adapt, combine, extend or
   leave them out. Usability comes before following one. When none suits, design a custom layout from catalog components.
-- What makes a screen usable, and how to add a pattern: `docs/design/patterns.md`.
+- How to compose a clear screen (what stands out, grouping, widths, text, numbers): `starters/electron/docs/design-guide.md`.
+  How to add a pattern: `docs/design/patterns.md`.
 
 ## Component-first
 
@@ -78,7 +79,7 @@ its parts. Add no wrapper, abstraction, option or dependency the task does not n
 | Write UI behavior (keyboard, states, dialogs, responsive) | `docs/design/system.md`, sections 3 to 6 |
 | Touch tokens or colours | `docs/design/system.md`, sections 1 and 2 |
 | Change the registry build, the catalog app or the CLI | `docs/design/system.md`, sections 8 and 10 |
-| Design a whole screen or a pattern | `docs/design/patterns.md` |
+| Design a whole screen or a pattern | `starters/electron/docs/design-guide.md`, then `docs/design/patterns.md` |
 
 ## Styling rules
 
