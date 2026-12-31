@@ -7,8 +7,11 @@ import { flushSync } from "react-dom"
 import { createRoot } from "react-dom/client"
 
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { AudioPlayer } from "@/registry/components/audio-player/audio-player"
 import { DataTable, type DataTableColumn } from "@/registry/components/data-table/data-table"
+import { SectionCards } from "@/registry/components/section-cards/section-cards"
+import { SettingsSection } from "@/registry/components/settings-section/settings-section"
 import { SortableHeader } from "@/registry/components/sortable-header/sortable-header"
 import { StatusBar } from "@/registry/components/status-bar/status-bar"
 import { StatusIndicator } from "@/registry/components/status-indicator/status-indicator"
@@ -51,6 +54,14 @@ const COMPONENTS = {
   /** A right-aligned column in the first place, with one that can move under it. */
   rightFirst: () => (
     <DataTable data={[{ id: 1, name: "A name that takes a good part of the width", amount: "7.50" }]} columns={[{ ...RIGHT[0], align: "right", width: "w-40" }, { ...NAME, priority: 1 }]} />
+  ),
+  settings: () => (
+    <SettingsSection title="Synchronisation and backups" description="Choose what is kept on this computer, and how often it is copied to the other one." footer={<Button>Save changes</Button>}>
+      <Input aria-label="Folder" defaultValue="/home/ada/Documents/Backups" />
+    </SettingsSection>
+  ),
+  cards: ({ count = 4 }: { count?: number }) => (
+    <SectionCards metrics={Array.from({ length: count }, (_, i) => ({ id: `${i}`, label: "Active accounts", value: "45,678", delta: "+12.5%", trend: "up" as const, headline: "Strong user retention", detail: "Engagement exceeds targets" }))} />
   ),
   audio: AudioPlayer,
   statusBar: StatusBar,

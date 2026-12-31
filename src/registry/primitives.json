@@ -71,7 +71,7 @@
     "changes": [
       {
         "version": "2026-12-31",
-        "note": "Hovering no longer makes the text of the main and destructive buttons too faint; a `secondary` button with `aria-pressed` is outlined in the accent, so it looks selected; dark `outline` buttons keep a solid focus outline."
+        "note": "Hovering no longer makes the text of the main and destructive buttons too faint; a `secondary` button with `aria-pressed` is outlined in the accent, so it looks selected; dark `outline` buttons keep a solid focus outline. In light an `outline` button is white instead of the grey of the canvas, so it is flat on a panel and unlike hover and `secondary`."
       },
       {
         "version": "2026-12-29",
@@ -266,7 +266,14 @@
       "default",
       "disabled",
       "invalid"
-    ]
+    ],
+    "changes": [
+      {
+        "version": "2026-12-31",
+        "note": "Ours now: on the canvas in light a field is white now, as on a panel; it was the grey of the canvas. A `bg-card` of your own is no longer needed."
+      }
+    ],
+    "customized": true
   },
   "input": {
     "category": "inputs",
@@ -285,7 +292,7 @@
     "changes": [
       {
         "version": "2026-12-31",
-        "note": "Ours now: text is 14px at every window width; it was 16px below 768px. A text size of your own in `className` now applies at every width too; before, 14px won from 768px up."
+        "note": "Ours now: text is 14px at every window width; it was 16px below 768px. A text size of your own in `className` now applies at every width too; before, 14px won from 768px up. On the canvas in light a field is white now, as on a panel; it was the grey of the canvas. A `bg-card` of your own is no longer needed."
       }
     ]
   },
@@ -388,7 +395,14 @@
         "onValueChange": "Called with the new value.",
         "items": "Value and label pairs, so the trigger shows the label."
       }
-    }
+    },
+    "changes": [
+      {
+        "version": "2026-12-31",
+        "note": "Ours now: on the canvas in light a field is white now, as on a panel; it was the grey of the canvas. A `bg-card` of your own is no longer needed."
+      }
+    ],
+    "customized": true
   },
   "separator": {
     "category": "panels-containers",
@@ -513,7 +527,13 @@
       "disabled",
       "selected"
     ],
-    "customized": true
+    "customized": true,
+    "changes": [
+      {
+        "version": "2026-12-31",
+        "note": "In light the active tab is white instead of nearly the grey of the list behind it. In dark it keeps a solid focus outline."
+      }
+    ]
   },
   "textarea": {
     "category": "inputs",
@@ -531,7 +551,7 @@
     "changes": [
       {
         "version": "2026-12-31",
-        "note": "Ours now: text is 14px at every window width; it was 16px below 768px. A text size of your own in `className` now applies at every width too; before, 14px won from 768px up."
+        "note": "Ours now: text is 14px at every window width; it was 16px below 768px. A text size of your own in `className` now applies at every width too; before, 14px won from 768px up. On the canvas in light a field is white now, as on a panel; it was the grey of the canvas. A `bg-card` of your own is no longer needed."
       }
     ]
   },
@@ -564,7 +584,7 @@
     "changes": [
       {
         "version": "2026-12-31",
-        "note": "Ours now: the selected one has the accent tint and an accent outline; before, it looked as under the pointer. `toggle-group`, filter chips and segmented controls get it too. Remove an app's own tick or colours for the selected one."
+        "note": "Ours now: the selected one has the accent tint and an accent outline; before, it looked as under the pointer. `toggle-group`, filter chips and segmented controls get it too. Remove an app's own tick or colours for the selected one. An `outline` one has the fill of a panel: white in light, as fields are."
       }
     ]
   },

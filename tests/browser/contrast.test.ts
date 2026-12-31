@@ -10,6 +10,9 @@ import { launch } from "./browser.ts"
 /* eslint-disable @typescript-eslint/no-explicit-any -- playwright-core is borrowed without types */
 const STATE = 3
 const TEXT = 4.5
+/** Two neutral fills that people must tell apart, such as a button at rest and under the pointer. */
+const DISTINCT = 1.15
+const FIELDS = ["field-input", "field-textarea", "field-select", "field-group", "field-tags"]
 const SURFACES = ["canvas", "card", "muted"]
 /** Status colours and links are chosen to be text on these two; a muted area is a fill, not a place for such buttons. */
 const TEXT_SURFACES = ["canvas", "card"]
@@ -115,6 +118,43 @@ describe.each(["light", "dark"])("%s", (theme) => {
     await page.context().close()
   })
 
+  it("an outline button and the active tab stand on white, unlike hover, secondary and the rest of the tabs", async () => {
+    const page = await open(theme)
+    const found: Record<string, number> = {}
+    for (const surface of SURFACES) {
+      const id = `${surface}-text-outline`
+      await page.mouse.move(0, 0)
+      const rest = await look(page, id)
+      if (surface === "card" && theme === "light") expect(rest.fill, "not grey on a white panel").toEqual(rest.around)
+      found[`${id} and secondary`] = contrast(rest.fill, (await look(page, `${surface}-text-secondary`)).fill)
+      const tab = await look(page, `${surface}-tab-on`)
+      found[`${surface} active tab`] = contrast(tab.fill, tab.around)
+      await page.getByTestId(id).hover()
+      found[`${id} hover`] = contrast((await look(page, id)).fill, rest.fill)
+      await page.getByTestId(`${surface}-tab`).hover()
+      expect((await look(page, `${surface}-tab`)).fill, "a tab under the pointer does not look active").not.toEqual(tab.fill)
+    }
+    // Dark shows these with a lighter line as well, so a smaller step in the fill is enough there.
+    expect(tooFaint(found, theme === "light" ? DISTINCT : 1.03)).toEqual({})
+    await page.context().close()
+  })
+
+  it("every kind of field has the same fill, and stands out from the canvas", async () => {
+    const page = await open(theme)
+    for (const surface of SURFACES) {
+      const fills: Record<string, number[]> = {}
+      for (const part of FIELDS) {
+        const { fill, around } = await look(page, `${surface}-${part}`)
+        fills[part] = fill
+        if (surface === "canvas") expect(contrast(fill, around), `${part} on the canvas`).toBeGreaterThanOrEqual(1.08)
+      }
+      const first = fills[FIELDS[0]]
+      expect(fills, surface).toEqual(Object.fromEntries(FIELDS.map((part) => [part, first])))
+      if (theme === "light") expect((await look(page, `${surface}-toggle-outline`)).fill, `outline toggle on ${surface}`).toEqual(first)
+    }
+    await page.context().close()
+  })
+
   it("the text of every button is readable, also under the pointer", async () => {
     const page = await open(theme)
     const found: Record<string, number> = {}
@@ -137,7 +177,7 @@ describe.each(["light", "dark"])("%s", (theme) => {
     const page = await open(theme)
     const found: Record<string, number> = {}
     for (const surface of SURFACES) {
-      for (const part of ["checkbox", "radio-on", "switch", "toggle-outline", "toggle-outline-on", "text-outline"]) {
+      for (const part of ["checkbox", "radio-on", "switch", "toggle-outline", "toggle-outline-on", "text-outline", "tab-on", "field-input", "field-textarea", "field-select"]) {
         const id = `${surface}-${part}`
         const shadow = () => page.getByTestId(id).evaluate((el: Element) => getComputedStyle(el).boxShadow)
         const rest = await shadow()

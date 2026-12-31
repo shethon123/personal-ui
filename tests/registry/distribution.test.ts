@@ -61,7 +61,7 @@ describe("our own shared files", () => {
   it("are each delivered by one item, and no file by two", () => {
     const files = registry.items.flatMap((i) => (i.files ?? []).map((f) => f.path))
     expect(files.filter((f, n) => files.indexOf(f) !== n)).toEqual([])
-    expect(owners.map((i) => i.name)).toEqual(["button", "checkbox", "command", "input", "radio-group", "scroll-area", "slider", "switch", "tabs", "textarea", "toggle", "use-element-width", "use-mobile", "use-modal-guard"])
+    expect(owners.map((i) => i.name)).toEqual(["button", "checkbox", "command", "input", "input-group", "radio-group", "scroll-area", "select", "slider", "switch", "tabs", "textarea", "toggle", "use-element-width", "use-mobile", "use-modal-guard"])
     expect(items.get("app-providers")?.files?.map((f) => f.path)).toContain("src/components/ui/sonner.tsx")
     expect(files.filter((f) => f.startsWith("src/hooks/")).sort()).toEqual(fs.readdirSync("src/hooks").map((f) => `src/hooks/${f}`).sort())
   })
@@ -95,12 +95,17 @@ describe("our own shared files", () => {
 
   it("bring what they import, and never the theme: a primitive leaves the app's stylesheet alone", () => {
     for (const { name } of owners) expect([...closure(name)], name).not.toContain("calm-theme")
-    expect(items.get("command")?.registryDependencies).toEqual(expect.arrayContaining(["dialog", "input-group"]))
+    expect(items.get("command")?.registryDependencies).toEqual(expect.arrayContaining(["dialog", "@personal-ui/input-group"]))
     expect(items.get("command")?.dependencies?.some((d) => d.startsWith("cmdk@"))).toBe(true)
   })
 
   it("depend on shadcn's file of the same name where shadcn's own items bring it to the same path: so ours is written last", () => {
     for (const id of ["use-mobile", "button", "input", "textarea", "toggle"]) expect(items.get(id)?.registryDependencies, id).toEqual([id])
+  })
+
+  it("never ask for shadcn's input-group, nor for what brings it: it needs button, so it would be written after ours", () => {
+    const asking = registry.items.filter((i) => i.registryDependencies?.some((name) => ["input-group", "command", "combobox"].includes(name)))
+    expect(asking.map((i) => i.name)).toEqual([])
   })
 
   it("bring our button with whatever brings shadcn's: an item that uses it, also through a primitive", () => {

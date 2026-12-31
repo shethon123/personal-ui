@@ -11,7 +11,7 @@ const { items } = JSON.parse(fs.readFileSync(path.join(REPO, "public/r/index.jso
 const components = items.filter((i) => i.level !== "primitive").map((i) => i.id)
 export const templates = items.filter((i) => i.level === "template").map((i) => i.id)
 /** The primitives that an app gets from us and not from shadcn, by the same name. */
-const OWN_PRIMITIVES = ["button", "checkbox", "input", "radio-group", "switch", "tabs", "textarea", "toggle", "scroll-area", "slider", "command"]
+const OWN_PRIMITIVES = ["button", "checkbox", "input", "input-group", "radio-group", "select", "switch", "tabs", "textarea", "toggle", "scroll-area", "slider", "command"]
 export const USE_MOBILE = "src/hooks/use-mobile.ts"
 
 /** The app that setup.ts prepared. */

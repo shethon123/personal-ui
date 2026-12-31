@@ -30,7 +30,8 @@
     "electron"
   ],
   "status": "approved",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "changes": [{ "version": "1.0.1", "note": "The two columns follow the width of the section, from 512px, not of the window: in a narrow pane it stacks, and in a window under 768px it now has two columns where it has the room. In a flex row, a column with `items-start` or another parent that takes its width from its content, give it `w-full`: without it nothing shows. Selectors for the grid must look one element deeper." }],
   "registryItem": "settings-section",
   "source": "original",
   "license": "private project terms",

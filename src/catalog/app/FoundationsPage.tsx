@@ -38,7 +38,7 @@ const Panel = ({ className, ...props }: React.ComponentProps<"div">) => <div cla
 
 // ------------------------------------------------------------------ colors
 const COLOR_GROUPS: { title: string; note: string; tokens: string[] }[] = [
-  { title: "Surfaces", note: "Canvas, panels and floating layers.", tokens: ["background", "card", "popover", "sidebar"] },
+  { title: "Surfaces", note: "Canvas, panels and floating layers. In light, text fields, outline buttons and the active tab have the fill of a panel.", tokens: ["background", "card", "popover", "sidebar"] },
   { title: "Text", note: "Primary and secondary text. Pair each fill with its -foreground.", tokens: ["foreground", "muted-foreground", "card-foreground", "popover-foreground"] },
   { title: "Accent", note: "The one saturated colour: primary actions, active navigation, focus.", tokens: ["primary", "primary-foreground", "ring"] },
   { title: "Neutral fills", note: "Tracks, skeletons, hover and selected tints. Muted stays darker than the canvas.", tokens: ["secondary", "muted", "accent"] },

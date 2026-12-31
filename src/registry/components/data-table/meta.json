@@ -34,8 +34,9 @@
     "electron"
   ],
   "status": "approved",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "changes": [
+    { "version": "1.3.1", "note": "The toolbar and footer follow the width of the table, not of the window. Under about 690px, its side padding included, the footer is the short one, without the rows per page, `footerStart` and the selected count, also in a wide window; from there it is complete, also in a small one. In a parent that takes its width from its content, give the table a width." },
     { "version": "1.3.0", "note": "`align: \"right\"` now also moves the cells, not only the heading, gives digits equal width, and puts a sort button's arrow before its label; an app's own right-align wrapper is harmless and may be removed. The row menu sits at the right edge, and the other columns share the space it leaves. The rows-per-page control, page text and arrows only show where they do something, so a test that looks for \"Page 1 of 1\" must change." },
     { "version": "1.2.0", "note": "New opt-in `syncSelection`: set it when the app filters `data` itself, so `onSelectionChange` also hears rows leaving and returning. Without it nothing changes." }
   ],

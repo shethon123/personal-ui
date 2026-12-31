@@ -24,7 +24,7 @@ Components use semantic Tailwind names only. Values (light, oklch):
 | Token | Use | Light |
 |---|---|---|
 | `background` | App canvas, sidebar | `0.952 0.01 258` |
-| `card` / `popover` | Panels, menus | white |
+| `card` / `popover` | Panels, menus. In light `card` also fills text fields, outline buttons and the active tab, so they look the same on the canvas and on a panel | white |
 | `foreground` / `muted-foreground` | Text, secondary text | `0.205 0.02 262` / `0.5 0.02 260` |
 | `primary` | The accent: primary buttons, active nav, focus | `0.54 0.2 262` |
 | `muted` / `secondary` | Neutral fills, tracks, skeletons | `0.925 0.01 258` |

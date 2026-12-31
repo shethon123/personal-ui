@@ -23,7 +23,7 @@ describe("component metadata", () => {
     expect(index.primitives.every((p) => p.level === "primitive" && p.states.length > 0)).toBe(true)
     const registry = JSON.parse(fs.readFileSync("registry.json", "utf8")) as { items: { name: string }[] }
     const delivered = index.primitives.filter((p) => registry.items.some((i) => i.name === p.id)).map((p) => p.id)
-    expect(delivered).toEqual(["button", "checkbox", "command", "input", "radio-group", "scroll-area", "slider", "switch", "tabs", "textarea", "toggle"])
+    expect(delivered).toEqual(["button", "checkbox", "command", "input", "input-group", "radio-group", "scroll-area", "select", "slider", "switch", "tabs", "textarea", "toggle"])
     // Our sonner needs our theme provider, so app-providers delivers it.
     expect(index.primitives.filter((p) => p.customized).map((p) => p.id)).toEqual([...delivered, "sonner"].sort())
   })

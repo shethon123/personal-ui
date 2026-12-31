@@ -58,7 +58,6 @@ function ReportForm({ save, onLeave }: { save: (report: Report) => Promise<void>
         <FieldLabel htmlFor={key}>{label}</FieldLabel>
         <Control
           id={key}
-          className="bg-card"
           value={report[key]}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${key}-error` : undefined}

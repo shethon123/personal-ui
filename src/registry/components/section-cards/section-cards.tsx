@@ -44,55 +44,57 @@ export function SectionCards({
   }
 
   return (
-    <div
-      aria-busy={loading}
-      className="grid grid-cols-1 gap-4 px-4 lg:px-6 @xl/main:grid-cols-2 @5xl/main:grid-cols-4"
-    >
-      {loading
-        ? Array.from({ length: skeletonCount }, (_, i) => (
-            <Card key={i} className="@container/card">
-              <CardHeader>
-                <Skeleton className="h-4 w-24" />
-                <Skeleton className="mt-2 h-8 w-32" />
-              </CardHeader>
-              <CardFooter className="flex-col items-start gap-1.5 border-t-0 bg-transparent pt-0">
-                <Skeleton className="h-4 w-40" />
-                <Skeleton className="h-4 w-48" />
-              </CardFooter>
-            </Card>
-          ))
-        : metrics.map((metric) => {
-            const TrendIcon = metric.trend ? TREND_ICON[metric.trend] : null
-            return (
-              <Card key={metric.id} className="@container/card">
+    <div className="@container/cards w-full">
+      <div
+        aria-busy={loading}
+        className="grid grid-cols-1 gap-4 px-4 lg:px-6 @xl/cards:grid-cols-2 @5xl/cards:grid-cols-4"
+      >
+        {loading
+          ? Array.from({ length: skeletonCount }, (_, i) => (
+              <Card key={i} className="@container/card">
                 <CardHeader>
-                  <CardDescription>{metric.label}</CardDescription>
-                  <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-                    {metric.value}
-                  </CardTitle>
-                  {metric.delta && (
-                    <CardAction>
-                      <Badge variant="outline">
-                        {TrendIcon && <TrendIcon />}
-                        {metric.delta}
-                      </Badge>
-                    </CardAction>
-                  )}
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="mt-2 h-8 w-32" />
                 </CardHeader>
-                {(metric.headline || metric.detail) && (
-                  <CardFooter className="flex-col items-start gap-1.5 border-t-0 bg-transparent pt-0 text-sm">
-                    {metric.headline && (
-                      <div className="line-clamp-1 flex gap-2 font-medium">
-                        {metric.headline}
-                        {TrendIcon && <TrendIcon className="size-4" />}
-                      </div>
-                    )}
-                    {metric.detail && <div className="text-muted-foreground">{metric.detail}</div>}
-                  </CardFooter>
-                )}
+                <CardFooter className="flex-col items-start gap-1.5 border-t-0 bg-transparent pt-0">
+                  <Skeleton className="h-4 w-40" />
+                  <Skeleton className="h-4 w-48" />
+                </CardFooter>
               </Card>
-            )
-          })}
+            ))
+          : metrics.map((metric) => {
+              const TrendIcon = metric.trend ? TREND_ICON[metric.trend] : null
+              return (
+                <Card key={metric.id} className="@container/card">
+                  <CardHeader>
+                    <CardDescription>{metric.label}</CardDescription>
+                    <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
+                      {metric.value}
+                    </CardTitle>
+                    {metric.delta && (
+                      <CardAction>
+                        <Badge variant="outline">
+                          {TrendIcon && <TrendIcon />}
+                          {metric.delta}
+                        </Badge>
+                      </CardAction>
+                    )}
+                  </CardHeader>
+                  {(metric.headline || metric.detail) && (
+                    <CardFooter className="flex-col items-start gap-1.5 border-t-0 bg-transparent pt-0 text-sm">
+                      {metric.headline && (
+                        <div className="line-clamp-1 flex gap-2 font-medium">
+                          {metric.headline}
+                          {TrendIcon && <TrendIcon className="size-4" />}
+                        </div>
+                      )}
+                      {metric.detail && <div className="text-muted-foreground">{metric.detail}</div>}
+                    </CardFooter>
+                  )}
+                </Card>
+              )
+            })}
+      </div>
     </div>
   )
 }

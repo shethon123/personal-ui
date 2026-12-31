@@ -10,13 +10,17 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { InputGroup, InputGroupInput } from "@/components/ui/input-group"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Select, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { Toggle } from "@/components/ui/toggle"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { CommandPalette } from "@/registry/components/command-palette/command-palette"
+import { TagInput } from "@/registry/components/tag-input/tag-input"
 
 const VARIANTS = ["default", "outline", "secondary", "ghost", "destructive", "link"] as const
 const commands = Array.from({ length: 30 }, (_, i) => ({ id: `c${i}`, label: `Command number ${i}`, group: i < 15 ? "First" : "Second", onSelect: () => {} }))
@@ -105,6 +109,17 @@ function Surface({ name, className }: { name: string; className: string }) {
       <Button variant="ghost" data-testid={id("button")} aria-pressed={false}>Off</Button>
       <Button variant="secondary" data-testid={id("button-on")} aria-pressed>On</Button>
       {VARIANTS.map((v) => <Button key={v} variant={v} data-testid={id(`text-${v}`)}>Action</Button>)}
+      <Tabs defaultValue="a">
+        <TabsList>
+          <TabsTrigger value="a" data-testid={id("tab-on")}>Active</TabsTrigger>
+          <TabsTrigger value="b" data-testid={id("tab")}>Other</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      <Input data-testid={id("field-input")} aria-label="Input" className="w-32" />
+      <Textarea data-testid={id("field-textarea")} aria-label="Textarea" className="w-32" />
+      <Select><SelectTrigger data-testid={id("field-select")} aria-label="Select"><SelectValue placeholder="Pick" /></SelectTrigger></Select>
+      <InputGroup data-testid={id("field-group")} className="w-32"><InputGroupInput aria-label="Group" /></InputGroup>
+      <div ref={(el) => el?.querySelector("input")?.parentElement?.setAttribute("data-testid", id("field-tags"))}><TagInput value={["one"]} onValueChange={() => {}} ariaLabel="Tags" /></div>
     </section>
   )
 }

@@ -513,9 +513,9 @@ export function DataTable<T extends DataTableRow>({
   )
 
   return (
-    <div className="flex w-full flex-col gap-4 px-4 lg:px-6">
+    <div className="@container/table flex w-full flex-col gap-4 px-4 lg:px-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 basis-full items-center gap-2 sm:flex-1 sm:basis-0">{toolbarStart}</div>
+        <div className={cn("flex min-w-0 items-center gap-2", toolbarStart ? "basis-full @lg/table:flex-1 @lg/table:basis-0" : "flex-1")}>{toolbarStart}</div>
         <div className="flex items-center gap-2">
           {hideableColumns.length > 0 && (
             <DropdownMenu>
@@ -552,8 +552,8 @@ export function DataTable<T extends DataTableRow>({
       </div>
 
       {(footerStart || selectable || hasPages || hasSizes) && (
-        <div className={cn("items-center justify-between px-4", hasPages ? "flex" : "hidden lg:flex")}>
-          <div className="hidden flex-1 items-center gap-3 text-sm text-muted-foreground lg:flex">
+        <div className={cn("items-center justify-between gap-4 px-4", hasPages ? "flex" : "hidden @min-[40rem]/table:flex")}>
+          <div className="hidden flex-1 flex-wrap items-center gap-x-3 text-sm text-muted-foreground @min-[40rem]/table:flex">
             {footerStart}
             {selectable && (
               <span>
@@ -561,9 +561,9 @@ export function DataTable<T extends DataTableRow>({
               </span>
             )}
           </div>
-          <div className="flex w-full items-center gap-8 lg:w-fit">
+          <div className="flex w-full items-center gap-4 @min-[40rem]/table:w-fit @3xl/table:gap-8">
             {hasSizes && (
-              <div className="hidden items-center gap-2 lg:flex">
+              <div className="hidden items-center gap-2 @min-[40rem]/table:flex">
                 <Label htmlFor={`${tableId}-rows-per-page`} className="text-sm font-medium">
                   Rows per page
                 </Label>
@@ -592,8 +592,8 @@ export function DataTable<T extends DataTableRow>({
                 <div className="flex w-fit items-center justify-center text-sm font-medium">
                   Page {pagination.pageIndex + 1} of {table.getPageCount()}
                 </div>
-                <div className="ml-auto flex items-center gap-2 lg:ml-0">
-                  <PageButton label="Go to first page" className="hidden lg:flex" unavailable={!table.getCanPreviousPage()} onClick={() => table.setPageIndex(0)}>
+                <div className="ml-auto flex items-center gap-2 @min-[40rem]/table:ml-0">
+                  <PageButton label="Go to first page" className="hidden @min-[40rem]/table:flex" unavailable={!table.getCanPreviousPage()} onClick={() => table.setPageIndex(0)}>
                     <ChevronsLeftIcon />
                   </PageButton>
                   <PageButton label="Go to previous page" unavailable={!table.getCanPreviousPage()} onClick={() => table.previousPage()}>
@@ -602,7 +602,7 @@ export function DataTable<T extends DataTableRow>({
                   <PageButton label="Go to next page" unavailable={!table.getCanNextPage()} onClick={() => table.nextPage()}>
                     <ChevronRightIcon />
                   </PageButton>
-                  <PageButton label="Go to last page" className="hidden lg:flex" unavailable={!table.getCanNextPage()} onClick={() => table.setPageIndex(table.getPageCount() - 1)}>
+                  <PageButton label="Go to last page" className="hidden @min-[40rem]/table:flex" unavailable={!table.getCanNextPage()} onClick={() => table.setPageIndex(table.getPageCount() - 1)}>
                     <ChevronsRightIcon />
                   </PageButton>
                 </div>

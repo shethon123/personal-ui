@@ -44,7 +44,7 @@ export function TagInput({ value, onValueChange, ariaLabel, placeholder = "Add a
     <div className={cn("flex flex-col gap-1.5", className)}>
       <div
         className={cn(
-          "flex min-h-8 flex-wrap items-center gap-1 rounded-lg border border-input bg-transparent px-1.5 py-1 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50",
+          "flex min-h-8 flex-wrap items-center gap-1 rounded-lg border border-input bg-card px-1.5 py-1 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 dark:bg-input/30",
           error && "border-destructive ring-3 ring-destructive/20",
           disabled && "pointer-events-none opacity-50",
         )}

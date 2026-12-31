@@ -650,13 +650,13 @@
           "cmdk@^1.1.1"
         ],
         "shadcn": [
-          "dialog",
-          "input-group"
+          "dialog"
         ],
         "requires": [],
         "ships": [
           "src/components/ui/button.tsx",
           "src/components/ui/command.tsx",
+          "src/components/ui/input-group.tsx",
           "src/components/ui/input.tsx",
           "src/components/ui/textarea.tsx"
         ]
@@ -681,6 +681,11 @@
           "path": "src/components/ui/command.tsx",
           "type": "registry:ui",
           "lines": 197
+        },
+        {
+          "path": "src/components/ui/input-group.tsx",
+          "type": "registry:ui",
+          "lines": 159
         },
         {
           "path": "src/components/ui/input.tsx",
@@ -1267,12 +1272,12 @@
         "shadcn": [
           "card",
           "chart",
-          "select",
           "skeleton",
           "toggle-group"
         ],
         "requires": [],
         "ships": [
+          "src/components/ui/select.tsx",
           "src/components/ui/toggle.tsx",
           "src/hooks/use-mobile.ts"
         ]
@@ -1292,6 +1297,11 @@
           "path": "src/registry/components/chart-area-interactive/index.ts",
           "type": "registry:component",
           "lines": 3
+        },
+        {
+          "path": "src/components/ui/select.tsx",
+          "type": "registry:ui",
+          "lines": 199
         },
         {
           "path": "src/components/ui/toggle.tsx",
@@ -1704,13 +1714,13 @@
           "cmdk@^1.1.1"
         ],
         "shadcn": [
-          "dialog",
-          "input-group"
+          "dialog"
         ],
         "requires": [],
         "ships": [
           "src/components/ui/button.tsx",
           "src/components/ui/command.tsx",
+          "src/components/ui/input-group.tsx",
           "src/components/ui/input.tsx",
           "src/components/ui/textarea.tsx",
           "src/hooks/use-modal-guard.ts"
@@ -1736,6 +1746,11 @@
           "path": "src/components/ui/command.tsx",
           "type": "registry:ui",
           "lines": 197
+        },
+        {
+          "path": "src/components/ui/input-group.tsx",
+          "type": "registry:ui",
+          "lines": 159
         },
         {
           "path": "src/components/ui/input.tsx",
@@ -2102,13 +2117,13 @@
         "shadcn": [
           "dialog",
           "dropdown-menu",
-          "input-group",
           "resizable"
         ],
         "requires": [],
         "ships": [
           "src/components/ui/button.tsx",
           "src/components/ui/command.tsx",
+          "src/components/ui/input-group.tsx",
           "src/components/ui/input.tsx",
           "src/components/ui/textarea.tsx",
           "src/hooks/use-element-width.ts",
@@ -2145,6 +2160,11 @@
           "path": "src/components/ui/command.tsx",
           "type": "registry:ui",
           "lines": 197
+        },
+        {
+          "path": "src/components/ui/input-group.tsx",
+          "type": "registry:ui",
+          "lines": 159
         },
         {
           "path": "src/components/ui/input.tsx",
@@ -2673,13 +2693,13 @@
         ],
         "shadcn": [
           "dialog",
-          "input-group",
           "popover"
         ],
         "requires": [],
         "ships": [
           "src/components/ui/button.tsx",
           "src/components/ui/command.tsx",
+          "src/components/ui/input-group.tsx",
           "src/components/ui/input.tsx",
           "src/components/ui/textarea.tsx"
         ]
@@ -2704,6 +2724,11 @@
           "path": "src/components/ui/command.tsx",
           "type": "registry:ui",
           "lines": 197
+        },
+        {
+          "path": "src/components/ui/input-group.tsx",
+          "type": "registry:ui",
+          "lines": 159
         },
         {
           "path": "src/components/ui/input.tsx",
@@ -3418,7 +3443,7 @@
         "electron"
       ],
       "status": "approved",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "source": "original",
       "license": "private project terms",
       "example": "import { DataTable, type DataTableColumn } from \"@/registry/components/data-table/data-table\"\n\ntype Row = { id: number; name: string; status: string; hours: number }\nconst COLUMNS: DataTableColumn<Row>[] = [\n  { id: \"name\", header: \"Name\", cell: (r) => r.name },\n  { id: \"status\", header: \"Status\", cell: (r) => r.status },\n  { id: \"hours\", header: \"Hours\", align: \"right\", cell: (r) => r.hours.toFixed(1) },\n]\n\n/** Typed table that pages once there are more than ten rows; add selectable, rowActions or onReorder as needed. */\nexport function Example() {\n  return <DataTable data={[{ id: 1, name: \"Alpha\", status: \"Active\", hours: 12.5 }, { id: 2, name: \"Beta\", status: \"Paused\", hours: 4 }]} columns={COLUMNS} />\n}\n",
@@ -3573,6 +3598,10 @@
       },
       "changes": [
         {
+          "version": "1.3.1",
+          "note": "The toolbar and footer follow the width of the table, not of the window. Under about 690px, its side padding included, the footer is the short one, without the rows per page, `footerStart` and the selected count, also in a wide window; from there it is complete, also in a small one. In a parent that takes its width from its content, give the table a width."
+        },
+        {
           "version": "1.3.0",
           "note": "`align: \"right\"` now also moves the cells, not only the heading, gives digits equal width, and puts a sort button's arrow before its label; an app's own right-align wrapper is harmless and may be removed. The row menu sits at the right edge, and the other columns share the space it leaves. The rows-per-page control, page text and arrows only show where they do something, so a test that looks for \"Page 1 of 1\" must change."
         },
@@ -3669,7 +3698,6 @@
           "drawer",
           "dropdown-menu",
           "label",
-          "select",
           "skeleton",
           "table"
         ],
@@ -3679,6 +3707,7 @@
         "ships": [
           "src/components/ui/button.tsx",
           "src/components/ui/checkbox.tsx",
+          "src/components/ui/select.tsx",
           "src/hooks/use-mobile.ts"
         ]
       },
@@ -3702,6 +3731,11 @@
           "path": "src/components/ui/checkbox.tsx",
           "type": "registry:ui",
           "lines": 29
+        },
+        {
+          "path": "src/components/ui/select.tsx",
+          "type": "registry:ui",
+          "lines": 199
         },
         {
           "path": "src/hooks/use-mobile.ts",
@@ -6089,14 +6123,14 @@
       "dependencies": {
         "npm": [],
         "shadcn": [
-          "input-group",
-          "select",
           "toggle-group"
         ],
         "requires": [],
         "ships": [
           "src/components/ui/button.tsx",
+          "src/components/ui/input-group.tsx",
           "src/components/ui/input.tsx",
+          "src/components/ui/select.tsx",
           "src/components/ui/textarea.tsx",
           "src/components/ui/toggle.tsx"
         ]
@@ -6118,9 +6152,19 @@
           "lines": 67
         },
         {
+          "path": "src/components/ui/input-group.tsx",
+          "type": "registry:ui",
+          "lines": 159
+        },
+        {
           "path": "src/components/ui/input.tsx",
           "type": "registry:ui",
           "lines": 20
+        },
+        {
+          "path": "src/components/ui/select.tsx",
+          "type": "registry:ui",
+          "lines": 199
         },
         {
           "path": "src/components/ui/textarea.tsx",
@@ -9026,13 +9070,13 @@
       "dependencies": {
         "npm": [],
         "shadcn": [
-          "field",
-          "select"
+          "field"
         ],
         "requires": [],
         "ships": [
           "src/components/ui/button.tsx",
           "src/components/ui/input.tsx",
+          "src/components/ui/select.tsx",
           "src/components/ui/slider.tsx",
           "src/components/ui/switch.tsx"
         ]
@@ -9057,6 +9101,11 @@
           "path": "src/components/ui/input.tsx",
           "type": "registry:ui",
           "lines": 20
+        },
+        {
+          "path": "src/components/ui/select.tsx",
+          "type": "registry:ui",
+          "lines": 199
         },
         {
           "path": "src/components/ui/slider.tsx",
@@ -9443,7 +9492,7 @@
         "electron"
       ],
       "status": "approved",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "source": "original",
       "license": "private project terms",
       "example": "import { SectionCards } from \"@/registry/components/section-cards/section-cards\"\n\n/** Headline KPIs with trend. */\nexport function Example() {\n  return <SectionCards metrics={[{ id: \"revenue\", label: \"Revenue\", value: \"$12,400\", delta: \"+8%\", trend: \"up\" }, { id: \"users\", label: \"Users\", value: \"1,284\", delta: \"-2%\", trend: \"down\" }]} />\n}\n",
@@ -9485,6 +9534,12 @@
           }
         ]
       },
+      "changes": [
+        {
+          "version": "1.1.0",
+          "note": "Two cards in a row from 576px and four from 1024px of its own width, on any page. Outside `dashboard-01` it was always one column, so there it changes; a grid you built around it can go. In a parent that takes its width from its content, give it a width."
+        }
+      ],
       "types": [
         {
           "name": "Metric",
@@ -9555,7 +9610,7 @@
         {
           "path": "src/registry/components/section-cards/section-cards.tsx",
           "type": "registry:component",
-          "lines": 99
+          "lines": 101
         }
       ],
       "install": {
@@ -9767,7 +9822,7 @@
         "electron"
       ],
       "status": "approved",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "source": "original",
       "license": "private project terms",
       "example": "import { Switch } from \"@/components/ui/switch\"\nimport { SettingsSection } from \"@/registry/components/settings-section/settings-section\"\n\n/** A titled group of settings rows. */\nexport function Example() {\n  return (\n    <SettingsSection title=\"Notifications\" description=\"Choose what you hear about.\">\n      <label className=\"flex items-center justify-between gap-2 text-sm\">\n        Email digest\n        <Switch />\n      </label>\n    </SettingsSection>\n  )\n}\n",
@@ -9821,6 +9876,12 @@
           }
         ]
       },
+      "changes": [
+        {
+          "version": "1.0.1",
+          "note": "The two columns follow the width of the section, from 512px, not of the window: in a narrow pane it stacks, and in a window under 768px it now has two columns where it has the room. In a flex row, a column with `items-start` or another parent that takes its width from its content, give it `w-full`: without it nothing shows. Selectors for the grid must look one element deeper."
+        }
+      ],
       "types": [],
       "dependencies": {
         "npm": [],
@@ -9837,7 +9898,7 @@
         {
           "path": "src/registry/components/settings-section/settings-section.tsx",
           "type": "registry:component",
-          "lines": 51
+          "lines": 53
         }
       ],
       "install": {
@@ -10553,12 +10614,11 @@
       ],
       "dependencies": {
         "npm": [],
-        "shadcn": [
-          "select"
-        ],
+        "shadcn": [],
         "requires": [],
         "ships": [
-          "src/components/ui/button.tsx"
+          "src/components/ui/button.tsx",
+          "src/components/ui/select.tsx"
         ]
       },
       "files": [
@@ -10576,6 +10636,11 @@
           "path": "src/components/ui/button.tsx",
           "type": "registry:ui",
           "lines": 67
+        },
+        {
+          "path": "src/components/ui/select.tsx",
+          "type": "registry:ui",
+          "lines": 199
         }
       ],
       "install": {
@@ -11173,12 +11238,11 @@
       "types": [],
       "dependencies": {
         "npm": [],
-        "shadcn": [
-          "select"
-        ],
+        "shadcn": [],
         "requires": [],
         "ships": [
-          "src/components/ui/button.tsx"
+          "src/components/ui/button.tsx",
+          "src/components/ui/select.tsx"
         ]
       },
       "files": [
@@ -11196,6 +11260,11 @@
           "path": "src/components/ui/button.tsx",
           "type": "registry:ui",
           "lines": 67
+        },
+        {
+          "path": "src/components/ui/select.tsx",
+          "type": "registry:ui",
+          "lines": 199
         }
       ],
       "install": {
@@ -11236,7 +11305,7 @@
         "electron"
       ],
       "status": "approved",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "source": "original",
       "license": "private project terms",
       "example": "import * as React from \"react\"\n\nimport { TagInput } from \"@/registry/components/tag-input/tag-input\"\n\n/** Free-text labels; Enter or comma adds a tag. */\nexport function Example() {\n  const [tags, setTags] = React.useState([\"design\", \"draft\"])\n  return <TagInput ariaLabel=\"Labels\" value={tags} onValueChange={setTags} maxTags={8} />\n}\n",
@@ -11302,6 +11371,12 @@
           }
         ]
       },
+      "changes": [
+        {
+          "version": "1.0.1",
+          "note": "The field has the fill of the other fields: white in light, also on the canvas, and slightly lighter than its surface in dark."
+        }
+      ],
       "types": [],
       "dependencies": {
         "npm": [],
@@ -12785,7 +12860,7 @@
       "changes": [
         {
           "version": "2026-12-31",
-          "note": "Hovering no longer makes the text of the main and destructive buttons too faint; a `secondary` button with `aria-pressed` is outlined in the accent, so it looks selected; dark `outline` buttons keep a solid focus outline."
+          "note": "Hovering no longer makes the text of the main and destructive buttons too faint; a `secondary` button with `aria-pressed` is outlined in the accent, so it looks selected; dark `outline` buttons keep a solid focus outline. In light an `outline` button is white instead of the grey of the canvas, so it is flat on a panel and unlike hover and `secondary`."
         },
         {
           "version": "2026-12-29",
@@ -13318,12 +13393,12 @@
           "cmdk@^1.1.1"
         ],
         "shadcn": [
-          "dialog",
-          "input-group"
+          "dialog"
         ],
         "requires": [],
         "ships": [
           "src/components/ui/button.tsx",
+          "src/components/ui/input-group.tsx",
           "src/components/ui/input.tsx",
           "src/components/ui/textarea.tsx"
         ]
@@ -13338,6 +13413,11 @@
           "path": "src/components/ui/button.tsx",
           "type": "registry:ui",
           "lines": 67
+        },
+        {
+          "path": "src/components/ui/input-group.tsx",
+          "type": "registry:ui",
+          "lines": 159
         },
         {
           "path": "src/components/ui/input.tsx",
@@ -13910,7 +13990,7 @@
       "changes": [
         {
           "version": "2026-12-31",
-          "note": "Ours now: text is 14px at every window width; it was 16px below 768px. A text size of your own in `className` now applies at every width too; before, 14px won from 768px up."
+          "note": "Ours now: text is 14px at every window width; it was 16px below 768px. A text size of your own in `className` now applies at every width too; before, 14px won from 768px up. On the canvas in light a field is white now, as on a panel; it was the grey of the canvas. A `bg-card` of your own is no longer needed."
         }
       ],
       "dependencies": {
@@ -13979,9 +14059,9 @@
       ],
       "status": "approved",
       "version": "base-nova",
-      "source": "shadcn/ui",
+      "source": "shadcn/ui (customized)",
       "license": "MIT",
-      "customized": false,
+      "customized": true,
       "exports": [
         "InputGroup",
         "InputGroupAddon",
@@ -14020,6 +14100,12 @@
           }
         ]
       },
+      "changes": [
+        {
+          "version": "2026-12-31",
+          "note": "Ours now: on the canvas in light a field is white now, as on a panel; it was the grey of the canvas. A `bg-card` of your own is no longer needed."
+        }
+      ],
       "dependencies": {
         "npm": [],
         "shadcn": [],
@@ -14054,12 +14140,9 @@
       ],
       "install": {
         "names": [
-          "input-group",
-          "@personal-ui/button",
-          "@personal-ui/input",
-          "@personal-ui/textarea"
+          "@personal-ui/input-group"
         ],
-        "command": "npx shadcn@4.24.1 add input-group @personal-ui/button @personal-ui/input @personal-ui/textarea",
+        "command": "npx shadcn@4.24.1 add @personal-ui/input-group",
         "url": ""
       }
     },
@@ -14514,9 +14597,9 @@
       ],
       "status": "approved",
       "version": "base-nova",
-      "source": "shadcn/ui",
+      "source": "shadcn/ui (customized)",
       "license": "MIT",
-      "customized": false,
+      "customized": true,
       "exports": [
         "Select",
         "SelectContent",
@@ -14565,6 +14648,12 @@
           }
         ]
       },
+      "changes": [
+        {
+          "version": "2026-12-31",
+          "note": "Ours now: on the canvas in light a field is white now, as on a panel; it was the grey of the canvas. A `bg-card` of your own is no longer needed."
+        }
+      ],
       "dependencies": {
         "npm": [],
         "shadcn": [],
@@ -14580,9 +14669,9 @@
       ],
       "install": {
         "names": [
-          "select"
+          "@personal-ui/select"
         ],
-        "command": "npx shadcn@4.24.1 add select",
+        "command": "npx shadcn@4.24.1 add @personal-ui/select",
         "url": ""
       }
     },
@@ -15387,6 +15476,12 @@
           }
         ]
       },
+      "changes": [
+        {
+          "version": "2026-12-31",
+          "note": "In light the active tab is white instead of nearly the grey of the list behind it. In dark it keeps a solid focus outline."
+        }
+      ],
       "dependencies": {
         "npm": [],
         "shadcn": [],
@@ -15455,7 +15550,7 @@
       "changes": [
         {
           "version": "2026-12-31",
-          "note": "Ours now: text is 14px at every window width; it was 16px below 768px. A text size of your own in `className` now applies at every width too; before, 14px won from 768px up."
+          "note": "Ours now: text is 14px at every window width; it was 16px below 768px. A text size of your own in `className` now applies at every width too; before, 14px won from 768px up. On the canvas in light a field is white now, as on a panel; it was the grey of the canvas. A `bg-card` of your own is no longer needed."
         }
       ],
       "dependencies": {
@@ -15542,7 +15637,7 @@
       "changes": [
         {
           "version": "2026-12-31",
-          "note": "Ours now: the selected one has the accent tint and an accent outline; before, it looked as under the pointer. `toggle-group`, filter chips and segmented controls get it too. Remove an app's own tick or colours for the selected one."
+          "note": "Ours now: the selected one has the accent tint and an accent outline; before, it looked as under the pointer. `toggle-group`, filter chips and segmented controls get it too. Remove an app's own tick or colours for the selected one. An `outline` one has the fill of a panel: white in light, as fields are."
         }
       ],
       "dependencies": {
@@ -15831,7 +15926,7 @@
         ]
       },
       "preview": "preview/pattern-task-focused",
-      "example": "import * as React from \"react\"\nimport { WrenchIcon } from \"lucide-react\"\nimport { flushSync } from \"react-dom\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Field, FieldError, FieldGroup, FieldLabel } from \"@/components/ui/field\"\nimport { Input } from \"@/components/ui/input\"\nimport { Textarea } from \"@/components/ui/textarea\"\nimport { ConfirmDialog } from \"@/registry/components/confirm-dialog/confirm-dialog\"\nimport { ErrorPanel } from \"@/registry/components/error-panel/error-panel\"\nimport { AppFrame } from \"@/registry/layouts/app-frame-01/app-frame\"\n\ntype Report = { problem: string; place: string; details: string }\nconst BLANK: Report = { problem: \"\", place: \"\", details: \"\" }\nconst REQUIRED = { problem: \"Say what is wrong.\", place: \"Say where it is.\" }\n\nconst focus = (id: string) => document.getElementById(id)?.focus()\n/** Runs once, when the message appears: it may be above what is in view. */\nconst bringIntoView = (el: HTMLElement | null) => el?.scrollIntoView({ block: \"nearest\" })\n\nfunction ReportForm({ save, onLeave }: { save: (report: Report) => Promise<void>; onLeave: () => void }) {\n  const [report, setReport] = React.useState(BLANK)\n  const [submitted, setSubmitted] = React.useState(false)\n  const [saving, setSaving] = React.useState(false)\n  const [failed, setFailed] = React.useState(false)\n  const [asking, setAsking] = React.useState(false)\n  const changed = Object.values(report).some((value) => value !== \"\")\n\n  // Closing or reloading the window would lose what was typed. The browser asks then, and so does the desktop starter.\n  React.useEffect(() => {\n    if (!changed) return\n    const hold = (event: BeforeUnloadEvent) => event.preventDefault()\n    window.addEventListener(\"beforeunload\", hold)\n    return () => window.removeEventListener(\"beforeunload\", hold)\n  }, [changed])\n\n  const submit = async (event: { preventDefault: () => void }) => {\n    event.preventDefault()\n    if (saving) return\n    setSubmitted(true)\n    const missing = ([\"problem\", \"place\"] as const).find((key) => !report[key].trim())\n    if (missing) return focus(missing)\n    setSaving(true)\n    setFailed(false)\n    try {\n      await save(report)\n      onLeave()\n    } catch {\n      setFailed(true)\n    } finally {\n      setSaving(false)\n    }\n  }\n  const field = (key: keyof Report, label: string, Control: typeof Input | typeof Textarea) => {\n    const error = submitted && key in REQUIRED && !report[key].trim() ? REQUIRED[key as keyof typeof REQUIRED] : undefined\n    return (\n      <Field data-invalid={error ? true : undefined}>\n        <FieldLabel htmlFor={key}>{label}</FieldLabel>\n        <Control\n          id={key}\n          className=\"bg-card\"\n          value={report[key]}\n          aria-invalid={error ? true : undefined}\n          aria-describedby={error ? `${key}-error` : undefined}\n          onChange={(e: React.ChangeEvent<HTMLInputElement & HTMLTextAreaElement>) => setReport({ ...report, [key]: e.target.value })}\n        />\n        {error && <FieldError id={`${key}-error`}>{error}</FieldError>}\n      </Field>\n    )\n  }\n\n  return (\n    <AppFrame\n      navigation=\"none\"\n      brand={{ name: \"Workshop\", icon: <WrenchIcon className=\"size-5\" /> }}\n      nav={[]}\n      activeId=\"\"\n      onNavigate={() => {}}\n      title=\"Report a problem\"\n      footer={\n        <>\n          <Button variant=\"outline\" onClick={() => (changed ? setAsking(true) : onLeave())}>\n            Cancel\n          </Button>\n          {/* Not disabled while saving: that would drop the focus. A second press does nothing. */}\n          <Button type=\"submit\" form=\"report\" aria-disabled={saving || undefined}>\n            {saving ? \"Sending...\" : \"Send report\"}\n          </Button>\n        </>\n      }\n    >\n      <form id=\"report\" noValidate onSubmit={submit} className=\"flex flex-col gap-5\">\n        {failed && (\n          <div ref={bringIntoView}>\n            <ErrorPanel title=\"The report was not sent\" message=\"Everything you typed is still here. Check the connection and try again.\" onRetry={() => document.querySelector<HTMLFormElement>(\"#report\")?.requestSubmit()} />\n          </div>\n        )}\n        <FieldGroup>\n          {field(\"problem\", \"What is wrong?\", Input)}\n          {field(\"place\", \"Where is it?\", Input)}\n          {field(\"details\", \"Details (optional)\", Textarea)}\n        </FieldGroup>\n      </form>\n      <ConfirmDialog\n        open={asking}\n        onOpenChange={setAsking}\n        title=\"Discard this report?\"\n        description=\"What you typed will be lost.\"\n        confirmLabel=\"Discard\"\n        cancelLabel=\"Keep writing\"\n        destructive\n        onConfirm={onLeave}\n        returnFocus={() => document.getElementById(\"start\")}\n      />\n    </AppFrame>\n  )\n}\n\n/** One task on its own screen, opened from wherever the app needs it. `save` is the app's; when it rejects, nothing is lost. */\nexport function Example({ save = async () => {}, defaultOpen = false }: { save?: (report: Report) => Promise<void>; defaultOpen?: boolean }) {\n  const [open, setOpen] = React.useState(defaultOpen)\n  /** Changes the screen, then moves the focus: the control that had it is gone. */\n  const show = (next: boolean) => {\n    flushSync(() => setOpen(next))\n    focus(next ? \"problem\" : \"start\")\n  }\n  return (\n    <div className=\"h-svh\">\n      {open ? (\n        <ReportForm save={save} onLeave={() => show(false)} />\n      ) : (\n        <main className=\"flex h-full flex-col items-center justify-center gap-4 p-6 text-center\">\n          <h1 className=\"text-lg font-semibold\">Something not working?</h1>\n          <Button id=\"start\" onClick={() => show(true)}>\n            Report a problem\n          </Button>\n        </main>\n      )}\n    </div>\n  )\n}\n"
+      "example": "import * as React from \"react\"\nimport { WrenchIcon } from \"lucide-react\"\nimport { flushSync } from \"react-dom\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Field, FieldError, FieldGroup, FieldLabel } from \"@/components/ui/field\"\nimport { Input } from \"@/components/ui/input\"\nimport { Textarea } from \"@/components/ui/textarea\"\nimport { ConfirmDialog } from \"@/registry/components/confirm-dialog/confirm-dialog\"\nimport { ErrorPanel } from \"@/registry/components/error-panel/error-panel\"\nimport { AppFrame } from \"@/registry/layouts/app-frame-01/app-frame\"\n\ntype Report = { problem: string; place: string; details: string }\nconst BLANK: Report = { problem: \"\", place: \"\", details: \"\" }\nconst REQUIRED = { problem: \"Say what is wrong.\", place: \"Say where it is.\" }\n\nconst focus = (id: string) => document.getElementById(id)?.focus()\n/** Runs once, when the message appears: it may be above what is in view. */\nconst bringIntoView = (el: HTMLElement | null) => el?.scrollIntoView({ block: \"nearest\" })\n\nfunction ReportForm({ save, onLeave }: { save: (report: Report) => Promise<void>; onLeave: () => void }) {\n  const [report, setReport] = React.useState(BLANK)\n  const [submitted, setSubmitted] = React.useState(false)\n  const [saving, setSaving] = React.useState(false)\n  const [failed, setFailed] = React.useState(false)\n  const [asking, setAsking] = React.useState(false)\n  const changed = Object.values(report).some((value) => value !== \"\")\n\n  // Closing or reloading the window would lose what was typed. The browser asks then, and so does the desktop starter.\n  React.useEffect(() => {\n    if (!changed) return\n    const hold = (event: BeforeUnloadEvent) => event.preventDefault()\n    window.addEventListener(\"beforeunload\", hold)\n    return () => window.removeEventListener(\"beforeunload\", hold)\n  }, [changed])\n\n  const submit = async (event: { preventDefault: () => void }) => {\n    event.preventDefault()\n    if (saving) return\n    setSubmitted(true)\n    const missing = ([\"problem\", \"place\"] as const).find((key) => !report[key].trim())\n    if (missing) return focus(missing)\n    setSaving(true)\n    setFailed(false)\n    try {\n      await save(report)\n      onLeave()\n    } catch {\n      setFailed(true)\n    } finally {\n      setSaving(false)\n    }\n  }\n  const field = (key: keyof Report, label: string, Control: typeof Input | typeof Textarea) => {\n    const error = submitted && key in REQUIRED && !report[key].trim() ? REQUIRED[key as keyof typeof REQUIRED] : undefined\n    return (\n      <Field data-invalid={error ? true : undefined}>\n        <FieldLabel htmlFor={key}>{label}</FieldLabel>\n        <Control\n          id={key}\n          value={report[key]}\n          aria-invalid={error ? true : undefined}\n          aria-describedby={error ? `${key}-error` : undefined}\n          onChange={(e: React.ChangeEvent<HTMLInputElement & HTMLTextAreaElement>) => setReport({ ...report, [key]: e.target.value })}\n        />\n        {error && <FieldError id={`${key}-error`}>{error}</FieldError>}\n      </Field>\n    )\n  }\n\n  return (\n    <AppFrame\n      navigation=\"none\"\n      brand={{ name: \"Workshop\", icon: <WrenchIcon className=\"size-5\" /> }}\n      nav={[]}\n      activeId=\"\"\n      onNavigate={() => {}}\n      title=\"Report a problem\"\n      footer={\n        <>\n          <Button variant=\"outline\" onClick={() => (changed ? setAsking(true) : onLeave())}>\n            Cancel\n          </Button>\n          {/* Not disabled while saving: that would drop the focus. A second press does nothing. */}\n          <Button type=\"submit\" form=\"report\" aria-disabled={saving || undefined}>\n            {saving ? \"Sending...\" : \"Send report\"}\n          </Button>\n        </>\n      }\n    >\n      <form id=\"report\" noValidate onSubmit={submit} className=\"flex flex-col gap-5\">\n        {failed && (\n          <div ref={bringIntoView}>\n            <ErrorPanel title=\"The report was not sent\" message=\"Everything you typed is still here. Check the connection and try again.\" onRetry={() => document.querySelector<HTMLFormElement>(\"#report\")?.requestSubmit()} />\n          </div>\n        )}\n        <FieldGroup>\n          {field(\"problem\", \"What is wrong?\", Input)}\n          {field(\"place\", \"Where is it?\", Input)}\n          {field(\"details\", \"Details (optional)\", Textarea)}\n        </FieldGroup>\n      </form>\n      <ConfirmDialog\n        open={asking}\n        onOpenChange={setAsking}\n        title=\"Discard this report?\"\n        description=\"What you typed will be lost.\"\n        confirmLabel=\"Discard\"\n        cancelLabel=\"Keep writing\"\n        destructive\n        onConfirm={onLeave}\n        returnFocus={() => document.getElementById(\"start\")}\n      />\n    </AppFrame>\n  )\n}\n\n/** One task on its own screen, opened from wherever the app needs it. `save` is the app's; when it rejects, nothing is lost. */\nexport function Example({ save = async () => {}, defaultOpen = false }: { save?: (report: Report) => Promise<void>; defaultOpen?: boolean }) {\n  const [open, setOpen] = React.useState(defaultOpen)\n  /** Changes the screen, then moves the focus: the control that had it is gone. */\n  const show = (next: boolean) => {\n    flushSync(() => setOpen(next))\n    focus(next ? \"problem\" : \"start\")\n  }\n  return (\n    <div className=\"h-svh\">\n      {open ? (\n        <ReportForm save={save} onLeave={() => show(false)} />\n      ) : (\n        <main className=\"flex h-full flex-col items-center justify-center gap-4 p-6 text-center\">\n          <h1 className=\"text-lg font-semibold\">Something not working?</h1>\n          <Button id=\"start\" onClick={() => show(true)}>\n            Report a problem\n          </Button>\n        </main>\n      )}\n    </div>\n  )\n}\n"
     }
   ],
   "levels": [

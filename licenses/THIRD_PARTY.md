@@ -44,6 +44,10 @@ Modifications applied to every generated file:
 - `checkbox.tsx`, `radio-group.tsx`, `switch.tsx` (2026-12-31): the outline, or the track, while off is `muted-foreground` at 80%
   (upstream: `input`, 1.1 to 1.6:1 with our colours; 3:1 is needed). Measured in `tests/browser/contrast.test.ts`.
 - `toggle.tsx` (2026-12-31): the pressed one has the accent tint and an inset accent outline (upstream: the hover colour).
+- `button.tsx` (`outline`), `tabs.tsx` (active tab), `toggle.tsx` (`outline`), `input.tsx`, `textarea.tsx`, `select.tsx` and
+  `input-group.tsx` (2026-12-31): filled with `card` in light (upstream: `background` or nothing, which is grey here and, on a
+  panel, nearly the hover colour). In dark only `toggle` changes, on the canvas. `tabs.tsx` also keeps the focus outline of the
+  active tab in dark, where upstream's `dark:data-active:border-input` hides it.
 - `input.tsx`, `textarea.tsx` (2026-12-31): `text-sm` at every width (upstream: `text-base md:text-sm`, against zoom on phones).
 - `command.tsx` (2026-12-29): `CommandList` is capped by the window height too (`min(--spacing(72), 66dvh - 4rem)`), so that a
   `CommandDialog` fits a 480px window.

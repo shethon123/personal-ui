@@ -41,8 +41,10 @@ const OWNERS: Record<string, string> = {
   "src/components/ui/checkbox.tsx": "checkbox",
   "src/components/ui/command.tsx": "command",
   "src/components/ui/input.tsx": "input",
+  "src/components/ui/input-group.tsx": "input-group",
   "src/components/ui/radio-group.tsx": "radio-group",
   "src/components/ui/scroll-area.tsx": "scroll-area",
+  "src/components/ui/select.tsx": "select",
   "src/components/ui/slider.tsx": "slider",
   "src/components/ui/sonner.tsx": PROVIDERS_ITEM, // It needs our theme provider.
   "src/components/ui/switch.tsx": "switch",
@@ -56,7 +58,8 @@ const OWNERS: Record<string, string> = {
 /**
  * Those that shadcn's own items bring to the same path: its sidebar brings use-mobile and input, input-group brings input and
  * textarea, toggle-group brings toggle, and many bring button. The last one written stays, so ours depends on shadcn's, which
- * puts it last.
+ * puts it last. Not input-group: shadcn's needs button, so it would be written after ours. Only shadcn's command and combobox
+ * bring it, and no item may depend on those (tests/registry/distribution.test.ts).
  */
 const ALSO_FROM_SHADCN = new Set(["button", "input", "textarea", "toggle", "use-mobile"])
 /** Packages every shadcn project already has, so items need not declare them. */

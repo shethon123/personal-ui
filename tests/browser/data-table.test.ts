@@ -207,12 +207,12 @@ describe.concurrent("data-table paging controls", () => {
     expect(await shown(page)).toEqual({ size: true, page: true, arrows: 4 })
   })
 
-  it("keeps the selection count and the app's own footer, and in a small window no gap for them", async ({ expect }) => {
+  it("keeps the selection count and the app's own footer, and in a narrow pane no gap for them", async ({ expect }) => {
     const page = await mount(catalog, "table", { rows: 2, selectable: true, footerStart: "Showing 2 of 9" }, 1000, WIDE)
     expect(await shown(page)).toEqual(NONE)
     expect(await page.getByText("Showing 2 of 9").isVisible()).toBe(true)
     expect(await page.getByText("0 of 2 row(s) selected.").isVisible()).toBe(true)
-    await page.setViewportSize({ width: 800, height: 800 })
+    await page.locator("#harness").evaluate((host: HTMLElement) => { host.style.width = "600px" })
     expect(await below(page)).toBeLessThan(3)
     await set(page, { rows: 11 })
     expect(await page.getByText("Page 1 of 2").isVisible()).toBe(true)
