@@ -106,6 +106,11 @@ It does not try the packages themselves.
 - **Wrong: `npm run ui install button --dry-run`. This is a real install:** npm keeps the flag for itself, so the CLI never sees
   it and cannot warn you. The same goes for every other flag.
 
+**For programs:** `install`, `updates`, `update` and `new-app` take `--json` and print one JSON document on stdout, also when
+they refuse or fail; prose goes to stderr and exit codes are the same. Its `schema` is `personal-ui/result@1` (new fields may be
+added), and `outcome` is `ok`, `dry-run`, `refused`, `failed` (started, then undone as far as possible) or `error`. A dry run
+that the real command would refuse says so in `wouldRefuse`. A run stopped by a signal before any change prints nothing.
+
 **Files that differ.** Without `--overwrite` the install stops and names them. Line endings, blank space around the file and a
 leading `"use client"` do not count as a difference (the last does in an app with `"rsc": true`). The message sorts the files by
 the hashes in `personal-ui.manifest.json`:

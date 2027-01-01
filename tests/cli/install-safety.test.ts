@@ -1586,3 +1586,476 @@ describe("updating what is installed", () => {
     expect(newerChanges(undefined, at)).toEqual([])
   })
 })
+
+// ================================================================ --json
+describe("output without --json stays exactly as it was", () => {
+  const original = structuredClone(ITEMS)
+  afterEach(() => {
+    for (const id of Object.keys(ITEMS)) delete ITEMS[id]
+    Object.assign(ITEMS, structuredClone(original))
+  })
+  /** stdout, stderr and the exit code, apart. */
+  async function exact(argv: string[], over: Parameters<typeof ui>[1] = {}) {
+    let out = ""
+    let err = ""
+    const { code } = await ui(argv, { out: (s) => (out += `${s}\n`), err: (s) => (err += `${s}\n`), ...over })
+    return { code, out, err }
+  }
+  const release = () => {
+    ITEMS.one = { files: { [ONE]: "export const one = 2\n" }, version: "1.1.0", changes: [{ version: "1.1.0", note: "pass the new prop" }] }
+    ITEMS.two = { files: { [TWO]: "two, newer\n", [BUTTON]: "button\n" }, deps: ["pkg-two"], version: "1.2.0" }
+  }
+
+  it("install: dry run, success, refusal, usage error and a failed install", async () => {
+    expect(await exact(["install", "two", "--dry-run"])).toMatchInlineSnapshot(`
+      {
+        "code": 0,
+        "err": "",
+        "out": "Would install two:
+        files: 2 new, 0 would be overwritten, 0 in conflict, 0 unchanged
+        new: src/components/ui/button.tsx, src/registry/components/two/two.tsx
+        stylesheet: src/index.css. Would apply the Calm theme over shadcn's default colours.
+        components.json: add the @personal-ui registry (http://registry.test/r/{name}.json)
+        record: personal-ui.manifest.json
+        packages: npm install -- pkg-two (may change package.json, package-lock.json and node_modules; not tried here)
+      Nothing was changed.
+      ",
+      }
+    `)
+    expect(await exact(["install", "two"], { packages: () => ({ status: 1, output: "npm error 404" }) })).toMatchInlineSnapshot(`
+      {
+        "code": 1,
+        "err": "ui: Install failed: npm install -- pkg-two failed:
+      npm error 404
+      The files this command changed are back as they were.
+      node_modules may still differ, and package scripts that ran are not undone: run npm install.
+      ",
+        "out": "",
+      }
+    `)
+    expect(await exact(["install", "two"])).toMatchInlineSnapshot(`
+      {
+        "code": 0,
+        "err": "",
+        "out": "Installed two.
+      2 files created, 0 replaced. Recorded in personal-ui.manifest.json.
+      Applied the Calm theme (this app still had shadcn's default colours).
+      Next: node scripts/ui.mjs info two
+      ",
+      }
+    `)
+    put(BUTTON, "my button\n")
+    expect(await exact(["install", "two", "--dry-run"])).toMatchInlineSnapshot(`
+      {
+        "code": 0,
+        "err": "",
+        "out": "Would install two:
+        files: 0 new, 0 would be overwritten, 1 in conflict, 1 unchanged
+        in conflict: src/components/ui/button.tsx
+        (they differ from the registry's version, and installing needs --overwrite for these; only do that if nobody edited them by hand)
+        Edited in this app, or installed before this was recorded: src/components/ui/button.tsx.
+      Nothing was changed.
+      ",
+      }
+    `)
+    expect(await exact(["install", "two"])).toMatchInlineSnapshot(`
+      {
+        "code": 1,
+        "err": "ui: Nothing was installed.
+      These existing files differ from the registry's version: src/components/ui/button.tsx.
+      Edited in this app, or installed before this was recorded: src/components/ui/button.tsx.
+      Compare them (for example: npx shadcn@4.24.1 add @personal-ui/<id> --diff <path>). To replace them, and lose what was edited there, re-run: node scripts/ui.mjs install two --overwrite
+      ",
+        "out": "",
+      }
+    `)
+    expect(await exact(["install", "two", "--dryrun"])).toMatchInlineSnapshot(`
+      {
+        "code": 1,
+        "err": "ui: Unknown flag --dryrun. Did you mean --dry-run?
+      See: node scripts/ui.mjs help
+      Nothing was changed.
+      ",
+        "out": "",
+      }
+    `)
+  })
+
+  it("updates and update: report, dry run, refusal and success", async () => {
+    await installs(["install", "one", "two"])
+    release()
+    put(BUTTON, "my button\n")
+    ITEMS.two.files[BUTTON] = "button, newer\n"
+    expect(await exact(["updates"])).toMatchInlineSnapshot(`
+      {
+        "code": 0,
+        "err": "",
+        "out": "Compared 4 installed items with http://registry.test/r/{name}.json.
+
+      Can be updated (nothing edited here would be touched):
+        one  v1.0.0 -> v1.1.0
+            src/registry/components/one/one.tsx  not edited here, the registry has a newer one: safe to replace
+
+      Need your decision (edited here, or not known to be unedited):
+        two  v1.0.0 -> v1.2.0
+            src/registry/components/two/two.tsx  not edited here, the registry has a newer one: safe to replace
+            src/components/ui/button.tsx  edited here AND changed in the registry
+        button  v1.0.0
+            src/components/ui/button.tsx  edited here AND changed in the registry
+
+      Change notes to read (newer than what is installed, or than a file you kept):
+        one 1.1.0: pass the new prop
+
+      Up to date: calm-theme.
+
+      Next: node scripts/ui.mjs update one two button --dry-run
+      Nothing was changed.
+      ",
+      }
+    `)
+    expect(await exact(["update", "one", "two", "--dry-run"])).toMatchInlineSnapshot(`
+      {
+        "code": 0,
+        "err": "",
+        "out": "Dry run: node scripts/ui.mjs update one two
+      Would replace:
+        src/registry/components/one/one.tsx  not edited here, the registry has a newer one: safe to replace
+        src/registry/components/two/two.tsx  not edited here, the registry has a newer one: safe to replace
+      Not replaced, 1 file:
+        src/components/ui/button.tsx  edited here AND changed in the registry
+      They are part of, or needed by: two.
+      Updating the rest of an item without them could break it, so nothing is updated. Choose:
+        1. Look at the difference: npx shadcn@4.24.1 add <name> --diff <file>. Merge by hand what you want, then keep your file: node scripts/ui.mjs update one two --keep src/components/ui/button.tsx
+        2. Take the registry's version and lose the edits (check git log and git status first): node scripts/ui.mjs update one two --overwrite
+        3. Update only what does not need them: node scripts/ui.mjs update one
+      Record: personal-ui.manifest.json
+      Change notes:
+        one 1.1.0: pass the new prop
+      Nothing was changed.
+      ",
+      }
+    `)
+    expect(await exact(["update", "one", "two"])).toMatchInlineSnapshot(`
+      {
+        "code": 1,
+        "err": "ui: Nothing was updated.
+      Not replaced, 1 file:
+        src/components/ui/button.tsx  edited here AND changed in the registry
+      They are part of, or needed by: two.
+      Updating the rest of an item without them could break it, so nothing is updated. Choose:
+        1. Look at the difference: npx shadcn@4.24.1 add <name> --diff <file>. Merge by hand what you want, then keep your file: node scripts/ui.mjs update one two --keep src/components/ui/button.tsx
+        2. Take the registry's version and lose the edits (check git log and git status first): node scripts/ui.mjs update one two --overwrite
+        3. Update only what does not need them: node scripts/ui.mjs update one
+      Change notes:
+        one 1.1.0: pass the new prop
+      ",
+        "out": "",
+      }
+    `)
+    expect(await exact(["update", "one"])).toMatchInlineSnapshot(`
+      {
+        "code": 0,
+        "err": "",
+        "out": "Updated one.
+      0 files created, 1 replaced (src/registry/components/one/one.tsx). Recorded in personal-ui.manifest.json.
+      Kept files and change notes:
+        one 1.1.0: pass the new prop
+      Now run this app's build and tests, and read git diff.
+      ",
+      }
+    `)
+  })
+})
+
+describe("--json", () => {
+  const original = structuredClone(ITEMS)
+  afterEach(() => {
+    for (const id of Object.keys(ITEMS)) delete ITEMS[id]
+    Object.assign(ITEMS, structuredClone(original))
+  })
+  const HELPER = "src/registry/components/one/helper.ts"
+  /** Run with --json: stdout must be exactly one document, and the exit code the same as without. */
+  async function doc(argv: string[], over: Parameters<typeof ui>[1] = {}) {
+    let out = ""
+    let err = ""
+    const { code } = await ui([...argv, "--json"], { out: (s) => (out += `${s}\n`), err: (s) => (err += `${s}\n`), ...over })
+    const result = JSON.parse(out)
+    expect(result).toMatchObject({ schema: "personal-ui/result@1", command: argv[0] })
+    return { code, err, result }
+  }
+  const release = () => {
+    ITEMS.one = { files: { [ONE]: "export const one = 2\n", [HELPER]: "helper\n" }, version: "1.1.0", changes: [{ version: "1.1.0", note: "pass the new prop" }] }
+    ITEMS.two = { files: { [TWO]: "two, newer\n", [BUTTON]: "button, newer\n" }, deps: ["pkg-two"], version: "1.2.0" }
+    ITEMS.button = { files: { [BUTTON]: "button, newer\n" }, level: "primitive" }
+  }
+
+  it("install: a dry run and a success, with versions, files and packages", async () => {
+    const before = tree()
+    const dry = await doc(["install", "two", "--dry-run"])
+    expect(changes(before)).toEqual([])
+    expect(dry.code).toBe(0)
+    expect(dry.err).toBe("")
+    expect(dry.result).toMatchObject({
+      outcome: "dry-run",
+      changed: false,
+      registry: `${REGISTRY}{name}.json`,
+      ids: ["two"],
+      replace: [],
+      conflicts: [],
+      wouldRefuse: null,
+      packages: [{ manager: "npm", name: "pkg-two", range: null }],
+      componentsJson: true,
+      record: true,
+    })
+    // The theme and the primitive that come along are items of the install too.
+    expect(dry.result.items).toEqual([
+      { id: "calm-theme", status: "setup", installed: null, available: "2.0.0", requested: false },
+      { id: "two", status: "approved", installed: null, available: "1.0.0", requested: true },
+      { id: "button", status: "approved", installed: null, available: "1.0.0", requested: false },
+    ])
+    expect([...dry.result.create].sort()).toEqual([BUTTON, TWO])
+    const done = await doc(["install", "two"])
+    expect(done.code).toBe(0)
+    expect(done.result).toMatchObject({ outcome: "ok", changed: true, create: dry.result.create })
+    expect(get(TWO)).toBe("two\n")
+    expect((await doc(["install", "two"])).result).toMatchObject({ outcome: "ok", changed: false, unchanged: 2, items: [{ id: "two", installed: "1.0.0", available: "1.0.0" }, { id: "button" }] })
+  })
+
+  it("--expect writes only what the dry run named, even when the registry has changed under the same version", async () => {
+    const { digest } = (await doc(["install", "two", "--dry-run"])).result
+    expect(digest).toMatch(/^[0-9a-f]{64}$/)
+    ITEMS.two = { ...ITEMS.two, files: { ...ITEMS.two.files, [TWO]: "two, swapped\n" } }
+    const before = tree()
+    const refused = await doc(["install", "two", "--expect", digest])
+    expect(refused.code).toBe(1)
+    expect(refused.result).toMatchObject({ reason: "changed", changed: false })
+    expect(changes(before)).toEqual([])
+    const again = (await doc(["install", "two", "--dry-run"])).result.digest
+    expect((await doc(["install", "two", "--expect", again])).result).toMatchObject({ outcome: "ok", changed: true })
+    expect(get(TWO)).toBe("two, swapped\n")
+  })
+
+  /** `one` installed, and a newer one in the registry: what `update --expect` starts from. */
+  const updatable = async (...flags: string[]) => {
+    await installs(["install", "one"])
+    ITEMS.one = { files: { [ONE]: "export const one = 2\n" }, version: "1.1.0" }
+    return (await doc(["update", "one", "--dry-run", ...flags])).result.digest as string
+  }
+  /** An update that must be refused for `reason`, and leave every byte. */
+  async function notUpdated(argv: string[], reason: string) {
+    const before = tree()
+    const { code, result } = await doc(["update", "one", ...argv])
+    expect(code).toBe(1)
+    expect(result).toMatchObject({ outcome: "refused", reason, changed: false })
+    expect(changes(before)).toEqual([])
+  }
+
+  it("update --expect applies what the dry run named, also on a later day", async () => {
+    const digest = await updatable()
+    const { result } = await doc(["update", "one", "--expect", digest], { today: () => "2026-12-28" })
+    expect(result).toMatchObject({ outcome: "ok", changed: true })
+    expect(json(MANIFEST).items.one).toMatchObject({ version: "1.1.0", installedAt: "2026-12-28" })
+  })
+
+  it.each<[string, () => void]>([
+    ["a file", () => (ITEMS.one.files[ONE] = "export const one = 3\n")],
+    ["only a version", () => (ITEMS.one.version = "1.2.0")],
+    ["only a status", () => (ITEMS.one.status = "experimental")],
+  ])("update --expect refuses a registry that changed %s after the dry run", async (_name, change) => {
+    const digest = await updatable()
+    change()
+    await notUpdated(["--expect", digest], "changed")
+  })
+
+  it("update --expect refuses a version-only release that changes again, where no file is written", async () => {
+    await installs(["install", "one"])
+    ITEMS.one = { ...ITEMS.one, version: "1.1.0" }
+    const { digest } = (await doc(["update", "one", "--dry-run"])).result
+    ITEMS.one.version = "1.2.0"
+    await notUpdated(["--expect", digest], "changed")
+    expect(json(MANIFEST).items.one.version).toBe("1.0.0")
+  })
+
+  it("update --expect does not overwrite an edit made after the dry run", async () => {
+    const digest = await updatable()
+    put(ONE, "my one\n")
+    await notUpdated(["--expect", digest], "conflicts")
+  })
+
+  it.each([
+    ["a file the dry run would have replaced as unedited", "my one\n"],
+    ["a file that was edited already at the dry run", "my one, edited again\n"],
+  ])("update --overwrite --expect does not overwrite a later edit: %s", async (name, later) => {
+    await installs(["install", "one"])
+    if (name.includes("already")) put(ONE, "my one\n")
+    ITEMS.one = { files: { [ONE]: "export const one = 2\n" }, version: "1.1.0" }
+    const { digest } = (await doc(["update", "one", "--overwrite", "--dry-run"])).result
+    put(ONE, later)
+    await notUpdated(["--overwrite", "--expect", digest], "changed")
+    expect(get(ONE)).toBe(later)
+  })
+
+  it("update --expect still protects a conflict that the dry run showed", async () => {
+    await installs(["install", "one"])
+    put(ONE, "my one\n")
+    ITEMS.one = { files: { [ONE]: "export const one = 2\n" }, version: "1.1.0" }
+    const { digest } = (await doc(["update", "one", "--dry-run"])).result
+    await notUpdated(["--expect", digest], "conflicts")
+  })
+
+  it("update --expect still blocks a downgrade", async () => {
+    ITEMS.one = { ...ITEMS.one, version: "1.1.0" }
+    await installs(["install", "one"])
+    ITEMS.one = { files: { [ONE]: "older\n" }, version: "1.0.0" }
+    const { digest } = (await doc(["update", "one", "--dry-run"])).result
+    await notUpdated(["--expect", digest], "downgrade")
+  })
+
+  it.each<[string, () => void | { status: number; output: string }]>([
+    ["fails", () => ({ status: 1, output: "npm error 404" })],
+    // The signal that the terminal closed, as the process would get it.
+    ["is interrupted", () => void process.emit("SIGHUP", "SIGHUP")],
+  ])("update --expect that %s in the middle puts every file back", async (_name, packages) => {
+    await installs(["install", "one"])
+    ITEMS.one = { files: { [ONE]: "export const one = 2\n" }, deps: ["pkg-new"], version: "1.1.0" }
+    const { digest } = (await doc(["update", "one", "--dry-run"])).result
+    const before = tree()
+    const { code, result } = await doc(["update", "one", "--expect", digest], { packages })
+    expect(code).toBe(1)
+    expect(result).toMatchObject({ outcome: "failed", changed: false, notRestored: [], packagesStarted: true })
+    expect(changedFiles(before).filter((f) => !f.startsWith("node_modules"))).toEqual([])
+    expect(fs.existsSync(at(LOCK))).toBe(false)
+  })
+
+  it("update --expect keeps an edit made while it runs, and takes back what it had written", async () => {
+    await installs(["install", "one"])
+    const HELP = "src/registry/components/one/helper.ts"
+    ITEMS.one = { files: { [ONE]: "export const one = 2\n", [HELP]: "helper\n" }, deps: ["pkg-new"], version: "1.1.0" }
+    const { digest } = (await doc(["update", "one", "--dry-run"])).result
+    const pkg = get("package.json")
+    // The new file is written first, then the edited one is found to have changed.
+    const { code, result } = await doc(["update", "one", "--expect", digest], { packages: () => put(ONE, "my one\n") })
+    expect(code).toBe(1)
+    expect(result).toMatchObject({ outcome: "failed", changed: false, notRestored: [] })
+    expect(result.message).toContain(`${ONE} was changed by something else`)
+    expect(get(ONE)).toBe("my one\n")
+    expect(fs.existsSync(at(HELP))).toBe(false)
+    expect(get("package.json")).toBe(pkg)
+    expect(json(MANIFEST).items.one.version).toBe("1.0.0")
+  })
+
+  it("install: a conflict is reported by the dry run and refused by the install, which changes nothing", async () => {
+    put(BUTTON, "my button\n")
+    const before = tree()
+    const conflict = { file: BUTTON, state: "unknown", editedSinceInstall: null, keptSince: null }
+    const dry = await doc(["install", "two", "--dry-run"])
+    expect(dry.code).toBe(0)
+    expect(dry.result).toMatchObject({ outcome: "dry-run", conflicts: [conflict], wouldRefuse: "conflicts" })
+    const real = await doc(["install", "two"])
+    expect(real.code).toBe(1)
+    expect(real.result).toMatchObject({ outcome: "refused", reason: "conflicts", changed: false, conflicts: [conflict] })
+    expect(real.result.message).toContain("Nothing was installed.")
+    expect(real.err).toBe(`ui: ${real.result.message}\n`)
+    expect(changes(before)).toEqual([])
+  })
+
+  it("updates: every item with its group, status, versions, files and change notes", async () => {
+    await installs(["install", "one", "two", "draft", "--include-experimental"])
+    release()
+    put(TWO, "my two\n")
+    const before = tree()
+    const { code, result } = await doc(["updates"])
+    expect(changes(before)).toEqual([])
+    expect(code).toBe(0)
+    expect(result).toMatchObject({ outcome: "ok", changed: false, notes: [{ id: "one", version: "1.1.0", note: "pass the new prop" }], notRecorded: [], leftovers: [], dropped: [], added: [] })
+    const item = (id: string) => result.items.find((i: { id: string }) => i.id === id)
+    expect(item("one")).toEqual({
+      id: "one",
+      group: "update",
+      status: "approved",
+      installed: "1.0.0",
+      available: "1.1.0",
+      files: [
+        { file: ONE, state: "update", editedSinceInstall: false, keptSince: null },
+        { file: HELPER, state: "missing", editedSinceInstall: null, keptSince: null },
+      ],
+    })
+    expect(item("two")).toMatchObject({ group: "decide", files: [{ file: TWO, state: "both", editedSinceInstall: true }, { file: BUTTON, state: "update" }] })
+    expect(item("draft")).toMatchObject({ group: "current", status: "experimental", files: [] })
+  })
+
+  it("update: the dry run, the refusal, and the success with a kept file", async () => {
+    await installs(["install", "one", "two"])
+    release()
+    put(TWO, "my two\n")
+    const before = tree()
+    const dry = await doc(["update", "one", "two", "--dry-run"])
+    expect(dry.code).toBe(0)
+    expect(dry.result).toMatchObject({ outcome: "dry-run", wouldRefuse: "conflicts", conflicts: [{ file: TWO, state: "both" }], blocked: ["two"], free: ["one"], create: [HELPER] })
+    const real = await doc(["update", "one", "two"])
+    expect(real.code).toBe(1)
+    expect(real.result).toMatchObject({ outcome: "refused", reason: "conflicts", changed: false, blocked: ["two"], conflicts: [{ file: TWO }] })
+    expect(changes(before)).toEqual([])
+    const done = await doc(["update", "one", "two", "--keep", TWO])
+    expect(done.code).toBe(0)
+    expect(done.result).toMatchObject({ outcome: "ok", changed: true, conflicts: [], skipped: [{ file: TWO, why: "keep", state: "both" }], create: [HELPER] })
+    expect(done.result.replace.map((f: { file: string }) => f.file).sort()).toEqual([BUTTON, ONE].sort())
+    expect(get(TWO)).toBe("my two\n")
+  })
+
+  it("an older registry is refused as a downgrade, with the versions", async () => {
+    release()
+    await installs(["install", "one"])
+    ITEMS.one = structuredClone(original.one)
+    const before = tree()
+    const { code, result } = await doc(["update", "one"])
+    expect(code).toBe(1)
+    expect(result).toMatchObject({ outcome: "refused", reason: "downgrade", downgrades: [{ id: "one", installed: "1.1.0", available: "1.0.0" }] })
+    expect(changes(before)).toEqual([])
+    expect((await doc(["updates"])).result.items.find((i: { id: string }) => i.id === "one")).toMatchObject({ group: "older" })
+  })
+
+  it("a failed package step is undone, and says so", async () => {
+    const before = tree()
+    const { code, result } = await doc(["install", "two"], { packages: () => ({ status: 1, output: "npm error 404" }) })
+    expect(code).toBe(1)
+    expect(result).toMatchObject({ outcome: "failed", reason: "other", changed: false, notRestored: [], packagesStarted: true, ids: ["two"] })
+    expect(result.message).toContain("Install failed:")
+    expect(changes(before)).toEqual([])
+  })
+
+  it.each<[string, string[], string, string]>([
+    ["a mistyped flag", ["install", "one", "--dryrun"], "refused", "usage"],
+    ["no ids", ["update"], "refused", "usage"],
+    ["an unknown item", ["install", "onne"], "refused", "other"],
+    ["nothing recorded", ["updates"], "refused", "other"],
+    ["a registry that answers 404", ["install", "one", "--registry", "http://registry.test/nothing"], "error", "registry"],
+  ])("%s is one document too", async (_name, argv, outcome, reason) => {
+    const before = tree()
+    const { code, err, result } = await doc(argv)
+    expect(code).toBe(1)
+    expect(result).toMatchObject({ outcome, reason, changed: false })
+    expect(err).toContain(result.message)
+    expect(changes(before)).toEqual([])
+  })
+
+  it("a lock held by another install is said to be that", async () => {
+    put(LOCK, "somebody else's\n")
+    expect((await doc(["install", "one"])).result).toMatchObject({ outcome: "refused", reason: "locked" })
+  })
+
+  it("--verbose and --stats go to stderr", async () => {
+    const { err } = await doc(["install", "two", "--verbose", "--stats"])
+    expect(err).toContain("✔ Done")
+    expect(err).toContain("an estimate")
+  })
+
+  it("more than 64 KB through a pipe arrives whole", () => {
+    // The real entry point, which ends with process.exit. A long usage error is the cheapest large document.
+    const long = "x".repeat(60_000)
+    const r = spawnSync(process.execPath, [path.join(import.meta.dirname, "../../scripts/ui.mjs"), "install", "--json", `--a${long}`, `--b${long}`], { encoding: "utf8", cwd: app })
+    expect(r.status).toBe(1)
+    expect(r.stdout.length).toBeGreaterThan(120_000)
+    expect(JSON.parse(r.stdout)).toMatchObject({ outcome: "refused", reason: "usage" })
+  })
+})
