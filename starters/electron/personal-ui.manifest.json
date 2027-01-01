@@ -25,6 +25,7 @@
       "files": [
         "src/components/ui/command.tsx",
         "src/components/ui/button.tsx",
+        "src/components/ui/input-group.tsx",
         "src/components/ui/input.tsx",
         "src/components/ui/textarea.tsx"
       ]
@@ -99,6 +100,7 @@
         "src/registry/components/command-palette/index.ts",
         "src/components/ui/button.tsx",
         "src/components/ui/command.tsx",
+        "src/components/ui/input-group.tsx",
         "src/components/ui/input.tsx",
         "src/components/ui/textarea.tsx",
         "src/hooks/use-modal-guard.ts"
