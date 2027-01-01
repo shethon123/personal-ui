@@ -82,9 +82,9 @@ const COMMANDS = /** @type {Record<string, { words: number, flags: Record<string
   categories: { words: 0, flags: { json: false } },
   search: { words: Infinity, flags: { level: true, category: true, state: true, platform: true, limit: true, "include-experimental": false, json: false } },
   info: { words: 1, flags: { full: false, "no-example": false, json: false } },
-  install: { words: Infinity, flags: { manifest: true, "include-experimental": false, "dry-run": false, overwrite: false, "skip-theme": false, verbose: false } },
-  updates: { words: Infinity, flags: { "include-experimental": false, "skip-theme": false, verbose: false } },
-  update: { words: Infinity, flags: { "dry-run": false, overwrite: false, keep: true, "include-experimental": false, "skip-theme": false, verbose: false } },
+  install: { words: Infinity, flags: { manifest: true, "include-experimental": false, "dry-run": false, overwrite: false, "skip-theme": false, verbose: false, json: false, expect: true } },
+  updates: { words: Infinity, flags: { "include-experimental": false, "skip-theme": false, verbose: false, json: false } },
+  update: { words: Infinity, flags: { expect: true, "dry-run": false, overwrite: false, keep: true, "include-experimental": false, "skip-theme": false, verbose: false, json: false } },
   manifest: { words: Infinity, flags: { name: true, out: true } },
   report: { words: 0, flags: { only: true, json: false } },
 })
@@ -360,7 +360,7 @@ export function discoverRegistry({ flags, cwd, env = process.env }) {
 export async function loadJson(registry, name) {
   if (registry.kind === "dir") {
     const file = join(registry.dir, `${name}.json`)
-    if (!existsSync(file)) throw new Error(`Not found: ${file}`)
+    if (!existsSync(file)) throw because(`Not found: ${file}`, { reason: "registry" })
     return JSON.parse(readFileSync(file, "utf8"))
   }
   const url = registry.template.replaceAll("{name}", name)
@@ -374,13 +374,13 @@ export async function loadJson(registry, name) {
       response = await fetch(url)
     }
   } catch {
-    throw new Error(`Could not reach the registry at ${url}. Is it running? (In the personal-ui repo: npm run dev serves it on port 5173.)`)
+    throw because(`Could not reach the registry at ${url}. Is it running? (In the personal-ui repo: npm run dev serves it on port 5173.)`, { reason: "registry" })
   }
-  if (!response.ok) throw new Error(`The registry answered ${response.status} for ${url}.${hint}`)
+  if (!response.ok) throw because(`The registry answered ${response.status} for ${url}.${hint}`, { reason: "registry" })
   try {
     return await response.json()
   } catch (e) {
-    throw new Error(`${url} is not registry data${messageOf(e).includes("'<'") ? " (it is a web page)" : ""}.${hint}`, { cause: e })
+    throw because(`${url} is not registry data${messageOf(e).includes("'<'") ? " (it is a web page)" : ""}.${hint}`, { reason: "registry" }, e)
   }
 }
 
@@ -526,6 +526,11 @@ export function formatPattern(p, options = {}) {
 
 /** @param {unknown} e */
 const messageOf = (e) => (e instanceof Error ? e.message : String(e))
+/** An error that carries what `--json` reports about it. The message stays as it is. @param {string} message @param {Record<string, unknown>} data @param {unknown} [cause] */
+const because = (message, data, cause) => Object.assign(new Error(message, { cause }), { data })
+/** The commands that report in JSON through `result`; the others with --json print their own. */
+const REPORTING = ["install", "updates", "update"]
+export const RESULT_SCHEMA = "personal-ui/result@1"
 const codeOf = (/** @type {unknown} */ e) => /** @type {NodeJS.ErrnoException} */ (e).code
 
 /** @param {string} file @returns {Buffer | null} null only when there is no such file */
@@ -672,7 +677,7 @@ function takeLock(app) {
         remove(second)
       }
     }
-    if (!takenOver) throw new Error(`Another install is running here. Wait for it to finish. If none is (${LOCK} can stay behind from another computer or container), delete ${file}${existsSync(second) ? ` and ${second}` : ""}.`)
+    if (!takenOver) throw because(`Another install is running here. Wait for it to finish. If none is (${LOCK} can stay behind from another computer or container), delete ${file}${existsSync(second) ? ` and ${second}` : ""}.`, { reason: "locked" })
   }
   return { takenOver, release: () => remove(file) }
 }
@@ -780,7 +785,7 @@ async function stage(io, { app, config, css, skipTheme, names, verbose, watch })
   const result = await io.runShadcn(args, dir, app)
   if (verbose) io.err(result.output)
   await watch.check()
-  if (result.status !== 0) throw new Error(`The shadcn CLI failed:\n${result.output.trim().split("\n").slice(-12).join("\n")}`)
+  if (result.status !== 0) throw because(`The shadcn CLI failed:\n${result.output.trim().split("\n").slice(-12).join("\n")}`, { outcome: "error" })
   const toApp = (/** @type {string} */ path) => relative(dir, path).split(sep).join("/")
   /** @type {Map<string, Buffer>} */ const files = new Map()
   for (const path of walk(root)) {
@@ -1393,14 +1398,15 @@ const HELP = `ui: find and install personal-ui design-system items. Run as: ${CM
       --platform <web|electron>  --limit <n>  --include-experimental  --json
   info <id> [--full] [--no-example] [--json]
                                      props, usage example, dependencies for ONE item
-  install <id...> [--manifest <file>] [--include-experimental] [--dry-run] [--overwrite] [--skip-theme] [--verbose]
+  install <id...> [--manifest <file>] [--include-experimental] [--dry-run] [--overwrite] [--skip-theme] [--verbose] [--json]
+                                     (--expect <digest>: write only what that --dry-run --json reported)
                                      ids may also be the setup items calm-theme and app-providers (theme tokens; theme, density and toast providers)
                                      install with the shadcn CLI and record it in ${MANIFEST}; ids may be primitives
                                      (shadcn/ui elements) or registry items; --manifest installs a saved collection
                                      stops, with nothing changed, when a file differs from the registry's: --overwrite replaces
                                      it. An app's own colours stay, except with: install calm-theme --overwrite
-  updates [<id...>]                  what is installed, what the registry has now, which files differ and why; changes nothing
-  update <id...> [--dry-run] [--overwrite] [--keep <file,...>] [--include-experimental] [--skip-theme] [--verbose]
+  updates [<id...>] [--json]         what is installed, what the registry has now, which files differ and why; changes nothing
+  update <id...> [--dry-run] [--overwrite] [--keep <file,...>] [--include-experimental] [--skip-theme] [--verbose] [--json]
                                      bring installed items up to date. Replaces only files that nobody edited here; stops, with
                                      nothing changed, when a file was edited and the registry changed it too. --keep keeps your
                                      version of those files (after you merged them by hand); --overwrite replaces them
@@ -1409,6 +1415,7 @@ const HELP = `ui: find and install personal-ui design-system items. Run as: ${CM
   manifest check <file>              validate a collection against the registry
   report [--only <folder>] [--json]  how much of this app's UI came from the registry; --only focuses on one feature folder
 
+install, updates and update with --json print one JSON document (${RESULT_SCHEMA}) on stdout, and prose on stderr.
 With npm run, put -- first, or npm keeps the flags: npm run ui -- install <id> --dry-run
 Global: --registry <url|folder>  --cwd <folder>  --stats (print a rough token estimate)
 Registry is read from --registry, $PERSONAL_UI_REGISTRY, components.json, or ./public/r.`
@@ -1465,9 +1472,10 @@ const plural = (/** @type {number} */ n, /** @type {string} */ word) => `${n} ${
  * `update` and `updates` go the same way for what is installed already; `updates` stops before anything is changed.
  * @param {Io} io
  * @param {{ mode: "install" | "update" | "updates", ids: string[], flags: Args["flags"], print: (text: string) => void, watch: ReturnType<typeof watchSignals>,
- *   registry: NonNullable<ReturnType<typeof discoverRegistry>>, getIndex: () => Promise<RegistryIndex>, getDocs: (id: string) => Promise<ItemDocs> }} request
+ *   registry: NonNullable<ReturnType<typeof discoverRegistry>>, getIndex: () => Promise<RegistryIndex>, getDocs: (id: string) => Promise<ItemDocs>,
+ *   report: Record<string, unknown> }} request `report`: filled with what --json says, as far as it is known
  */
-async function install(io, { mode, ids, flags, print, watch, registry, getIndex, getDocs }) {
+async function install(io, { mode, ids, flags, print, watch, registry, getIndex, getDocs, report }) {
   const updating = mode !== "install"
   const app = io.cwd
   const overwrite = Boolean(flags.overwrite)
@@ -1683,6 +1691,7 @@ async function install(io, { mode, ids, flags, print, watch, registry, getIndex,
 
   // What an update has to say, item by item.
   /** @type {string[]} */ const notes = []
+  /** The same notes, item by item. */ /** @type {{ id: string, version: string, note: string }[]} */ const changeNotes = []
   /** Files that are part of no item any more. */ /** @type {string[]} */ const leftovers = []
   if (updating) {
     const unused = keep.filter((f) => !["both", "unknown"].includes(states.get(f) ?? ""))
@@ -1696,7 +1705,10 @@ async function install(io, { mode, ids, flags, print, watch, registry, getIndex,
       // Only what brings something new has notes to read.
       if (next.version === entry.version && next.files.every((f) => ["same", "local", undefined].includes(states.get(f)))) continue
       const docs = /** @type {any} */ (setupRecords.some((r) => r.id === id) ? (await loadJson(registry, id)).meta : (docsOf.get(id) ?? (await getDocs(id))))
-      for (const change of newerChanges(docs?.changes, entry)) notes.push(`${id} ${change.version}: ${change.note}`)
+      for (const change of newerChanges(docs?.changes, entry)) {
+        notes.push(`${id} ${change.version}: ${change.note}`)
+        changeNotes.push({ id, version: change.version, note: change.note })
+      }
     }
     for (const [file, since] of Object.entries(kept)) {
       if (!states.has(file)) continue
@@ -1705,7 +1717,9 @@ async function install(io, { mode, ids, flags, print, watch, registry, getIndex,
         const docs = /** @type {any} */ (setupRecords.some((r) => r.id === id) ? (await loadJson(registry, id)).meta : (docsOf.get(id) ?? (await getDocs(id))))
         for (const change of newerChanges(docs?.changes, was)) {
           const line = `${id} ${change.version}: ${change.note}`
-          if (!notes.includes(line)) notes.push(line)
+          if (notes.includes(line)) continue
+          notes.push(line)
+          changeNotes.push({ id, version: change.version, note: change.note })
         }
       }
     }
@@ -1719,10 +1733,66 @@ async function install(io, { mode, ids, flags, print, watch, registry, getIndex,
     return `${file}  ${STATE_TEXT[state]}`
   }
 
+  /**
+   * Names exactly what would be written, installed and recorded, so that --expect can refuse anything else than what was looked at.
+   * What is there now counts too: with --overwrite, an edit made after the dry run would be lost otherwise. The dates in the record
+   * do not, since they change at midnight.
+   */
+  const full = (/** @type {Buffer | string} */ bytes) => createHash("sha256").update(bytes).digest("hex")
+  const digest = full(
+    JSON.stringify(
+      [
+        [...created, ...replaced].map((f) => [f.file, full(f.bytes), f.now && full(f.now)]),
+        configChanges ? withEntry : null,
+        stylesChange ? [full(before), styles.css] : null,
+        commands,
+        record,
+      ],
+      (key, value) => (key === "installedAt" ? undefined : value),
+    ),
+  )
+
+  // What --json says. It only reads what was worked out above.
+  /** What is there against what was recorded: null when nothing was. @param {string} file */
+  const editedSinceInstall = (file) => {
+    const recorded = manifest.files?.[file]
+    const now = readBytes(join(app, file))
+    return recorded === undefined || now === null ? null : recorded !== hash(now)
+  }
+  const fileReport = (/** @type {string} */ file) => ({ file, state: /** @type {FileState} */ (states.get(file)), editedSinceInstall: editedSinceInstall(file), keptSince: Object.values(kept[file] ?? {})[0] ?? null })
+  const common = {
+    packages: commands.flatMap((command) => packagesOf(command).map(({ name, range }) => ({ manager: command[0], name, range: range ?? null }))),
+    stylesheet: stylesChange ? { file: css, action: fresh ? "apply-theme" : reset ? "replace-theme" : "add-missing", addedTokens: added } : null,
+    notes: changeNotes,
+    notRecorded: [...absent],
+    leftovers,
+    dropped,
+  }
+  if (mode !== "updates")
+    Object.assign(report, {
+      ids,
+      digest,
+      items: records.map((r) => ({ id: r.id, status: r.status, installed: manifest.items[r.id]?.version ?? null, available: r.version, requested: ids.includes(r.id) })),
+      create: created.map((f) => f.file),
+      replace: replaced.map((f) => fileReport(f.file)),
+      conflicts: conflicts.map((f) => fileReport(f.file)),
+      skipped: updating ? [...states].filter(([f, state]) => state === "local" || keep.includes(f)).map(([f]) => ({ ...fileReport(f), why: keep.includes(f) ? "keep" : "local" })) : [],
+      colourConflicts: colours,
+      unchanged,
+      componentsJson: configChanges,
+      record: recordChanges,
+      downgrades: downgraded.map((r) => ({ id: r.id, installed: manifest.items[r.id].version, available: r.version })),
+      blocked: [],
+      free: [],
+      wouldRefuse: null,
+      ...common,
+    })
+
   if (mode === "updates") {
     /** @type {Record<"older" | "decide" | "update" | "local" | "current", string[]>} */ const groups = { older: [], decide: [], update: [], local: [], current: [] }
     /** @type {string[]} */ const updatable = []
     /** @type {Set<string>} */ const listed = new Set()
+    /** @type {object[]} */ const reported = []
     for (const id of installed) {
       if (dropped.includes(id)) continue
       const entry = manifest.items[id]
@@ -1736,9 +1806,11 @@ async function install(io, { mode, ids, flags, print, watch, registry, getIndex,
       const group = downgraded.some((r) => r.id === id) ? "older" : has("both", "unknown") ? "decide" : has("update", "missing") || (next && next.version !== entry.version) ? "update" : has("local") ? "local" : "current"
       groups[group].push(group === "current" ? id : [`  ${id}  ${version}`, ...differing.map((f) => `      ${stateLine(f)}`)].join("\n"))
       if (group === "update" || group === "decide") updatable.push(id)
+      reported.push({ id, group, status: next?.status ?? entry.status, installed: entry.version, available: next?.version ?? null, files: differing.map(fileReport) })
     }
     const others = [...states].filter(([f, state]) => state !== "same" && !listed.has(f)).map(([f]) => f)
     const added = records.filter((r) => !installed.has(r.id)).map((r) => r.id)
+    Object.assign(report, { items: reported, shared: others.map(fileReport), added, ...common })
     const section = (/** @type {string} */ heading, /** @type {string[]} */ lines) => (lines.length ? ["", heading, ...lines] : [])
     print(
       [
@@ -1780,6 +1852,8 @@ async function install(io, { mode, ids, flags, print, watch, registry, getIndex,
     }
     const stuck = ids.filter((id) => needsBlocked(id))
     const free = ids.filter((id) => !needsBlocked(id))
+    const refusal = refusedDowngrade ? "downgrade" : conflicts.length ? "conflicts" : null
+    Object.assign(report, { blocked: stuck, free, wouldRefuse: refusal })
     const skipped = [...states].filter(([f, state]) => state === "local" || keep.includes(f))
     const skippedLines = skipped.map(([f]) => (keep.includes(f) ? `  ${f}  kept on your word (--keep)` : `  ${stateLine(f)}`))
     const downgrade = refusedDowngrade
@@ -1823,7 +1897,7 @@ async function install(io, { mode, ids, flags, print, watch, registry, getIndex,
       )
       return 0
     }
-    if (conflicts.length || refusedDowngrade) throw new Error(["Nothing was updated.", ...downgrade, ...decide, ...(notes.length ? ["Change notes:", ...notes.map((n) => `  ${n}`)] : [])].join("\n"))
+    if (refusal) throw because(["Nothing was updated.", ...downgrade, ...decide, ...(notes.length ? ["Change notes:", ...notes.map((n) => `  ${n}`)] : [])].join("\n"), { reason: refusal })
     if (skippedLines.length) notes.unshift(...skippedLines.map((line) => line.trim()))
     if (downgraded.length) notes.unshift("Downgraded, because --overwrite was given:", ...downgradeLines.map((line) => line.trim()))
     if (absentLines.length) notes.push(ABSENT, ...absentLines.map((line) => line.trim()))
@@ -1838,6 +1912,7 @@ async function install(io, { mode, ids, flags, print, watch, registry, getIndex,
   ]
   const what = [...setup, ...primitives.map((d) => d.id), ...items.map((i) => (i.requested ? i.docs.id : `${i.docs.id} (dependency)`))].join(", ")
   const again = `${here} install ${ids.join(" ")} --overwrite${suffix}`
+  if (!updating && (conflicts.length || colours.length)) report.wouldRefuse = "conflicts"
   if (flags["dry-run"]) {
     const nameAll = (/** @type {typeof created} */ files) => list(files.map((f) => f.file))
     print(
@@ -1859,7 +1934,7 @@ async function install(io, { mode, ids, flags, print, watch, registry, getIndex,
     return 0
   }
   if (conflicts.length || colours.length) {
-    throw new Error(
+    throw because(
       [
         "Nothing was installed.",
         ...(conflicts.length ? [`These existing files differ from the registry's version: ${list(conflicts.map((f) => f.file))}.`] : []),
@@ -1867,8 +1942,12 @@ async function install(io, { mode, ids, flags, print, watch, registry, getIndex,
         ...(colours.length ? [`These values in ${css} are not Calm's: ${list(colours, 12)}.`] : []),
         `Compare them (for example: npx ${SHADCN} add ${NAMESPACE}/<id> --diff <path>). To replace them${edited.length + colours.length ? ", and lose what was edited there" : ""}, re-run: ${again}`,
       ].join("\n"),
+      { reason: "conflicts" },
     )
   }
+
+  if (typeof flags.expect === "string" && flags.expect !== digest)
+    throw because("Nothing was changed: what this would write is not what --expect names. The registry or the app has changed since the dry run.", { reason: "changed" })
 
   // From here on the app changes.
   await watch.check()
@@ -1897,16 +1976,18 @@ async function install(io, { mode, ids, flags, print, watch, registry, getIndex,
     if (recordChanges) changes.write(MANIFEST, Buffer.from(`${JSON.stringify(record, null, 2)}\n`), manifestBytes)
   } catch (e) {
     const left = changes.undo()
-    throw new Error(
+    throw because(
       [
         `${updating ? "Update" : "Install"} failed: ${messageOf(e)}`,
         left.length ? `Not restored, because they changed meanwhile or could not be written: ${list([...new Set(left)])}. Everything else this command changed is back as it was.` : "The files this command changed are back as they were.",
         ...(packagesStarted ? [`node_modules may still differ, and package scripts that ran are not undone: run ${manager} install.`] : []),
       ].join("\n"),
-      { cause: e },
+      { outcome: "failed", changed: left.length > 0, notRestored: [...new Set(left)], packagesStarted },
+      e,
     )
   }
   const changed = created.length + replaced.length > 0 || stylesChange || configChanges || commands.length > 0
+  report.changed = changed || recordChanges
   print(
     [
       `${updating ? "Updated" : "Installed"} ${what}.`,
@@ -1952,13 +2033,23 @@ export async function run(argv, overrides = {}) {
     io.out(HELP)
     return command || args.flags.help ? 0 : 1
   }
+  const json = args.flags.json !== undefined && REPORTING.includes(command)
+  /** What the command has found out, for --json. @type {Record<string, unknown>} */ const report = {}
+  /** The one JSON document of a run. @param {"ok" | "dry-run" | "refused" | "failed" | "error"} outcome @param {Record<string, unknown>} [more] */
+  const emit = (outcome, more = {}) => {
+    const text = JSON.stringify({ schema: RESULT_SCHEMA, command, outcome, changed: false, ...report, ...more }, null, 1)
+    io.out(text)
+    if (args.flags.stats) io.err(`(~${estimateTokens(text)} tokens, ${text.length} characters; an estimate)`)
+  }
   const wrong = checkArgs(argv)
   if (wrong.length) {
     io.err(`ui: ${wrong.join("\n    ")}\nSee: ${CMD} help\nNothing was changed.`)
+    if (json) emit("refused", { reason: "usage", message: wrong.join("\n") })
     return 1
   }
   if (typeof args.flags.cwd === "string") io.cwd = resolve(args.flags.cwd)
   const print = (/** @type {string} */ text) => {
+    if (json) return
     io.out(text)
     if (args.flags.stats) io.err(`(~${estimateTokens(text)} tokens, ${text.length} characters; an estimate)`)
   }
@@ -1977,11 +2068,12 @@ export async function run(argv, overrides = {}) {
       }
     }
     const registry = discoverRegistry({ flags: args.flags, cwd: io.cwd, env: io.env })
-    if (!registry) throw new Error(`No registry found. Pass --registry <url|folder>, set PERSONAL_UI_REGISTRY, or add registries["${NAMESPACE}"] to components.json.`)
+    if (!registry) throw because(`No registry found. Pass --registry <url|folder>, set PERSONAL_UI_REGISTRY, or add registries["${NAMESPACE}"] to components.json.`, { reason: "registry" })
+    if (json) report.registry = registry.kind === "url" ? registry.template : registry.dir
     /** @type {() => Promise<RegistryIndex>} */
     const getIndex = async () => {
       const index = await loadJson(registry, "index")
-      if (!Array.isArray(index?.items) || !index.items.every((/** @type {any} */ i) => typeof i?.id === "string" && typeof i.status === "string")) throw new Error(`The registry's index is not one of personal-ui. Rebuild it with: npm run registry:build`)
+      if (!Array.isArray(index?.items) || !index.items.every((/** @type {any} */ i) => typeof i?.id === "string" && typeof i.status === "string")) throw because(`The registry's index is not one of personal-ui. Rebuild it with: npm run registry:build`, { reason: "registry" })
       return index
     }
     /** @type {(id: string) => Promise<ItemDocs>} */
@@ -2071,13 +2163,17 @@ export async function run(argv, overrides = {}) {
         for (const w of checked.warnings) io.err(`warning: ${w}`)
         requestedIds = [...new Set([...rest, ...collection.items.map((/** @type {{ id: string }} */ i) => i.id)])]
       }
-      if (requestedIds.length === 0) throw new Error(`Give at least one item id, e.g. ${CMD} install data-view-01.`)
-      return await install(io, { mode: "install", ids: [...new Set(requestedIds)], flags: args.flags, print, watch: /** @type {ReturnType<typeof watchSignals>} */ (watch), registry, getIndex, getDocs })
+      if (requestedIds.length === 0) throw because(`Give at least one item id, e.g. ${CMD} install data-view-01.`, { reason: "usage" })
+      const code = await install(io, { mode: "install", ids: [...new Set(requestedIds)], flags: args.flags, print, watch: /** @type {ReturnType<typeof watchSignals>} */ (watch), registry, getIndex, getDocs, report })
+      if (json) emit(args.flags["dry-run"] ? "dry-run" : "ok")
+      return code
     }
 
     if (command === "update" || command === "updates") {
-      if (command === "update" && rest.length === 0) throw new Error(`Give the ids to update, e.g. ${CMD} update data-table. \`${CMD} updates\` lists what can be.`)
-      return await install(io, { mode: command, ids: [...new Set(rest)], flags: args.flags, print, watch: /** @type {ReturnType<typeof watchSignals>} */ (watch), registry, getIndex, getDocs })
+      if (command === "update" && rest.length === 0) throw because(`Give the ids to update, e.g. ${CMD} update data-table. \`${CMD} updates\` lists what can be.`, { reason: "usage" })
+      const code = await install(io, { mode: command, ids: [...new Set(rest)], flags: args.flags, print, watch: /** @type {ReturnType<typeof watchSignals>} */ (watch), registry, getIndex, getDocs, report })
+      if (json) emit(args.flags["dry-run"] ? "dry-run" : "ok")
+      return code
     }
 
     if (command === "manifest") {
@@ -2115,6 +2211,13 @@ export async function run(argv, overrides = {}) {
   } catch (e) {
     const text = messageOf(e)
     io.err(`ui: ${text}${/^(install|update)$/.test(command) && !/^((Install|Update) failed|Nothing was (installed|updated))/.test(text) ? "\nNothing was changed." : ""}`)
+    if (json) {
+      const data = /** @type {{ data?: Record<string, unknown> }} */ (e).data
+      // A system error or a bug is no decision of this CLI's.
+      const unexpected = !(e instanceof Error) || e.name !== "Error" || codeOf(e) !== undefined
+      const { outcome = data?.reason === "registry" || unexpected ? "error" : "refused", reason = "other", ...more } = data ?? {}
+      emit(/** @type {"refused" | "failed" | "error"} */ (outcome), { reason, message: text, ...more })
+    }
     return 1
   } finally {
     watch?.end()
@@ -2122,5 +2225,11 @@ export async function run(argv, overrides = {}) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  run(process.argv.slice(2)).then((code) => process.exit(code))
+  const argv = process.argv.slice(2)
+  run(argv).then((code) => {
+    if (!parseArgs(argv).flags.json) return process.exit(code)
+    // A pipe takes 64 KB at a time, and exiting drops what still waits: leave only when both streams have written everything.
+    process.stdout.on("error", () => process.exit(code))
+    process.stdout.write("", () => process.stderr.write("", () => process.exit(code)))
+  })
 }

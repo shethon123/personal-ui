@@ -2,9 +2,9 @@ import { spawnSync } from "node:child_process"
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { createApp, idFrom, titleFrom } from "../../scripts/new-app.mjs"
+import { createApp, idFrom, main, titleFrom } from "../../scripts/new-app.mjs"
 
 const REPO = resolve(import.meta.dirname, "../..")
 let tmp: string
@@ -86,5 +86,80 @@ describe("new-app", () => {
 
   it("gives apps the same CLI as this repository", () => {
     expect(readFileSync(join(REPO, "starters/electron/scripts/ui.mjs"), "utf8")).toBe(readFileSync(join(REPO, "scripts/ui.mjs"), "utf8"))
+  })
+})
+
+describe("new-app on the command line", () => {
+  /** What main() prints and returns, with the temporary folder's name taken out. */
+  function cli(argv: string[]) {
+    let out = ""
+    let err = ""
+    const add = (a: unknown[]) => `${a.join(" ").replaceAll(tmp, "<tmp>").replace(/\(\d+ files\)/, "(N files)")}\n`
+    const log = vi.spyOn(console, "log").mockImplementation((...a) => void (out += add(a)))
+    const error = vi.spyOn(console, "error").mockImplementation((...a) => void (err += add(a)))
+    try {
+      return { code: main(argv), out, err }
+    } finally {
+      log.mockRestore()
+      error.mockRestore()
+    }
+  }
+
+  it("output without --json stays exactly as it was", () => {
+    const dir = join(tmp, "invoice-tool")
+    expect(cli([dir, "--no-install", "--no-git"])).toMatchInlineSnapshot(`
+      {
+        "code": 0,
+        "err": "",
+        "out": "Created Invoice Tool in <tmp>/invoice-tool (N files).
+
+      Next: fill in APP_SPEC.md, then open Claude Code in <tmp>/invoice-tool and type /app-plan
+      ",
+      }
+    `)
+    expect(cli([dir, "--no-install", "--no-git"])).toMatchInlineSnapshot(`
+      {
+        "code": 1,
+        "err": "new-app: <tmp>/invoice-tool already exists and is not empty. Nothing was changed.
+      ",
+        "out": "",
+      }
+    `)
+    expect(cli([])).toMatchInlineSnapshot(`
+      {
+        "code": 1,
+        "err": "",
+        "out": "new-app: create an application from the personal-ui desktop starter
+        npm run new-app -- <folder> [--name "App Name"] [--spec <file>] [--no-install] [--no-git] [--json]
+
+        <folder>      new or empty, outside personal-ui, for example ../invoice-tool
+        --name        shown in the window and menus (default: from the folder name)
+        --spec        your requirements; becomes APP_SPEC.md (default: a template to fill in)
+        --no-install  skip pnpm install
+        --no-git      skip git init and the first local commit
+        --json        print one JSON result on stdout; progress goes to stderr (npm run --silent, or node scripts/new-app.mjs)
+      ",
+      }
+    `)
+  })
+
+  it("--json prints one document, with progress on stderr", () => {
+    const dir = join(tmp, "invoice-tool")
+    const r = cli([dir, "--no-install", "--no-git", "--json"])
+    expect(r.code).toBe(0)
+    expect(JSON.parse(r.out.replaceAll("<tmp>", tmp))).toEqual({ schema: "personal-ui/result@1", command: "new-app", outcome: "ok", changed: true, dir, name: "Invoice Tool", id: "invoice-tool", files: expect.any(Number), install: "skipped", installMessage: null, git: "skipped", gitMessage: null })
+    expect(r.err).toContain("Created Invoice Tool")
+    expect(existsSync(join(dir, "package.json"))).toBe(true)
+  })
+
+  it("--json reports a refusal and a wrong command line", () => {
+    mkdirSync(join(tmp, "used"))
+    writeFileSync(join(tmp, "used", "mine.txt"), "keep")
+    const used = cli([join(tmp, "used"), "--json"])
+    expect(used.code).toBe(1)
+    expect(JSON.parse(used.out)).toMatchObject({ outcome: "refused", reason: "other", changed: false, message: expect.stringContaining("not empty") })
+    const none = cli(["--json"])
+    expect(none.code).toBe(1)
+    expect(JSON.parse(none.out)).toMatchObject({ outcome: "refused", reason: "usage", changed: false })
   })
 })
